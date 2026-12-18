@@ -1,4 +1,4 @@
-# GV Deck 0.4 · Alcance funcional
+# GV Deck 0.5 · Alcance funcional
 
 GV Deck permite manejar una PC con Windows desde un panel en Android. La PC guarda los perfiles y ejecuta las acciones. El teléfono muestra el panel y permite navegar entre carpetas, pulsar botones y adaptar la pantalla. Para empezar, consultá la [guía de uso](uso.md).
 
@@ -51,7 +51,7 @@ Estos enlaces no aceptan una dirección de red nueva ni ejecutan botones o progr
 
 ## Datos y continuidad
 
-La copia inicial conserva un perfil, dos carpetas y 22 botones con sus iconos. Los cambios posteriores en GV Deck y Macro Deck son independientes. Las cuentas y las credenciales de integraciones pueden requerir una nueva vinculación. Para volver a Macro Deck, cerrá GV Deck en Windows y usá la conexión anterior de Companion, si sigue disponible.
+La copia inicial conserva un perfil, dos carpetas y 22 botones con sus iconos. Los cambios posteriores en cada instalación son independientes. Las cuentas y las credenciales de integraciones pueden requerir una nueva vinculación. Para volver al sistema anterior, cerrá GV Deck en Windows y usá la conexión anterior de Companion, si sigue disponible.
 
 **Borrar sesión local** quita las preferencias y los datos de sesión de la aplicación Android. Esta operación no elimina los perfiles de Windows ni equivale a revocar el acceso de todos los dispositivos registrados en el servidor.
 

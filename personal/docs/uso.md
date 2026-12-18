@@ -1,4 +1,4 @@
-# GV Deck 0.4 · Guía de uso
+# GV Deck 0.5 · Guía de uso
 
 Abrí **GV Deck** en Windows y dejalo abierto mientras usás el teléfono. Podés minimizarlo. Si ya vinculaste el equipo, abrí GV Deck en Android y tocá **Abrir panel** para usar la última dirección guardada.
 
@@ -62,3 +62,7 @@ Activá **Controles desde la PC** en Android y abrí el panel por la conexión W
 **El panel aparece, pero un botón no responde.** Comprobá qué perfil está asignado a esa conexión, la aplicación que tiene el foco y la ruta del programa. Si falla una integración, revisá sus credenciales dentro de GV Deck.
 
 **Necesito volver a vincular desde cero.** Usá **Borrar sesión local** y confirmá solo si querés quitar las sesiones y preferencias de GV Deck de ese teléfono. Tendrás que volver a vincular cada conexión. Tus perfiles en Windows se conservan.
+
+## Aspecto y accesos de la versión 0.5
+
+El ícono de GV identifica la aplicación en ambos equipos. En el editor, el cian señala la acción principal y el violeta destaca los controles secundarios. Las preferencias personalizadas y los iconos del perfil se conservan. El mosaico de ajustes rápidos abre la configuración del teléfono. Para volver al panel, tocá **Wi-Fi** o **USB** según la conexión que estés usando.

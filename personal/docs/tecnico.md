@@ -1,4 +1,4 @@
-# GV Deck 0.4 · Referencia técnica
+# GV Deck 0.5 · Referencia técnica
 
 ## Componentes y límites
 
@@ -61,4 +61,14 @@ La instalación conserva la ruta autorizada por el firewall. En esta PC, backup-
 
 Para repetir las pruebas del túnel con dispositivos simulados, ejecutá `dotnet run --project personal/desktop/tests -c Release`. En el Samsung se probó la recuperación al reiniciar el servidor con la segunda carpeta abierta, la apertura sin servidor disponible y el restablecimiento automático de una redirección USB retirada durante la sesión. El equipo tenía el cliente en caché. No se aisló la ruta de arranque sin caché en el teléfono.
 
-Se verificaron los cuatro accesos registrados, la entrega de un intento NDEF simulado con confirmación y una sola actividad tras alternar USB y Wi-Fi. La prueba de perfil único mostró el aviso correcto. Las pruebas automatizadas cubren el cambio entre varios perfiles. En el Samsung con Android 17 se agregó el mosaico desde el diálogo del sistema. Al activarlo con `cmd statusbar click-tile` desde el panel de macros y desde la pantalla de inicio, se abrieron los ajustes de GV Deck en una sola instancia. Después se comprobó la conexión por Wi-Fi. Quedan por verificar una etiqueta NFC física y un segundo servidor real.
+Se verificaron los cuatro accesos registrados, la entrega de un intento NDEF simulado con confirmación y una sola actividad tras alternar USB y Wi-Fi. La prueba de perfil único mostró el aviso correcto. Las pruebas automatizadas cubren el cambio entre varios perfiles. En el Samsung con Android 17 se agregó el mosaico desde el diálogo del sistema. Al activarlo con `cmd statusbar click-tile` desde el panel de macros y desde la pantalla de inicio, se abrieron los ajustes de GV Deck en una sola instancia. Después se comprobó la conexión por Wi-Fi. La lectura por radio requiere una etiqueta física y sigue pendiente.
+
+## 0.5 · Segundo servidor y revisión de versiones
+
+Ejecutá `node personal/validation/lab.ts` con el editor abierto y el Samsung autorizado por USB. La prueba crea una base vacía y un directorio temporal propio en Windows. La instancia escucha en la PC en 8393 y 8394. Solo redirige 8393 al teléfono y al terminar retira ese túnel y cierra el servidor temporal. Conserva los registros en %TEMP% bajo gvdeck-test-*. Con `--interactive` deja dos minutos para ingresar `127.0.0.1:8393` en Android. No crees otra cuenta. Volvé a **Wi-Fi** al terminar.
+
+Se verificó el alta inicial del servidor vacío en Android y la vuelta al panel habitual por Wi-Fi mediante un evento NDEF simulado con confirmación. Android reconoce las cuatro URI previstas y descarta un destino desconocido. Esta prueba cubre el software con NFC apagado.
+
+El [repositorio original](https://github.com/Macro-Deck-App/Macro-Deck) publica [versiones](https://github.com/Macro-Deck-App/Macro-Deck/releases). El monitor semanal de GentleVanguard compara la última estable con la referencia registrada bajo `macro-deck-published-release`. Los cambios requieren revisión manual de notas, compatibilidad de perfiles, seguridad, licencias y pruebas del fork. No hay descarga automática de ejecutables ni fusión automática.
+
+El APK incluye LICENSE, NOTICE y THIRD-PARTY-NOTICES en assets/legal. En Windows están en host. La marca y los iconos son propios. Las dos integraciones de Discord quedan sin registrar y se desactiva el canal de anuncios del proyecto original. Se conservan los mensajes de diagnóstico locales y los datos del usuario.

@@ -1,6 +1,7 @@
 import { Component, EventEmitter, inject, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 
 import { AppStrings } from '@macro-deck/runtime';
+import { StudioThemeComponent } from './studio-theme.component';
 import { TranslatePipe } from '@shared';
 import {ProfileSelectorComponent} from '../../widgets';
 import { NavigationService } from '../../../services';
@@ -11,6 +12,7 @@ import { HostSessionService } from '../../../services/host-session.service';
   standalone: true,
   imports: [
     ProfileSelectorComponent,
+    StudioThemeComponent,
     TranslatePipe,
   ],
   templateUrl: './statusbar.component.html',

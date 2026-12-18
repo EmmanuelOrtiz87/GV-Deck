@@ -1,0 +1,35 @@
+// Keep user-selected accent and widget colours independent from the editor's surfaces.
+:root {
+  --studio-ink: #67e8f9;
+  --color-bg-secondary: #101623;
+  --color-bg-tertiary: #1a2334;
+  --color-bg-elevated: #202b40;
+  --color-text-muted: #a8b7ce;
+  --color-border: #29354b;
+}
+
+:root.light {
+  --studio-ink: #08677e;
+  --color-bg-primary: #eaf0f6;
+  --color-bg-secondary: #fcfdff;
+  --color-bg-tertiary: #f2f6fc;
+  --color-bg-elevated: #fff;
+  --color-border: #d4dfed;
+  --color-border-light: #afc3d9;
+  --color-text-primary: #101d37;
+  --color-text-secondary: #344560;
+  --color-text-muted: #50617a;
+}
+
+app-deck-editor-grid .widget-chrome {
+  box-shadow: inset 0 1px 0 #ffffff15;
+  transition: box-shadow 150ms ease;
+}
+
+app-deck-editor-grid .widget-chrome:is(:hover,.is-selected) {
+  box-shadow: inset 0 0 0 2px var(--studio-ink), inset 0 0 28px var(--color-accent-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  app-deck-editor-grid .widget-chrome { transition:none; }
+}

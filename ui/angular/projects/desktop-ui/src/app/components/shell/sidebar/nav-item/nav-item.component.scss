@@ -33,8 +33,8 @@
 }
 
 .nav-item.active {
-  background: linear-gradient(110deg, var(--color-accent-muted), rgb(139 92 246 / 14%));
-  color: var(--color-text-primary);
+  background: color-mix(in srgb, var(--studio-ink) 11%, transparent);
+  color: var(--studio-ink);
   font-weight: var(--font-semibold);
   box-shadow: inset 0 0 0 1px var(--color-accent-muted);
 

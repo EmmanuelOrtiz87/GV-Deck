@@ -151,7 +151,16 @@
     </div>
   }
 
-  <app-folder-navigation (changeView)="openFolderSettings($event)"></app-folder-navigation>
+  <app-folder-navigation (changeView)="openFolderSettings($event)">
+    @if (editMode() && folderService.currentIsWidgetGrid() && !profileService.isCurrentProfileLocked() && folderService.currentWidgets().length) {
+      <app-studio-inspector
+        [widgets]="folderService.currentWidgets()"
+        [selection]="selection.ids()"
+        (choose)="selection.selectOnly($event)"
+        (edit)="onWidgetEdit($event)"
+        (copy)="onWidgetCopy($event)" />
+    }
+  </app-folder-navigation>
 
   @if (isEditingFolderView()) {
     <shared-modal

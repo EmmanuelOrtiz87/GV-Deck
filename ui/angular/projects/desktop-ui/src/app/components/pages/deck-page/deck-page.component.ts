@@ -1,3 +1,4 @@
+import { StudioInspectorComponent } from './studio-inspector.component';
 import { Component, HostListener, ViewChild, computed, effect, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 
@@ -23,7 +24,7 @@ import { ActionConfigSessionFlusher } from '../../action-builder/services/action
 @Component({
   selector: 'app-deck-page',
   standalone: true,
-  imports: [DeckEditorGridComponent, ShellDropTargetDirective, FolderNavigationComponent, GridSettingsMenuComponent, WidgetTypeSelectorComponent, ConfirmationModalComponent, ButtonComponent, ArchivePreviewModalComponent, ExportOptionsModalComponent, ImportPasswordModalComponent, ErrorBannerComponent, TranslatePipe, FolderViewHostComponent, FolderViewPickerComponent, ModalComponent],
+  imports: [StudioInspectorComponent, DeckEditorGridComponent, ShellDropTargetDirective, FolderNavigationComponent, GridSettingsMenuComponent, WidgetTypeSelectorComponent, ConfirmationModalComponent, ButtonComponent, ArchivePreviewModalComponent, ExportOptionsModalComponent, ImportPasswordModalComponent, ErrorBannerComponent, TranslatePipe, FolderViewHostComponent, FolderViewPickerComponent, ModalComponent],
   templateUrl: './deck-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./deck-page.component.scss']

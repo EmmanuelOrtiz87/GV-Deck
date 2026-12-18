@@ -18,12 +18,13 @@
 }
 
 .deck-header {
-  background: linear-gradient(100deg, var(--color-accent-muted), transparent 52%);
-  border-radius: var(--radius-lg);
+  background: transparent;
+  gap: var(--space-3);
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--space-2) var(--space-4);
+  padding: clamp(.45rem,1.8vh,1.25rem) clamp(.75rem,2.5vw,2rem);
   flex-shrink: 0;
 }
 
@@ -52,7 +53,8 @@
 
 .deck-title {
   font-family: 'Poppins', var(--font-sans);
-  font-size: var(--text-xl);
+  font-size: clamp(1.25rem, 2.1vw, 1.75rem);
+  overflow-wrap: anywhere;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--color-text-primary);
@@ -64,6 +66,11 @@
 }
 
 .deck-grid-container {
+  margin: 0 clamp(.4rem,1.5vw,1.5rem) clamp(.4rem,2vh,1.5rem);
+  border-radius: 1.25rem;
+  border: 1px solid var(--color-border);
+  box-shadow: 0 .7rem 1.4rem #080e2210;
+  background: radial-gradient(ellipse at 50% 0, color-mix(in srgb,var(--studio-ink) 6%,transparent), transparent 72%),var(--color-bg-secondary);
   flex: 1;
   min-height: 0;
   overflow: hidden;

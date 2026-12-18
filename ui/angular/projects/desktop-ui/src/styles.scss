@@ -8,6 +8,7 @@
 @use '../../../../runtime/styles/renderer';
 @use '../../../../runtime/styles/widget-border';
 @use './styles/main';
+@use './styles/studio';
 
 @each $weight in 400, 500, 600 {
   @font-face {

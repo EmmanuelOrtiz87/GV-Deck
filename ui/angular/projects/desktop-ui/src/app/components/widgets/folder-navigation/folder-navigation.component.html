@@ -29,6 +29,10 @@
     </div>
   </div>
 
+  @if (!collapsed()) {
+    <ng-content />
+  }
+
   @if (portableError()) {
     <div class="folder-portable-error">
       <shared-error-banner [message]="portableError()!" (dismiss)="dismissPortableError()"></shared-error-banner>

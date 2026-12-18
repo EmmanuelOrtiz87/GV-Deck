@@ -61,12 +61,12 @@ internal sealed partial class Desktop
         bar.Controls.Add(brand, 0, 0);
         bar.Controls.Add(presence, 1, 0);
         bar.Controls.Add(status, 1, 1);
-        bar.Controls.Add(usb, 2, 0);
+        ConfigureUsb(bar);
         bar.Controls.Add(pair, 3, 0);
         bar.Controls.Add(phone, 4, 0);
         bar.Controls.Add(help, 5, 0);
         phone.Click += async (_, _) => await ShowPhone();
-        foreach (var item in new Control[] { brand, usb, pair, phone, help }) bar.SetRowSpan(item, 2);
+        foreach (var item in new Control[] { brand, pair, phone, help }) bar.SetRowSpan(item, 2);
         Controls.Add(editor);
         Controls.Add(bar);
         pair.Enabled = false;
@@ -82,6 +82,7 @@ internal sealed partial class Desktop
         };
         activation.Start();
         FormClosed += (_, _) => {
+            PauseUsb();
             activation.Dispose();
             diagnostics.Dispose();
             tips.Dispose();
@@ -97,6 +98,7 @@ internal sealed partial class Desktop
         polling = true;
         try {
             if (host is not { HasExited: false }) {
+                PauseUsb();
                 diagnostics.Stop();
                 pair.Enabled = false;
                 presence.ForeColor = Color.LightSalmon;
@@ -118,14 +120,20 @@ internal sealed partial class Desktop
             };
             var cable = DateTime.UtcNow - usbConfirmed < TimeSpan.FromSeconds(10)
                 ? "Túnel USB creado" : local ? "Puerto USB disponible" : "Puerto USB inactivo";
+            if (reconnect.Checked) cable = local ? usbState : "USB en espera";
             var network = wifi ? $"Wi-Fi {wifiAddress}:8294" : "Wi-Fi inactivo";
             status.Text = $"{network}    ·    {cable}";
             tips.SetToolTip(status, status.Text);
             pair.Enabled = wifi || local;
+            localReady = local;
+            UpdateUsbControls();
+            if (local && reconnect.Checked && DateTime.UtcNow >= nextUsbCheck) _ = RunUsb(true);
         } catch (Exception e) when (e is HttpRequestException or OperationCanceledException or IOException
             or JsonException or NetworkInformationException or KeyNotFoundException or InvalidOperationException) {
             if (IsDisposed || closing) return;
             pair.Enabled = false;
+            localReady = false;
+            UpdateUsbControls();
             presence.ForeColor = Color.LightSalmon;
             presence.Text = "Sin conexión al servidor";
             status.Text = "Reintentando · Consultá Ayuda";

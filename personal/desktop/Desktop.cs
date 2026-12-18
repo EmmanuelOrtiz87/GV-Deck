@@ -34,12 +34,6 @@ internal sealed partial class Desktop : Form
         MinimumSize = new Size(800,540);
         StartPosition = FormStartPosition.CenterScreen;
         BuildToolbar(activate);
-        usb.Click += async (_,_) => {
-            usb.Enabled = false;
-            try { await ConnectUsb(); await RefreshStatus(); }
-            catch (Exception error) { MessageBox.Show(this,error.Message,"GV Deck · USB"); }
-            finally { usb.Enabled = true; }
-        };
         Shown += async (_,_) => {
             try { await StartEditor(); }
             catch (Exception e) {
@@ -56,6 +50,7 @@ internal sealed partial class Desktop : Form
             if (api.BaseAddress == null) { e.Cancel = true; status.Text = "Esperá a que termine el inicio."; return; }
             e.Cancel = true;
             closing = true;
+            PauseUsb();
             diagnostics.Stop();
             try {
                 using var result = await api.PostAsync("api/host/shutdown",null);
@@ -65,33 +60,6 @@ internal sealed partial class Desktop : Form
             }
             Close();
         };
-    }
-
-    async Task ConnectUsb()
-    {
-        var sdk = Environment.GetEnvironmentVariable("ANDROID_HOME");
-        if (string.IsNullOrWhiteSpace(sdk) || !Path.IsPathFullyQualified(sdk))
-            throw new IOException("Definí ANDROID_HOME con la ubicación del SDK.");
-        var adb = Path.Combine(sdk,"platform-tools","adb.exe");
-        async Task<string> RunAdb(string arguments)
-        {
-            var start = new ProcessStartInfo(adb, arguments) {
-                UseShellExecute = false, CreateNoWindow = true,
-                RedirectStandardOutput = true, RedirectStandardError = true
-            };
-            using var child = Process.Start(start) ?? throw new IOException("No se pudo iniciar ADB.");
-            var output = child.StandardOutput.ReadToEndAsync();
-            var error = child.StandardError.ReadToEndAsync();
-            using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(12));
-            try { await child.WaitForExitAsync(limit.Token); }
-            catch (OperationCanceledException) { child.Kill(); throw new IOException("ADB no respondió."); }
-            if (child.ExitCode != 0) throw new IOException((await error).Trim());
-            return await output;
-        }
-        var mappings = await RunAdb("-d reverse --list");
-        if (!mappings.Split('\n').Any(row => row.TrimEnd().EndsWith(" tcp:8293 tcp:8293", StringComparison.Ordinal)))
-            await RunAdb("-d reverse --no-rebind tcp:8293 tcp:8293");
-        usbConfirmed = DateTime.UtcNow;
     }
 
     async Task StartEditor()

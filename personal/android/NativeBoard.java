@@ -102,12 +102,82 @@ final class NativeBoard extends LinearLayout {
         });
         transport.start();
     }
+    private final Map<TextView,String> indicators=new LinkedHashMap<>();
+    private java.util.concurrent.ExecutorService sampler;
+    private final Runnable expire=()->display(null);
+    private void clearIndicators() {
+        removeCallbacks(expire);
+        removeCallbacks(refresh);
+        if(sampler!=null) sampler.shutdownNow();
+        sampler=null;
+        indicators.clear();
+    }
+    private final Runnable refresh=new Runnable() {
+        public void run() {
+            if(closed || transport==null || indicators.isEmpty() || sampler==null) return;
+            BoardTransport source=transport;
+            java.util.concurrent.ExecutorService worker=sampler;
+            worker.execute(()->{
+                JSONObject value=null;
+                try { value=source.live(null,null); }
+                catch(java.io.IOException | JSONException unavailable) { /* Clear stale readings below. */ }
+                JSONObject snapshot=value;
+                app.runOnUiThread(()->{
+                    if(worker!=sampler || source!=transport || closed) return;
+                    removeCallbacks(expire);
+                    display(snapshot);
+                    postDelayed(expire,12000);
+                    postDelayed(this,snapshot==null?10000:5000);
+                });
+            });
+        }
+    };
+    private void display(JSONObject data) {
+        indicators.forEach((badge,metric)->{
+            int value=data==null?-1:data.optInt(metric,-1);
+            String title=metric.equals("battery")?"▰":metric.equals("volume")?"♪":metric.toUpperCase(Locale.ROOT);
+            String reading=value<0 || value>100?"—":value+"%";
+            if(metric.equals("volume") && data!=null && data.optBoolean("muted")) reading=t("Mudo","Mute","Mudo");
+            badge.setText(title+" "+reading);
+            GradientDrawable fill=new GradientDrawable();
+            fill.setColor(BoardDesign.accent(metric,value));
+            fill.setCornerRadius(dp(10));
+            badge.setBackground(fill);
+            View key=((FrameLayout)badge.getParent()).getChildAt(0);
+            key.setContentDescription(badge.getTag()+" · "+metricLabels()[Arrays.asList(BoardDesign.METRICS).indexOf(metric)]+" "+reading);
+        });
+    }
+    private String[] metricLabels() {
+        return new String[]{t("Ninguno","None","Nenhum"),"CPU","RAM",t("Batería PC","PC battery","Bateria PC"),t("Volumen","Volume","Volume")};
+    }
+    private void addIndicator(FrameLayout cell,String key,View tile) {
+        String metric=BoardDesign.metric(styles.getInt("metric:"+key,0));
+        if(metric.isEmpty()) return;
+        TextView badge=new TextView(app);
+        badge.setTag(tile.getContentDescription());
+        badge.setTextSize(10);
+        badge.setTextColor(0xff09172a);
+        badge.setTypeface(Typeface.DEFAULT_BOLD);
+        badge.setPadding(dp(6),dp(2),dp(6),dp(2));
+        badge.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(-2,-2,Gravity.BOTTOM|Gravity.CENTER_HORIZONTAL);
+        lp.bottomMargin=dp(3);
+        cell.addView(badge,lp);
+        indicators.put(badge,metric);
+        if(sampler==null) {
+            sampler=java.util.concurrent.Executors.newSingleThreadExecutor();
+            post(refresh);
+        }
+        display(null);
+    }
+
     private int session;
     private void dismissPrompt() {
         if(prompt!=null) prompt.dismiss();
         prompt=null;
     }
     void stop() {
+        clearIndicators();
         session++;
         cancelOrder();
         dismissPrompt();
@@ -124,6 +194,7 @@ final class NativeBoard extends LinearLayout {
         dismissPrompt();
         cancelOrder();
         catalog=null;
+        clearIndicators();
         removeAllViews();
         TextView text = new TextView(app);
         text.setText(transport==null ? message : message+"\n\n"+t("Para renovar la sesión, abrí Clásico.","To renew your session, open Classic.","Para renovar a sessão, abra Clássico."));
@@ -290,6 +361,7 @@ final class NativeBoard extends LinearLayout {
     }
 
     private void renderGrid() throws JSONException {
+        clearIndicators();
         List<JSONObject> entries=groups.get(folder);
         entries.sort(Comparator.comparingInt(e->position(e.optString("label"))));
         int cols=design.count(getResources().getConfiguration().screenWidthDp);
@@ -395,6 +467,7 @@ final class NativeBoard extends LinearLayout {
             tile.setContentDescription(ActionWidget.title(app,slot)+" · "+t("Directo","Direct","Direto"));
         }
         if(draftOrder!=null) { arrange(tile,key); return cell; }
+        addIndicator(cell,key,tile);
         int motion=styles.getInt("motion:"+key,0);
         if(design.motion!=2) animateGrid(cell,motion==0 ? design.motion : motion-1);
         tile.setOnLongClickListener(v->{ if(!sending) edit(key,label,digest,slot); return true; });
@@ -467,12 +540,12 @@ final class NativeBoard extends LinearLayout {
             {t("Onda azul","Blue ripple","Onda azul"),t("Onda rosa","Pink ripple","Onda rosa"),t("Sin efecto","No effect","Sem efeito")},
             {t("Original","Original","Original"),"Laguna","Iris","Coral"},
             {"100 %","80 %","60 %","40 %"},
-            {t("Del panel","Board","Do painel"),"Zoom",t("Deslizar","Slide","Deslizar"),t("Sin movimiento","Still","Sem movimento")}
+            {t("Del panel","Board","Do painel"),"Zoom",t("Deslizar","Slide","Deslizar"),t("Sin movimiento","Still","Sem movimento")},metricLabels()
         };
         String[] labels={t("Tamaño","Size","Tamanho"),t("Fondo","Background","Fundo"),t("Efecto","Effect","Efeito"),
-            t("Degradado","Gradient","Gradiente"),t("Opacidad","Opacity","Opacidade"),t("Animación","Animation","Animação")};
+            t("Degradado","Gradient","Gradiente"),t("Opacidad","Opacity","Opacidade"),t("Animación","Animation","Animação"),t("Indicador","Indicator","Indicador")};
         int[] values={styles.getBoolean("wide:"+key,false)?3:value%3,value/3%4,value/12,
-            styles.getInt("blend:"+key,0),styles.getInt("opacity:"+key,0),styles.getInt("motion:"+key,0)};
+            styles.getInt("blend:"+key,0),styles.getInt("opacity:"+key,0),styles.getInt("motion:"+key,0),styles.getInt("metric:"+key,0)};
         LinearLayout form=new LinearLayout(app);
         form.setOrientation(VERTICAL);
         Spinner[] fields=new Spinner[choices.length];
@@ -505,11 +578,12 @@ final class NativeBoard extends LinearLayout {
             .setNegativeButton(android.R.string.cancel,null)
             .setNeutralButton(t("Restaurar","Reset","Restaurar"),(d,i)->{
                 styles.edit().remove(key).remove("direct:"+key).remove("blend:"+key).remove("opacity:"+key)
-                    .remove("wide:"+key).remove("motion:"+key).apply();
+                    .remove("wide:"+key).remove("motion:"+key).remove("metric:"+key).apply();
                 redraw();
             })
             .setPositiveButton(android.R.string.ok,(d,i)->{
                 SharedPreferences.Editor change=styles.edit();
+                change.putInt("metric:"+key,fields[6].getSelectedItemPosition());
                 int size=fields[0].getSelectedItemPosition();
                 change.putInt(key,size%3+3*fields[1].getSelectedItemPosition()+12*fields[2].getSelectedItemPosition());
                 change.putBoolean("wide:"+key,size==3);
@@ -570,6 +644,34 @@ final class NativeBoard extends LinearLayout {
                 animateGrid(sample,active.motion);
             }
         };
+        Spinner[] options=new Spinner[3];
+        HorizontalScrollView strip=new HorizontalScrollView(app);
+        LinearLayout cards=new LinearLayout(app);
+        strip.addView(cards);
+        strip.setHorizontalScrollBarEnabled(false);
+        form.addView(strip,-1,dp(58));
+        String[] titles={ "Pulso", "Aqua", choices[0][2], choices[0][3], t("Anterior","Previous","Anterior") };
+        for(int i=0;i<(styles.contains("lastTheme")?5:4);i++) {
+            BoardDesign preset=i<4 ? BoardDesign.preset(i) :
+                new BoardDesign(styles.getInt("lastTheme",0),styles.getInt("lastCols",0),styles.getInt("lastMotion",0));
+            Button card=control(titles[i]);
+            GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{preset.colors[1],preset.colors[0]});
+            bg.setCornerRadius(dp(12));
+            bg.setStroke(dp(1),preset.colors[4]);
+            card.setTextColor(preset.colors[4]);
+            card.setBackground(bg);
+            card.setOnClickListener(v->{
+                selection[0]=preset.theme;
+                selection[1]=preset.columns==0?0:preset.columns-2;
+                selection[2]=preset.motion;
+                for(int j=0;j<options.length;j++) options[j].setSelection(selection[j]);
+                update.run();
+            });
+            LayoutParams bounds=new LayoutParams(-2,dp(48));
+            bounds.setMargins(dp(2),dp(6),dp(3),0);
+            card.setMinWidth(dp(76));
+            cards.addView(card,bounds);
+        }
         for(int i=0;i<3;i++) {
             int index=i;
             LinearLayout row=new LinearLayout(app);
@@ -578,7 +680,7 @@ final class NativeBoard extends LinearLayout {
             name.setTextColor(defaultLight?0xff415372:0xffc7d5ee);
             name.setText(labels[i]);
             row.addView(name,new LayoutParams(0,-2,2));
-            Spinner spinner=new Spinner(app.dialog().getContext());
+            Spinner spinner=options[i]=new Spinner(app.dialog().getContext());
             spinner.setContentDescription(labels[i]);
             spinner.setAdapter(new ArrayAdapter<String>(spinner.getContext(),android.R.layout.simple_spinner_dropdown_item,choices[i]));
             spinner.setSelection(selection[i]);
@@ -607,8 +709,12 @@ final class NativeBoard extends LinearLayout {
             })
             .setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(t("Guardar","Save","Salvar"),(d,i)->{
-                design=draft.get();
-                styles.edit().putInt("theme",design.theme).putInt("columns",design.columns).putInt("motion",design.motion).apply();
+                BoardDesign next=draft.get();
+                if(next.theme==design.theme && next.motion==design.motion && next.columns==design.columns) return;
+                SharedPreferences.Editor edit=styles.edit().putInt("lastTheme",design.theme)
+                    .putInt("lastCols",design.columns).putInt("lastMotion",design.motion);
+                design=next;
+                edit.putInt("theme",design.theme).putInt("columns",design.columns).putInt("motion",design.motion).apply();
                 background();
                 redraw();
             }).show();

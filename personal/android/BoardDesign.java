@@ -8,6 +8,24 @@ final class BoardDesign {
         {0xff200e22,0xff391625,0xff672946,0xff411931,0xffffb292},
         {0xffedf3ff,0xffdce7f7,0xff536985,0xff30425b,0xff135d77}
     };
+    static final String[] METRICS={"","cpu","ram","battery","volume"};
+    static String metric(int index) {
+        return index>0 && index<METRICS.length ? METRICS[index] : "";
+    }
+    static int accent(String metric,int value) {
+        if(value<0 || value>100) return 0xffccd5e4;
+        boolean warning="battery".equals(metric) ? value<=20 :
+            ("cpu".equals(metric) || "ram".equals(metric)) && value>=85;
+        return warning ? 0xffffb891 : 0xff78f5d7;
+    }
+    static BoardDesign preset(int index) {
+        switch(index) {
+            case 1: return new BoardDesign(1,5,1);
+            case 2: return new BoardDesign(2,3,0);
+            case 3: return new BoardDesign(3,4,2);
+            default: return new BoardDesign(0,0,0);
+        }
+    }
     final int theme, columns, motion;
     final int[] colors;
     BoardDesign(int theme,int columns,int motion) {

@@ -17,6 +17,14 @@ public final class BoardDesignTest {
         check(BoardDesign.swap(order,"C","A") && order.equals(initial));
         check(BoardDesign.ordered(initial,"").equals(initial));
         check(BoardDesign.span(3,1)==1 && BoardDesign.span(3,4)==2 && BoardDesign.span(2,4)==1);
+        check(BoardDesign.metric(-1).isEmpty() && BoardDesign.metric(5).isEmpty());
+        check(BoardDesign.metric(3).equals("battery"));
+        check(BoardDesign.accent("ram",85)!=BoardDesign.accent("ram",84));
+        check(BoardDesign.accent("battery",20)!=BoardDesign.accent("battery",21));
+        check(BoardDesign.accent("volume",100)==BoardDesign.accent("volume",0));
+        check(BoardDesign.accent("cpu",-1)==BoardDesign.accent("cpu",101));
+        for(int i=0;i<4;i++) check(BoardDesign.preset(i).theme==i);
+        check(BoardDesign.preset(3).motion==2 && BoardDesign.preset(1).count(720)==5);
         String pin="1".repeat(64);
         check(BoardDesign.trusted("home",pin,"home",pin));
         check(!BoardDesign.trusted("home",pin,"other",pin));

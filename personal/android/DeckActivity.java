@@ -445,6 +445,12 @@ public final class DeckActivity extends Activity {
             label(tr("Deslizá para cambiar de carpeta. Mantené pulsada una tecla para editarla.","Swipe to switch folders. Hold a key to edit it.","Deslize para trocar de pasta. Segure uma tecla para editar."),13);
             toggle("nativeStart",tr("Usar panel nativo al abrir Wi-Fi","Use native board when opening Wi-Fi","Usar painel nativo ao abrir Wi-Fi"));
             button(tr("Diagnóstico y stack","Diagnostics and stack","Diagnóstico e stack"),()->openLive(2));
+            android.appwidget.AppWidgetManager widgets=android.appwidget.AppWidgetManager.getInstance(this);
+            if(widgets.isRequestPinAppWidgetSupported())
+                button(tr("Agregar widget de PC","Add PC widget","Adicionar widget do PC"),()->{
+                    if(!widgets.requestPinAppWidget(new android.content.ComponentName(this,StatusWidget.class),null,null))
+                        Toast.makeText(this,tr("Agregalo desde Widgets","Add it from Widgets","Adicione em Widgets"),Toast.LENGTH_LONG).show();
+                });
             button(tr("Acciones rápidas","Quick actions","Ações rápidas"), quick::menu);
             button(tr("Secuencia del stack","Stack sequence","Sequência do stack"),()->{
                 sequence=new SequenceEditor(this,wifi);

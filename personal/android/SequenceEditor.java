@@ -55,7 +55,8 @@ final class SequenceEditor implements SequencePlan.Host, SequencePlan.Watch {
         v.setText(text);
         v.setTextColor(app.ink);
         v.setTextSize(15);
-        body.addView(v);\n        return v;
+        body.addView(v);
+        return v;
     }
     private void button(LinearLayout parent,String text,String description,Runnable click){
         Button v=new Button(app);

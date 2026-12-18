@@ -592,14 +592,18 @@ final class NativeBoard extends LinearLayout {
         transport.press(key,digest);
     }
 
+    private static final String[] MARKS={"","★","◆","♥","♪","✦","✓"};
     private void style(FrameLayout cell,String key) {
-        int value=styles.getInt(key,0);
+        decorate(cell,styles.getInt(key,0),styles.getInt("blend:"+key,0),styles.getInt("opacity:"+key,0),
+            styles.getInt("edge:"+key,0),styles.getInt("mark:"+key,0));
+    }
+    private void decorate(FrameLayout cell,int value,int gradient,int opacity,int edge,int mark) {
         int gap=dp(new int[]{4,9,2}[value%3]);
         cell.setPadding(gap,gap,gap,gap);
         View tile=cell.getChildAt(0);
         int color=new int[]{design.colors[2],0xff115569,0xff5b309d,0xff90385b}[value/3%4];
         GradientDrawable shape=new GradientDrawable();
-        int gradient=styles.getInt("blend:"+key,0);
+
         if(gradient>0) {
             shape.setOrientation(GradientDrawable.Orientation.TL_BR);
             shape.setColors(new int[]{color,new int[]{0,0xff096a7a,0xff58209a,0xff963c48}[gradient]});
@@ -607,10 +611,25 @@ final class NativeBoard extends LinearLayout {
             shape.setOrientation(GradientDrawable.Orientation.TL_BR);
             shape.setColors(new int[]{color,design.colors[3]});
         } else shape.setColor(color);
-        shape.setCornerRadius(dp(17));
-        shape.setStroke(dp(1),0x44ffffff);
+        shape.setCornerRadius(dp(new int[]{17,6,32,17}[edge]));
+        shape.setStroke(dp(edge==3?2:1),edge==3?design.colors[4]:0x44ffffff);
+        if(mark>0 && mark<MARKS.length) {
+            TextView stamp=new TextView(app);
+            stamp.setGravity(Gravity.CENTER);
+            stamp.setText(MARKS[mark]);
+            stamp.setTextSize(13);
+            stamp.setTextColor(0xff10182a);
+            GradientDrawable disc=new GradientDrawable();
+            disc.setShape(GradientDrawable.OVAL);
+            disc.setColor(design.theme==3?0xffbceeff:design.colors[4]);
+            stamp.setBackground(disc);
+            stamp.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+            FrameLayout.LayoutParams layout=new FrameLayout.LayoutParams(dp(21),dp(21),Gravity.TOP|Gravity.START);
+            layout.setMargins(dp(3),dp(3),0,0);
+            cell.addView(stamp,layout);
+        }
         // Fade the surface only. Keep labels and icons crisp.
-        int opacity=styles.getInt("opacity:"+key,0);
+
         shape.setAlpha(new int[]{255,204,153,102}[opacity]);
         if(tile instanceof Button && design.theme==3 && opacity>=2)
             ((Button)tile).setShadowLayer(dp(3),0,0,Color.BLACK);
@@ -628,12 +647,14 @@ final class NativeBoard extends LinearLayout {
             {t("Onda azul","Blue ripple","Onda azul"),t("Onda rosa","Pink ripple","Onda rosa"),t("Sin efecto","No effect","Sem efeito")},
             {t("Original","Original","Original"),"Laguna","Iris","Coral"},
             {"100 %","80 %","60 %","40 %"},
-            {t("Del panel","Board","Do painel"),"Zoom",t("Deslizar","Slide","Deslizar"),t("Sin movimiento","Still","Sem movimento")},metricLabels()
+            {t("Del panel","Board","Do painel"),"Zoom",t("Deslizar","Slide","Deslizar"),t("Sin movimiento","Still","Sem movimento"),t("Ascenso","Rise","Subir")},metricLabels(),
+            {t("Suave","Soft","Suave"),t("Recto","Square","Reto"),t("Redondo","Round","Redondo"),t("Acento","Accent","Destaque")},
+            {t("Ninguna","None","Nenhuma"),"★","◆","♥","♪","✦","✓"}
         };
         String[] labels={t("Tamaño","Size","Tamanho"),t("Fondo","Background","Fundo"),t("Efecto","Effect","Efeito"),
-            t("Degradado","Gradient","Gradiente"),t("Opacidad","Opacity","Opacidade"),t("Animación","Animation","Animação"),t("Indicador","Indicator","Indicador")};
+            t("Degradado","Gradient","Gradiente"),t("Opacidad","Opacity","Opacidade"),t("Animación","Animation","Animação"),t("Indicador","Indicator","Indicador"),t("Borde","Edge","Borda"),t("Insignia","Badge","Emblema")};
         int[] values={styles.getBoolean("wide:"+key,false)?3:value%3,value/3%4,value/12,
-            styles.getInt("blend:"+key,0),styles.getInt("opacity:"+key,0),styles.getInt("motion:"+key,0),styles.getInt("metric:"+key,0)};
+            styles.getInt("blend:"+key,0),styles.getInt("opacity:"+key,0),styles.getInt("motion:"+key,0),styles.getInt("metric:"+key,0),styles.getInt("edge:"+key,0),styles.getInt("mark:"+key,0)};
         LinearLayout form=new LinearLayout(app);
         form.setOrientation(VERTICAL);
         Spinner[] fields=new Spinner[choices.length];
@@ -652,6 +673,28 @@ final class NativeBoard extends LinearLayout {
             row.addView(field,new LayoutParams(0,-1,4));
             form.addView(row,-1,dp(48));
         }
+        FrameLayout sample=new FrameLayout(app);
+        sample.setContentDescription(t("Vista previa","Preview","Prévia"));
+        int icon=getResources().getIdentifier("board_"+key.split("/")[2].replace("-","").toLowerCase(Locale.ROOT),"drawable",app.getPackageName());
+        Runnable update=()->{
+            sample.removeAllViews();
+            ImageView image=new ImageView(app);
+            image.setImageResource(icon!=0?icon:app.getApplicationInfo().icon);
+            sample.addView(image,-1,-1);
+            decorate(sample,values[0]%3+3*values[1]+12*values[2],values[3],values[4],values[7],values[8]);
+            sample.getLayoutParams().width=dp(values[0]==3?156:88);
+            sample.requestLayout();
+            if(design.motion!=2) animateGrid(sample,values[5]==0?design.motion:values[5]-1);
+        };
+        for(int i=0;i<fields.length;i++) {
+            int index=i;
+            fields[i].setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+                public void onNothingSelected(AdapterView<?> p) {}
+                public void onItemSelected(AdapterView<?> p,View v,int pos,long id) {
+                    if(values[index]!=pos) {values[index]=pos;update.run();}
+                }
+            });
+        }
         CheckBox direct=new CheckBox(app.dialog().getContext());
         if(slot>0) {
             direct.setText(t("Un toque sin confirmar","One tap without confirmation","Um toque sem confirmar")+" · "+ActionWidget.title(app,slot));
@@ -662,15 +705,24 @@ final class NativeBoard extends LinearLayout {
         }
         ScrollView scroll=new ScrollView(app);
         scroll.addView(form);
-        prompt=app.dialog().setTitle(label).setView(scroll)
+        LinearLayout editor=new LinearLayout(app);
+        editor.setOrientation(VERTICAL);
+        LayoutParams bounds=new LayoutParams(dp(88),dp(68));
+        bounds.gravity=Gravity.CENTER_HORIZONTAL;
+        editor.addView(sample,bounds);
+        editor.addView(scroll,new LayoutParams(-1,0,1));
+        update.run();
+        prompt=app.dialog().setTitle(label).setView(editor)
             .setNegativeButton(android.R.string.cancel,null)
             .setNeutralButton(t("Restaurar","Reset","Restaurar"),(d,i)->{
                 styles.edit().remove(key).remove("direct:"+key).remove("blend:"+key).remove("opacity:"+key)
-                    .remove("wide:"+key).remove("motion:"+key).remove("metric:"+key).apply();
+                    .remove("wide:"+key).remove("motion:"+key).remove("metric:"+key).remove("edge:"+key).remove("mark:"+key).apply();
                 redraw();
             })
             .setPositiveButton(android.R.string.ok,(d,i)->{
                 SharedPreferences.Editor change=styles.edit();
+                change.putInt("edge:"+key,fields[7].getSelectedItemPosition());
+                change.putInt("mark:"+key,fields[8].getSelectedItemPosition());
                 change.putInt("metric:"+key,fields[6].getSelectedItemPosition());
                 int size=fields[0].getSelectedItemPosition();
                 change.putInt(key,size%3+3*fields[1].getSelectedItemPosition()+12*fields[2].getSelectedItemPosition());
@@ -690,8 +742,9 @@ final class NativeBoard extends LinearLayout {
         if(motion==2 || !android.animation.ValueAnimator.areAnimatorsEnabled()) return;
         grid.setAlpha(.5f);
         if(motion==0) {grid.setScaleX(.96f);grid.setScaleY(.96f);}
+        else if(motion==3) grid.setTranslationY(dp(15));
         else grid.setTranslationX(dp(22));
-        grid.animate().scaleX(1).scaleY(1).translationX(0).alpha(1).setDuration(190).start();
+        grid.animate().scaleX(1).scaleY(1).translationX(0).translationY(0).alpha(1).setDuration(190).start();
     }
 
     private void designDialog() {

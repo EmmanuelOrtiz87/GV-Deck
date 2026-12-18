@@ -2,6 +2,11 @@ package app.gentlevanguard.deck;
 
 public class DeviceTest {
     public static void main(String[] args) {
+        require(LocalAction.twoColumns(720, 1f));
+        require(!LocalAction.twoColumns(720, 1.5f));
+        require(!LocalAction.twoColumns(380, 1f));
+        require(LocalAction.discovered("10.0.0.1", "https://10.0.0.1:8443").equals("https://10.0.0.1:8443"));
+        require(LocalAction.discovered("10.0.0.1", "https://10.0.0.10:8443").equals("https://10.0.0.1:8294"));
         String view = "android.intent.action.VIEW";
         String nfc = "android.nfc.action.NDEF_DISCOVERED";
         for (String action : new String[]{view, nfc}) {

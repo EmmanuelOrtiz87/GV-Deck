@@ -20,5 +20,14 @@
     "test:web-client": "npm test -w @macro-deck/web-client",
     "build:preview-renderer": "node scripts/build-preview-renderer.mjs",
     "measure:conformance": "node scripts/measure-conformance.mjs"
+  },
+  "overrides": {
+    "@angular/build": {
+      "vite": "8.3.7",
+      "semver": "7.8.6"
+    },
+    "jasmine": {
+      "glob": "14.0.6"
+    }
   }
 }

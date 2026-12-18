@@ -1432,7 +1432,7 @@ body,
 }
 .light .wc-deck.gv-keys .deck-grid-flat .deck-grid-tile { box-shadow: none; }
 .light .wc-deck.gv-keys .deck-grid-tile:not(.deck-grid-tile-filled) img {
-  filter: drop-shadow(0 0 1px #112648) drop-shadow(0 1px 1px #10203acc) drop-shadow(0 1px 3px #10213f44);
+  filter: drop-shadow(0 0 1px #112648) drop-shadow(0 1px 1px rgba(16,32,58,.8)) drop-shadow(0 1px 3px rgba(16,33,63,.267));
 }
 .wc-deck.gv-keys .deck-grid-tile.deck-grid-tile-pressed:not(.deck-grid-tile-filled) {
   box-shadow: 0 0 0 2px var(--gv-ink), 0 0 18px var(--gv-halo);

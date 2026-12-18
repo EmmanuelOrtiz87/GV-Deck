@@ -50,10 +50,12 @@ public final class WidgetPress extends Activity {
         TextView status=new TextView(this);
         status.setText("GV Deck   ·   "+ActionWidget.title(this,slot)+"  …");
         status.setGravity(Gravity.CENTER);
-        status.setTextColor(0xff67e8f9);
+        boolean bright=ActionWidget.light(this);
+        status.setTextColor(bright ? 0xff08677e : 0xff67e8f9);
+        status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         status.setTextSize(15);
         GradientDrawable bg=new GradientDrawable();
-        bg.setColor(0xff0b1020);
+        bg.setColors(bright ? new int[]{0xffffffff,0xffd1f4fa} : new int[]{0xff291b4e,0xff101725});
         bg.setCornerRadius(100);
         bg.setStroke(2,0xff06b6d4);
         status.setBackground(bg);

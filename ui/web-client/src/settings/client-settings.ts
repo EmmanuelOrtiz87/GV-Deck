@@ -1,3 +1,4 @@
+import { volumeControl, type Volume } from '../volume';
 import { effectsRow } from '../press-effects';
 import { hapticsRow } from '../haptics';
 import { gestureText, gesturesEnabled, setGesturesEnabled } from '../gestures';
@@ -106,6 +107,7 @@ const REAL_TIMER: HintTimer = {
 
 export interface ClientSettingsOptions {
   client: SettingsTranslator;
+  volume?: Volume;
   appearance: AppearanceSurface;
   renderingMode: RenderingModeSurface;
   iconResolution?: IconResolutionSurface;
@@ -470,6 +472,7 @@ export function createClientSettings(options: ClientSettingsOptions): ClientSett
 
     const body = element('div', 'wc-client-settings-body');
     dialog.appendChild(body);
+    if (options.volume) body.appendChild(volumeControl(options.volume, localized));
 
     // A sibling of the settings body rather than a replacement for it: render() keeps updating the
     // controls in the body while the viewer is showing, so they must stay attached.
@@ -532,18 +535,18 @@ export function createClientSettings(options: ClientSettingsOptions): ClientSett
 
     // A target whose firmware already keeps its screen lit declares `wakeLock: false`, and offering
     // a switch that does nothing is precisely the dead control the capability list exists to remove.
-    const displayRows = [];
+    const themeRow = localizedRow(localized, ClientAppStrings.Settings.Appearance.ThemeModeLabel,
+      themeMode.element, () => 'Pulso · ' + text(ClientAppStrings.Settings.Appearance.Dark) +
+        '　 Luz · ' + text(ClientAppStrings.Settings.Appearance.Light));
+    themeRow.classList.add('gv-theme-row');
+    const displayRows = [themeRow];
     displayRows.push(
         localizedRow(
           localized,
           ClientAppStrings.WebClient.Rendering.Label,
           renderMode.element,
           () => text(ClientAppStrings.WebClient.Rendering.Description)),
-        localizedRow(
-          localized,
-          ClientAppStrings.Settings.Appearance.ThemeModeLabel,
-          themeMode.element,
-          () => text(ClientAppStrings.Settings.Appearance.ThemeModeDescription)),
+
     );
 
     let iconResolutionRow: HTMLElement | null = null;

@@ -1,6 +1,6 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:padding="6dp" android:background="@drawable/widget_background">
+    android:id="@+id/widget_frame" android:orientation="vertical" android:padding="6dp" android:background="@drawable/widget_background">
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <LinearLayout android:id="@+id/key1" style="@style/QuickKey">
             <ImageView android:id="@+id/icon1" style="@style/QuickIcon" android:src="@drawable/quick0"/>

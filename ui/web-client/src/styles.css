@@ -1378,3 +1378,65 @@ body,
   .wc-deck .deck-grid-tile { transition: none; }
   .wc-deck .deck-grid-tile-pressed { transform: none; }
 }
+
+/* Pulso and Luz decorate the space behind the authored icons. Explicit folder
+   backgrounds and filled widget trees own their paint and original geometry. */
+:root.dark {
+  --color-bg-primary: #090917;
+  --color-bg-elevated: #101022;
+  --color-bg-secondary: #1c1931;
+  --color-bg-tertiary: #272241;
+  --color-border: #37304e;
+  --color-border-light: #4d4269;
+  --gv-ink: #67e8f9;
+  --gv-key: radial-gradient(ellipse at 50% 108%, rgba(139,92,246,.32), transparent 72%),
+            linear-gradient(155deg, #27213e, #151426);
+  --gv-edge: rgba(198,181,255,.19);
+  --gv-halo: rgba(6,182,212,.38);
+}
+:root.light {
+  --color-bg-primary: #e4ebf1;
+  --color-bg-secondary: #fcfdff;
+  --color-bg-tertiary: #ecf1f7;
+  --color-bg-elevated: #f3f7fc;
+  --color-border: #d8e2eb;
+  --color-border-light: #bccedc;
+  --color-text-primary: #101d37;
+  --color-text-secondary: #40516a;
+  --color-text-muted: #50617a;
+  --gv-ink: #08677e;
+  --gv-key: linear-gradient(155deg, #ffffff, #e5edf8);
+  --gv-edge: rgba(29,64,100,.18);
+  --gv-halo: rgba(8,145,178,.24);
+}
+.dark .wc-root {
+  background: radial-gradient(ellipse at 22% 0, #251c48, transparent 66%),
+              radial-gradient(ellipse at 97% 85%, #0a2a40, transparent 50%), #070811;
+}
+.light .wc-root {
+  background: linear-gradient(140deg, #f3f7fc, #dbe7f3);
+}
+.wc-deck.gv-keys .deck-grid-tile:not(.deck-grid-tile-filled) .deck-grid-tile-surface {
+  background: var(--gv-key);
+}
+.wc-deck.gv-keys .deck-grid-tile:not(.deck-grid-tile-filled) .deck-grid-tile-press-overlay {
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--gv-edge);
+}
+.dark .wc-deck.gv-keys .deck-grid-tile:not(.deck-grid-tile-filled),
+.dark .wc-deck.gv-keys .deck-grid-tile:not(.deck-grid-tile-filled) .deck-grid-tile-surface {
+  border-radius: 30%;
+}
+.light .wc-deck.gv-keys .deck-grid-tile:not(.deck-grid-tile-filled) {
+  box-shadow: 0 3px 7px rgba(16,29,55,.13);
+}
+.light .wc-deck.gv-keys .deck-grid-flat .deck-grid-tile { box-shadow: none; }
+.light .wc-deck.gv-keys .deck-grid-tile:not(.deck-grid-tile-filled) img {
+  filter: drop-shadow(0 1px 2px rgba(16,29,55,.42));
+}
+.wc-deck.gv-keys .deck-grid-tile.deck-grid-tile-pressed:not(.deck-grid-tile-filled) {
+  box-shadow: 0 0 0 2px var(--gv-ink), 0 0 18px var(--gv-halo);
+}
+.wc-deck.gv-keys .deck-grid-tile-pressed:not(.deck-grid-tile-filled) .deck-grid-tile-press-overlay {
+  background: radial-gradient(ellipse at bottom, var(--gv-halo), transparent);
+}

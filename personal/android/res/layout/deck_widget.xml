@@ -1,6 +1,6 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="horizontal" android:gravity="center" android:padding="4dp"
+    android:id="@+id/widget_frame" android:orientation="horizontal" android:gravity="center" android:padding="4dp"
     android:background="@drawable/widget_background">
     <ImageButton android:id="@+id/panel" android:contentDescription="GV Deck"
         android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"

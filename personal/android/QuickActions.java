@@ -25,7 +25,7 @@ final class QuickActions {
     }
     private String t(String es, String en, String pt) { return app.tr(es,en,pt); }
     private AlertDialog.Builder dialog() {
-        return new AlertDialog.Builder(app).setNegativeButton(android.R.string.cancel,null);
+        return app.dialog().setNegativeButton(android.R.string.cancel,null);
     }
     private boolean unlocked() {
         return !app.isFinishing() && !app.isDestroyed() && !app.getSystemService(KeyguardManager.class).isKeyguardLocked();
@@ -48,7 +48,10 @@ final class QuickActions {
         String[] options = { t("Asignar botón o script","Assign button or script","Atribuir botão ou script"),
             t("Ejecutar","Run","Executar"), t("Copiar enlace","Copy link","Copiar link"),
             t("Quitar del widget","Remove from widget","Remover do widget") };
-        prompt = dialog().setTitle(ActionWidget.title(app,n)).setItems(options,(d,i)->{
+        String mode = WidgetPress.allowed(app,n)
+            ? t("Un toque","One tap","Um toque")
+            : t("Con confirmación","Confirm first","Com confirmação");
+        prompt = dialog().setTitle(ActionWidget.title(app,n)+" · "+mode).setItems(options,(d,i)->{
             if (i<2) request(n,i==0);
             else if(i==2) {
                 app.getSystemService(ClipboardManager.class).setPrimaryClip(ClipData.newPlainText("GV Deck",uri));

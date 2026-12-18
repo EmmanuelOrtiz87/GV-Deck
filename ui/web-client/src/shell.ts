@@ -188,6 +188,16 @@ export class Shell {
     this.deviceSetup = new DeviceSetupService(client.http);
     this.settings = createClientSettings({
       client,
+      volume: {
+        read: async () => {
+          if (!client.app.conditions.get().authenticated || client.hostLock.state.get().locked) throw Error('Unavailable');
+          return client.http.get<{level:number}>('/api/gv-volume');
+        },
+        write: async level => {
+          if (!client.app.conditions.get().authenticated || client.hostLock.state.get().locked) throw Error('Unavailable');
+          return client.http.post<{level:number}>('/api/gv-volume', {level});
+        },
+      },
       appearance: services.appearance,
       renderingMode: services.rendering,
       iconResolution: services.iconResolution && iconResolutionSurface(services.iconResolution,
@@ -596,6 +606,8 @@ export class Shell {
     this.grid.configure(geometry, grid.borderRadius, grid.emptyCellStyle);
     this.grid.setShadows(grid.shadows);
     // Never on the grid as well: a translucent colour would stack there.
+    if (folder && folder.background) this.deckHost.classList.remove('gv-keys');
+    else this.deckHost.classList.add('gv-keys');
     this.root.style.background = folder && folder.background ? folder.background : '';
     this.grid.setFocusedWidget(this.deckInput.focusedWidgetId());
 

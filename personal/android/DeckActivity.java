@@ -9,6 +9,9 @@ import android.net.nsd.NsdManager;
 import android.net.nsd.NsdServiceInfo;
 import android.os.Bundle;
 import android.view.View;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.content.res.ColorStateList;
 import android.view.MotionEvent;
 import android.view.KeyEvent;
 import android.view.WindowManager;
@@ -96,13 +99,12 @@ public final class DeckActivity extends Activity {
         }
     }
 
-    private static final int CYAN = 0xff06b6d4;
     private boolean light;
     private int canvas, surface, muted;
     int ink, accent;
     private ScrollView settingsScroll;
 
-    private AlertDialog.Builder dialog() {
+    AlertDialog.Builder dialog() {
         return light ? new AlertDialog.Builder(this, android.R.style.Theme_Material_Light_Dialog_Alert)
                      : new AlertDialog.Builder(this);
     }
@@ -135,18 +137,60 @@ public final class DeckActivity extends Activity {
 
     int dp(int units) { return Math.round(units * getResources().getDisplayMetrics().density); }
 
-    private android.graphics.drawable.GradientDrawable shape(int color) {
-        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+    private GradientDrawable shape(int color) {
+        GradientDrawable bg = new GradientDrawable();
         bg.setColor(color);
-        bg.setCornerRadius(dp(color == surface ? 24 : 18));
+        bg.setCornerRadius(dp(light ? 16 : 24));
+        bg.setStroke(dp(1), light ? 0x17102b49 : 0x23b99bff);
         return bg;
     }
 
-    private LinearLayout group(LinearLayout parent, boolean card) {
+    private RippleDrawable illuminated(boolean primary) {
+        GradientDrawable bg = shape(light ? 0xffecf1f7 : 0xff211c36);
+        if (primary) {
+            bg.setOrientation(GradientDrawable.Orientation.LEFT_RIGHT);
+            bg.setColors(light ? new int[]{0xff08677e,0xff06546a} : new int[]{0xff67e8f9,0xffc2a6ff});
+        }
+        return new RippleDrawable(ColorStateList.valueOf(
+            primary ? (light ? 0x55ffffff : 0x44102240) : (light ? 0x440891b2 : 0x5567e8f9)),bg,null);
+    }
+
+    // Same preference values as previous versions. The web panel has its own per-origin theme.
+    private void themePicker(LinearLayout root) {
+        int selected = prefs.getInt("homeTheme",0);
+        String[] names = {"Pulso", "Luz", tr("Sistema","System","Sistema")};
+        panel = group(root,false);
+        panel.setOrientation(LinearLayout.HORIZONTAL);
+        panel.setPadding(0,0,0,dp(16));
+        for (int i=0; i<names.length; i++) {
+            final int index=i;
+            Button tab=button(names[i],()->{
+                if (index==selected) return;
+                String draft=address.getText().toString();
+                prefs.edit().putInt("homeTheme",index).apply();
+                ActionWidget.update(this);
+                settings();
+                address.setText(draft);
+            });
+            tab.setSelected(selected==i);
+            tab.setContentDescription(tr("Tema de ajustes","Settings theme","Tema dos ajustes")+" · "+names[i]);
+            if (selected==i) {
+                tab.setBackground(illuminated(true));
+                tab.setTextColor(light ? 0xffffffff : 0xff0b1020);
+            }
+        }
+    }
+
+    private LinearLayout group(LinearLayout parent, boolean isCard) {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        if (card) {
-            box.setBackground(shape(surface));
+        if (isCard) {
+            GradientDrawable card = shape(surface);
+            if (!light) {
+                card.setOrientation(GradientDrawable.Orientation.TL_BR);
+                card.setColors(new int[]{0xff201936,0xff111222,0xff101725});
+            }
+            box.setBackground(card);
             box.setPadding(dp(16), dp(14), dp(16), dp(12));
         }
         parent.addView(box, -1, -2);
@@ -158,7 +202,11 @@ public final class DeckActivity extends Activity {
         v.setText(caption);
         v.setTextSize(size);
         v.setTextColor(size >= 18 ? accent : muted);
-        if (size >= 18) v.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        if (size >= 18) {
+            v.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            v.setAccessibilityHeading(true);
+            v.setLetterSpacing(-0.02f);
+        }
         v.setPadding(0, dp(3), 0, dp(7));
         panel.addView(v);
         return v;
@@ -174,8 +222,9 @@ public final class DeckActivity extends Activity {
         b.setMinimumWidth(0);
         b.setMinHeight(dp(48));
         b.setPadding(dp(8), dp(6), dp(8), dp(6));
-        b.setBackground(new android.graphics.drawable.RippleDrawable(
-            android.content.res.ColorStateList.valueOf(0x44ffffff), shape(light ? 0xffe2e8f0 : 0xff252b38), null));
+        b.setBackground(illuminated(false));
+        b.setStateListAnimator(null);
+        b.setTypeface(android.graphics.Typeface.create("sans-serif-medium",0));
         b.setOnClickListener(v -> action.run());
         boolean row = panel.getOrientation() == LinearLayout.HORIZONTAL;
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(row ? 0 : -1, -2, row ? 1 : 0);
@@ -210,7 +259,7 @@ public final class DeckActivity extends Activity {
         item.setSwitchPadding(dp(12));
         int[][] states = {{android.R.attr.state_checked}, {}};
         item.setThumbTintList(new android.content.res.ColorStateList(states, new int[]{accent, light ? 0xffe2e8f0 : muted}));
-        item.setTrackTintList(new android.content.res.ColorStateList(states, new int[]{0xff0891b2, 0xff8b95a8}));
+        item.setTrackTintList(new ColorStateList(states, new int[]{light ? 0xff8dd9ec : 0xff6450a3, light ? 0xff8393a7 : 0xff53516a}));
         item.setChecked(prefs.getBoolean(key, !"remote".equals(key) && !"autoWifi".equals(key) && !"background".equals(key)));
         item.setOnCheckedChangeListener((v, on) -> prefs.edit().putBoolean(key, on).apply());
         panel.addView(item, -1, -2);
@@ -265,8 +314,8 @@ public final class DeckActivity extends Activity {
         int mask = getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
         light = DeckDisplay.light(prefs.getInt("homeTheme", 0),
             mask == android.content.res.Configuration.UI_MODE_NIGHT_NO);
-        canvas = light ? 0xfff5f7fb : 0xff0b1020;
-        surface = light ? 0xffffffff : 0xff1a1f2a;
+        canvas = light ? 0xffeaf0f6 : 0xff090917;
+        surface = light ? 0xffffffff : 0xff15152b;
         muted = light ? 0xff475569 : 0xffc4cdd8;
         ink = light ? 0xff0b1020 : 0xffe8eef4;
         accent = light ? 0xff155e75 : 0xff67e8f9;
@@ -275,7 +324,9 @@ public final class DeckActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(light
             ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : View.SYSTEM_UI_FLAG_VISIBLE);
         ScrollView scroll = settingsScroll = new ScrollView(this);
-        scroll.setBackgroundColor(canvas);
+        scroll.setFillViewport(true);
+        scroll.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            light ? new int[]{canvas,0xfff7fafc} : new int[]{0xff291b4e,canvas,0xff0b2634}));
         LinearLayout root = new LinearLayout(this);
         scroll.addView(root);
         root.setPadding(dp(16), dp(12), dp(16), dp(16));
@@ -291,7 +342,9 @@ public final class DeckActivity extends Activity {
         mark.setBounds(0, 0, dp(36), dp(36));
         title.setCompoundDrawablesRelative(mark, null, null, null);
         title.setCompoundDrawablePadding(dp(10));
-        title.setPadding(dp(3), dp(6), 0, dp(16));
+        title.setPadding(dp(3), dp(6), 0, dp(4));
+        title.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        themePicker(root);
         columns = group(root, false);
         connection = group(columns, true);
         display = group(columns, true);
@@ -336,10 +389,10 @@ public final class DeckActivity extends Activity {
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, (d, i) -> open.run()).show();
         });
-        openPanel.setTextColor(0xff052f36);
+        openPanel.setTextColor(light ? 0xffffffff : 0xff0b1020);
         openPanel.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        openPanel.setBackground(new android.graphics.drawable.RippleDrawable(
-            android.content.res.ColorStateList.valueOf(0x33000000), shape(CYAN), null));
+        openPanel.setBackground(illuminated(true));
+        openPanel.setMinHeight(dp(54));
         panel = group(connection, false);
         panel.setOrientation(LinearLayout.HORIZONTAL);
         if (!wifi.isEmpty()) button("Wi-Fi", () -> {
@@ -401,8 +454,6 @@ public final class DeckActivity extends Activity {
             tr("Horizontal", "Landscape", "Horizontal")};
         choice("homeRotation", tr("Giro de inicio", "Home rotation", "Rotação inicial"), rotation);
         choice("panelRotation", tr("Giro del panel", "Deck rotation", "Rotação do painel"), rotation);
-        choice("homeTheme", tr("Tema de ajustes", "Settings theme", "Tema dos ajustes"),
-            tr("Oscuro", "Dark", "Escuro"), tr("Claro", "Light", "Claro"), tr("Sistema", "System", "Sistema"));
         panel = root;
         label(tr("Usá Atrás para volver a los ajustes.", "Use Back to return to settings.", "Use Voltar para retornar aos ajustes."), 14)
             .setPadding(dp(4), dp(14), 0, dp(4));
@@ -417,7 +468,7 @@ public final class DeckActivity extends Activity {
                     prefs.edit().clear().putBoolean("sixKeys",true).apply();
                     ActionWidget.update(this);
                     settings();
-                }).show()).setTextColor(light ? 0xffb91c1c : 0xffee6d75);
+                }).show()).setTextColor(light ? 0xffb91c1c : 0xffff9d9f);
         panel = results;
         root.requestFocus();
     }

@@ -472,33 +472,60 @@ export class Shell {
       this.deckHost.className = 'wc-deck';
       // GV Deck: begin on unoccupied space only. A tile owns its entire touch sequence.
       let start: { x: number; y: number; at: number; id: string; finger: number } | null = null;
-      // A second finger can land outside the deck or on a widget that stops propagation.
+      let second: Touch | null = null;
+      const occupied = '.deck-grid-tile-surface,button,input,a,textarea,select,[contenteditable],[role="button"],[role="slider"]';
+      // Capture extra contacts even when a tile stops propagation. Never take over a tile's gesture.
+      const extra = (event: TouchEvent) => {
+        const target = event.target;
+        if (!start || second || Date.now() - start.at > 200 || event.touches.length !== 2 ||
+            !(target instanceof Element) || !this.deckHost?.contains(target) || target.closest(occupied)) {
+          reset();
+          return;
+        }
+        second = event.touches[0].identifier === start.finger ? event.touches[1] : event.touches[0];
+        if (this.edgeSwipe && second.clientX < 60) reset();
+      };
       const reset = () => {
         start = null;
-        document.removeEventListener('touchstart', reset, true);
+        second = null;
+        document.removeEventListener('touchstart', extra, true);
       };
       this.deckHost.addEventListener('touchstart', event => {
+        if (second) return;
         reset();
         const current = this.client.deck.currentFolder;
         if (!gesturesEnabled() || !current || event.touches.length !== 1 || this.edgeSwipeBlocked()) return;
-        if (!(event.target instanceof Element) ||
-            event.target.closest('.deck-grid-tile-surface,button,input,a,textarea,select,[contenteditable],[role="button"],[role="slider"]')) return;
+        if (!(event.target instanceof Element) || event.target.closest(occupied)) return;
         const point = event.touches[0];
         if (this.edgeSwipe && point.clientX < 60) return;
-        document.addEventListener('touchstart', reset, { capture: true, passive: true });
+        document.addEventListener('touchstart', extra, { capture: true, passive: true });
         start = {x: point.clientX, y: point.clientY, at: Date.now(), id: current.id, finger: point.identifier};
       }, { passive: true });
       this.deckHost.addEventListener('touchmove', event => {
-        if (event.touches.length !== 1) reset();
+        if (event.touches.length !== (second ? 2 : 1)) reset();
       }, { passive: true });
       this.deckHost.addEventListener('touchcancel', reset);
       this.deckHost.addEventListener('touchend', event => {
         const from = start;
+        const other = second;
         reset();
         const deck = this.client.deck;
         const current = deck.currentFolder;
         if (!from || !current || from.id !== current.id || Date.now() - from.at > 700 ||
-            event.touches.length || event.changedTouches.length !== 1 || !gesturesEnabled() || this.edgeSwipeBlocked()) return;
+            !gesturesEnabled() || this.edgeSwipeBlocked()) return;
+        if (other) {
+          const points = Array.from(event.changedTouches).concat(Array.from(event.touches));
+          const a = points.find(t => t.identifier === from.finger);
+          const b = points.find(t => t.identifier === other.identifier);
+          if (!a || !b || points.length !== 2) return;
+          const dx = a.clientX - from.x, dx2 = b.clientX - other.clientX;
+          if (dx * dx2 > 0 && Math.min(Math.abs(dx), Math.abs(dx2)) >= 65 &&
+              Math.abs(dx) >= 2 * Math.abs(a.clientY - from.y) &&
+              Math.abs(dx2) >= 2 * Math.abs(b.clientY - other.clientY))
+            void this.stepProfile(dx < 0 ? 1 : -1, current.id);
+          return;
+        }
+        if (event.touches.length || event.changedTouches.length !== 1) return;
         const end = event.changedTouches[0];
         if (end.identifier !== from.finger) return;
         const dx = end.clientX - from.x;

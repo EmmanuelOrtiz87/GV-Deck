@@ -600,9 +600,9 @@ export function createClientSettings(options: ClientSettingsOptions): ClientSett
       if (label) label.textContent = gestureLabel();
       const detail = description(gestureRow);
       if (detail) detail.textContent = gestureText(
-        'Deslizá en un espacio vacío. Izquierda o derecha cambia de carpeta. Arriba o abajo cambia de perfil.',
-        'Swipe on empty space. Left or right changes folders. Up or down changes profiles.',
-        'Deslize em um espaço vazio. Esquerda ou direita muda a pasta. Para cima ou para baixo muda o perfil.');
+        'Deslizá en un espacio vacío. Izquierda o derecha cambia de carpeta. Cambiá de perfil en vertical o con dos dedos en horizontal.',
+        'Swipe on empty space. Left or right changes folders. Switch profiles vertically or with two fingers sideways.',
+        'Deslize em um espaço vazio. Esquerda ou direita muda a pasta. Mude o perfil na vertical ou com dois dedos na horizontal.');
     });
     displayRows.push(gestureRow, hapticsRow(localized));
 

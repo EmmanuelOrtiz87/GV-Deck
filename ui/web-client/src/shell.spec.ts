@@ -246,6 +246,35 @@ describe('Shell', () => {
     expect(change.calls.mostRecent().args[0]).toBe(-1);
   });
 
+  it('GV Deck accepts two parallel blank-space swipes once and rejects pinches and tile starts', () => {
+    mount();
+    client.deck.load([folder('root'), folder('other')]);
+    client.app.set({ probed: true, authenticated: true, connected: true });
+    const deck = root.querySelector('.wc-deck')!;
+    const tile = document.createElement('button');
+    deck.appendChild(tile);
+    const change = spyOn(client, 'adjacentProfile').and.resolveTo('only');
+    const swipe = (target: Element, dx: number) => {
+      const a = { identifier: 0, clientX: 220, clientY: 80 };
+      const b = { identifier: 1, clientX: 310, clientY: 90 };
+      deck.dispatchEvent(Object.assign(new Event('touchstart', { bubbles: true }), { touches: [a] }));
+      target.dispatchEvent(Object.assign(new Event('touchstart', { bubbles: true }), { touches: [a,b] }));
+      const end = { ...b, clientX: b.clientX + dx };
+      deck.dispatchEvent(Object.assign(new Event('touchend', { bubbles: true }),
+        { touches: [end], changedTouches: [{ ...a, clientX: 90 }] }));
+      target.dispatchEvent(Object.assign(new Event('touchend', { bubbles: true }),
+        { touches: [], changedTouches: [end] }));
+    };
+    swipe(tile, -100);
+    swipe(deck, 100);
+    swipe(deck, -20);
+    expect(change).not.toHaveBeenCalled();
+    swipe(deck, -100);
+    expect(change).toHaveBeenCalledTimes(1);
+    expect(change.calls.first().args[0]).toBe(1);
+    expect(client.deck.currentFolder?.id).toBe('root');
+  });
+
   it('GV Deck navigates siblings from blank space without consuming tile gestures', () => {
     mount();
     client.deck.load([folder('root'), folder('other')]);

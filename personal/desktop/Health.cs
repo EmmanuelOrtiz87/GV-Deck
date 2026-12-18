@@ -24,7 +24,9 @@ internal sealed partial class Desktop
             list.Items.Clear();
             info.Text = "Consultando el servidor local…";
             try {
+                var clock = System.Diagnostics.Stopwatch.StartNew();
                 var items = await api.GetFromJsonAsync<string[]>("api/gv-phone/history");
+                clock.Stop();
                 if (dialog.IsDisposed) return;
                 if (items is {Length: >0}) list.Items.AddRange(items);
                 else list.Items.Add("   Todavía no hay acciones en esta sesión.");
@@ -38,7 +40,7 @@ internal sealed partial class Desktop
                     ? Format(date.GetDateTimeOffset()) : "Sin programar";
                 schedule.Enabled = settings.GetProperty("scheduleFrequency").GetString() == "off";
                 connect.Enabled = usb.Enabled;
-                info.Text = $"{presence.Text}     ·     {status.Text}\n\nÚltima copia     {Format(last)}     ·     Próxima     {next}\n\nActividad reciente   ·   Hasta 50 acciones de esta sesión";
+                info.Text = $"{presence.Text}   ·   {status.Text}   ·   Local {clock.ElapsedMilliseconds} ms\n\nÚltima copia     {Format(last)}     ·     Próxima     {next}\n\nActividad reciente   ·   Hasta 50 acciones de esta sesión";
             } catch (Exception ex) when (ex is HttpRequestException or JsonException or OperationCanceledException
                 or KeyNotFoundException or InvalidOperationException or FormatException) {
                 if (!dialog.IsDisposed) {

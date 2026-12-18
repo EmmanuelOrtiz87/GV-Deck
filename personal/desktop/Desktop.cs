@@ -35,7 +35,7 @@ internal sealed partial class Desktop : Form
         StartPosition = FormStartPosition.CenterScreen;
         BuildToolbar(activate);
         Shown += async (_,_) => {
-            try { await StartEditor(); }
+            try { await StartEditor(); if (!closing && !IsDisposed) CheckUpdatesOnStartup(); }
             catch (Exception e) {
                 if (closing || IsDisposed) return;
                 presence.ForeColor = Alert;

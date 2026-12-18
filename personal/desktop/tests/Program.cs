@@ -6,6 +6,7 @@ if (args is ["--test-qr", var output]) {
     file.Write(PairQr.Render("192.168.0.2", "001234", DateTimeOffset.FromUnixTimeSeconds(1900000000)));
     return;
 }
+await ReleaseChecks.Run(args.Contains("--check-release"));
 const string devices = "List of devices attached\nabc device model:android transport_id:42\n";
 await Check("manual", expected: null, add: true);
 await Check("reconnect", add: true);

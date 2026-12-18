@@ -162,6 +162,7 @@ internal sealed partial class Desktop
         pair.Click += async (_, _) => await ShowCode();
         help.Click += (_, _) => {
             var menu = new ContextMenuStrip();
+            menu.Items.Add("Actualizaciones de GV Deck", null, (_,_) => ShowUpdates());
             menu.Items.Add("Guía de uso", null, (_,_) => ShowHelp());
             menu.Items.Add("Activación automática", null, (_,_) => ShowHelp("contexto"));
             menu.Items.Add("Estado, copias e historial", null, (_,_) => ShowHealth());

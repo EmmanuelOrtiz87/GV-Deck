@@ -6,6 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="QRCoder" Version="1.9.0" />
+    <Compile Include="../Updates.cs" Link="Updates.cs" />
     <Compile Include="../PairQr.cs" Link="PairQr.cs" />
     <Compile Include="../UsbTunnel.cs" Link="UsbTunnel.cs" />
   </ItemGroup>

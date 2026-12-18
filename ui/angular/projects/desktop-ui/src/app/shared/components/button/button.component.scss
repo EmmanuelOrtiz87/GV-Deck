@@ -97,7 +97,7 @@
 
 .sb-primary {
   background-color: var(--color-accent);
-  color: var(--color-on-accent);
+  color: var(--color-on-primary, var(--color-on-accent));
 }
 .sb-primary:hover:not(:disabled) {
   background-color: var(--color-accent-hover);

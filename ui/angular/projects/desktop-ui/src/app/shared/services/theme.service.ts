@@ -172,8 +172,14 @@ export class ThemeService {
     const root = document.documentElement;
     root.classList.remove('light', 'dark');
     root.classList.add(theme);
+    // Map the legacy default visually without rewriting saved preferences.
+    if (accent.toLowerCase() === '#2196f3') {
+      accent = theme === 'dark' ? '#06b6d4' : '#0e7490';
+    }
     root.style.setProperty('--color-accent', accent);
-    root.style.setProperty('--color-accent-hover', darken(accent, 0.2));
+    const cyan = accent.toLowerCase() === '#06b6d4';
+    root.style.setProperty('--color-on-primary', cyan ? '#0b1020' : '#ffffff');
+    root.style.setProperty('--color-accent-hover', cyan ? '#67e8f9' : darken(accent, 0.2));
     root.style.setProperty('--color-accent-muted', withAlpha(accent, 0.15));
   }
 }

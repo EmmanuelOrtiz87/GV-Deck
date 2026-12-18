@@ -219,17 +219,17 @@ describe('OnboardingWizardComponent', () => {
     expect(await settle()).toBeNull();
   });
 
-  it('walks welcome, connect, recovery key and useful links, and back again', async () => {
+  it('walks welcome, connect, recovery key and local addresses, and back again', async () => {
     await create(true);
     authState.set('authenticated');
     connectionState.set('connected');
     let wizard = await settle();
 
-    expect(wizard!.textContent).toContain('Welcome to Macro Deck 3');
+    expect(wizard!.textContent).toContain('Welcome to GV Deck 3');
 
     await click(buttonNamed(wizard!, 'Next'));
     wizard = (await settle())!;
-    expect(wizard.textContent).toContain('Connect to Macro Deck');
+    expect(wizard.textContent).toContain('Connect to GV Deck');
 
     await click(buttonNamed(wizard, 'Next'));
     wizard = (await settle())!;
@@ -238,7 +238,7 @@ describe('OnboardingWizardComponent', () => {
 
     await click(buttonNamed(wizard, 'Next'));
     wizard = (await settle())!;
-    expect(wizard.textContent).toContain('Useful links');
+    expect(wizard.textContent).toContain('Addresses');
     expect(buttonNamed(wizard, 'Next')).toBeUndefined();
 
     await click(buttonNamed(wizard, 'Back'));
@@ -359,7 +359,7 @@ describe('OnboardingWizardComponent', () => {
     expect(api.completeOnboarding).toHaveBeenCalledTimes(1);
   });
 
-  it('opens each project link in the browser', async () => {
+  it('shows local panel addresses without promotional links', async () => {
     await create(true);
     authState.set('authenticated');
     connectionState.set('connected');
@@ -371,25 +371,8 @@ describe('OnboardingWizardComponent', () => {
     await click(buttonNamed(wizard, 'Next'));
     wizard = (await settle())!;
 
-    for (const button of Array.from(
-      wizard.querySelectorAll('shared-button button') as NodeListOf<HTMLButtonElement>)
-      .filter(button => button.textContent?.trim() === 'Open')) {
-      await click(button);
-    }
-
-    expect(externalLinks.open.calls.allArgs()).toEqual([
-      ['https://github.com/Macro-Deck-App/Macro-Deck'],
-      ['https://macro-deck.app/donate'],
-      ['https://discord.macro-deck.app'],
-      ['https://play.google.com/store/apps/details?id=app.macrodeck.companion'],
-      ['https://apps.apple.com/app/id6810664560'],
-    ]);
-    expect(wizard.textContent).not.toContain('Sponsors');
-    expect(wizard.textContent).not.toContain('Ko-fi');
-    const divider = wizard.querySelector('.ob-divider')!;
-    const rows = Array.from(wizard.querySelectorAll('.ob-option, .ob-divider'));
-    expect(rows.indexOf(divider)).toBe(3);
-    expect(rows.length).toBe(6);
+    expect(externalLinks.open).not.toHaveBeenCalled();
+    expect(wizard.textContent).not.toContain('Discord');
     expect(wizard.querySelectorAll('a[href]').length).toBe(0);
   });
 
@@ -402,7 +385,7 @@ describe('OnboardingWizardComponent', () => {
       const text = step.textContent ?? '';
 
       expect(text).toContain('This recovery key is what decrypts one again');
-      expect(text).toContain('nobody can unlock them for you, not even Macro Deck');
+      expect(text).toContain('nobody can unlock them for you, not even GV Deck');
       expect(text).toContain('To restore a backup on another computer, you need this key');
       expect(text).toContain('reinstalling the operating system');
     });
@@ -584,7 +567,7 @@ describe('OnboardingWizardComponent', () => {
       expect(backupService.acknowledgeRecoveryKey).not.toHaveBeenCalled();
     });
 
-    it('is not a dead end when revealing the key fails because this is not the machine running Macro Deck', async () => {
+    it('is not a dead end when revealing the key fails because this is not the machine running GV Deck', async () => {
       await create(true, LAN_ENDPOINT, recoveryKeyState({ exportedAt: undefined }));
       backupService.revealRecoveryKey.and.resolveTo({ status: 'error', message: 'nope' });
       authState.set('authenticated');
@@ -596,7 +579,7 @@ describe('OnboardingWizardComponent', () => {
       await dismissClick(buttonNamed(step, 'Show key'));
       step = (await settle())!;
 
-      expect(step.textContent).toContain('can only be shown on the computer running Macro Deck');
+      expect(step.textContent).toContain('can only be shown on the computer running GV Deck');
       expect(step.querySelector('shared-recovery-key-modal')).toBeNull();
       expect(buttonNamed(step, 'Show recovery key')).toBeTruthy();
       expect(buttonNamed(step, 'Next')?.disabled).toBeFalse();

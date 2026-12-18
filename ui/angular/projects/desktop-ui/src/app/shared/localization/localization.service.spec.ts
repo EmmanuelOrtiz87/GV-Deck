@@ -59,6 +59,20 @@ describe('LocalizationService', () => {
   // loads. Settled here, that write lands before afterEach clears rather than in the next spec's run.
   const settle = async (): Promise<void> => { for (let turn = 0; turn < 4; turn++) await Promise.resolve(); };
 
+  it('changes the product name without touching user values or legal attribution', async () => {
+    apiSpy.getLocalization.and.resolveTo({
+      culture: 'es', fallbackCulture: 'en', followSystem: false, availableCultures: ['es'],
+      translations: {
+        'macrodeck.app:Example': 'Abrir {name} en Macro Deck',
+        'macrodeck.app:Settings.About.LicenseDescription': 'Macro Deck',
+      },
+    });
+    const service = create();
+    await service.loadFromHost();
+    expect(service.translateKey('macrodeck.app:Example', { name: 'Macro Deck' })).toBe('Abrir Macro Deck en GV Deck');
+    expect(service.translateKey('macrodeck.app:Settings.About.LicenseDescription')).toBe('Macro Deck');
+  });
+
   it('starts with the documented default culture', () => {
     const service = create();
 

@@ -13,12 +13,6 @@
             <span class="icon icon-external-link icon-xs" aria-hidden="true"></span>
           </shared-button>
         }
-        @if (response.newIssueUrl) {
-          <shared-button variant="primary" size="compact" data-testid="store-issues-new" (click)="openUrl.emit(response.newIssueUrl)">
-            <span class="icon icon-plus icon-xs" aria-hidden="true"></span>
-            {{ 'macrodeck.app:Store.Page.Issues.NewIssueAction' | translate }}
-          </shared-button>
-        }
       </div>
     </div>
     @if (errorKey(); as key) {

@@ -9,6 +9,22 @@
 @use '../../../../runtime/styles/widget-border';
 @use './styles/main';
 
+@each $weight in 400, 500, 600 {
+  @font-face {
+    font-family: 'Inter';
+    font-weight: $weight;
+    font-display: swap;
+    src: url('../public/fonts/Inter-#{$weight}.woff2') format('woff2');
+  }
+}
+
+@font-face {
+  font-family: 'Poppins';
+  font-weight: 600;
+  font-display: swap;
+  src: url('../public/fonts/Poppins-600.woff2') format('woff2');
+}
+
 // The shell is a fixed 100vh layout, so the document never scrolls - but WebKit still
 // rubber-bands the viewport past it on macOS and flashes the black area behind the page
 // (issue #583). Set on both html and body: the viewport takes its value from the root, and

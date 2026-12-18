@@ -18,6 +18,8 @@
 }
 
 .deck-header {
+  background: linear-gradient(100deg, var(--color-accent-muted), transparent 52%);
+  border-radius: var(--radius-lg);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -49,8 +51,10 @@
 }
 
 .deck-title {
+  font-family: 'Poppins', var(--font-sans);
   font-size: var(--text-xl);
-  font-weight: var(--font-bold);
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--color-text-primary);
 }
 

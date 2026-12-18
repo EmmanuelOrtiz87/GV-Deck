@@ -10,7 +10,6 @@ import {
 } from '@shared';
 import { ExternalLinkService } from '../../../../services/external-link.service';
 import { ThirdPartyNoticesModalComponent } from './third-party-notices-modal.component';
-import { UpdateCheckComponent } from './update-check.component';
 import { formatBuildVersion } from '../../../../services';
 
 const LICENSE_URL = 'https://www.apache.org/licenses/LICENSE-2.0';
@@ -22,7 +21,6 @@ const LICENSE_URL = 'https://www.apache.org/licenses/LICENSE-2.0';
     SettingsSectionComponent,
     SettingsRowComponent,
     ButtonComponent,
-    UpdateCheckComponent,
     ThirdPartyNoticesModalComponent,
     TranslatePipe,
   ],

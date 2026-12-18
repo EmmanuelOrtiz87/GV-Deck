@@ -1,6 +1,6 @@
 <div class="about">
   <shared-settings-section
-    heading="Macro Deck"
+    heading="GV Deck"
     [description]="'macrodeck.app:Settings.About.BuildDescription' | translate">
     <shared-settings-row [label]="'macrodeck.app:Settings.About.Version' | translate">
       <span class="about__value">{{ versionLabel() }}</span>
@@ -15,8 +15,6 @@
       <span class="about__value about__value--mono">{{ info()?.commit ?? '-' }}</span>
     </shared-settings-row>
   </shared-settings-section>
-
-  <app-update-check />
 
   <shared-settings-section
     [heading]="'macrodeck.app:Settings.About.Environment' | translate"

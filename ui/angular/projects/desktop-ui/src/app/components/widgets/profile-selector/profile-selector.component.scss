@@ -32,10 +32,11 @@
 // A control label, not a heading: at the section-heading size it out-shouted the
 // deck title below it and crowded the pill it sits in.
 .profile-trigger-name {
+  font-family: 'Poppins', var(--font-sans);
   flex: 1;
   min-width: 0;
   text-align: start;
-  font-weight: var(--font-medium);
+  font-weight: var(--font-semibold);
   font-size: var(--text-base);
   color: var(--color-text-primary);
   overflow: hidden;

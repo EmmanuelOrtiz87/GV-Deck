@@ -386,77 +386,10 @@ describe('ShellComponent announcement', () => {
     });
   });
 
-  describe('GitHub star prompt', () => {
-    const starPrompt = 'app-github-star-prompt-modal';
-    const candidate: StoreRatingPromptCandidateBody = {
-      kind: 'Plugin',
-      id: 'com.acme.hue',
-      name: 'Hue Bridge',
-      hasIcon: false,
-    };
-
-    it('appears once nothing else is open', async () => {
-      githubStarPromptStub.pending.set(true);
-      expect(shown(starPrompt)).toBeFalse();
-
-      await settle(null);
-
-      expect(shown(starPrompt)).toBeTrue();
-    });
-
-    it('does not appear while onboarding is still running', async () => {
-      await settle(null);
-      const onboarding = TestBed.inject(OnboardingService);
-      onboarding.state.set('pending');
-      githubStarPromptStub.pending.set(true);
-
-      expect(shown(starPrompt)).toBeFalse();
-
-      onboarding.state.set('done');
-      expect(shown(starPrompt)).toBeTrue();
-    });
-
-    it('follows the What\'s New modal of an installed update in the same session', async () => {
-      githubStarPromptStub.pending.set(true);
-      await settle({ version: '3.2.0', notes: 'notes', notesUrl: null, publishedAt: null });
-
-      expect(shown(starPrompt)).toBeFalse();
-
-      TestBed.inject(PostUpdateChangelogService).dismiss();
-
-      expect(shown(starPrompt)).toBeTrue();
-    });
-
-    it('waits for an announcement and a rating prompt and never shows together with them', async () => {
-      await settle(null);
-      announcementStub.pending.set(announcement);
-      ratingPromptStub.pending.set(candidate);
-      githubStarPromptStub.pending.set(true);
-
-      expect(shown()).toBeTrue();
-      expect(shown(starPrompt)).toBeFalse();
-
-      announcementStub.pending.set(null);
-      expect(shown('app-store-rating-prompt-modal')).toBeTrue();
-      expect(shown(starPrompt)).toBeFalse();
-
-      ratingPromptStub.pending.set(null);
-      expect(shown(starPrompt)).toBeTrue();
-    });
-
-    it('never covers a dialog the user opened and stays once shown', async () => {
-      await settle(null);
-      const settingsModal = TestBed.inject(SettingsModalService);
-      settingsModal.open();
-      githubStarPromptStub.pending.set(true);
-
-      expect(shown(starPrompt)).toBeFalse();
-
-      settingsModal.close();
-      expect(shown(starPrompt)).toBeTrue();
-
-      settingsModal.open();
-      expect(shown(starPrompt)).toBeTrue();
-    });
+  it('does not show upstream promotion prompts', async () => {
+    await settle(null);
+    githubStarPromptStub.pending.set(true);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-github-star-prompt-modal')).toBeNull();
   });
 });

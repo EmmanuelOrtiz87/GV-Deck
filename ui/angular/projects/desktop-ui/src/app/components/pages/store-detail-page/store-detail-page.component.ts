@@ -85,10 +85,8 @@ export type StoreDetailTab = 'description' | 'dependencies' | 'issues' | 'versio
 const STANDARD_LINK_LABELS: Readonly<Record<string, LocalizationKey>> = {
   documentation: AppStrings.Store.Page.Link.Documentation,
   wiki: AppStrings.Store.Page.Link.Wiki,
-  issues: AppStrings.Store.Page.Link.Issues,
   support: AppStrings.Store.Page.Link.Support,
   community: AppStrings.Store.Page.Link.Community,
-  donate: AppStrings.Store.Page.Link.Donate,
   privacy: AppStrings.Store.Page.Link.Privacy,
   terms: AppStrings.Store.Page.Link.Terms,
   changelog: AppStrings.Store.Page.Link.Changelog,
@@ -408,7 +406,7 @@ export class StoreDetailPageComponent implements OnInit {
       links.push({ url: extension.repository, labelKey: AppStrings.Store.Page.RepositoryLink, label: null });
     }
     for (const link of extension.additionalLinks ?? []) {
-      if (!isHttps(link.url)) {
+      if (!isHttps(link.url) || /discord(?:app)?\.(?:com|gg)|discord\.macro-deck\.app/i.test(link.url)) {
         continue;
       }
       const labelKey = Object.hasOwn(STANDARD_LINK_LABELS, link.type) ? STANDARD_LINK_LABELS[link.type] : null;

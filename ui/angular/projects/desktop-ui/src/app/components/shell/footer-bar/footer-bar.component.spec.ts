@@ -29,30 +29,10 @@ describe('FooterBarComponent', () => {
     fixture.detectChanges();
   });
 
-  function linkFor(label: string): HTMLAnchorElement {
-    const links: HTMLAnchorElement[] = Array.from(fixture.nativeElement.querySelectorAll('a.footer-link'));
-    const link = links.find(candidate => candidate.textContent?.includes(label));
-    if (!link) throw new Error(`no footer link found for "${label}"`);
-    return link;
-  }
-
-  const cases: Array<[string, string]> = [
-    ['Donate', 'https://macro-deck.app/donate'],
-    ['Join Discord', 'https://discord.macro-deck.app'],
-    ['Report Bug', 'https://github.com/Macro-Deck-App/Macro-Deck/issues'],
-  ];
-
-  for (const [label, url] of cases) {
-    it(`opens ${label} through ExternalLinkService instead of a live target=_blank navigation`, () => {
-      const link = linkFor(label);
-
-      const event = new MouseEvent('click', { bubbles: true, cancelable: true });
-      link.dispatchEvent(event);
-
-      expect(openedLinks).toEqual([url]);
-      expect(event.defaultPrevented).toBeTrue();
-    });
-  }
+  it('keeps the status bar free of external links', () => {
+    expect(fixture.nativeElement.querySelector('a')).toBeNull();
+    expect(openedLinks).toEqual([]);
+  });
 
   it('shows exactly what NavigationService.versionLabel supplies, live', () => {
     expect(fixture.nativeElement.textContent).toContain('Version 3.0.0');

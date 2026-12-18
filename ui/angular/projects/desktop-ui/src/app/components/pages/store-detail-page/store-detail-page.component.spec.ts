@@ -566,7 +566,7 @@ describe('StoreDetailPageComponent', () => {
       expect(tabBadge('Issues')).toBe('60+');
     });
 
-    it('opens a new issue and each issue in the system browser', async () => {
+    it('only opens existing issues in the system browser', async () => {
       issuesResponse = Promise.resolve({ issues: [issue], openCount: 1, truncated: false, newIssueUrl: 'https://github.com/example/plugin/issues/new' });
       await createFixture(null, { repository: 'https://github.com/example/plugin' });
       await issuesLoaded();
@@ -574,10 +574,10 @@ describe('StoreDetailPageComponent', () => {
       spyOn(externalLinks, 'open');
       await openTab('Issues');
 
-      panel().querySelector<HTMLElement>('[data-testid="store-issues-new"] button')!.click();
+      expect(panel().querySelector('[data-testid="store-issues-new"]')).toBeNull();
       panel().querySelector<HTMLAnchorElement>('[data-testid="store-issue"] a')!.click();
 
-      expect(externalLinks.open).toHaveBeenCalledWith('https://github.com/example/plugin/issues/new');
+
       expect(externalLinks.open).toHaveBeenCalledWith('https://github.com/example/plugin/issues/7');
     });
 
@@ -592,14 +592,14 @@ describe('StoreDetailPageComponent', () => {
       expect(panel().querySelector('[data-testid="store-issues-new"]')).toBeNull();
     });
 
-    it('still offers a new issue while GitHub limits requests', async () => {
+    it('keeps reporting disabled while GitHub limits requests', async () => {
       issuesResponse = Promise.resolve({ issues: [], openCount: 0, truncated: false, newIssueUrl: 'https://github.com/example/plugin/issues/new', error: 'RateLimited' });
       await createFixture(null, { repository: 'https://github.com/example/plugin' });
       await issuesLoaded();
 
       await openTab('Issues');
       expect(panel().textContent).toContain('GitHub is limiting requests');
-      expect(panel().querySelector('[data-testid="store-issues-new"]')).not.toBeNull();
+      expect(panel().querySelector('[data-testid="store-issues-new"]')).toBeNull();
     });
 
     it('says the issues could not be loaded when the host does not serve them', async () => {
@@ -840,10 +840,12 @@ describe('StoreDetailPageComponent', () => {
     expect(renderedLinks()).toEqual([{ text: 'Repository', href: 'https://github.com/example/plugin' }]);
   });
 
-  it('lists additional links after the repository, with Macro Deck labels for standard types and the author label for custom ones', async () => {
+  it('lists additional links after the repository, excluding bug reports and promotional links and the author label for custom ones', async () => {
     await createFixture(null, {
       repository: 'https://github.com/example/plugin',
       additionalLinks: [
+        { type: 'community', url: 'https://discord.gg/example' },
+        { type: 'donate', url: 'https://example.com/donate' },
         { type: 'issues', url: 'https://github.com/example/plugin/issues' },
         { type: 'custom', label: 'Setup Guide', url: 'https://example.com/setup' },
         { type: 'privacy', url: 'https://example.com/privacy' },
@@ -852,7 +854,6 @@ describe('StoreDetailPageComponent', () => {
 
     expect(renderedLinks()).toEqual([
       { text: 'Repository', href: 'https://github.com/example/plugin' },
-      { text: 'Report an issue', href: 'https://github.com/example/plugin/issues' },
       { text: 'Setup Guide', href: 'https://example.com/setup' },
       { text: 'Privacy policy', href: 'https://example.com/privacy' },
     ]);
@@ -884,7 +885,6 @@ describe('StoreDetailPageComponent', () => {
     expect(renderedLinks()).toEqual([
       { text: 'Homepage', href: 'https://example.com/plugin' },
       { text: 'Repository', href: 'https://github.com/example/plugin' },
-      { text: 'Report an issue', href: 'https://github.com/example/plugin/issues' },
     ]);
   });
 

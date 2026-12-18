@@ -102,7 +102,13 @@ export class LocalizationService {
     const template = this.templateFor(qualified, args);
     return template === undefined
       ? `[[${qualified}]]`
-      : formatTemplate(template, this.resolveArguments(args));
+      : formatTemplate(
+          // Apply identity only to product copy, before interpolating user data.
+          (scope === 'macrodeck' || scope === 'macrodeck.app') && !/^Settings\.About\.(License|OpenSourceLicenses)/.test(key)
+            ? template.replace(/\bMacro Deck\b/gi, 'GV Deck')
+            : template,
+          this.resolveArguments(args),
+        );
   }
 
   private resolveArguments(

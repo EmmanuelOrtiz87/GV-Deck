@@ -1,4 +1,4 @@
-# GV Deck 0.6 · Alcance funcional
+# GV Deck 0.7 · Alcance funcional
 
 GV Deck permite manejar una PC con Windows desde un panel en Android. La PC guarda los perfiles y ejecuta las acciones. El teléfono muestra el panel y permite navegar entre carpetas, pulsar botones y adaptar la pantalla. Para empezar, consultá la [guía de uso](uso.md).
 
@@ -8,7 +8,7 @@ GV Deck permite manejar una PC con Windows desde un panel en Android. La PC guar
 | --- | --- | --- |
 | Inicio | Abre el editor y el servidor local. Minimizar mantiene el servicio activo. | Recupera la última dirección guardada. |
 | Conexión | Muestra dispositivos en línea y disponibilidad de Wi-Fi y USB. | Permite elegir Wi-Fi, USB, búsqueda local o ingreso manual. |
-| Vinculación | Genera un código temporal de seis dígitos y muestra cuánto tiempo queda. | Solicita el código cuando el servidor requiere iniciar sesión. |
+| Vinculación | Muestra un código temporal y un QR si está activo HTTPS. | Permite escanear el QR de esta PC o ingresar los dígitos. |
 | Panel | Administra perfiles, carpetas, botones, iconos y acciones. | Muestra el perfil asignado a la conexión. El gesto horizontal en una zona libre cambia de carpeta dentro del mismo nivel. |
 | Acciones | Procesa las órdenes, por ejemplo atajos de teclado, audio, programas y sitios web. | Envía la pulsación elegida. La aplicación de destino puede requerir foco o permisos en Windows. |
 | Preferencias | Mantiene los datos del perfil en la PC. | Conserva brillo de la ventana, pantalla completa y opción de mantenerla encendida. Muestra batería y estado de carga. |
@@ -37,6 +37,10 @@ Los deslizamientos horizontales cambian de carpeta y los verticales recorren per
 - Para retirar el permiso, desmarcá la casilla. El brillo global del teléfono queda bajo el control de Android.
 
 ## Accesos y automatizaciones
+
+En 0.7, cuatro posiciones compartidas entre el widget y los enlaces de acción permiten solicitar una pulsación corta o un script independiente sin parámetros. El panel vuelve a consultar el catálogo y valida la selección. Solo la PC Wi-Fi configurada recibe solicitudes confirmadas. Un cambio de perfil o una acción movida puede requerir reasignación. La guía de uso detalla la configuración, los efectos visuales y el encendido por red.
+
+### Enlaces de conexión
 
 El mosaico de ajustes rápidos abre la configuración. El acceso directo del lanzador solicita confirmación para volver a la última conexión guardada. Ambos dependen de que el dispositivo admita esas funciones.
 

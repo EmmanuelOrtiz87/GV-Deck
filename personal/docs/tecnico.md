@@ -1,4 +1,11 @@
-# GV Deck 0.6 · Referencia técnica
+# GV Deck 0.7 · Referencia técnica
+
+## Cambios de 0.7
+
+- Windows genera el QR temporal en memoria con QRCoder 1.9.0. Android lee la luminancia local con ZXing 3.5.4. Solo acepta el origen HTTPS incorporado al APK y códigos vigentes de seis dígitos. El formulario existente procesa la autorización. No guardar imágenes del QR ni registrar el contenido.
+- El compilador D8 8.2 del SDK 34 falla sobre clases de ZXing. El build descarga D8 8.9.35 y ZXing con SHA-256 fijado. La cámara usa una API heredada de Android. El paquete personal incorpora la MAC del adaptador local. WakePacket envía 102 bytes por UDP 9 a la dirección de difusión de la subred local.
+- QuickActions pide hasta 256 botones y scripts por un WebMessagePort asociado al HTTPS configurado. Los enlaces externos solo seleccionan posición. La aplicación pide confirmación local y el cliente revalida identificador y etiqueta, no el contenido interno de la macro. Los scripts sin entradas usan POST /api/companion/scripts/{id}/run. Los botones usan POST /api/actions/execute con onShortPress. Ambos usan la sesión existente y respetan el bloqueo del host.
+- Los efectos se crean con pointerdown pasivo y CSS sin capturar el puntero. El selector y la vibración guardan sus preferencias por origen.
 
 ## Componentes y límites
 

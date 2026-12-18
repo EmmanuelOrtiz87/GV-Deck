@@ -1,8 +1,29 @@
-# GV Deck 0.6 · Guía de uso
+# GV Deck 0.7 · Guía de uso
 
 Abrí **GV Deck** en Windows y dejalo abierto mientras usás el teléfono. Podés minimizarlo. Si ya vinculaste el equipo, abrí GV Deck en Android y tocá **Abrir panel** para usar la última dirección guardada.
 
+## Efectos al pulsar
+
+En el panel, tocá el engranaje y bajá hasta **Pantalla → Efecto al pulsar**. Elegí **Prisma** para un destello multicolor, **Onda** para un anillo, **Halo** para iluminar el borde o **No** para apagarlo. **Probar** muestra el efecto sin ejecutar una macro. La vibración se ajusta por separado. Cada conexión guarda su elección. El modo de movimiento reducido del sistema desactiva la animación.
+
+## Acciones rápidas y widget
+
+1. En ajustes de Android de GV Deck, tocá **Acciones rápidas** y elegí una de las cuatro posiciones.
+2. Tocá **Asignar botón o script**. La app abre la conexión Wi-Fi de esta PC. Elegí la carpeta, la fila y la columna contando desde 1, o un script sin parámetros. Poné un nombre breve y aceptá.
+3. Volvé con Atrás y elegí **Acciones rápidas → Agregar widget al inicio**. Si el lanzador lo requiere, buscá **GV Deck · 4** en Widgets. Todas las copias comparten los cuatro accesos.
+4. Tocá una tecla. Revisá el nombre y la ubicación antes de pulsar **Ejecutar**. Si cambiaste la macro en Windows, revisá también qué hace. **Quitar del widget** borra la asignación local.
+
+Para Tasker o MacroDroid, elegí **Copiar enlace** en la posición y configurá una acción de abrir URI o enviar intent con acción `android.intent.action.VIEW`, paquete `app.gentlevanguard.deck` y datos `gvdeck://action/1` a `gvdeck://action/4`. El enlace sigue la posición si la reasignás. Android puede exigir abrir la app desde una notificación. También admite etiquetas NDEF con estas URI. El teléfono debe estar desbloqueado. Siempre se pide confirmación. Si no llega respuesta, verificá el resultado en Windows antes de repetir.
+
+## Encender la PC
+
+En la misma red Wi-Fi, tocá **Encender PC → Enviar**. Esperá el arranque y abrí **Wi-Fi**. La señal enviada solo confirma el envío. La placa, el firmware, el estado de energía y la red deben admitir la activación. En redes inalámbricas se requiere Wake on Wireless LAN. La PC también debe iniciar GV Deck.
+
 ## Primera conexión por Wi-Fi
+
+Para usar la cámara, pulsá **Vincular teléfono** en Windows. En la pantalla inicial de GV Deck en Android tocá **Escanear QR**, autorizá la cámara, apuntá al código temporal y confirmá la dirección. Usá únicamente el QR de tu propia pantalla. Si ya ves tus botones, conservá la sesión. El QR de diagnóstico solo verifica la cámara.
+
+### Alternativa manual
 
 1. Conectá el teléfono y la PC a la misma red de confianza. En la barra superior de Windows, buscá la dirección de Wi-Fi con el puerto 8294.
 2. En Android, tocá **Wi-Fi**. Si el botón no aparece, escribí la dirección de la barra con el prefijo **https://** y tocá **Abrir panel**.

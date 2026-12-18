@@ -313,7 +313,10 @@ final class LivePanel {
             card("RAM",pct("ram"),null);
             card(t("Batería PC","PC battery","Bateria PC"),pct("battery"),null);
             card(t("Volumen","Volume","Volume"),data.optBoolean("muted")?t("Silencio","Muted","Mudo"):pct("volume"),null);
-            card(t("Multimedia","Media","Mídia"),value("media"),null);
+            card(t("Multimedia","Media","Mídia"),value("media")+" ›",null);
+            View musicCard=grid.getChildAt(index-1);
+            musicCard.setOnClickListener(v->media());
+            musicCard.setFocusable(true);
             card(t("En primer plano","Foreground","Em primeiro plano"),value("app"),null);
         } else {
             JSONArray tools=data.optJSONArray("tools");
@@ -330,7 +333,62 @@ final class LivePanel {
         }
         while(grid.getChildCount()>index)grid.removeViewAt(grid.getChildCount()-1);
     }
+    private void media(){
+        if(closed || busy || data==null || !app.isResumedForBoard())return;
+        busy=true;
+        Toast.makeText(app,t("Consultando reproductor…","Loading player…","Consultando player…"),Toast.LENGTH_SHORT).show();
+        commands.execute(()->{
+            JSONObject info=null;
+            try{info=transport.live("media","info");}
+            catch(IOException|JSONException|RuntimeException e){/* Show a read failure, without replaying. */}
+            JSONObject result=info;
+            main.post(()->{
+                busy=false;
+                if(closed || !app.isResumedForBoard())return;
+                if(result==null || !result.optBoolean("available")){
+                    Toast.makeText(app,result==null?t("Sin respuesta","No response","Sem resposta"):
+                        t("Conectá un reproductor en GV Deck de Windows","Connect a player in GV Deck on Windows",
+                            "Conecte um player no GV Deck do Windows"),Toast.LENGTH_LONG).show();
+                    return;
+                }
+                String key=result.optString("key");
+                boolean playing=result.optBoolean("playing");
+                java.util.List<String> labels=new java.util.ArrayList<>(), actions=new java.util.ArrayList<>();
+                labels.add(playing?t("Pausa","Pause","Pausar"):t("Reproducir","Play","Reproduzir"));
+                actions.add((playing?"pause:":"play:")+key);
+                labels.add(t("Anterior","Previous","Anterior"));actions.add("previous:"+key);
+                labels.add(t("Siguiente","Next","Próxima"));actions.add("next:"+key);
+                JSONArray devices=result.optJSONArray("devices");
+                if(devices!=null)for(int i=0;i<devices.length();i++){
+                    JSONObject device=devices.optJSONObject(i);
+                    if(device==null || device.optBoolean("isActive"))continue;
+                    labels.add(t("Pasar a ","Transfer to ","Transferir para ")+device.optString("name"));
+                    actions.add("device:"+key+":"+device.optString("key"));
+                }
+                String title=result.optString("title")+"  "+result.optString("artist");
+                AlertDialog.Builder builder=app.dialog().setTitle(title.trim().isEmpty()?t("Multimedia","Media","Mídia"):title.trim());
+                if(!result.isNull("cover"))try{
+                    byte[] bytes=android.util.Base64.decode(result.optString("cover"),android.util.Base64.DEFAULT);
+                    android.graphics.BitmapFactory.Options o=new android.graphics.BitmapFactory.Options();
+                    o.inJustDecodeBounds=true;
+                    android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.length,o);
+                    if(o.outWidth>0 && o.outHeight>0 && o.outWidth<=512 && o.outHeight<=512){
+                        android.graphics.Bitmap bitmap=android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.length);
+                        if(bitmap!=null)builder.setIcon(new android.graphics.drawable.BitmapDrawable(app.getResources(),bitmap));
+                    }
+                }catch(IllegalArgumentException ignored){/* Optional thumbnail. */}
+                prompt=builder.setItems(labels.toArray(new String[0]),(d,i)->{
+                    java.util.Map<String,String> fields=new java.util.HashMap<>();
+                    fields.put("id","media");fields.put("action",actions.get(i));fields.put("name",labels.get(i));
+                    JSONObject command=new JSONObject(fields);
+                    confirm(command);
+                }).setNegativeButton(android.R.string.cancel,null).show();
+                prompt.getListView().setFilterTouchesWhenObscured(true);
+            });
+        });
+    }
     private String verb(JSONObject tool){
+        if("media".equals(tool.optString("id")))return t("Confirmar","Confirm","Confirmar");
         switch(tool.optString("action")){
             case "start":return t("Iniciar","Start","Iniciar");
             case "open":return t("Abrir","Open","Abrir");

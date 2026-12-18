@@ -21,6 +21,7 @@ public class GvLiveTests
 		var context = new DefaultHttpContext();
 		var api = new GvLiveController(new Lock(false), null!, null!) { ControllerContext = new() { HttpContext = context } };
 		var unknown = new GvLiveController.Command("../../tool", "start");
+		Assert.That(await api.Media(new("media", "info"), null!, null!, default), Is.TypeOf<ForbidResult>());
 		Assert.That(await api.Control(unknown, default), Is.TypeOf<ForbidResult>());
 		context.Request.Scheme = "https";
 		context.Request.Headers.Authorization = "Bearer synthetic";
@@ -28,7 +29,10 @@ public class GvLiveTests
 		context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(AuthDefaults.DeviceClaim, Guid.NewGuid().ToString())], "test"));
 		Assert.That(await api.Control(unknown, default), Is.TypeOf<BadRequestResult>());
 		Assert.That(await api.Control(new("agenda","exec"), default), Is.TypeOf<BadRequestResult>());
+		foreach (var invalid in new[] { "start", "exec:bad", "device", "next:key:extra", "device:key" })
+			Assert.That(await api.Media(new("media", invalid), null!, null!, default), Is.TypeOf<BadRequestResult>());
 		var locked = new GvLiveController(new Lock(true), null!, null!) { ControllerContext = api.ControllerContext };
+		Assert.That((await locked.Media(new("media", "play:key"), null!, null!, default) as StatusCodeResult)?.StatusCode, Is.EqualTo(423));
 		Assert.That((await locked.Read(default) as StatusCodeResult)?.StatusCode, Is.EqualTo(423));
 		Assert.That((await locked.Control(new("music", "start"), default) as StatusCodeResult)?.StatusCode, Is.EqualTo(423));
 		context.Request.Headers.Clear();

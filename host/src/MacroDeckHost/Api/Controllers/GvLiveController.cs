@@ -19,7 +19,7 @@ namespace MacroDeckHost.Api.Controllers;
 [Route("api/gv-live")]
 [Authorize(Policy = AuthPolicies.ClientAccess)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class GvLiveController(IHostLockState host, IVolumeService volume, IMusicPlayerStateCache music) : ControllerBase
+public sealed partial class GvLiveController(IHostLockState host, IVolumeService volume, IMusicPlayerStateCache music) : ControllerBase
 {
 	public sealed record Command(string Id, string Action);
 
@@ -57,7 +57,7 @@ public sealed class GvLiveController(IHostLockState host, IVolumeService volume,
 		var (cpu, ram, battery) = GvStats.Sample();
 		var agents = GvTool.Agents();
 		return Denied() ?? Ok(new {
-			cpu, ram, battery, muted, media, app, tools, agents, activity = GvActivity.Read(@"C:\Workspace_local\gentle-vanguard\.session", agents, DateTimeOffset.UtcNow),
+			cpu, ram, battery, muted, media, app, tools, agents, design = GvDesign.Read(), activity = GvActivity.Read(@"C:\Workspace_local\gentle-vanguard\.session", agents, DateTimeOffset.UtcNow),
 			volume = level is null ? (int?)null : Math.Clamp((int)MathF.Round(level.Value * 100), 0, 100)
 		});
 	}

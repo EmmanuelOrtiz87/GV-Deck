@@ -1,0 +1,21 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:gravity="center" android:padding="4dp"
+    android:background="@drawable/widget_background">
+    <TextView android:id="@+id/a1" android:text="+ 1" android:layout_width="0dp"
+        android:layout_weight="1" android:layout_height="match_parent" android:gravity="center"
+        android:ellipsize="end" android:maxLines="2" android:padding="4dp" android:textStyle="bold"
+        android:textColor="#67E8F9" android:textSize="14sp"/>
+    <TextView android:id="@+id/a2" android:text="+ 2" android:layout_width="0dp"
+        android:layout_weight="1" android:layout_height="match_parent" android:gravity="center"
+        android:ellipsize="end" android:maxLines="2" android:padding="4dp" android:textStyle="bold"
+        android:textColor="#E8EEF4" android:textSize="14sp"/>
+    <TextView android:id="@+id/a3" android:text="+ 3" android:layout_width="0dp"
+        android:layout_weight="1" android:layout_height="match_parent" android:gravity="center"
+        android:ellipsize="end" android:maxLines="2" android:padding="4dp" android:textStyle="bold"
+        android:textColor="#67E8F9" android:textSize="14sp"/>
+    <TextView android:id="@+id/a4" android:text="+ 4" android:layout_width="0dp"
+        android:layout_weight="1" android:layout_height="match_parent" android:gravity="center"
+        android:ellipsize="end" android:maxLines="2" android:padding="4dp" android:textStyle="bold"
+        android:textColor="#E8EEF4" android:textSize="14sp"/>
+</LinearLayout>

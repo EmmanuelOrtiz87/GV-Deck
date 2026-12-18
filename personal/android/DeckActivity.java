@@ -20,6 +20,14 @@ import java.util.Locale;
 
 public final class DeckActivity extends Activity {
     private WebView deck;
+    private final PairQr qr = new PairQr(this);
+    private QuickActions quick;
+
+    void loadActions() {
+        if (deck != null && !wifi.equals(current)) settings();
+        if (deck == null) connect(wifi);
+        else quick.attach(deck, wifi);
+    }
     private final PhoneLink link = new PhoneLink(this);
     private SharedPreferences prefs;
     private NsdManager.DiscoveryListener search;
@@ -41,6 +49,7 @@ public final class DeckActivity extends Activity {
         prefs = getSharedPreferences("deck", MODE_PRIVATE);
         nsd = getSystemService(NsdManager.class);
         controls = new DeviceControls(this, prefs);
+        quick = new QuickActions(this);
         settings();
         shortcuts();
         if (state == null) handleLaunch(getIntent());
@@ -66,6 +75,12 @@ public final class DeckActivity extends Activity {
         if (launchPrompt != null && launchPrompt.isShowing()) launchPrompt.dismiss();
         if ("gvdeck://settings".equals(uri) && (Intent.ACTION_VIEW.equals(action) || android.nfc.NfcAdapter.ACTION_NDEF_DISCOVERED.equals(action))) {
             if (deck != null) settings();
+            return;
+        }
+        if (!wifi.isEmpty() && uri != null && uri.matches("gvdeck://action/[1-4]")
+                && (Intent.ACTION_VIEW.equals(action) || android.nfc.NfcAdapter.ACTION_NDEF_DISCOVERED.equals(action))) {
+            if (deck != null && !wifi.equals(current)) settings();
+            quick.request(uri.charAt(uri.length()-1)-'0', false);
             return;
         }
         String saved = LocalAction.destination(action, uri, wifi, prefs.getString("origin", ""));
@@ -230,6 +245,7 @@ public final class DeckActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] grants) {
         super.onRequestPermissionsResult(code, permissions, grants);
+        if (code == PairQr.REQUEST) { qr.permission(); return; }
         if (code != NOTIFICATIONS) return;
         if (PanelService.allowed(this)) backgroundSwitch.setChecked(true);
         else notificationHint();
@@ -339,6 +355,17 @@ public final class DeckActivity extends Activity {
         status.setPadding(0, dp(12), 0, 0);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         results = group(connection, false);
+        if (!wifi.isEmpty()) {
+            panel = group(connection, false);
+            panel.setOrientation(LinearLayout.HORIZONTAL);
+            button(tr("Encender PC","Wake PC","Ligar PC"), () -> Wake.confirm(this, wifi));
+            button(tr("Escanear QR","Scan QR","Ler QR"), () -> qr.scan(wifi, () -> {
+                address.setText(wifi);
+                openPanel.performClick();
+            }));
+            panel = connection;
+            button(tr("Acciones rápidas","Quick actions","Ações rápidas"), quick::menu);
+        }
         if (!wifi.isEmpty()) toggle("autoWifi", tr("Abrir Wi-Fi al iniciar", "Open Wi-Fi on launch", "Abrir Wi-Fi ao iniciar"));
         toggle("retry", tr("Reintentar al abrir", "Retry on startup", "Tentar ao abrir"));
         backgroundOption();
@@ -387,6 +414,7 @@ public final class DeckActivity extends Activity {
                     CookieManager.getInstance().removeAllCookies(null);
                     WebStorage.getInstance().deleteAllData();
                     prefs.edit().clear().apply();
+                    ActionWidget.update(this);
                     settings();
                 }).show()).setTextColor(light ? 0xffb91c1c : 0xffee6d75);
         panel = results;
@@ -563,9 +591,13 @@ public final class DeckActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(deck, false);
         deck.setWebViewClient(new WebViewClient() {
             @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) {
-                if (v == deck) link.close();
+                if (v == deck) { link.close(); quick.navigating(); }
             }
             @Override public void onPageFinished(WebView v, String url) {
+                if (v == deck) {
+                    qr.submit(v, origin, url);
+                    if (origin.equals(wifi)) quick.attach(v, wifi);
+                }
                 if (v == deck && (origin + "/").equals(url) && url.equals(v.getUrl())
                         && LocalAction.trusted(prefs.getBoolean("remote", false), wifi, origin))
                     link.attach(v, base);
@@ -678,6 +710,8 @@ public final class DeckActivity extends Activity {
         else super.onBackPressed();
     }
     private void releaseDeck() {
+        if (deck != null) qr.clear();
+        quick.close();
         PanelService.end(this);
         background = false;
         resetDim();
@@ -694,6 +728,8 @@ public final class DeckActivity extends Activity {
         previous.destroy();
     }
     @Override protected void onPause() {
+        qr.pause();
+        quick.close();
         resetDim();
         resumed = false;
         retry.removeCallbacks(retryNow);

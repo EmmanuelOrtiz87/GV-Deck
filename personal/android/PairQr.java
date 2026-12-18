@@ -90,8 +90,8 @@ final class PairQr {
                     pause();
                     if ("gvdeck://test".equals(raw)) {
                         dialog = new AlertDialog.Builder(app).setTitle(app.tr("QR leído", "QR read", "QR lido"))
-                            .setMessage(app.tr("Prueba correcta. No se vinculó ningún dispositivo.",
-                            "Test passed. No device was paired.", "Teste concluído. Nenhum dispositivo vinculado."))
+                            .setMessage(app.tr("La cámara funciona. Este QR de prueba conserva tu vinculación actual.",
+                            "Camera working. This test keeps your current pairing.", "Câmera funcionando. Este teste mantém o vínculo atual."))
                             .setPositiveButton(android.R.string.ok,null).show();
                         return;
                     }

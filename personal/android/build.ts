@@ -1,9 +1,19 @@
 import { execFileSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { cpSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
+import { wakeMac } from './wake.ts';
+import { qrJar, qrLicense } from './qr.ts';
 process.chdir(import.meta.dirname);
+const qr = qrJar();
+// SDK 34's D8 8.2 crashes on ZXing's stripped source attributes.
+const d8 = resolve('out/r8-8.9.35.jar');
+const compiler = existsSync(d8) ? readFileSync(d8) : new Uint8Array(await (await fetch(
+  'https://dl.google.com/dl/android/maven2/com/android/tools/r8/8.9.35/r8-8.9.35.jar')).arrayBuffer());
+if (createHash('sha256').update(compiler).digest('hex') !== '204b2fc2b0f4e888dc0ef748b58090def1bf4185068d36abbb94841dbc7107a8')
+  throw Error('D8 8.9.35 · SHA-256 incorrecto');
+if (!existsSync(d8)) writeFileSync(d8, compiler, { flag: 'wx' });
 const sdk = process.env.ANDROID_HOME;
 if (!sdk) throw new Error('Falta ANDROID_HOME');
 const bt = join(sdk, 'build-tools', '34.0.0');
@@ -46,7 +56,7 @@ if (pc) {
   writeFileSync(join(raw,'gv_authority.pem'),cert);
 }
 writeFileSync(join(values,'wifi.xml'), '<resources><string name="wifi_origin">' +
-  (pc ? 'https://' + pc + ':8294' : '') + '</string></resources>');
+  (pc ? 'https://' + pc + ':8294' : '') + '</string><string name="wake_mac" translatable="false">' + wakeMac(pc) + '</string></resources>');
 writeFileSync(join(xml,'network_security_config.xml'),
   '<network-security-config><base-config cleartextTrafficPermitted="false"/>' +
   '<domain-config cleartextTrafficPermitted="true"><domain>127.0.0.1</domain></domain-config>' +
@@ -60,14 +70,16 @@ const archive = join(tmp, 'resources.zip');
 const apk = join(tmp, 'raw.apk');
 run(tool('aapt2'), 'compile', '--dir', join(tmp, 'res'), '-o', archive);
 run(tool('aapt2'), 'link', '--manifest', 'AndroidManifest.xml', '-I', lib, '-o', apk, '--java', tmp, archive);
-run('javac', '--release', '11', '-parameters', '-encoding', 'UTF-8', '-cp', lib, '-d', classes, join(tmp, 'app/gentlevanguard/deck/R.java'), 'PanelService.java', 'DeckWidget.java', 'DeckActivity.java', 'PhoneLink.java', 'Connections.java', 'Endpoint.java');
-run('javac', '--release', '11', '-parameters', '-cp', classes, '-d', tmp, 'EndpointTest.java','DeviceTest.java');
+run('javac', '--release', '11', '-parameters', '-encoding', 'UTF-8', '-cp', [lib, qr].join(process.platform==='win32'?';':':'), '-d', classes, join(tmp, 'app/gentlevanguard/deck/R.java'), 'ActionWidget.java', 'QuickActions.java', 'PairQr.java', 'QrData.java', 'Wake.java', 'WakePacket.java', 'PanelService.java', 'DeckWidget.java', 'DeckActivity.java', 'PhoneLink.java', 'Connections.java', 'Endpoint.java');
+run('javac', '--release', '11', '-parameters', '-cp', classes, '-d', tmp, 'EndpointTest.java','DeviceTest.java','WakeTest.java');
+run('java', '-cp', [tmp, classes].join(process.platform === 'win32' ? ';' : ':'), 'app.gentlevanguard.deck.WakeTest');
 run('java', '-cp', [tmp, classes].join(process.platform === 'win32' ? ';' : ':'), 'app.gentlevanguard.deck.EndpointTest');
 run('java', '-cp', [tmp, classes].join(process.platform === 'win32' ? ';' : ':'), 'app.gentlevanguard.deck.DeviceTest');
 run('jar', 'cf', join(tmp, 'src.jar'), '-C', classes, '.');
-run('java', '-cp', join(bt, 'lib/d8.jar'), 'com.android.tools.r8.D8', '--min-api', '29', '--lib', lib, '--output', tmp, join(tmp, 'src.jar'));
+run('java', '-cp', d8, 'com.android.tools.r8.D8', '--min-api', '29', '--lib', lib, '--output', tmp, join(tmp, 'src.jar'), qr);
 const legal = join(tmp, 'assets', 'legal');
 mkdirSync(legal, { recursive: true });
+qrLicense(legal);
 for (const file of ['LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES']) {
   copyFileSync(resolve('../..', file), join(legal, file));
 }

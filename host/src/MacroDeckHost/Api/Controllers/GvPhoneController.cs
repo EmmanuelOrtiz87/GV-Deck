@@ -28,17 +28,17 @@ public sealed class GvPhoneController(CompanionDeviceRegistry registry) : Contro
             state.Orientation, state.ScreenBrightnessPercent });
     }
 
-    [HttpPost("{id:guid}/{action}")]
-    public async Task<IActionResult> Send(Guid id, string action, CancellationToken ct)
+    [HttpPost("{id:guid}/{operation}")]
+    public async Task<IActionResult> Send(Guid id, string operation, CancellationToken ct)
     {
         if (!Desktop) return Forbid();
         var phones = Phones();
         if (phones.Length != 1 || phones[0].Key != id) return Conflict();
-        var command = action switch
+        var command = operation switch
         {
             "vibrate" => CompanionDeviceCommand.Vibrate,
-            "portrait" or "landscape" or "automatic" => CompanionDeviceCommand.SetOrientation(action),
-            "25" or "50" or "75" or "100" => CompanionDeviceCommand.SetBrightness(int.Parse(action,
+            "portrait" or "landscape" or "automatic" => CompanionDeviceCommand.SetOrientation(operation),
+            "25" or "50" or "75" or "100" => CompanionDeviceCommand.SetBrightness(int.Parse(operation,
                 System.Globalization.CultureInfo.InvariantCulture)),
             _ => null
         };

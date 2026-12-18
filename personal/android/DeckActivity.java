@@ -775,6 +775,7 @@ public final class DeckActivity extends Activity {
         link.close();
         WebView previous = deck;
         deck = null;
+        CookieManager.getInstance().flush();
         previous.stopLoading();
         previous.loadUrl("about:blank");
         previous.destroy();
@@ -785,6 +786,8 @@ public final class DeckActivity extends Activity {
         resetDim();
         resumed = false;
         retry.removeCallbacks(retryNow);
+        // Persist WebView's latest rotated session before the OS can reclaim the process.
+        if (deck != null) CookieManager.getInstance().flush();
         if (deck != null && !background) deck.onPause();
         stopSearch();
         link.resume(false);

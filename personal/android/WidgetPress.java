@@ -126,7 +126,7 @@ public final class WidgetPress extends Activity {
         done=true;
         timer.removeCallbacksAndMessages(null);
         if(port!=null) port.close();
-        if(view!=null) { view.stopLoading(); view.destroy(); }
+        if(view!=null) { CookieManager.getInstance().flush(); view.stopLoading(); view.destroy(); }
         super.onDestroy();
     }
 }

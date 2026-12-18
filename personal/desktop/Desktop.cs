@@ -38,7 +38,7 @@ internal sealed partial class Desktop : Form
             try { await StartEditor(); }
             catch (Exception e) {
                 if (closing || IsDisposed) return;
-                presence.ForeColor = Color.LightSalmon;
+                presence.ForeColor = Alert;
                 presence.Text = "No se pudo iniciar GV Deck";
                 status.Text = e.Message;
                 tips.SetToolTip(status, e.Message);
@@ -112,6 +112,26 @@ internal sealed partial class Desktop : Form
             if (!origin.IsBaseOf(new Uri(e.Uri))) e.Cancel = true;
         };
         editor.CoreWebView2.NewWindowRequested += (_,e) => e.Handled = true;
+        // The editor owns theme selection. Only accept a theme change from its local document.
+        editor.CoreWebView2.WebMessageReceived += (_, message) => {
+            if (!Uri.TryCreate(message.Source, UriKind.Absolute, out var source) ||
+                !origin.IsBaseOf(source) || !source.AbsolutePath.StartsWith("/admin/", StringComparison.Ordinal)) return;
+            switch (message.WebMessageAsJson) {
+                case "\"gv-light\"": ApplyTheme(true); break;
+                case "\"gv-dark\"": ApplyTheme(false); break;
+            }
+        };
+        await editor.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync("""
+            if (self === top && location.pathname.startsWith('/admin/')) {
+              document.addEventListener('DOMContentLoaded', () => {
+                const root = document.documentElement;
+                const sync = () => window.chrome.webview.postMessage(root.classList.contains('light') ? 'gv-light' : 'gv-dark');
+                new MutationObserver(sync).observe(root,{attributeFilter:['class']});
+                sync();
+              }, {once:true});
+            }
+            """);
+        if (closing || IsDisposed) return;
         var ticket = $"{DateTimeOffset.UtcNow.ToUnixTimeSeconds()+60}.{Nonce()}";
         var signature = Mac("macro-deck-loopback-code:"+ticket);
         editor.Source = new Uri(origin,$"api/auth/loopback-session?code={ticket}.{signature}");

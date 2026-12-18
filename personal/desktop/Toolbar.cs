@@ -5,17 +5,36 @@ using Timer = System.Windows.Forms.Timer;
 
 internal sealed partial class Desktop
 {
-    static readonly Color Canvas = Color.FromArgb(11, 16, 32);
-    static readonly Color Surface = Color.FromArgb(37, 43, 56);
-    static readonly Color Cyan = Color.FromArgb(6, 182, 212);
-    static readonly Color Violet = Color.FromArgb(124, 58, 237);
-    static readonly Color LightCyan = Color.FromArgb(103, 232, 249);
-    static readonly Color Muted = Color.FromArgb(196, 205, 216);
+    static bool light;
+    static Color Canvas => light ? Color.FromArgb(252,253,255) : Color.FromArgb(11,16,32);
+    static Color Surface => light ? Color.FromArgb(228,237,246) : Color.FromArgb(26,35,52);
+    static Color Ink => light ? Color.FromArgb(16,29,55) : Color.FromArgb(232,238,244);
+    static Color Cyan => light ? Color.FromArgb(8,103,126) : Color.FromArgb(103,232,249);
+    static Color Muted => light ? Color.FromArgb(80,97,122) : Color.FromArgb(168,183,206);
+    static Color Alert => light ? Color.DarkRed : Color.LightSalmon;
+    readonly TableLayoutPanel header = new();
+    readonly Label wordmark = Line("GV Deck", 15, Ink);
+
+    void ApplyTheme(bool useLight)
+    {
+        if (light == useLight || closing || IsDisposed) return;
+        light = useLight;
+        BackColor = header.BackColor = editor.DefaultBackgroundColor = Canvas;
+        wordmark.ForeColor = Ink;
+        presence.ForeColor = Cyan;
+        status.ForeColor = Muted;
+        reconnect.ForeColor = reconnect.Checked ? Cyan : Muted;
+        foreach (var button in header.Controls.OfType<DeckButton>()) {
+            button.BackColor = button == pair ? Cyan : Surface;
+            button.ForeColor = button == pair ? Canvas : Ink;
+        }
+        header.Invalidate(true);
+    }
 
     readonly DeckButton usb = ActionButton("Conectar USB");
     readonly DeckButton pair = ActionButton("Vincular teléfono", true);
     readonly Label status = Line("Iniciando el servidor local…", 9, Muted);
-    readonly Label presence = Line("Conectando…", 10, LightCyan);
+    readonly Label presence = Line("Conectando…", 10, Cyan);
     readonly Timer diagnostics = new() { Interval = 4000 };
     readonly Timer activation = new() { Interval = 350 };
     readonly ToolTip tips = new();
@@ -39,11 +58,11 @@ internal sealed partial class Desktop
             var radius = Math.Min(bounds.Height / 2, LogicalToDeviceUnits(14));
             var corners = new Size(radius, radius);
             var hover = Enabled && ClientRectangle.Contains(PointToClient(MousePosition));
-            var highlight = BackColor == Cyan ? LightCyan : Violet;
+            var highlight = light ? ControlPaint.Dark(BackColor, .08f) : ControlPaint.Light(BackColor, .16f);
             using var fill = new SolidBrush(!Enabled ? Surface : hover && !Capture ? highlight : BackColor);
             g.FillRoundedRectangle(fill, bounds, corners);
             if (Focused && ShowFocusCues) {
-                using var ring = new Pen(Color.White, 2);
+                using var ring = new Pen(ForeColor, 2);
                 g.DrawRoundedRectangle(ring, bounds, corners);
             }
             TextRenderer.DrawText(g, Text, Font, bounds, Enabled ? ForeColor : Muted,
@@ -56,7 +75,7 @@ internal sealed partial class Desktop
         var button = new DeckButton {
             Text = text, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
             Font = new Font("Segoe UI Semibold", 9.5f), Cursor = Cursors.Hand,
-            BackColor = primary ? Cyan : Surface, ForeColor = primary ? Canvas : Color.White,
+            BackColor = primary ? Cyan : Surface, ForeColor = primary ? Canvas : Ink,
             Padding = new Padding(11, 5, 11, 5), Margin = new Padding(4, 0, 4, 0),
             FlatStyle = FlatStyle.Flat, Anchor = AnchorStyles.None
         };
@@ -75,10 +94,13 @@ internal sealed partial class Desktop
         AutoScaleMode = AutoScaleMode.Dpi;
         AutoScaleDimensions = new SizeF(96, 96);
         BackColor = editor.DefaultBackgroundColor = Canvas;
-        var bar = new TableLayoutPanel {
-            Dock = DockStyle.Top, Height = 74, BackColor = Canvas, Padding = new Padding(15, 9, 11, 9),
-            ColumnCount = 6, RowCount = 2
-        };
+        var bar = header;
+        bar.Dock = DockStyle.Top;
+        bar.Height = 74;
+        bar.BackColor = Canvas;
+        bar.Padding = new Padding(15, 9, 11, 9);
+        bar.ColumnCount = 6;
+        bar.RowCount = 2;
         bar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         bar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         for (int i = 0; i < 4; i++) bar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -87,7 +109,7 @@ internal sealed partial class Desktop
         using var panel = typeof(Desktop).Assembly.GetManifestResourceStream("Panel.ico")!;
         Icon = new Icon(panel, 64, 64);
         ShowIcon = true;
-        var brand = Line("GV Deck", 15, Color.White);
+        var brand = wordmark;
         if (Icon != null) {
             brand.Padding = new Padding(40, 0, 0, 0);
             brand.Paint += (_, e) => {
@@ -141,7 +163,7 @@ internal sealed partial class Desktop
                 PauseUsb();
                 diagnostics.Stop();
                 pair.Enabled = false;
-                presence.ForeColor = Color.LightSalmon;
+                presence.ForeColor = Alert;
                 presence.Text = "Servidor detenido";
                 status.Text = "Cerrá y volvé a abrir GV Deck";
                 return;
@@ -152,7 +174,7 @@ internal sealed partial class Desktop
             var sockets = IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners();
             var wifi = sockets.Any(p => p.Port == 8294 && p.Address.ToString() == wifiAddress);
             var local = sockets.Any(p => p.Port == 8293 && System.Net.IPAddress.IsLoopback(p.Address));
-            presence.ForeColor = LightCyan;
+            presence.ForeColor = Cyan;
             presence.Text = online switch {
                 0 => "Servidor activo · Sin dispositivos",
                 1 => "1 dispositivo conectado",
@@ -161,9 +183,9 @@ internal sealed partial class Desktop
             var cable = DateTime.UtcNow - usbConfirmed < TimeSpan.FromSeconds(10)
                 ? "Túnel USB creado" : local ? "Puerto USB disponible" : "Puerto USB inactivo";
             if (reconnect.Checked) cable = local ? usbState : "USB en espera";
-            var network = wifi ? $"Wi-Fi {wifiAddress}:8294" : "Wi-Fi inactivo";
+            var network = wifi ? "Wi-Fi disponible" : "Wi-Fi inactivo";
             status.Text = $"{network}    ·    {cable}";
-            tips.SetToolTip(status, status.Text);
+            tips.SetToolTip(status, wifi ? $"{wifiAddress}:8294  ·  {cable}" : status.Text);
             pair.Enabled = wifi || local;
             localReady = local;
             UpdateUsbControls();
@@ -174,7 +196,7 @@ internal sealed partial class Desktop
             pair.Enabled = false;
             localReady = false;
             UpdateUsbControls();
-            presence.ForeColor = Color.LightSalmon;
+            presence.ForeColor = Alert;
             presence.Text = "Sin conexión al servidor";
             status.Text = "Reintentando · Consultá Ayuda";
             tips.SetToolTip(status, e.Message);
@@ -184,7 +206,7 @@ internal sealed partial class Desktop
     static Form Dialog(string title, int width, int height) => new() {
         Text = $"GV Deck · {title}", ClientSize = new Size(width, height),
         AutoScaleMode = AutoScaleMode.Dpi, AutoScaleDimensions = new SizeF(96, 96),
-        BackColor = Canvas, ForeColor = Color.White, Padding = new Padding(24),
+        BackColor = Canvas, ForeColor = Ink, Padding = new Padding(24),
         StartPosition = FormStartPosition.CenterParent, ShowInTaskbar = false,
         MinimizeBox = false, MaximizeBox = false, FormBorderStyle = FormBorderStyle.FixedDialog
     };
@@ -198,7 +220,7 @@ internal sealed partial class Desktop
         var stack = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 6, ColumnCount = 1 };
         foreach (int height in new[] { 42, 72, wifi ? 208 : 0, 88, 46, 49 })
             stack.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
-        var code = Line("···", 32, LightCyan);
+        var code = Line("···", 32, Cyan);
         code.BackColor = Surface;
         code.TextAlign = ContentAlignment.MiddleCenter;
         var remaining = Line("Solicitando código…", 10, Muted);
@@ -206,7 +228,7 @@ internal sealed partial class Desktop
         var close = ActionButton("Listo", true);
         close.DialogResult = DialogResult.OK;
         dialog.CancelButton = close;
-        stack.Controls.Add(Line("Vincular teléfono", 17, Color.White));
+        stack.Controls.Add(Line("Vincular teléfono", 17, Ink));
         stack.Controls.Add(Line(wifi
             ? "En GV Deck para Android, tocá Escanear QR para vincular por Wi-Fi. También podés ingresar el código a mano por Wi-Fi o USB."
             : "En GV Deck para Android, elegí USB e ingresá el código. Para usar el QR, activá Wi-Fi.", 10, Muted));
@@ -273,7 +295,7 @@ internal sealed partial class Desktop
                     ? $"{val.GetInt32()}%" : fallback;
             var charging = data.TryGetProperty("isCharging", out var power) && power.GetBoolean() ? " · Cargando" : "";
             var orientation = data.GetProperty("orientation").GetString() == "portrait" ? "Vertical" : "Horizontal";
-            var menu = new ContextMenuStrip { BackColor = Surface, ForeColor = Color.White,
+            var menu = new ContextMenuStrip { BackColor = Surface, ForeColor = Ink,
                 ShowImageMargin = false, Font = new Font("Segoe UI", 11), RenderMode = ToolStripRenderMode.System };
             menu.BackColor = SystemColors.Menu;
             menu.ForeColor = SystemColors.MenuText;
@@ -308,13 +330,13 @@ internal sealed partial class Desktop
         dialog.FormBorderStyle = FormBorderStyle.Sizable;
         var text = new RichTextBox {
             ReadOnly = true, DetectUrls = false, Dock = DockStyle.Fill, BackColor = Canvas,
-            ForeColor = Color.White, Font = new Font("Segoe UI", 11), BorderStyle = BorderStyle.None
+            ForeColor = Ink, Font = new Font("Segoe UI", 11), BorderStyle = BorderStyle.None
         };
         dialog.Controls.Add(text);
         try {
             foreach (var line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "docs", "uso.md"))) {
                 var heading = line.StartsWith('#');
-                text.SelectionColor = heading ? LightCyan : Color.White;
+                text.SelectionColor = heading ? Cyan : Ink;
                 using var font = new Font(heading ? "Segoe UI Semibold" : "Segoe UI", heading ? 14 : 11);
                 text.SelectionFont = font;
                 text.AppendText(line.TrimStart('#', ' ').Replace("**", "", StringComparison.Ordinal)

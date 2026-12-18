@@ -70,7 +70,12 @@ final class NativeBoard extends LinearLayout {
 
     void navigating() {
         // The port is scoped to one document. Never carry a pending press into its replacement.
-        if (port!=null && !closed) fallback();
+        if (closed) return;
+        if (sending) { fallback(); return; }
+        if (prompt!=null) prompt.dismiss();
+        if (port!=null) { port.close(); port=null; }
+        removeCallbacks(timeout);
+        postDelayed(timeout,16000);
     }
 
     void attach() {
@@ -165,6 +170,14 @@ final class NativeBoard extends LinearLayout {
         brand(app,mark,light);
         if(getResources().getConfiguration().screenWidthDp < 490) mark.setText("");
         bar.addView(mark,-2,-1);
+        if (getResources().getConfiguration().screenWidthDp >= 590) {
+            TextView context = new TextView(app);
+            context.setText("GV Deck");
+            context.setTextColor(light ? 0xff415372 : 0xffb1bfd6);
+            context.setPadding(dp(12),0,0,0);
+            context.setGravity(Gravity.CENTER_VERTICAL);
+            bar.addView(context,-2,-1);
+        }
         Button select=control(names.get(folder)+"  ▾");
         bar.addView(select,new LayoutParams(0,-1,1));
         select.setOnClickListener(v->{
@@ -214,6 +227,7 @@ final class NativeBoard extends LinearLayout {
             ImageButton image=new ImageButton(app);
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             image.setImageResource(id);
+            image.setAdjustViewBounds(true);
             tile=image;
         } else {
             Button b=control(label);
@@ -255,7 +269,7 @@ final class NativeBoard extends LinearLayout {
         shape.setStroke(dp(1),0x44ffffff);
         int effect=value/12;
         tile.setBackground(effect==2 ? shape : new RippleDrawable(ColorStateList.valueOf(effect==0 ? 0x9067e8f9 : 0x99ff89dc),shape,null));
-        int pad=dp(7);
+        int pad=dp(11);
         tile.setPadding(pad,pad,pad,pad);
     }
 
@@ -274,7 +288,15 @@ final class NativeBoard extends LinearLayout {
             field.setAdapter(new ArrayAdapter<String>(field.getContext(),android.R.layout.simple_spinner_dropdown_item,choices[i]));
             field.setSelection(value%choices[i].length);
             value/=choices[i].length;
-            form.addView(field,-1,dp(48));
+            LinearLayout row = new LinearLayout(app);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(dp(21),0,dp(10),0);
+            TextView name = new TextView(app);
+            name.setText(new String[]{t("Tamaño","Size","Tamanho"),t("Fondo","Background","Fundo"),t("Efecto","Effect","Efeito")}[i]);
+            name.setTextColor(light ? 0xff415372 : 0xffb1bfd6);
+            row.addView(name,new LayoutParams(0,-2,2));
+            row.addView(field,new LayoutParams(0,-1,4));
+            form.addView(row,-1,dp(48));
         }
         prompt=app.dialog().setTitle(label).setView(form)
             .setNegativeButton(android.R.string.cancel,null)

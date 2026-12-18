@@ -22,7 +22,16 @@ final class NativeBoard extends LinearLayout {
     private WebMessagePort port;
     private AlertDialog prompt;
     private String folder, lastHostFolder;
-    private boolean sending, closed;
+    private boolean sending, closed, refreshed, loaded;
+    // A service worker can replace the document during a server update. Only retry a read.
+    private final Runnable retryCatalog = this::refreshCatalog;
+    private void refreshCatalog() {
+        if (closed || loaded || sending || refreshed || !app.isResumedForBoard()
+            || !(origin+"/").equals(client.getUrl())) return;
+        refreshed=true;
+        navigating();
+        client.reload();
+    }
     private final Runnable timeout = () -> fallback();
 
     private String t(String es,String en,String pt) { return app.tr(es,en,pt); }
@@ -75,17 +84,20 @@ final class NativeBoard extends LinearLayout {
         if (prompt!=null) prompt.dismiss();
         if (port!=null) { port.close(); port=null; }
         removeCallbacks(timeout);
+        removeCallbacks(retryCatalog);
         postDelayed(timeout,16000);
     }
 
     void attach() {
         if (closed || port!=null || !(origin+"/").equals(client.getUrl())) return;
+        if (!loaded && !refreshed) postDelayed(retryCatalog,6500);
         WebMessagePort[] pair = client.createWebMessageChannel();
         port = pair[0];
         port.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
             @Override public void onMessage(WebMessagePort sender, WebMessage message) {
                 if (closed || sender!=port) return;
                 removeCallbacks(timeout);
+                removeCallbacks(retryCatalog);
                 String raw = message.getData();
                 if (raw==null || raw.length()>131072 || !(origin+"/").equals(client.getUrl())) { fallback(); return; }
                 if (sending) {
@@ -121,6 +133,7 @@ final class NativeBoard extends LinearLayout {
     void close() {
         if (closed) return;
         closed=true;
+        removeCallbacks(retryCatalog);
         removeCallbacks(timeout);
         if (port!=null) port.close();
         if (prompt!=null) prompt.dismiss();
@@ -163,6 +176,7 @@ final class NativeBoard extends LinearLayout {
             names.put(id,entry.getString("label").split(" · ",2)[0]);
         }
         if(groups.isEmpty()) { fallback(); return; }
+        loaded=true;
         if(!groups.containsKey(folder)) folder=groups.keySet().iterator().next();
         removeAllViews();
         LinearLayout bar=new LinearLayout(app);

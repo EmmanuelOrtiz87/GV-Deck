@@ -1,5 +1,6 @@
 using MacroDeckHost.Application.Configuration;
 using System.Net;
+using MacroDeckHost.Integrations.System.Volume;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -50,6 +51,7 @@ public class CompanionScriptsEndpointTests
 				{
 					services.RemoveAll<IHostedService>();
 					services.AddSingleton(Log.Logger);
+					services.AddSingleton<IVolumeService>(new TestOutput());
 					services.AddSingleton<IStartupFilter, LoopbackStartupFilter>();
 					services.RemoveAll<StartupReadiness>();
 					services.AddSingleton(CompletedStartupReadiness());
@@ -82,6 +84,44 @@ public class CompanionScriptsEndpointTests
 		await CreateOutputVariable("companion_scene", "text", "unset");
 		_standaloneId = await CreateScript("Set Scene", false);
 		_onWidgetId = await CreateScript("On A Widget", true);
+	}
+
+	private sealed class TestOutput : IVolumeService
+	{
+		private float _level = 0.52f;
+		public bool IsSupported => true;
+		public event Action? Changed { add { } remove { } }
+		public Task<float?> GetVolumeAsync(AudioTarget target, CancellationToken ct)
+		{
+			Assert.That(target, Is.EqualTo(AudioTarget.DefaultOutput));
+			return Task.FromResult<float?>(_level);
+		}
+		public Task<bool> SetVolumeAsync(AudioTarget target, float level, CancellationToken ct)
+		{
+			Assert.That(target, Is.EqualTo(AudioTarget.DefaultOutput));
+			_level = level;
+			return Task.FromResult(true);
+		}
+		public Task<IReadOnlyList<AudioDevice>> GetDevicesAsync(CancellationToken ct) => throw new NotSupportedException();
+		public Task<bool?> GetMuteAsync(AudioTarget target, CancellationToken ct) => throw new NotSupportedException();
+		public Task<bool> SetMuteAsync(AudioTarget target, bool mute, CancellationToken ct) => throw new NotSupportedException();
+	}
+
+	[Test]
+	public async Task Volume_accepts_only_authenticated_output_percentages()
+	{
+		const string route = "/api/gv-volume";
+		Assert.That((await Send(HttpMethod.Get, route)).StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+		Assert.That((await Send(HttpMethod.Post, route, new { level = 20 })).StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+		foreach (var body in new object[] { new { }, new { level = -1 }, new { level = 101 } })
+			Assert.That((await Send(HttpMethod.Post, route, body, _clientToken)).StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+		foreach (var level in new[] { 0, 37, 100 })
+		{
+			var result = await Send(HttpMethod.Post, route, new { level }, _clientToken);
+			Assert.That((await ReadJson(result)).GetProperty("level").GetInt32(), Is.EqualTo(level));
+			var read = await Send(HttpMethod.Get, route, token: _clientToken);
+			Assert.That((await ReadJson(read)).GetProperty("level").GetInt32(), Is.EqualTo(level));
+		}
 	}
 
 	[OneTimeTearDown]

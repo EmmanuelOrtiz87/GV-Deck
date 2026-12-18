@@ -1019,6 +1019,7 @@ public class Startup
 		services.AddSingleton<IApplicationFocusCoordinator, ApplicationFocusCoordinator>();
 		services.AddSingleton<IApplicationFocusWatcher, FocusedApplicationWatcher>();
 		services.AddSingleton<HostLockState>();
+		services.AddSingleton(_ => MacroDeckHost.Integrations.System.Volume.VolumeServiceFactory.Create());
 		services.AddSingleton<IHostLockState>(sp => sp.GetRequiredService<HostLockState>());
 		services.AddSingleton<IRunningApplicationCatalog, RunningApplicationCatalog>();
 		services.AddSingleton<IMusicPlayerRegistry, MusicPlayerRegistry>();

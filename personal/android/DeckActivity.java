@@ -93,6 +93,10 @@ public final class DeckActivity extends Activity {
             return;
         }
         if (launchPrompt != null && launchPrompt.isShowing()) launchPrompt.dismiss();
+        if (StatusWidget.isLaunch(this,intent) && !wifi.isEmpty()) {
+            openLive();
+            return;
+        }
         if ("gvdeck://settings".equals(uri) && (Intent.ACTION_VIEW.equals(action) || android.nfc.NfcAdapter.ACTION_NDEF_DISCOVERED.equals(action))) {
             if (deckSurface != null) settings();
             return;

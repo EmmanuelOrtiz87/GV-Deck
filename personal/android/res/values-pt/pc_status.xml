@@ -1,0 +1,8 @@
+<resources>
+    <string name="pc_status">GV Deck · Estado do PC</string>
+    <string name="pc_show">Mostrar</string>
+    <string name="pc_hide">Ocultar</string>
+    <string name="pc_hidden">Dados ocultos</string>
+    <string name="pc_start">Toque para consultar</string>
+    <string name="pc_age">Última leitura há %s</string>
+</resources>

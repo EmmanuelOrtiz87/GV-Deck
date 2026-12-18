@@ -1,0 +1,8 @@
+<resources>
+    <string name="pc_status">GV Deck · PC status</string>
+    <string name="pc_show">Show</string>
+    <string name="pc_hide">Hide</string>
+    <string name="pc_hidden">Data hidden</string>
+    <string name="pc_start">Tap to refresh</string>
+    <string name="pc_age">Last read %s ago</string>
+</resources>

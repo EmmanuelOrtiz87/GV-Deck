@@ -69,7 +69,9 @@ final class BoardTransport {
                 if(body.length()+count>65536) throw new IOException();
                 body.append(buf,0,count);
             }
-            return new JSONObject(body.toString());
+            JSONObject data=new JSONObject(body.toString());
+            if(!control && !closed) StatusWidget.publish(app.getApplicationContext(),data);
+            return data;
         } finally { c.disconnect(); }
     }
 

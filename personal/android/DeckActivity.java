@@ -41,9 +41,17 @@ public final class DeckActivity extends Activity {
         controls = new DeviceControls(this, prefs);
         settings();
         shortcuts();
-        if (state == null && LocalAction.requestsOpen(getIntent().getAction(), getIntent().getDataString())
-                && prefs.contains("origin")) {
-            String saved = prefs.getString("origin", "");
+        if (state != null) return;
+        String action = getIntent().getAction();
+        String uri = getIntent().getDataString();
+        if (Intent.ACTION_MAIN.equals(action) && getIntent().hasCategory(Intent.CATEGORY_LAUNCHER)
+                && prefs.getBoolean("autoWifi", false) && !wifi.isEmpty()) {
+            address.setText(wifi);
+            openPanel.performClick();
+            return;
+        }
+        String saved = LocalAction.destination(action, uri, wifi, prefs.getString("origin", ""));
+        if (!saved.isEmpty()) {
             new AlertDialog.Builder(this).setTitle(tr("Abrir panel", "Open deck", "Abrir painel"))
                 .setMessage(saved).setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, (dialog, which) -> {
@@ -134,7 +142,7 @@ public final class DeckActivity extends Activity {
         item.setTextColor(TEXT);
         item.setMinHeight(dp(48));
         item.setButtonTintList(android.content.res.ColorStateList.valueOf(MINT));
-        item.setChecked(prefs.getBoolean(key, !"remote".equals(key)));
+        item.setChecked(prefs.getBoolean(key, !"remote".equals(key) && !"autoWifi".equals(key)));
         item.setOnCheckedChangeListener((v, on) -> prefs.edit().putBoolean(key, on).apply());
         panel.addView(item);
         return item;
@@ -164,7 +172,7 @@ public final class DeckActivity extends Activity {
         display = group(columns, true);
         layoutCards();
         panel = connection;
-        label(tr("Conexión", "Connection", "Conexão"), 19);
+        destinationHeader(label(tr("Conexión  ‹  ›", "Connection  ‹  ›", "Conexão  ‹  ›"), 19));
         int wifiId = getResources().getIdentifier("wifi_origin", "string", getPackageName());
         wifi = wifiId == 0 ? "" : getString(wifiId);
         address = new EditText(this);
@@ -223,6 +231,11 @@ public final class DeckActivity extends Activity {
         status.setPadding(0, dp(12), 0, 0);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         results = group(connection, false);
+        if (!wifi.isEmpty()) toggle("autoWifi", tr("Abrir Wi-Fi al iniciar", "Open Wi-Fi on launch", "Abrir Wi-Fi ao iniciar"));
+        toggle("retry", tr("Reintentar al abrir", "Retry on startup", "Tentar ao abrir"));
+        label(tr("Tocá Conexión para guardar destinos. Deslizá sobre el título para elegir otro.",
+            "Tap Connection to save destinations. Swipe the heading to switch.",
+            "Toque em Conexão para salvar destinos. Deslize no título para escolher outro."), 13);
         panel = display;
         label(tr("Pantalla", "Display", "Tela"), 19);
         controls.addTo(panel);
@@ -237,6 +250,8 @@ public final class DeckActivity extends Activity {
         panel = root;
         label(tr("Usá Atrás para volver a los ajustes.", "Use Back to return to settings.", "Use Voltar para retornar aos ajustes."), 14)
             .setPadding(dp(4), dp(14), 0, dp(4));
+        if (android.os.Build.VERSION.SDK_INT >= 33)
+            button(tr("Agregar mosaico de ajustes rápidos", "Add Quick Settings tile", "Adicionar bloco de configurações rápidas"), this::addTile);
         button(tr("Borrar sesión local", "Clear local session", "Limpar sessão local"), () ->
             new AlertDialog.Builder(this).setTitle(tr("¿Borrar sesión y ajustes?", "Clear session and settings?", "Limpar sessão e ajustes?"))
                 .setNegativeButton(android.R.string.cancel, null)
@@ -298,6 +313,101 @@ public final class DeckActivity extends Activity {
         return base.getScheme().equals(uri.getScheme()) && base.getEncodedAuthority().equals(uri.getEncodedAuthority());
     }
 
+    private final android.os.Handler retry = new android.os.Handler(android.os.Looper.getMainLooper());
+    private boolean resumed, waiting;
+    private int failures;
+    private String current;
+    private AlertDialog recovery;
+    private final Runnable retryNow = () -> {
+        if (!waiting || !resumed || deck == null) return;
+        waiting = false;
+        if (recovery != null) recovery.dismiss();
+        recovery = null;
+        deck.loadUrl(current + "/");
+    };
+
+    private void cancelRetry() {
+        retry.removeCallbacks(retryNow);
+        waiting = false;
+        if (recovery != null) recovery.dismiss();
+        recovery = null;
+    }
+
+    private void unavailable(WebView source, String detail) {
+        if (!prefs.getBoolean("retry", true)) { failed(source, detail); return; }
+        source.post(() -> {
+            if (deck != source || waiting || isFinishing() || isDestroyed()) return;
+            waiting = true;
+            int delay = Connections.delaySeconds(failures++);
+            recovery = new AlertDialog.Builder(this)
+                .setTitle(tr("Reconectando", "Reconnecting", "Reconectando"))
+                .setMessage(detail + "\n" + current + "\n" +
+                    tr("Próximo intento en ", "Next attempt in ", "Próxima tentativa em ") + delay + " s")
+                .setPositiveButton(tr("Reintentar", "Retry", "Tentar novamente"), (d,i) -> {
+                    retry.removeCallbacks(retryNow);
+                    retryNow.run();
+                })
+                .setNegativeButton(tr("Ajustes", "Settings", "Ajustes"), (d,i) -> settings())
+                .setOnCancelListener(d -> settings()).show();
+            if (resumed) retry.postDelayed(retryNow, delay * 1000L);
+        });
+    }
+
+    private java.util.List<String> destinations() {
+        return Connections.choices(wifi, prefs.getString("favorites", ""));
+    }
+
+    private void selectDestination() {
+        String[] items = destinations().toArray(new String[0]);
+        new AlertDialog.Builder(this).setTitle(tr("Destinos", "Destinations", "Destinos"))
+            .setItems(items, (d,i) -> address.setText(items[i]))
+            .setNeutralButton(tr("Guardar HTTPS", "Save HTTPS", "Salvar HTTPS"), (d,i) -> {
+                try {
+                    String origin = Endpoint.origin(address.getText().toString());
+                    if (!origin.startsWith("https://")) throw new IllegalArgumentException();
+                    java.util.List<String> list = destinations();
+                    list.remove(wifi);
+                    list.remove(Connections.USB);
+                    list.remove(origin);
+                    if (!origin.equals(wifi)) list.add(0, origin);
+                    prefs.edit().putString("favorites", String.join("\n", list.subList(0, Math.min(6, list.size())))).apply();
+                    address.setText(origin);
+                    status.setText(tr("Destino guardado", "Destination saved", "Destino salvo"));
+                } catch (IllegalArgumentException invalid) {
+                    address.setError(tr("Ingresá una dirección HTTPS privada", "Enter a private HTTPS address", "Digite um endereço HTTPS privado"));
+                }
+            })
+            .setNegativeButton(android.R.string.cancel, null).show();
+    }
+
+    private void destinationHeader(TextView header) {
+        header.setMinHeight(dp(48));
+        header.setOnClickListener(v -> selectDestination());
+        header.setOnTouchListener(new View.OnTouchListener() {
+            float x, y;
+            boolean valid;
+            public boolean onTouch(View v, android.view.MotionEvent event) {
+                switch (event.getActionMasked()) {
+                    case android.view.MotionEvent.ACTION_DOWN:
+                        x = event.getX(); y = event.getY(); valid = true; break;
+                    case android.view.MotionEvent.ACTION_CANCEL:
+                    case android.view.MotionEvent.ACTION_POINTER_DOWN:
+                        valid = false; break;
+                    case android.view.MotionEvent.ACTION_UP:
+                        if (!valid) break;
+                        valid = false;
+                        float dx = event.getX()-x, dy = event.getY()-y;
+                        int move = Connections.direction(dx, dy, getResources().getDisplayMetrics().density);
+                        if (move != 0) {
+                            address.setText(Connections.next(destinations(), address.getText().toString(), move));
+                            v.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK);
+                        } else if (Math.abs(dx) < dp(10) && Math.abs(dy) < dp(10)) v.performClick();
+                }
+                return true;
+            }
+        });
+    }
+
     private void failed(WebView source, String detail) {
         source.post(() -> {
             if (source != deck || isFinishing() || isDestroyed()) return;
@@ -310,6 +420,8 @@ public final class DeckActivity extends Activity {
 
     private void connect(String origin, boolean awake) {
         stopSearch();
+        failures = 0;
+        current = origin;
         Uri base = Uri.parse(origin);
         controls.hide();
         deck = new WebView(this);
@@ -339,12 +451,23 @@ public final class DeckActivity extends Activity {
                 return new WebResourceResponse("text/plain", "UTF-8", new ByteArrayInputStream(new byte[0]));
             }
             @Override public void onReceivedHttpError(WebView v, WebResourceRequest req, WebResourceResponse response) {
+                if (req.isForMainFrame() && Connections.transientHttp(response.getStatusCode()) && "GET".equals(req.getMethod())) {
+                    unavailable(v, "HTTP " + response.getStatusCode());
+                    return;
+                }
                 if (req.isForMainFrame()) failed(v, "HTTP " + response.getStatusCode() + " · " +
                     tr("Verificá el servidor.", "Check the server.", "Verifique o servidor."));
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest req, WebResourceError err) {
                 if (!req.isForMainFrame()) return;
-                if (err.getErrorCode() == ERROR_FAILED_SSL_HANDSHAKE)
+                int code = err.getErrorCode();
+                if ("GET".equals(req.getMethod()) && (code == ERROR_CONNECT || code == ERROR_TIMEOUT ||
+                        code == ERROR_HOST_LOOKUP || code == ERROR_IO)) {
+                    unavailable(v, origin.startsWith("http:") ? tr("Revisá el cable USB.", "Check the USB cable.", "Verifique o cabo USB.")
+                        : tr("Esperando a la PC por Wi-Fi.", "Waiting for the PC over Wi-Fi.", "Aguardando o PC por Wi-Fi."));
+                    return;
+                }
+                if (code == ERROR_FAILED_SSL_HANDSHAKE)
                     failed(v, tr("No se pudo verificar el certificado HTTPS.", "Could not verify the HTTPS certificate.", "Não foi possível verificar o certificado HTTPS."));
                 else if (origin.startsWith("http:"))
                     failed(v, tr("Revisá el cable USB y la redirección ADB.", "Check the USB cable and ADB forwarding.", "Verifique o cabo USB e o redirecionamento ADB."));
@@ -370,6 +493,7 @@ public final class DeckActivity extends Activity {
         else super.onBackPressed();
     }
     private void releaseDeck() {
+        cancelRetry();
         if (deck == null) return;
         if (deck.getParent() instanceof android.view.ViewGroup)
             ((android.view.ViewGroup) deck.getParent()).removeView(deck);
@@ -379,6 +503,8 @@ public final class DeckActivity extends Activity {
         deck = null;
     }
     @Override protected void onPause() {
+        resumed = false;
+        retry.removeCallbacks(retryNow);
         if (deck != null) deck.onPause();
         stopSearch();
         link.resume(false);
@@ -387,6 +513,8 @@ public final class DeckActivity extends Activity {
     }
     @Override protected void onResume() {
         super.onResume();
+        resumed = true;
+        if (waiting) retry.post(retryNow);
         link.resume(true);
         controls.resume();
         if (deck != null) deck.onResume();
@@ -409,14 +537,43 @@ public final class DeckActivity extends Activity {
         }
     }
 
+    private void addTile() {
+        if (android.os.Build.VERSION.SDK_INT < 33) return;
+        android.app.StatusBarManager bar = getSystemService(android.app.StatusBarManager.class);
+        if (bar == null) return;
+        bar.requestAddTileService(new ComponentName(this, QuickTile.class), "GV Deck",
+            android.graphics.drawable.Icon.createWithResource(this, android.R.drawable.ic_menu_view),
+            getMainExecutor(), result -> {
+                if (isDestroyed() || isFinishing()) return;
+                boolean ok = result == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
+                    result == android.app.StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED;
+                Toast.makeText(this, ok ? tr("Mosaico disponible", "Tile available", "Bloco disponível")
+                    : tr("Podés añadirlo desde Ajustes rápidos", "Add it from Quick Settings", "Adicione em Configurações rápidas"),
+                    Toast.LENGTH_SHORT).show();
+            });
+    }
+
+    private android.content.pm.ShortcutInfo shortcut(String id, String title) {
+        Intent intent = new Intent(this, DeckActivity.class).setAction(Intent.ACTION_VIEW)
+            .setData(Uri.parse("gvdeck://" + id));
+        return new android.content.pm.ShortcutInfo.Builder(this, id)
+            .setShortLabel(title).setIntent(intent).build();
+    }
+
     private void shortcuts() {
         android.content.pm.ShortcutManager manager = getSystemService(android.content.pm.ShortcutManager.class);
-        if (manager == null || !manager.getDynamicShortcuts().isEmpty() || manager.isRateLimitingActive()) return;
-        Intent open = new Intent(this, DeckActivity.class).setAction(Intent.ACTION_VIEW).setData(Uri.parse("gvdeck://open"));
-        manager.setDynamicShortcuts(java.util.Collections.singletonList(
-            new android.content.pm.ShortcutInfo.Builder(this, "open")
-                .setShortLabel(tr("Abrir panel", "Open deck", "Abrir painel"))
-                .setIntent(open).build()));
+        if (manager == null || manager.isRateLimitingActive() || !getSystemService(android.os.UserManager.class).isUserUnlocked()) return;
+        java.util.List<android.content.pm.ShortcutInfo> options = new java.util.ArrayList<>();
+        options.add(shortcut("open", tr("Abrir panel", "Open deck", "Abrir painel")));
+        options.add(shortcut("settings", tr("Ajustes", "Settings", "Ajustes")));
+        if (!wifi.isEmpty()) options.add(shortcut("wifi", "Wi-Fi"));
+        options.add(shortcut("usb", "USB"));
+        int count = Math.min(options.size(), manager.getMaxShortcutCountPerActivity());
+        String version = "4-" + lang + "-" + count;
+        if (count == 0 || (version.equals(prefs.getString("shortcutVersion", "")) &&
+                manager.getDynamicShortcuts().size() == count)) return;
+        if (manager.setDynamicShortcuts(options.subList(0, count)))
+            prefs.edit().putString("shortcutVersion", version).apply();
     }
 }
 
@@ -518,6 +675,14 @@ final class LocalAction {
     static String discovered(String ip, String wifi) {
         String prefix = "https://" + ip + ":";
         return wifi.startsWith(prefix) ? wifi : prefix + "8294";
+    }
+
+    static String destination(String action, String uri, String wifi, String last) {
+        if (requestsOpen(action, uri)) return last;
+        if (!"android.intent.action.VIEW".equals(action) && !"android.nfc.action.NDEF_DISCOVERED".equals(action)) return "";
+        if ("gvdeck://wifi".equals(uri)) return wifi;
+        if ("gvdeck://usb".equals(uri)) return Connections.USB;
+        return "";
     }
 
     static boolean requestsOpen(String action, String uri) {

@@ -86,7 +86,7 @@ final class PhoneLink {
         boolean portrait = activity.getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
         float brightness = activity.getWindow().getAttributes().screenBrightness;
         try {
-            JSONObject data = new JSONObject().put("platform", "Android").put("appVersion", "0.3.0")
+            JSONObject data = new JSONObject().put("platform", "Android").put("appVersion", "0.4.0")
                 .put("orientation", portrait ? "portrait" : "landscape")
                 .put("charging", status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL);
             if (level >= 0) data.put("batteryLevelPercent", level);

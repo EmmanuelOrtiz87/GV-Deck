@@ -42,7 +42,7 @@ writeFileSync(join(xml,'network_security_config.xml'),
   '</network-security-config>');
 mkdirSync(drawable, { recursive: true });
 copyFileSync('gv.png', join(drawable, 'gv.png'));
-run('javac', '--release', '11', '-parameters', '-encoding', 'UTF-8', '-cp', lib, '-d', classes, 'DeckActivity.java', 'PhoneLink.java', 'Endpoint.java');
+run('javac', '--release', '11', '-parameters', '-encoding', 'UTF-8', '-cp', lib, '-d', classes, 'DeckActivity.java', 'PhoneLink.java', 'Connections.java', 'Endpoint.java');
 run('javac', '--release', '11', '-parameters', '-cp', classes, '-d', tmp, 'EndpointTest.java','DeviceTest.java');
 run('java', '-cp', [tmp, classes].join(process.platform === 'win32' ? ';' : ':'), 'app.gentlevanguard.deck.EndpointTest');
 run('java', '-cp', [tmp, classes].join(process.platform === 'win32' ? ';' : ':'), 'app.gentlevanguard.deck.DeviceTest');

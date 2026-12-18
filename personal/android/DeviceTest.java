@@ -12,10 +12,25 @@ public class DeviceTest {
         require(!LocalAction.trusted(false, pc, pc));
         require(!LocalAction.trusted(true, pc, pc + ".other"));
         require(!LocalAction.trusted(true, "http://127.0.0.1:8293", "http://127.0.0.1:8293"));
+        int[] delays = {1,2,4,8,16,16,16};
+        for (int i=0; i<delays.length; i++) require(Connections.delaySeconds(i) == delays[i]);
+        for (int code : new int[]{401,403,404,429,500}) require(!Connections.transientHttp(code));
+        require(Connections.transientHttp(503));
+        java.util.List<String> items = Connections.choices(pc, pc + "\nhttp://10.0.0.1\nhttps://example.com\nhttps://10.0.0.2:8294");
+        require(items.size() == 3);
+        require(Connections.next(items, pc, -1).equals(items.get(2)));
+        require(Connections.next(items, pc, 1).equals(Connections.USB));
+        require(Connections.direction(-112, 20, 2) == 1);
+        require(Connections.direction(160, 100, 2) == 0);
+        require(Connections.direction(50, 0, 1) == 0);
         String view = "android.intent.action.VIEW";
         String nfc = "android.nfc.action.NDEF_DISCOVERED";
         for (String action : new String[]{view, nfc}) {
             require(LocalAction.requestsOpen(action, "gvdeck://open"));
+            require(LocalAction.destination(action, "gvdeck://wifi", pc, "").equals(pc));
+            require(LocalAction.destination(action, "gvdeck://usb", pc, "").equals(Connections.USB));
+            require(LocalAction.destination(action, "gvdeck://open", pc, "last").equals("last"));
+            require(LocalAction.destination(action, "gvdeck://wifi?url=x", pc, "").isEmpty());
             for (String uri : new String[]{null, "gvdeck://settings", "gvdeck://open?host=10.0.0.1",
                     "gvdeck://open/other", "gvdeck://open@host", "https://example.org", "javascript:alert(1)"})
                 require(!LocalAction.requestsOpen(action, uri));

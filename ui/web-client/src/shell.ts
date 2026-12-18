@@ -446,6 +446,37 @@ export class Shell {
     if (!this.deckHost) {
       this.deckHost = document.createElement('div');
       this.deckHost.className = 'wc-deck';
+      // GV Deck: begin on unoccupied space only. A tile owns its entire touch sequence.
+      let start: { x: number; y: number; at: number; id: string } | null = null;
+      this.deckHost.addEventListener('touchstart', event => {
+        start = null;
+        const current = this.client.deck.currentFolder;
+        if (!current || event.touches.length !== 1 || this.edgeSwipeBlocked()) return;
+        if (!(event.target instanceof Element) ||
+            event.target.closest('.deck-grid-tile-surface,button,input,a,[role="button"]')) return;
+        const point = event.touches[0];
+        if (this.edgeSwipe && point.clientX < 60) return;
+        start = {x: point.clientX, y: point.clientY, at: Date.now(), id: current.id};
+      }, { passive: true });
+      this.deckHost.addEventListener('touchcancel', () => { start = null; });
+      this.deckHost.addEventListener('touchend', event => {
+        const from = start;
+        start = null;
+        const deck = this.client.deck;
+        const current = deck.currentFolder;
+        if (!from || !current || from.id !== current.id || Date.now() - from.at > 700 ||
+            event.touches.length || !event.changedTouches.length || this.edgeSwipeBlocked()) return;
+        const end = event.changedTouches[0];
+        const dx = end.clientX - from.x;
+        if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(end.clientY - from.y) * 2) return;
+        const peers = deck.folders.get().filter(f => f.parentId === current.parentId)
+          .sort((a, b) => a.order - b.order);
+        const next = peers[peers.findIndex(f => f.id === current.id) + (dx < 0 ? 1 : -1)];
+        if (!next) return;
+        const history = deck.location.get().history;
+        if (history[history.length - 1] === next.id) deck.back();
+        else deck.openFolder(next.id);
+      }, { passive: true });
     }
     return this.deckHost;
   }

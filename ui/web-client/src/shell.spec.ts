@@ -208,6 +208,31 @@ describe('Shell', () => {
     expect(root.textContent).toContain(text(ClientAppStrings.WebClient.Connecting));
   });
 
+  it('GV Deck navigates siblings from blank space without consuming tile gestures', () => {
+    mount();
+    client.deck.load([folder('root'), folder('other')]);
+    client.app.set({ probed: true, authenticated: true, connected: true });
+    const deck = root.querySelector('.wc-deck')!;
+    const swipe = (target: Element, x: number, to: number) => {
+      target.dispatchEvent(Object.assign(new Event('touchstart', { bubbles: true }),
+        {touches: [{clientX:x,clientY:80}]}));
+      target.dispatchEvent(Object.assign(new Event('touchend', { bubbles: true }),
+        {touches: [],changedTouches:[{clientX:to,clientY:80}]}));
+    };
+    const tile = document.createElement('div');
+    tile.className = 'deck-grid-tile-surface';
+    deck.appendChild(tile);
+    swipe(tile,210,90);
+    expect(client.deck.currentFolder?.id).toBe('root');
+    swipe(deck,210,190);
+    expect(client.deck.currentFolder?.id).toBe('root');
+    swipe(deck,210,90);
+    expect(client.deck.currentFolder?.id).toBe('other');
+    swipe(deck,90,210);
+    expect(client.deck.currentFolder?.id).toBe('root');
+    expect(client.deck.canGoBack).toBeFalse();
+  });
+
   it('draws the deck once connected', () => {
     mount();
     client.deck.load([folder('root')]);

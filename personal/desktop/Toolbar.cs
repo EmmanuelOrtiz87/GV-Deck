@@ -1,0 +1,215 @@
+using System.Net.Http.Json;
+using System.Net.NetworkInformation;
+using System.Text.Json;
+using Timer = System.Windows.Forms.Timer;
+
+internal sealed partial class Desktop
+{
+    static readonly Color Canvas = Color.FromArgb(16, 20, 28);
+    static readonly Color Surface = Color.FromArgb(27, 35, 48);
+    static readonly Color Mint = Color.FromArgb(98, 229, 191);
+    static readonly Color Muted = Color.FromArgb(181, 195, 214);
+
+    readonly Button usb = ActionButton("Conectar USB");
+    readonly Button pair = ActionButton("Vincular teléfono", true);
+    readonly Label status = Line("Iniciando el servidor local…", 9, Muted);
+    readonly Label presence = Line("Conectando…", 10, Mint);
+    readonly Timer diagnostics = new() { Interval = 4000 };
+    readonly Timer activation = new() { Interval = 350 };
+    readonly ToolTip tips = new();
+    string? wifiAddress;
+    DateTime usbConfirmed;
+    bool polling;
+
+    static Button ActionButton(string text, bool primary = false)
+    {
+        var button = new Button {
+            Text = text, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            Font = new Font("Segoe UI Semibold", 9.5f), Cursor = Cursors.Hand,
+            BackColor = primary ? Mint : Surface, ForeColor = primary ? Canvas : Color.White,
+            Padding = new Padding(11, 5, 11, 5), Margin = new Padding(4, 0, 4, 0),
+            FlatStyle = FlatStyle.Flat, Anchor = AnchorStyles.None
+        };
+        button.FlatAppearance.BorderSize = 0;
+        return button;
+    }
+
+    static Label Line(string text, float size, Color color) => new() {
+        Text = text, ForeColor = color, AutoEllipsis = true, Dock = DockStyle.Fill,
+        Font = new Font(size >= 10 ? "Segoe UI Semibold" : "Segoe UI", size),
+        TextAlign = ContentAlignment.MiddleLeft
+    };
+
+    void BuildToolbar(EventWaitHandle activate)
+    {
+        AutoScaleMode = AutoScaleMode.Dpi;
+        AutoScaleDimensions = new SizeF(96, 96);
+        BackColor = editor.DefaultBackgroundColor = Canvas;
+        var bar = new TableLayoutPanel {
+            Dock = DockStyle.Top, Height = 66, BackColor = Canvas, Padding = new Padding(15, 9, 11, 9),
+            ColumnCount = 5, RowCount = 2
+        };
+        bar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112));
+        bar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        for (int i = 0; i < 3; i++) bar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        bar.RowStyles.Add(new RowStyle(SizeType.Percent, 52));
+        bar.RowStyles.Add(new RowStyle(SizeType.Percent, 48));
+        var brand = Line("GV Deck", 16, Color.White);
+        var help = ActionButton("Ayuda");
+        bar.Controls.Add(brand, 0, 0);
+        bar.Controls.Add(presence, 1, 0);
+        bar.Controls.Add(status, 1, 1);
+        bar.Controls.Add(usb, 2, 0);
+        bar.Controls.Add(pair, 3, 0);
+        bar.Controls.Add(help, 4, 0);
+        foreach (var item in new Control[] { brand, usb, pair, help }) bar.SetRowSpan(item, 2);
+        Controls.Add(editor);
+        Controls.Add(bar);
+        pair.Enabled = false;
+        pair.Click += async (_, _) => await ShowCode();
+        help.Click += (_, _) => ShowHelp();
+        diagnostics.Tick += async (_, _) => await RefreshStatus();
+        activation.Tick += (_, _) => {
+            if (!activate.WaitOne(0)) return;
+            if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+            var target = OwnedForms.FirstOrDefault(f => f.Visible) ?? this;
+            target.BringToFront();
+            target.Activate();
+        };
+        activation.Start();
+        FormClosed += (_, _) => {
+            activation.Dispose();
+            diagnostics.Dispose();
+            tips.Dispose();
+            api.Dispose();
+            host?.Dispose();
+            System.Security.Cryptography.CryptographicOperations.ZeroMemory(secret);
+        };
+    }
+
+    async Task RefreshStatus()
+    {
+        if (polling || closing || IsDisposed) return;
+        polling = true;
+        try {
+            if (host is not { HasExited: false }) {
+                diagnostics.Stop();
+                pair.Enabled = false;
+                presence.ForeColor = Color.LightSalmon;
+                presence.Text = "Servidor detenido";
+                status.Text = "Cerrá y volvé a abrir GV Deck";
+                return;
+            }
+            var data = await api.GetFromJsonAsync<JsonElement>("api/devices");
+            if (IsDisposed || closing) return;
+            var online = data.GetProperty("devices").EnumerateArray().Count(d => d.TryGetProperty("online", out var value) && value.ValueKind == JsonValueKind.True);
+            var sockets = IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners();
+            var wifi = sockets.Any(p => p.Port == 8294 && p.Address.ToString() == wifiAddress);
+            var local = sockets.Any(p => p.Port == 8293 && System.Net.IPAddress.IsLoopback(p.Address));
+            presence.ForeColor = Mint;
+            presence.Text = online switch {
+                0 => "Servidor activo · Sin dispositivos",
+                1 => "1 dispositivo conectado",
+                _ => $"{online} dispositivos conectados"
+            };
+            var cable = DateTime.UtcNow - usbConfirmed < TimeSpan.FromSeconds(10)
+                ? "Túnel USB creado" : local ? "Puerto USB disponible" : "Puerto USB inactivo";
+            var network = wifi ? $"Wi-Fi {wifiAddress}:8294" : "Wi-Fi inactivo";
+            status.Text = $"{network}    ·    {cable}";
+            tips.SetToolTip(status, status.Text);
+            pair.Enabled = wifi || local;
+        } catch (Exception e) when (e is HttpRequestException or OperationCanceledException or IOException
+            or JsonException or NetworkInformationException or KeyNotFoundException or InvalidOperationException) {
+            if (IsDisposed || closing) return;
+            pair.Enabled = false;
+            presence.ForeColor = Color.LightSalmon;
+            presence.Text = "Sin conexión al servidor";
+            status.Text = "Reintentando · Consultá Ayuda";
+            tips.SetToolTip(status, e.Message);
+        } finally { polling = false; }
+    }
+
+    static Form Dialog(string title, int width, int height) => new() {
+        Text = $"GV Deck · {title}", ClientSize = new Size(width, height),
+        AutoScaleMode = AutoScaleMode.Dpi, AutoScaleDimensions = new SizeF(96, 96),
+        BackColor = Canvas, ForeColor = Color.White, Padding = new Padding(24),
+        StartPosition = FormStartPosition.CenterParent, ShowInTaskbar = false,
+        MinimizeBox = false, MaximizeBox = false, FormBorderStyle = FormBorderStyle.FixedDialog
+    };
+
+    async Task ShowCode()
+    {
+        using var dialog = Dialog("Vinculación", 475, 345);
+        var stack = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 5, ColumnCount = 1 };
+        foreach (int height in new[] { 42, 72, 88, 46, 49 })
+            stack.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
+        var code = Line("···", 32, Mint);
+        code.BackColor = Surface;
+        code.TextAlign = ContentAlignment.MiddleCenter;
+        var remaining = Line("Solicitando código…", 10, Muted);
+        remaining.TextAlign = ContentAlignment.MiddleCenter;
+        var close = ActionButton("Listo", true);
+        close.DialogResult = DialogResult.OK;
+        dialog.CancelButton = close;
+        stack.Controls.Add(Line("Vincular teléfono", 17, Color.White));
+        stack.Controls.Add(Line("En Android, elegí Wi-Fi o USB y tocá Abrir panel. Ingresá este código solo en tu teléfono.", 11, Muted));
+        stack.Controls.Add(code);
+        stack.Controls.Add(remaining);
+        stack.Controls.Add(close);
+        dialog.Controls.Add(stack);
+        using var clock = new Timer { Interval = 500 };
+        dialog.Shown += async (_, _) => {
+            try {
+                var data = await api.GetFromJsonAsync<JsonElement>("api/auth/pairing-code");
+                if (dialog.IsDisposed || !dialog.Visible) return;
+                var digits = data.GetProperty("code").GetString();
+                if (digits is not { Length: 6 } || !digits.All(char.IsAsciiDigit)) throw new InvalidDataException();
+                var expires = data.GetProperty("expiresAt").GetDateTimeOffset();
+                code.Text = digits.Insert(3, "  ");
+                void UpdateClock()
+                {
+                    var seconds = Math.Ceiling((expires - DateTimeOffset.UtcNow).TotalSeconds);
+                    if (seconds <= 0) {
+                        clock.Stop();
+                        code.Text = "···";
+                        remaining.Text = "Código vencido. Cerrá y volvé a vincular.";
+                    } else remaining.Text = $"Vence en {seconds:0} s";
+                }
+                clock.Tick += (_, _) => UpdateClock();
+                clock.Start();
+                UpdateClock();
+            } catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException
+                or JsonException or FormatException or KeyNotFoundException or InvalidOperationException or InvalidDataException) {
+                if (!dialog.IsDisposed) remaining.Text = "No hay código disponible. Revisá el servidor.";
+            }
+        };
+        dialog.ShowDialog(this);
+        await RefreshStatus();
+    }
+
+    void ShowHelp()
+    {
+        using var dialog = Dialog("Guía de uso", 680, 530);
+        dialog.FormBorderStyle = FormBorderStyle.Sizable;
+        var text = new RichTextBox {
+            ReadOnly = true, DetectUrls = false, Dock = DockStyle.Fill, BackColor = Canvas,
+            ForeColor = Color.White, Font = new Font("Segoe UI", 11), BorderStyle = BorderStyle.None
+        };
+        dialog.Controls.Add(text);
+        try {
+            foreach (var line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "docs", "uso.md"))) {
+                var heading = line.StartsWith('#');
+                text.SelectionColor = heading ? Mint : Color.White;
+                using var font = new Font(heading ? "Segoe UI Semibold" : "Segoe UI", heading ? 14 : 11);
+                text.SelectionFont = font;
+                text.AppendText(line.TrimStart('#', ' ').Replace("**", "", StringComparison.Ordinal)
+                    .Replace("`", "", StringComparison.Ordinal) + Environment.NewLine);
+            }
+            text.Select(0, 0);
+            text.ScrollToCaret();
+        } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) {
+            text.Text = "No se pudo leer docs/uso.md. Revisá la instalación de GV Deck.";
+        }
+        dialog.ShowDialog(this);
+    }
+}

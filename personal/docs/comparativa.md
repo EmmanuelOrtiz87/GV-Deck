@@ -1,4 +1,8 @@
-# Companion Android y GV Deck 1.0.0
+# Companion Android y GV Deck 1.1.0
+
+## Versión 1.1
+
+La aplicación suma indicadores del equipo, diagnóstico y operaciones acotadas del stack, orden local y efectos por tecla, además de actualización privada desde Windows. NFC sigue en fase experimental sin validación física. Estas pruebas no certifican equivalencia completa con Companion.
 
 ## Versión 1.0
 

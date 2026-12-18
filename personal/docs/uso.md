@@ -1,4 +1,14 @@
-# GV Deck 1.0.0 · Guía de uso
+# GV Deck 1.1.0 · Guía de uso
+
+## Versión 1.1
+
+**Ordená sin ejecutar.** En **Panel nativo · Wi-Fi**, entrá en **Diseño → Ordenar**. Arrastrá una tecla sobre otra o tocá las dos para intercambiarlas. Guardá o cancelá. Fuera del modo de orden, mantené pulsada una tecla para cambiar su ancho, degradado, opacidad o animación.
+
+**Consultá tu PC.** Entrá en **Vivo** y tocá un indicador para ampliarlo. Volvé a tocarlo para recuperar el conjunto. Un guion indica que no hay lectura disponible. En **Stack**, elegí un servicio disponible y confirmá la operación en la PC desde el teléfono. La lista de agentes muestra los configurados en el stack, sin informar si están ejecutando tareas.
+
+**Revisá la conexión.** Abrí **Diagnóstico**. El tiempo en milisegundos incluye la consulta HTTPS completa al servidor. USB indica si responde el puerto local del túnel. Wake-on-LAN registra el resultado del envío, sin garantizar que la computadora haya despertado. NFC es experimental. El teléfono muestra el estado del adaptador y la fecha de la última lectura compatible. No necesitás activarlo para usar el panel.
+
+**Actualizá desde Windows.** Abrí **Ayuda → Actualizaciones de GV Deck**. Usá GitHub CLI con una cuenta autorizada al repositorio privado. Podés activar la búsqueda al iniciar. Guardá tus cambios antes de confirmar una instalación. Para Android, conectá por USB un solo teléfono autorizado. Consultá [Actualización y recuperación](actualizacion.md).
 
 ## Versión 1.0
 

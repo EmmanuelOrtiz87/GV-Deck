@@ -1,4 +1,10 @@
-# GV Deck 1.0.0 · Referencia técnica
+# GV Deck 1.1.0 · Referencia técnica
+
+## Versión 1.1
+
+El panel consulta POST /api/gv-live solo mientras está visible. El servidor exige HTTPS, un token de dispositivo y el host desbloqueado. Cada lectura devuelve indicadores, nombres de agentes configurados y el estado de tres herramientas locales. POST /api/gv-live/control acepta únicamente pares de herramienta y operación predefinidos. La aplicación confirma cada operación y no la reintenta si pierde la respuesta.
+
+En Windows, el actualizador consulta la última versión estable privada por GitHub CLI y comprueba el tamaño y SHA-256 del instalador. La consulta al inicio requiere activación. No se guardan credenciales de GitHub en GV Deck. En Android, los estilos y el orden quedan en el teléfono. NFC experimental guarda solo el momento del último evento compatible con etiqueta.
 
 ## Versión 1.0
 

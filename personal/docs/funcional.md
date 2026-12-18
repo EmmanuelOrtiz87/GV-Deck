@@ -1,4 +1,8 @@
-# GV Deck 1.0.0 · Alcance funcional
+# GV Deck 1.1.0 · Alcance funcional
+
+## Versión 1.1
+
+La pantalla Vivo muestra CPU, RAM, batería, volumen, multimedia y aplicación activa cuando Windows provee el dato. El panel Stack permite consultar Command Center, Agenda y Music, abrir servicios detectados y solicitar el inicio de Agenda o Music si están disponibles sus archivos locales. El editor visual cambia el tablero nativo del teléfono y conserva las macros de Windows. NFC es experimental y no requiere una etiqueta para el resto de funciones.
 
 ## Versión 1.0
 

@@ -1,3 +1,4 @@
+using MacroDeckHost.Application.Configuration;
 using MacroDeck.Sdk.Companion;
 using MacroDeckHost.Auth;
 using MacroDeckHost.Integrations;

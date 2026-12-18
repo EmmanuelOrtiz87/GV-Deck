@@ -8,11 +8,13 @@
     <Nullable>enable</Nullable>
     <AssemblyName>GVDeck</AssemblyName>
     <Product>GV Deck</Product>
-    <Version>0.6.0</Version>
+    <Version>0.7.0</Version>
     <ApplicationIcon>gv.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="tests/**/*.cs" />
+    <None Update="QRCoder-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="QRCoder" Version="1.9.0" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
   </ItemGroup>
   <Target Name="ExcludeWpf" BeforeTargets="ResolveAssemblyReferences">

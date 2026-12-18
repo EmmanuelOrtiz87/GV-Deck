@@ -1,4 +1,11 @@
 // Run with dotnet run --project personal/desktop/tests. All ADB calls are simulated.
+// For an offline round trip, use --test-qr <fresh PNG path>. Compile QrDataTest, Endpoint and
+// QrData with ZXing on the JVM classpath. Pass the PNG path to app.gentlevanguard.deck.QrDataTest.
+if (args is ["--test-qr", var output]) {
+    using var file = new FileStream(output, FileMode.CreateNew);
+    file.Write(PairQr.Render("192.168.0.2", "001234", DateTimeOffset.FromUnixTimeSeconds(1900000000)));
+    return;
+}
 const string devices = "List of devices attached\nabc device model:android transport_id:42\n";
 await Check("manual", expected: null, add: true);
 await Check("reconnect", add: true);

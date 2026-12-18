@@ -189,9 +189,12 @@ internal sealed partial class Desktop
 
     async Task ShowCode()
     {
-        using var dialog = Dialog("Vinculación", 475, 345);
-        var stack = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 5, ColumnCount = 1 };
-        foreach (int height in new[] { 42, 72, 88, 46, 49 })
+        var wifi = wifiAddress is not null && IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners()
+            .Any(p => p.Port == 8294 && p.Address.ToString() == wifiAddress);
+        using var dialog = Dialog("Vinculación", 475, wifi ? 553 : 345);
+        using var qr = new PictureBox { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom };
+        var stack = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 6, ColumnCount = 1 };
+        foreach (int height in new[] { 42, 72, wifi ? 208 : 0, 88, 46, 49 })
             stack.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
         var code = Line("···", 32, LightCyan);
         code.BackColor = Surface;
@@ -202,7 +205,10 @@ internal sealed partial class Desktop
         close.DialogResult = DialogResult.OK;
         dialog.CancelButton = close;
         stack.Controls.Add(Line("Vincular teléfono", 17, Color.White));
-        stack.Controls.Add(Line("En Android, elegí Wi-Fi o USB y tocá Abrir panel. Ingresá este código solo en tu teléfono.", 11, Muted));
+        stack.Controls.Add(Line(wifi
+            ? "En GV Deck para Android, tocá Escanear QR para vincular por Wi-Fi. También podés ingresar el código a mano por Wi-Fi o USB."
+            : "En GV Deck para Android, elegí USB e ingresá el código. Para usar el QR, activá Wi-Fi.", 10, Muted));
+        stack.Controls.Add(qr);
         stack.Controls.Add(code);
         stack.Controls.Add(remaining);
         stack.Controls.Add(close);
@@ -216,11 +222,18 @@ internal sealed partial class Desktop
                 if (digits is not { Length: 6 } || !digits.All(char.IsAsciiDigit)) throw new InvalidDataException();
                 var expires = data.GetProperty("expiresAt").GetDateTimeOffset();
                 code.Text = digits.Insert(3, "  ");
+                if (wifi) {
+                    using var stream = new MemoryStream(PairQr.Render(wifiAddress!, digits, expires));
+                    using var bitmap = new Bitmap(stream);
+                    qr.Image = new Bitmap(bitmap);
+                }
                 void UpdateClock()
                 {
                     var seconds = Math.Ceiling((expires - DateTimeOffset.UtcNow).TotalSeconds);
                     if (seconds <= 0) {
                         clock.Stop();
+                        qr.Image?.Dispose();
+                        qr.Image = null;
                         code.Text = "···";
                         remaining.Text = "Código vencido. Cerrá y volvé a vincular.";
                     } else remaining.Text = $"Vence en {seconds:0} s";
@@ -234,6 +247,9 @@ internal sealed partial class Desktop
             }
         };
         dialog.ShowDialog(this);
+        clock.Stop();
+        qr.Image?.Dispose();
+        qr.Image = null;
         await RefreshStatus();
     }
 

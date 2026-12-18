@@ -108,6 +108,31 @@ public class CompanionScriptsEndpointTests
 	}
 
 	[Test]
+	public async Task Daily_backup_patch_preserves_retention_in_the_isolated_host()
+	{
+		const string route = "/api/backups/settings";
+		var before = await ReadJson(await Send(HttpMethod.Get, route, loopback: true));
+		var after = await ReadJson(await Send(HttpMethod.Patch, route,
+			new { scheduleFrequency = "daily", scheduleTimeOfDay = "20:00" }, loopback: true));
+		Assert.That(after.GetProperty("scheduleFrequency").GetString(), Is.EqualTo("daily"));
+		Assert.That(after.GetProperty("scheduleTimeOfDay").GetString(), Is.EqualTo("20:00"));
+		Assert.That(after.GetProperty("retentionKeepLatest").GetInt32(),
+			Is.EqualTo(before.GetProperty("retentionKeepLatest").GetInt32()));
+		Assert.That(after.GetProperty("nextScheduledAt").GetDateTimeOffset(), Is.GreaterThan(DateTimeOffset.UtcNow));
+	}
+
+	[Test]
+	public void Activity_log_limits_retention_and_never_displays_custom_ids()
+	{
+		for (var i = 0; i < 51; i++)
+			MacroDeckHost.Application.Actions.DeckActivityLog.Record("private-id", "Succeeded", i);
+		var items = MacroDeckHost.Application.Actions.DeckActivityLog.Read();
+		Assert.That(items, Has.Length.EqualTo(50));
+		Assert.That(items[0], Does.EndWith("50 ms"));
+		Assert.That(items, Has.None.Contains("private-id"));
+	}
+
+	[Test]
 	public async Task Activity_history_requires_the_private_editor()
 	{
 		const string route = "/api/gv-phone/history";

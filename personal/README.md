@@ -2,6 +2,8 @@
 
 [Guía de uso](docs/uso.md) · [Alcance funcional](docs/funcional.md) · [Referencia técnica](docs/tecnico.md)
 
+En **0.9**, entrá en **Panel nativo · Wi-Fi** para personalizar cada tecla en el Samsung. En Windows, abrí **Ayuda → Estado, copias e historial** para consultar la conexión y programar respaldos. La [guía de activación automática](docs/contexto.md) explica el cambio de carpeta según la aplicación activa.
+
 ## Uso diario
 
 1. Abrí **GV Deck** desde Inicio o el escritorio de Windows. El editor debe quedar abierto mientras uses el panel. Podés minimizarlo.

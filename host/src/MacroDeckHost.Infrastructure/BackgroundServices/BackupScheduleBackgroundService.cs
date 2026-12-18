@@ -75,6 +75,12 @@ public sealed class BackupScheduleBackgroundService : HostReadyBackgroundService
 			return _maximumSleep;
 		}
 
+		// Anchor the first interval once. Using "now" every tick pushes the first run forward forever.
+		if (lastRun is null)
+		{
+			await preferences.SetBackupScheduleLastRun(now);
+		}
+
 		if (due.Value > now)
 		{
 			return Clamp(due.Value - now);

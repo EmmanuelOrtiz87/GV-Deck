@@ -43,6 +43,19 @@ internal sealed class BackupScheduleBackgroundServiceTests
 	}
 
 	[Test]
+	public async Task First_schedule_fires_once_even_without_a_previous_backup()
+	{
+		_preferences.LastRun = null;
+		await _service.StartAsync(CancellationToken.None);
+		await WaitUntil(() => _time.ActiveTimerCount == 1);
+		Assert.That(_backups.Requests, Is.Empty);
+		Assert.That(_preferences.LastRun, Is.EqualTo(_time.Now));
+		_time.Advance(TimeSpan.FromDays(2));
+		await WaitUntil(() => _backups.Requests.Count == 1);
+		Assert.That(_preferences.LastRun, Is.EqualTo(_time.Now));
+	}
+
+	[Test]
 	public async Task A_failing_schedule_check_is_retried_and_the_due_backup_still_runs()
 	{
 		_preferences.FailingReads = 1;

@@ -2,6 +2,8 @@
 
 Cliente personal para Android 10 o posterior. Usa Android System WebView y el panel web del servidor. Muestra el perfil que el servidor asigne a este dispositivo. Companion y GV Deck tienen sesiones distintas.
 
+Desde 0.9, **Panel nativo · Wi-Fi** muestra una cuadrícula Android opcional con estilos locales y confirmación por toque. La sesión usa el transporte HTTPS del cliente web. **Clásico** devuelve el control al panel completo. Al cambiar de versión, si aparece el clásico durante la primera carga, volvé a entrar desde Ajustes. Los widgets 1 × 1 y 2 × 1 admiten selección de accesos verificados por instancia.
+
 ## Conexión
 
 - Por USB, la dirección inicial es `127.0.0.1:8293`. Requiere una redirección ADB activa al puerto HTTP del servidor. Conectá el cable y usá **Conectar USB** en GV Deck para Windows. El botón reserva el puerto 8293 sin sustituir otras redirecciones. Desmarcá **Reconectar** en Windows antes de quitar el túnel. Al terminar, `adb reverse --remove tcp:8293` quita esa redirección.

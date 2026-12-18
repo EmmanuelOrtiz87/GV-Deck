@@ -1,4 +1,6 @@
 using MacroDeckHost.Api.Support;
+using MacroDeckHost.Application.Services;
+using MacroDeckHost.Infrastructure.Backups;
 using MacroDeckHost.Application.Paths;
 using MacroDeckHost.Application.Ui.Handlers;
 using MacroDeckHost.Application.Ui.Transport;
@@ -132,15 +134,28 @@ public class BackupsController : ControllerBase
 	}
 
 	[HttpGet("settings")]
-	public Task<GetBackupSettingsResponse> GetSettings(CancellationToken ct)
+	public async Task<GetBackupSettingsResponse> GetSettings([FromServices] IAppPreferenceService preferences, [FromServices] TimeProvider time, CancellationToken ct)
 	{
-		return _getSettings.Handle(new GetBackupSettingsRequest(), ct).AsTask();
+		var response = await _getSettings.Handle(new GetBackupSettingsRequest(), ct);
+		response.NextScheduledAt = BackupScheduleCalculator.NextDue(await preferences.GetBackups(),
+			await preferences.GetBackupScheduleLastRun(), time.GetUtcNow());
+		return response;
 	}
 
 	[HttpPatch("settings")]
-	public Task<UpdateBackupSettingsResponse> UpdateSettings(UpdateBackupSettingsRequest body, CancellationToken ct)
+	public async Task<UpdateBackupSettingsResponse> UpdateSettings(UpdateBackupSettingsRequest body,
+		[FromServices] IAppPreferenceService preferences, [FromServices] TimeProvider time, CancellationToken ct)
 	{
-		return _updateSettings.Handle(body, ct).AsTask();
+		var response = await _updateSettings.Handle(body, ct);
+		var settings = await preferences.GetBackups();
+		var anchor = await preferences.GetBackupScheduleLastRun();
+		var now = time.GetUtcNow();
+		response.NextScheduledAt = BackupScheduleCalculator.NextDue(settings, anchor, now);
+		if (anchor is null && response.NextScheduledAt.HasValue)
+		{
+			await preferences.SetBackupScheduleLastRun(now);
+		}
+		return response;
 	}
 
 	[HttpGet("recovery-key")]

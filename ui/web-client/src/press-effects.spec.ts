@@ -2,7 +2,7 @@ import { bindPressEffects, effectsRow } from './press-effects';
 
 describe('GV Deck press effects', () => {
   const key = 'gv-deck.press-effect';
-  const media = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+  let media: PropertyDescriptor | undefined;
   const host = document.createElement('div');
   function press(target: Element, button = 0) {
     const event = new MouseEvent('pointerdown', { button, bubbles: true, cancelable: true });
@@ -11,6 +11,8 @@ describe('GV Deck press effects', () => {
   }
   beforeAll(() => bindPressEffects(host));
   beforeEach(() => {
+    media = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+    Object.defineProperty(window, 'matchMedia', { configurable: true, writable: true, value: () => ({ matches: false }) });
     jasmine.clock().install();
     host.innerHTML = '<div class="deck-grid-tile"><div></div></div>';
     localStorage.removeItem(key);

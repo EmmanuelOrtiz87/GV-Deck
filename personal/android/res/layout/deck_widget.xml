@@ -1,0 +1,15 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:gravity="center" android:padding="4dp"
+    android:background="@drawable/widget_background">
+    <ImageButton android:id="@+id/panel" android:contentDescription="GV Deck"
+        android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+        android:background="@android:color/transparent" android:padding="4dp"
+        android:src="@drawable/gv" android:scaleType="fitCenter"/>
+    <TextView android:id="@+id/wifi" android:layout_width="0dp" android:layout_weight="1"
+        android:layout_height="match_parent" android:gravity="center" android:textStyle="bold"
+        android:text="Wi-Fi" android:textColor="#67E8F9" android:textSize="16sp"/>
+    <TextView android:id="@+id/usb" android:layout_width="0dp" android:layout_weight="1"
+        android:layout_height="match_parent" android:gravity="center" android:textStyle="bold"
+        android:text="USB" android:textColor="#E8EEF4" android:textSize="16sp"/>
+</LinearLayout>

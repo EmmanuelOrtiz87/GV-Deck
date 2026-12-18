@@ -75,6 +75,29 @@ public class ApplicationFocusCoordinatorTests
 	}
 
 	[Test]
+	public async Task OnFocusChanged_OptedInRuleInAnotherProfile_RestoresTheOriginalProfileFolder()
+	{
+		var device = Guid.NewGuid();
+		MarkOnline(device);
+		var baseline = await AddFolder("Home", 0);
+		var otherProfile = Guid.NewGuid();
+		await _profileCache.AddOrUpdate(new ProfileEntity { Id = otherProfile, Name = "Studio" });
+		var target = RuleFolder(otherProfile, Guid.NewGuid(), "Home", 0, device, "notepad", true);
+		await _folderCache.AddOrUpdate(target);
+		await _coordinator.OnFolderReported(device, baseline.Id, null, false, CancellationToken.None);
+
+		await _coordinator.OnFocusChanged(App("wordpad"), CancellationToken.None);
+		Assert.That(_navigator.Calls, Is.Empty);
+		await _coordinator.OnFocusChanged(App("notepad"), CancellationToken.None);
+		var navigation = _navigator.Calls.Single();
+		Assert.That(navigation.FolderId, Is.EqualTo(target.Id));
+		await _coordinator.OnFolderReported(device, target.Id, navigation.Token.ToString("D"), false, CancellationToken.None);
+		await _coordinator.OnFocusChanged(App("wordpad"), CancellationToken.None);
+
+		Assert.That(_navigator.Calls.Select(call => call.FolderId), Is.EqualTo(new[] { target.Id, baseline.Id }));
+	}
+
+	[Test]
 	public async Task OnFocusChanged_RepeatedForTheSameOwningIdentity_IsIdempotent()
 	{
 		var deviceA = Guid.NewGuid();

@@ -19,7 +19,7 @@ public static class KeyRingStartupState
 
 	public static IKekStore Store { get; private set; } = new NullKekStore("The key ring state was never resolved");
 
-	public static KekStoreIdentity Identity => _identity ??= new KekStoreIdentity("Macro Deck", "key-ring-kek");
+	public static KekStoreIdentity Identity => _identity ??= new KekStoreIdentity("GV Deck", "key-ring-kek");
 
 	public static bool Portable { get; private set; }
 

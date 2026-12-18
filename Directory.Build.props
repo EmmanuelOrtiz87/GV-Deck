@@ -18,11 +18,11 @@
         <BuildLoopbackPortFileName Condition="'$(BuildChannel)' == 'Development'">macro-deck-host-development.port</BuildLoopbackPortFileName>
         <BuildApplicationDisplayName Condition="'$(BuildChannel)' == 'Development'">Macro Deck Development</BuildApplicationDisplayName>
 
-        <BuildDefaultPublicPort Condition="'$(BuildChannel)' == 'Production'">8193</BuildDefaultPublicPort>
-        <BuildDefaultPublicHttpsPort Condition="'$(BuildChannel)' == 'Production'">8194</BuildDefaultPublicHttpsPort>
-        <BuildDataRootDirectoryName Condition="'$(BuildChannel)' == 'Production'">MacroDeck</BuildDataRootDirectoryName>
-        <BuildLoopbackPortFileName Condition="'$(BuildChannel)' == 'Production'">macro-deck-host.port</BuildLoopbackPortFileName>
-        <BuildApplicationDisplayName Condition="'$(BuildChannel)' == 'Production'">Macro Deck</BuildApplicationDisplayName>
+        <BuildDefaultPublicPort Condition="'$(BuildChannel)' == 'Production'">8293</BuildDefaultPublicPort>
+        <BuildDefaultPublicHttpsPort Condition="'$(BuildChannel)' == 'Production'">8294</BuildDefaultPublicHttpsPort>
+        <BuildDataRootDirectoryName Condition="'$(BuildChannel)' == 'Production'">GVDeck</BuildDataRootDirectoryName>
+        <BuildLoopbackPortFileName Condition="'$(BuildChannel)' == 'Production'">gv-deck-host.port</BuildLoopbackPortFileName>
+        <BuildApplicationDisplayName Condition="'$(BuildChannel)' == 'Production'">GV Deck</BuildApplicationDisplayName>
     </PropertyGroup>
 
     <Target Name="ValidateBuildChannel" BeforeTargets="PrepareForBuild">

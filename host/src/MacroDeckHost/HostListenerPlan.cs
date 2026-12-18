@@ -71,9 +71,10 @@ internal sealed class HostListenerPlan
 
 	internal void Apply(KestrelServerOptions options)
 	{
+		var address = Environment.GetEnvironmentVariable("GVDECK_LAN") == "1" ? IPAddress.IPv6Any : IPAddress.Loopback;
 		if (Endpoints.HttpPort is { } httpPort)
 		{
-			options.ListenAnyIP(httpPort, listen => listen.UseBridgedConnectionStamp(BridgedConnections));
+			options.Listen(address, httpPort, listen => listen.UseBridgedConnectionStamp(BridgedConnections));
 		}
 
 		if (Endpoints.HttpsPort is { } httpsPort)
@@ -81,7 +82,7 @@ internal sealed class HostListenerPlan
 			// Whether the listener opens at all is still decided eagerly in Create, so a certificate that
 			// cannot be loaded costs the listener rather than every handshake after the port bound. The
 			// selector exists only so a renewed certificate replaces a working one without a restart.
-			options.ListenAnyIP(httpsPort,
+			options.Listen(address, httpsPort,
 				listen => listen.UseBridgedConnectionStamp(BridgedConnections)
 					.UseHttps(https => https.ServerCertificateSelector = (_, _) => CertificateHolder.Current));
 		}

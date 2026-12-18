@@ -10,7 +10,7 @@ public static class AutostartEntryContent
 
 	public const string DesktopEntryName = "macro-deck";
 
-	public const string WindowsRunValueName = "MacroDeck";
+	public const string WindowsRunValueName = "GVDeck";
 
 	public const string AutostartArgument = "--autostart";
 

@@ -19,7 +19,7 @@ public static class HostEndpoints
 		return port > 0;
 	}
 
-	public const string LoopbackPortEnvironmentVariable = "MACRODECK_HOST_PORT";
+	public const string LoopbackPortEnvironmentVariable = "GVDECK_HOST_PORT";
 
 	public const int DevelopmentLoopbackPort = 5191;
 

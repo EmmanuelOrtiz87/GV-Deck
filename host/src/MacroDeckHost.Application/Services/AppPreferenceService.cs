@@ -123,9 +123,9 @@ public partial class AppPreferenceService : IAppPreferenceService
 	public const string DefaultThemeMode = "system";
 	public const string DefaultAccentColor = "#2196F3";
 
-	public const bool DefaultAdbUsbConnectionsEnabled = true;
+	public const bool DefaultAdbUsbConnectionsEnabled = false;
 
-	public const bool DefaultAdbAllowPlugins = true;
+	public const bool DefaultAdbAllowPlugins = false;
 
 	public const string BackupScheduleOff = "off";
 	public const string BackupScheduleDaily = "daily";
@@ -281,7 +281,7 @@ public partial class AppPreferenceService : IAppPreferenceService
 			NormalizeTlsEnabled(storedTlsEnabled),
 			PublicTlsSelector.ParseMode(storedTlsMode),
 			NormalizeTlsHttpsPort(storedTlsHttpsPort),
-			NormalizeFlag(storedDiscoveryEnabled, true),
+			NormalizeFlag(storedDiscoveryEnabled, false),
 			NormalizeFlag(storedReverseProxyTrusted, false));
 	}
 

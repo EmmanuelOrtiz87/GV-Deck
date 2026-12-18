@@ -35,11 +35,11 @@
          cross-platform; ApplicationIcon (the shared brand icon, single source of truth in the
          bootstrapper) only affects the Windows apphost and is ignored on the linux/macOS apphosts. -->
     <PropertyGroup>
-        <AssemblyTitle>Macro Deck Host</AssemblyTitle>
-        <Product>Macro Deck Host</Product>
+        <AssemblyTitle>GV Deck Host</AssemblyTitle>
+        <Product>GV Deck Host</Product>
         <Company>Manuel Mayer</Company>
-        <Description>Macro Deck Host background process</Description>
-        <ApplicationIcon>..\..\..\ui\bootstrapper\icons\icon.ico</ApplicationIcon>
+        <Description>GV Deck Host background process</Description>
+        <!-- Local fork uses the default Windows icon. -->
     </PropertyGroup>
 
     <!-- Stamped by CI (-p:BuildTimestamp=... / -p:BuildNumber=...); absent in local builds so the About page shows a dev fallback. -->
@@ -51,7 +51,7 @@
     </ItemGroup>
     <!-- On Linux/macOS there is no Win32 version resource: the process name shown in `ps`/`top`/
          Activity Monitor is the launcher's file name, fixed at exec time. Rename the published
-         apphost to the friendly "Macro Deck Host" on non-Windows RIDs so those process lists match
+         apphost to the friendly "GV Deck Host" on non-Windows RIDs so those process lists match
          Windows (issue #79); Production/Beta keep MacroDeckHost.exe while Development renames its
          apphost to MacroDeckHostDevelopment.exe. The single-file bundle is still published as
          $(PublishDir)$(AssemblyName), and renaming it is safe because the apphost locates its
@@ -64,7 +64,7 @@
             Condition="'$(RuntimeIdentifier)' != '' and !$(RuntimeIdentifier.StartsWith('win'))">
         <PropertyGroup>
             <_HostApphostSource>$(PublishDir)$(AssemblyName)</_HostApphostSource>
-            <_HostApphostTarget>$(PublishDir)Macro Deck Host</_HostApphostTarget>
+            <_HostApphostTarget>$(PublishDir)GV Deck Host</_HostApphostTarget>
         </PropertyGroup>
         <Move SourceFiles="$(_HostApphostSource)"
               DestinationFiles="$(_HostApphostTarget)"

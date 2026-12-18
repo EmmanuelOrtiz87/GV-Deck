@@ -4,13 +4,13 @@ namespace MacroDeckHost.Application.Paths;
 
 public static class MacroDeckDataRootResolver
 {
-	public const string DataDirectoryEnvironmentVariable = "MACRO_DECK_DATA_DIRECTORY";
-	public const string DataDirEnvironmentVariable = "MACRODECK_DATA_DIR";
-	public const string PortableEnvironmentVariable = "MACRODECK_PORTABLE";
+	public const string DataDirectoryEnvironmentVariable = "GVDECK_DATA_DIRECTORY";
+	public const string DataDirEnvironmentVariable = "GVDECK_DATA_DIR";
+	public const string PortableEnvironmentVariable = "GVDECK_PORTABLE";
 	public const string PackagedMarkerFileName = ".macro-deck-packaged";
 	public const string PortableMarkerFileName = "portable";
 	public const string PortableDataDirectoryName = "Data";
-	public const string ShellExecutableEnvironmentVariable = "MACRODECK_SHELL_EXECUTABLE";
+	public const string ShellExecutableEnvironmentVariable = "GVDECK_SHELL_EXECUTABLE";
 
 	public static string Resolve(DataRootEnvironment environment)
 	{

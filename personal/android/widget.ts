@@ -33,6 +33,14 @@ export function widgetDefaults(values:string, drawable:string) {
   if(files.length===1) {
     const profile = JSON.parse(readFileSync(join(dir,files[0]),'utf8'));
     for(const folder of profile.folders) for(const widget of folder.widgets) {
+      if (widget.type==='ActionButton' && uuid.test(widget.id)) {
+        const ref = JSON.parse(widget.data).icon?.reference;
+        const packs = join(data,'icons','packs');
+        if(uuid.test(ref) && existsSync(packs)) {
+          const icon = readdirSync(packs).map(p=>join(packs,p,'icons',ref,'128.webp')).find(existsSync);
+          if(icon) copyFileSync(icon,join(drawable,'board_'+widget.id.replaceAll('-','').toLowerCase()+'.webp'));
+        }
+      }
       if(folder.name!=='Home' || widget.type!=='ActionButton' || !uuid.test(folder.id) || !uuid.test(widget.id)) continue;
       const config = JSON.parse(widget.data);
       const actions = JSON.parse(config.flows || '[]').flatMap((f:{children:Action[]})=>f.children);

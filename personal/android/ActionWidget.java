@@ -33,6 +33,7 @@ public final class ActionWidget extends AppWidgetProvider {
     }
     static void update(Context app) {
         AppWidgetManager manager = AppWidgetManager.getInstance(app);
+        SmallWidget.refresh(app, manager);
         int[] ids = manager.getAppWidgetIds(new ComponentName(app, ActionWidget.class));
         if (ids.length > 0) new ActionWidget().onUpdate(app, manager, ids);
         int[] shortcuts = manager.getAppWidgetIds(new ComponentName(app, DeckWidget.class));

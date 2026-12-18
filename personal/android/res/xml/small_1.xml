@@ -1,0 +1,6 @@
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="48dp" android:minHeight="48dp" android:targetCellWidth="1"
+    android:targetCellHeight="1" android:updatePeriodMillis="0" android:resizeMode="horizontal|vertical"
+    android:widgetCategory="home_screen" android:initialLayout="@layout/small_1"
+    android:previewLayout="@layout/small_1" android:widgetFeatures="reconfigurable"
+    android:configure="app.gentlevanguard.deck.SmallWidget$Configure"/>

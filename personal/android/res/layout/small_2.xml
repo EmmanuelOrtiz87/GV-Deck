@@ -1,0 +1,12 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:id="@+id/widget_frame" android:orientation="horizontal" android:background="@drawable/widget_background">
+    <LinearLayout android:id="@+id/key1" style="@style/QuickKey">
+        <ImageView android:id="@+id/icon1" style="@style/QuickIcon" android:src="@drawable/quick0"/>
+        <TextView android:id="@+id/a1" style="@style/QuickCaption" android:text="WhatsApp"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/key2" style="@style/QuickKey">
+        <ImageView android:id="@+id/icon2" style="@style/QuickIcon" android:src="@drawable/quick1"/>
+        <TextView android:id="@+id/a2" style="@style/QuickCaption" android:text="Codex"/>
+    </LinearLayout>
+</LinearLayout>

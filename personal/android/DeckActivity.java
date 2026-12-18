@@ -23,6 +23,9 @@ import java.util.Locale;
 
 public final class DeckActivity extends Activity {
     private WebView deck;
+    private NativeBoard nativeBoard;
+    private FrameLayout deckSurface;
+    boolean isResumedForBoard() { return resumed && !isFinishing() && !isDestroyed(); }
     private final PairQr qr = new PairQr(this);
     private QuickActions quick;
 
@@ -336,14 +339,15 @@ public final class DeckActivity extends Activity {
         releaseDeck();
         applyScreen(false);
         panel = root;
-        TextView title = label("GV Deck", 26);
-        title.setTextColor(ink);
-        android.graphics.drawable.Drawable mark = getApplicationInfo().loadIcon(getPackageManager());
-        mark.setBounds(0, 0, dp(36), dp(36));
-        title.setCompoundDrawablesRelative(mark, null, null, null);
-        title.setCompoundDrawablePadding(dp(10));
-        title.setPadding(dp(3), dp(6), 0, dp(4));
-        title.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        LinearLayout brandBar=group(root,false);
+        brandBar.setOrientation(LinearLayout.HORIZONTAL);
+        brandBar.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        panel=brandBar;
+        TextView title=label("",19);
+        NativeBoard.brand(this,title,light);
+        TextView context=label("GV Deck",14);
+        context.setPadding(dp(12),0,0,0);
+        context.setTextColor(muted);
         themePicker(root);
         columns = group(root, false);
         connection = group(columns, true);
@@ -418,6 +422,8 @@ public final class DeckActivity extends Activity {
                 openPanel.performClick();
             }));
             panel = connection;
+            button(tr("Panel nativo · Wi-Fi","Native panel · Wi-Fi","Painel nativo · Wi-Fi"),()->connect(wifi,true));
+            label(tr("Mantené pulsada una tecla para personalizarla.","Hold a key to customize it.","Segure uma tecla para personalizar."),13);
             button(tr("Acciones rápidas","Quick actions","Ações rápidas"), quick::menu);
         }
         if (!wifi.isEmpty()) toggle("autoWifi", tr("Abrir Wi-Fi al iniciar", "Open Wi-Fi on launch", "Abrir Wi-Fi ao iniciar"));
@@ -626,7 +632,9 @@ public final class DeckActivity extends Activity {
         });
     }
 
-    private void connect(String origin) {
+    private void connect(String origin) { connect(origin,false); }
+
+    private void connect(String origin, boolean nativeMode) {
         stopSearch();
         failures = 0;
         current = origin;
@@ -643,12 +651,17 @@ public final class DeckActivity extends Activity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(deck, false);
         deck.setWebViewClient(new WebViewClient() {
             @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) {
-                if (v == deck) { link.close(); quick.navigating(); }
+                if (v == deck) {
+                    link.close();
+                    quick.navigating();
+                    if (nativeBoard!=null) nativeBoard.navigating();
+                }
             }
             @Override public void onPageFinished(WebView v, String url) {
                 if (v == deck) {
                     qr.submit(v, origin, url);
                     if (origin.equals(wifi)) quick.attach(v, wifi);
+                    if (nativeBoard!=null) nativeBoard.attach();
                 }
                 if (v == deck && (origin + "/").equals(url) && url.equals(v.getUrl())
                         && LocalAction.trusted(prefs.getBoolean("remote", false), wifi, origin))
@@ -687,7 +700,13 @@ public final class DeckActivity extends Activity {
             }
         });
         applyScreen(true);
-        setContentView(deck);
+        deckSurface=new FrameLayout(this);
+        deckSurface.addView(deck);
+        if(nativeMode && origin.equals(wifi) && !wifi.isEmpty()) {
+            nativeBoard=new NativeBoard(this,deck,wifi,light);
+            deckSurface.addView(nativeBoard);
+        }
+        setContentView(deckSurface);
         if (prefs.getBoolean("background", false) && (origin.equals(wifi) || origin.equals(Connections.USB))) {
             background = PanelService.start(this);
             if (!background) notificationHint();
@@ -703,13 +722,13 @@ public final class DeckActivity extends Activity {
     private final Runnable dim = () -> {
         if (deck == null || !resumed || !hasWindowFocus()) return;
         int alpha = DeckDisplay.dimAlpha(prefs.getInt("idleLight", 0));
-        deck.setForeground(new android.graphics.drawable.ColorDrawable(alpha << 24));
+        deckSurface.setForeground(new android.graphics.drawable.ColorDrawable(alpha << 24));
         dimmed = true;
     };
 
     private void resetDim() {
         retry.removeCallbacks(dim);
-        if (dimmed && deck != null) deck.setForeground(null);
+        if (dimmed && deck != null) deckSurface.setForeground(null);
         dimmed = false;
     }
 
@@ -770,6 +789,9 @@ public final class DeckActivity extends Activity {
         swallowKey = -1;
         cancelRetry();
         if (deck == null) return;
+        if(nativeBoard!=null) nativeBoard.close();
+        nativeBoard=null;
+        deckSurface=null;
         if (deck.getParent() instanceof android.view.ViewGroup)
             ((android.view.ViewGroup) deck.getParent()).removeView(deck);
         link.close();

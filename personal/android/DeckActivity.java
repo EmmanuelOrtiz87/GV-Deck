@@ -41,20 +41,37 @@ public final class DeckActivity extends Activity {
         controls = new DeviceControls(this, prefs);
         settings();
         shortcuts();
-        if (state != null) return;
-        String action = getIntent().getAction();
-        String uri = getIntent().getDataString();
-        if (Intent.ACTION_MAIN.equals(action) && getIntent().hasCategory(Intent.CATEGORY_LAUNCHER)
+        if (state == null) handleLaunch(getIntent());
+    }
+
+    private AlertDialog launchPrompt;
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleLaunch(intent);
+    }
+
+    private void handleLaunch(Intent intent) {
+        String action = intent.getAction();
+        String uri = intent.getDataString();
+        if (Intent.ACTION_MAIN.equals(action) && deck == null && intent.hasCategory(Intent.CATEGORY_LAUNCHER)
                 && prefs.getBoolean("autoWifi", false) && !wifi.isEmpty()) {
             address.setText(wifi);
             openPanel.performClick();
             return;
         }
+        if (launchPrompt != null && launchPrompt.isShowing()) launchPrompt.dismiss();
+        if ("gvdeck://settings".equals(uri) && (Intent.ACTION_VIEW.equals(action) || android.nfc.NfcAdapter.ACTION_NDEF_DISCOVERED.equals(action))) {
+            if (deck != null) settings();
+            return;
+        }
         String saved = LocalAction.destination(action, uri, wifi, prefs.getString("origin", ""));
         if (!saved.isEmpty()) {
-            new AlertDialog.Builder(this).setTitle(tr("Abrir panel", "Open deck", "Abrir painel"))
+            launchPrompt = new AlertDialog.Builder(this).setTitle(tr("Abrir panel", "Open deck", "Abrir painel"))
                 .setMessage(saved).setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    if (deck != null) settings();
                     address.setText(saved);
                     openPanel.performClick();
                 }).show();
@@ -499,8 +516,11 @@ public final class DeckActivity extends Activity {
             ((android.view.ViewGroup) deck.getParent()).removeView(deck);
         link.close();
         setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
-        deck.destroy();
+        WebView previous = deck;
         deck = null;
+        previous.stopLoading();
+        previous.loadUrl("about:blank");
+        previous.destroy();
     }
     @Override protected void onPause() {
         resumed = false;

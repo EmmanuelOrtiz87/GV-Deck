@@ -13,7 +13,7 @@ public class GvActivityTaskTests
 			var now = DateTimeOffset.UtcNow;
 			void Write(string id, string status, int seconds, int? age = null)
 			{
-				File.WriteAllText(Path.Combine(folder.FullName, id + ".json"), System.Text.Json.JsonSerializer.Serialize(new
+				File.WriteAllText(Path.Combine(folder.FullName, id + ".json"), global::System.Text.Json.JsonSerializer.Serialize(new
 				{
 					id, status, startedAt = now.AddSeconds(-seconds),
 					finishedAt = age.HasValue ? now.AddSeconds(-age.Value) : (DateTimeOffset?)null,

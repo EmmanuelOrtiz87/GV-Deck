@@ -12,7 +12,7 @@ public class GvDesignTests
                      from motion in Enumerable.Range(0, 3)
                      select theme * 100 + cols * 10 + motion).ToHashSet();
         for (int i = -1; i <= 400; i++)
-            Assert.That(GvDesign.Parse(i.ToString()), Is.EqualTo(valid.Contains(i) ? (int?)i : null));
+            Assert.That(GvDesign.Parse(i.ToString(global::System.Globalization.CultureInfo.InvariantCulture)), Is.EqualTo(valid.Contains(i) ? (int?)i : null));
         foreach (var text in new[] { "", " 1", "+1", "1\n", "0000", "abc" })
             Assert.That(GvDesign.Parse(text), Is.Null);
     }

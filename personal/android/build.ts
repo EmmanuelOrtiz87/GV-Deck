@@ -65,7 +65,12 @@ const archive = join(tmp, 'resources.zip');
 const apk = join(tmp, 'raw.apk');
 run(tool('aapt2'), 'compile', '--dir', join(tmp, 'res'), '-o', archive);
 run(tool('aapt2'), 'link', '--manifest', 'AndroidManifest.xml', '-I', lib, '-o', apk, archive);
-run('jar', 'uf', apk, '-C', tmp, 'classes.dex');
+const legal = join(tmp, 'assets', 'legal');
+mkdirSync(legal, { recursive: true });
+for (const file of ['LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES']) {
+  copyFileSync(resolve('../..', file), join(legal, file));
+}
+run('jar', 'uf', apk, '-C', tmp, 'classes.dex', '-C', tmp, 'assets');
 run(tool('zipalign'), '4', apk, join(tmp, 'aligned.apk'));
 mkdirSync('signing', { recursive: true, mode: 0o700 });
 const key = 'signing/gv-deck.p12';

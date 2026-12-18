@@ -130,7 +130,7 @@ final class QuickActions {
             .setPositiveButton(android.R.string.ok,(d,i)->{
                 if(!unlocked() || slot==0) return;
                 String title = name.getText().toString().trim();
-                prefs.edit().putString("key"+slot,key).putString("label"+slot,label)
+                prefs.edit().putBoolean("custom"+slot,true).putString("key"+slot,key).putString("label"+slot,label)
                     .putString("title"+slot,title.isEmpty()?label:title).apply();
                 ActionWidget.update(app);
                 toast("gvdeck://action/"+slot);

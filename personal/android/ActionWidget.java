@@ -9,7 +9,7 @@ import android.widget.RemoteViews;
 public final class ActionWidget extends AppWidgetProvider {
     static void defaults(Context app) {
         SharedPreferences prefs = app.getSharedPreferences("deck", 0);
-        if (prefs.contains("sixKeys")) return;
+        if (prefs.contains("sixKeys")) { update(app); return; }
         String[] keys = app.getResources().getStringArray(R.array.keys);
         if (keys[0].isEmpty()) return;
         String[] labels = app.getResources().getStringArray(R.array.labels);
@@ -31,6 +31,13 @@ public final class ActionWidget extends AppWidgetProvider {
         int[] ids = manager.getAppWidgetIds(new ComponentName(app, ActionWidget.class));
         if (ids.length > 0) new ActionWidget().onUpdate(app, manager, ids);
     }
+    @Override public void onReceive(Context app, Intent intent) {
+        if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(intent.getAction())) {
+            update(app);
+            return;
+        }
+        super.onReceive(app,intent);
+    }
     @Override public void onUpdate(Context app, AppWidgetManager manager, int[] ids) {
         RemoteViews view = new RemoteViews(app.getPackageName(), R.layout.action_widget);
         int[] idsText = {R.id.a1,R.id.a2,R.id.a3,R.id.a4,R.id.a5,R.id.a6};
@@ -44,6 +51,8 @@ public final class ActionWidget extends AppWidgetProvider {
             view.setTextViewText(idsText[i], title(app, slot));
             view.setImageViewResource(images[i], keys[i].equals(prefs.getString("key"+slot,null)) ? art[i] : R.drawable.gv);
             Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("gvdeck://action/"+slot), app, DeckActivity.class);
+            if (WidgetPress.allowed(app, slot))
+                intent = new Intent(app, WidgetPress.class).putExtra("slot",slot);
             view.setOnClickPendingIntent(id, PendingIntent.getActivity(app, id, intent,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         }

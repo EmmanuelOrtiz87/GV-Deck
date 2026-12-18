@@ -1,4 +1,8 @@
-# GV Deck 0.7.1 · Referencia técnica
+# GV Deck 0.7.2 · Referencia técnica
+
+## Cambios de 0.7.2
+
+WidgetPress es una actividad privada con un indicador temporal. Cada PendingIntent inmutable selecciona una posición. El APK personal incorpora SHA-256 del campo data de cada botón validado contra su destino y argumentos. Se verifica la asignación al mostrar el widget y antes de enviar por el canal gv-widget-v1. El cliente comprueba perfil, sesión y bloqueo. POST /api/actions/widget exige acceso de cliente, compara la huella y despacha una copia de los datos comprobados. La huella detecta cambios, no sustituye a la autenticación. Se permite una recarga antes del envío y ninguna repetición posterior. Android renueva las vistas al reemplazar el paquete o abrir la actividad principal. Los enlaces públicos conservan QuickActions.
 
 ## Cambios de 0.7.1
 

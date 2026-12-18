@@ -1,6 +1,8 @@
-# Companion Android y GV Deck 0.7.1
+# Companion Android y GV Deck 0.7.2
 
 ## Actualización de la comparación
+
+En 0.7.2 se probaron los seis accesos directos desde el inicio de Samsung, con aceptación de Windows y retorno a la pantalla de inicio. Los enlaces externos conservan la confirmación.
 
 En 0.7.1 se comprobó el widget de dos filas y tres columnas, las seis confirmaciones y la apertura de Codex hasta la confirmación desde el inicio de Samsung.
 
@@ -28,7 +30,7 @@ El comportamiento esperado procede de la [guía de Companion del motor 3.1.2](ht
 | Gestos | Horizontal entre carpetas, vertical entre padre e hija, dos dedos entre perfiles | Horizontal entre carpetas hermanas. Vertical o dos dedos en horizontal entre perfiles | Pruebas del panel. Solo se inicia en espacio libre para proteger los botones. |
 | Vibración de botones | Efecto del sistema o duración fija | Duración opcional de 20 a 200 ms por conexión | Depende de la API de vibración del WebView. Se puede probar sin ejecutar una acción. |
 | Pantalla | Tema, giro, brillo, atenuación y pantalla activa | Tema de ajustes, giro separado para inicio y panel, atenuación visual y primer toque protegido | GV Deck oscurece la vista. No modifica el brillo global. Falta giro específico por equipo. |
-| Accesos de Android | Widgets de equipo y de scripts, mosaicos, accesos y automatización | Widget de última conexión, Wi-Fi y USB con confirmación. Mosaico de ajustes y cuatro accesos | El widget no ejecuta scripts. No se instala automáticamente en la pantalla de inicio. |
+| Accesos de Android | Widgets de equipo y de scripts, mosaicos, accesos y automatización | Widget de última conexión, Wi-Fi y USB con confirmación. Mosaico de ajustes y cuatro accesos | El widget 2 × 3 ejecuta seis accesos verificados y admite scripts sin parámetros con confirmación. No se instala automáticamente en la pantalla de inicio. |
 | NFC | Configuración de etiquetas para acciones y scripts | Cuatro destinos fijos para abrir la app o una conexión | Intenciones simuladas en Android. Sin escritura, ejecución de scripts ni prueba de radio. |
 | Mensajes, bloqueo y video | Avisos, diálogos, política del equipo bloqueado y video en widgets | Implementados en el cliente web | Revisión de notification-feed.ts, host-lock.ts, shell.ts y video-stream-view.ts. Falta validación física completa. |
 | Control del teléfono | Incluye acceso remoto, captura y acciones de pantalla con permisos | Canal opcional en primer plano para brillo, giro, vibración y batería | Sin captura del teléfono, accesibilidad ni superposición sobre otras apps. |

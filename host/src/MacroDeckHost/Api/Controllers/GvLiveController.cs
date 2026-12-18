@@ -206,6 +206,47 @@ internal static class GvStats
 internal sealed record GvActivity(int? RecentSessions, GvActivity.Outcome[] Results,
 	GvActivity.Startup? Boot, int? RecentTurns, long? RecentTools)
 {
+	public Step[] Tasks { get; init; } = [];
+	internal sealed record Step(string Name, string Status, int AgeSeconds, long? DurationMs);
+	private static readonly string[] Monitored = [
+		"mcp-operability", "model-health-probe", "agent-operability", "maintenance-watchtower",
+		"db-health-check", "tool-interoperability-audit", "engram-judge-semantic", "graphify-refresh"
+	];
+
+	// Read the runner's individual receipts. Aggregate lazy-status can be weeks out of date.
+	internal static Step[] Steps(string folder, DateTimeOffset now)
+	{
+		var steps = new List<Step>();
+		foreach (var name in Monitored)
+		{
+			try
+			{
+				var file = new FileInfo(Path.Combine(folder, name + ".json"));
+				if (!file.Exists || (file.Attributes & FileAttributes.ReparsePoint) != 0 || file.Length > 16384) continue;
+				using var stream = file.Open(FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+				using var doc = JsonDocument.Parse(stream);
+				var item = doc.RootElement;
+				if (!Stamp(item, "startedAt", out var start) || start > now || now - start >= TimeSpan.FromDays(1)
+					|| !item.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.String || id.GetString() != name
+					|| !item.TryGetProperty("status", out var state) || state.ValueKind != JsonValueKind.String
+					|| state.GetString() is not ("ok" or "failed" or "timeout" or "running")) continue;
+				var status = state.GetString()!;
+				if (status == "running")
+				{
+					// A start receipt is not proof the worker is still running.
+					if (!item.TryGetProperty("timeoutMs", out var limit) || limit.ValueKind != JsonValueKind.Number
+						|| !limit.TryGetInt32(out var ms) || ms <= 0 || (now - start).TotalMilliseconds >= Math.Min(ms, 3600000))
+						status = "stale";
+					steps.Add(new(name, status, (int)(now - start).TotalSeconds, null));
+				}
+				else if (Stamp(item, "finishedAt", out var end) && end >= start && end <= now)
+					steps.Add(new(name, status, (int)(now - end).TotalSeconds, (long)(end - start).TotalMilliseconds));
+			}
+			catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { /* Optional or partial receipt. */ }
+		}
+		return steps.OrderBy(x => x.AgeSeconds).ToArray();
+	}
+
 	internal sealed record Outcome(string Name, string Result, int AgeSeconds);
 	private static bool Stamp(JsonElement obj, string key, out DateTimeOffset time)
 	{
@@ -245,7 +286,10 @@ internal sealed record GvActivity(int? RecentSessions, GvActivity.Outcome[] Resu
 		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* optional log */ }
 		var recent = Recent(directory, now);
 		return new(recent?.Sessions, latest.Values.OrderBy(x => x.AgeSeconds).ToArray(),
-			ReadStartup(Path.Combine(directory, "..", ".runtime", "autostart-progress.json"), now), recent?.Turns, recent?.Tools);
+			ReadStartup(Path.Combine(directory, "..", ".runtime", "autostart-progress.json"), now), recent?.Turns, recent?.Tools)
+		{
+			Tasks = Steps(Path.Combine(directory, "..", ".runtime", "autostart-lazy-results"), now)
+		};
 	}
 
 	internal sealed record Startup(string Status, int Step, int Total, int Launched, int LazyTotal, int Failures, int AgeSeconds);

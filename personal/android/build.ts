@@ -60,7 +60,7 @@ const archive = join(tmp, 'resources.zip');
 const apk = join(tmp, 'raw.apk');
 run(tool('aapt2'), 'compile', '--dir', join(tmp, 'res'), '-o', archive);
 run(tool('aapt2'), 'link', '--manifest', 'AndroidManifest.xml', '-I', lib, '-o', apk, '--java', tmp, archive);
-run('javac', '--release', '11', '-parameters', '-encoding', 'UTF-8', '-cp', lib, '-d', classes, join(tmp, 'app/gentlevanguard/deck/R.java'), 'DeckWidget.java', 'DeckActivity.java', 'PhoneLink.java', 'Connections.java', 'Endpoint.java');
+run('javac', '--release', '11', '-parameters', '-encoding', 'UTF-8', '-cp', lib, '-d', classes, join(tmp, 'app/gentlevanguard/deck/R.java'), 'PanelService.java', 'DeckWidget.java', 'DeckActivity.java', 'PhoneLink.java', 'Connections.java', 'Endpoint.java');
 run('javac', '--release', '11', '-parameters', '-cp', classes, '-d', tmp, 'EndpointTest.java','DeviceTest.java');
 run('java', '-cp', [tmp, classes].join(process.platform === 'win32' ? ';' : ':'), 'app.gentlevanguard.deck.EndpointTest');
 run('java', '-cp', [tmp, classes].join(process.platform === 'win32' ? ';' : ':'), 'app.gentlevanguard.deck.DeviceTest');

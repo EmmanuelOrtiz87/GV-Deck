@@ -185,7 +185,7 @@ public final class DeckActivity extends Activity {
         if (columns != null) layoutCards();
     }
 
-    private void toggle(String key, String name) {
+    private Switch toggle(String key, String name) {
         Switch item = new Switch(this);
         item.setText(name);
         item.setTextSize(15);
@@ -195,9 +195,48 @@ public final class DeckActivity extends Activity {
         int[][] states = {{android.R.attr.state_checked}, {}};
         item.setThumbTintList(new android.content.res.ColorStateList(states, new int[]{accent, light ? 0xffe2e8f0 : muted}));
         item.setTrackTintList(new android.content.res.ColorStateList(states, new int[]{0xff0891b2, 0xff8b95a8}));
-        item.setChecked(prefs.getBoolean(key, !"remote".equals(key) && !"autoWifi".equals(key)));
+        item.setChecked(prefs.getBoolean(key, !"remote".equals(key) && !"autoWifi".equals(key) && !"background".equals(key)));
         item.setOnCheckedChangeListener((v, on) -> prefs.edit().putBoolean(key, on).apply());
         panel.addView(item, -1, -2);
+        return item;
+    }
+
+    private boolean background;
+    private Switch backgroundSwitch;
+    private static final int NOTIFICATIONS = 61;
+
+    private void backgroundOption() {
+        backgroundSwitch = toggle("background", tr("Conexión en segundo plano", "Background connection", "Conexão em segundo plano"));
+        backgroundSwitch.setOnCheckedChangeListener((button, on) -> {
+            if (on && !PanelService.allowed(this)) {
+                button.setChecked(false);
+                if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                        != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATIONS);
+                else notificationHint();
+                return;
+            }
+            prefs.edit().putBoolean("background", on).apply();
+        });
+        label(tr("Solo en Wi-Fi de esta PC o USB. Detener en la notificación cierra el panel.",
+            "Only on this PC’s Wi-Fi or USB. Stop in the notification closes the deck.",
+            "Só no Wi-Fi deste PC ou USB. Parar na notificação fecha o painel."), 13);
+    }
+
+    private void notificationHint() {
+        Toast.makeText(this, tr("Permití las notificaciones de GV Deck en Android.",
+            "Allow GV Deck notifications in Android.", "Permita notificações do GV Deck no Android."), Toast.LENGTH_LONG).show();
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] permissions, int[] grants) {
+        super.onRequestPermissionsResult(code, permissions, grants);
+        if (code != NOTIFICATIONS) return;
+        if (PanelService.allowed(this)) backgroundSwitch.setChecked(true);
+        else notificationHint();
+    }
+
+    void stopPanel() {
+        if (background) settings();
     }
 
     private void settings() {
@@ -302,6 +341,7 @@ public final class DeckActivity extends Activity {
         results = group(connection, false);
         if (!wifi.isEmpty()) toggle("autoWifi", tr("Abrir Wi-Fi al iniciar", "Open Wi-Fi on launch", "Abrir Wi-Fi ao iniciar"));
         toggle("retry", tr("Reintentar al abrir", "Retry on startup", "Tentar ao abrir"));
+        backgroundOption();
         label(tr("Tocá Conexión para guardar destinos. Deslizá sobre el título para elegir otro.",
             "Tap Connection to save destinations. Swipe the heading to switch.",
             "Toque em Conexão para salvar destinos. Deslize no título para escolher outro."), 13);
@@ -564,6 +604,10 @@ public final class DeckActivity extends Activity {
         });
         applyScreen(true);
         setContentView(deck);
+        if (prefs.getBoolean("background", false) && (origin.equals(wifi) || origin.equals(Connections.USB))) {
+            background = PanelService.start(this);
+            if (!background) notificationHint();
+        }
         scheduleDim();
         immersive();
         deck.loadUrl(origin + "/");
@@ -634,6 +678,8 @@ public final class DeckActivity extends Activity {
         else super.onBackPressed();
     }
     private void releaseDeck() {
+        PanelService.end(this);
+        background = false;
         resetDim();
         swallowKey = -1;
         cancelRetry();
@@ -651,7 +697,7 @@ public final class DeckActivity extends Activity {
         resetDim();
         resumed = false;
         retry.removeCallbacks(retryNow);
-        if (deck != null) deck.onPause();
+        if (deck != null && !background) deck.onPause();
         stopSearch();
         link.resume(false);
         controls.pause();
@@ -664,6 +710,10 @@ public final class DeckActivity extends Activity {
         if (waiting) retry.post(retryNow);
         link.resume(true);
         controls.resume();
+        if (background && !PanelService.allowed(this)) {
+            PanelService.end(this);
+            background = false;
+        }
         if (deck != null) deck.onResume();
     }
     @Override protected void onDestroy() {

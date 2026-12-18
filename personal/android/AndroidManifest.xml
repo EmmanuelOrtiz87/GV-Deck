@@ -1,5 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.gentlevanguard.deck" android:versionName="0.6.0" android:versionCode="6">
     <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE"/>
+    <!-- Prerequisite for connectedDevice over Wi-Fi. GV Deck does not change network configuration. -->
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34"/>
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
@@ -24,12 +29,14 @@
                 <data android:scheme="gvdeck" android:host="usb"/>
             </intent-filter>
         </activity>
+        <service android:name=".PanelService" android:foregroundServiceType="connectedDevice"
+            android:exported="false" android:stopWithTask="true"/>
         <receiver android:name=".DeckWidget" android:exported="false" android:label="GV Deck">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/deck_widget"/>
         </receiver>
         <service android:name=".DeckActivity$QuickTile" android:label="GV Deck"
-            android:icon="@android:drawable/ic_menu_view" android:exported="true"
+            android:icon="@drawable/panel_status" android:exported="true"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE"/>

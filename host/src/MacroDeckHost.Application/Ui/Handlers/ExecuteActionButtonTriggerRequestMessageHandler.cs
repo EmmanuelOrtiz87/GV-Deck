@@ -83,7 +83,7 @@ public sealed class ExecuteActionButtonTriggerRequestMessageHandler
 			};
 		}
 
-		if (_profileRegistry.IsVirtual(request.WidgetId))
+		if (request.WidgetDigest is null && _profileRegistry.IsVirtual(request.WidgetId))
 		{
 			try
 			{
@@ -133,6 +133,23 @@ public sealed class ExecuteActionButtonTriggerRequestMessageHandler
 				Success = false,
 				Status = ActionExecutionStatus.Failed,
 				Error = new TransportError { Code = "NOT_FOUND", Message = AppStrings.Errors.Widgets.NotFound() }
+			};
+		}
+
+		// Keep the checked payload stable even if an editor changes the cached entity.
+		if (request.WidgetDigest is { } digest)
+		{
+			var data = widget.Data;
+			if (data is null || widget.Type != WidgetTypeIds.ActionButton || request.TriggerType != "onShortPress"
+				|| Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(
+					System.Text.Encoding.UTF8.GetBytes(data))) != digest)
+			{
+				return new ExecuteActionButtonTriggerResponse { Success = false, Status = ActionExecutionStatus.Failed };
+			}
+			widget = new MacroDeckHost.Domain.Entities.WidgetEntity
+			{
+				Id = widget.Id, FolderId = folderId, Type = WidgetTypeIds.ActionButton, Data = data,
+				PositionX = widget.PositionX, PositionY = widget.PositionY
 			};
 		}
 

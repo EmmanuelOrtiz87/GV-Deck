@@ -8,7 +8,8 @@
     <Nullable>enable</Nullable>
     <AssemblyName>GVDeck</AssemblyName>
     <Product>GV Deck</Product>
-    <Version>0.7.0</Version>
+    <Version>0.7.2</Version>
+    <EmbeddedResource Include="gv.ico" LogicalName="Panel.ico" />
     <ApplicationIcon>gv.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>

@@ -55,6 +55,15 @@ public class ActionsController : ControllerBase
 		return _getActions.Handle(new GetActionsRequest(), ct).AsTask();
 	}
 
+	[HttpPost("widget")]
+	[Authorize(Policy = AuthPolicies.ClientAccess)]
+	public async Task<ActionResult<ExecuteActionButtonTriggerResponse>> Widget(
+		ExecuteActionButtonTriggerRequest body, CancellationToken ct)
+	{
+		if (body.WidgetDigest is not { Length: 64 }) return BadRequest();
+		return await _executeActionButtonTrigger.Handle(body, ct);
+	}
+
 	[HttpPost("execute")]
 	[Authorize(Policy = AuthPolicies.ClientAccess)]
 	public Task<ExecuteActionButtonTriggerResponse> Execute(

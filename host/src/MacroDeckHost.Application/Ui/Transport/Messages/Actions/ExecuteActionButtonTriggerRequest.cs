@@ -8,6 +8,7 @@ public class ExecuteActionButtonTriggerRequest
 	public string FolderId { get; set; } = string.Empty;
 	public string TriggerType { get; set; } = string.Empty;
 
+	public string? WidgetDigest { get; set; }
 	public string? ClientId { get; set; }
 
 	/// <summary>

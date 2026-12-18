@@ -42,16 +42,39 @@ export async function runQuick(client: Client, pick: Entry): Promise<boolean> {
   return response?.success === true;
 }
 
+export async function directWidget(client: Client, key: string, widgetDigest: string): Promise<boolean> {
+  const [kind, folderId, widgetId, extra] = key.split('/');
+  if (!ready(client) || kind !== 'b' || extra !== undefined || !guid.test(folderId) ||
+      !guid.test(widgetId) || !/^[a-f0-9]{64}$/.test(widgetDigest)) return false;
+  const folder = client.deck.folders.get().find(f => f.id === folderId);
+  if (!folder?.widgets.some(w => w.id === widgetId && ['ActionButton','action-button'].includes(w.type))) return false;
+  const result = await client.http.post<{success:boolean}>('/api/actions/widget', {
+    folderId, widgetId, widgetDigest, clientId:client.connection.clientId, triggerType:'onShortPress'
+  });
+  return result?.success === true;
+}
+
 // Android transfers one origin-bound port per request. A page message cannot invoke an action.
 export function installQuickActions(client: Client): void {
   if (location.protocol !== 'https:' || window.top !== window) return;
   window.addEventListener('message', event => {
-    if (event.source !== null || event.data !== 'gv-actions-v1' || event.ports.length !== 1) return;
+    if (event.source !== null || !['gv-actions-v1','gv-widget-v1'].includes(event.data) || event.ports.length !== 1) return;
     const port = event.ports[0];
     const fail = () => port.postMessage('failed');
     let attempts = 0;
     const load = () => {
       if (!ready(client) && ++attempts < 40) { setTimeout(load, 250); return; }
+      if (event.data === 'gv-widget-v1') {
+        if (!ready(client)) return fail();
+        port.onmessage = message => {
+          port.onmessage = null;
+          if (typeof message.data !== 'string') return fail();
+          const [key, digest] = message.data.split(':');
+          void directWidget(client, key, digest).then(ok => port.postMessage(ok ? 'sent' : 'failed'), fail);
+        };
+        port.postMessage('ready');
+        return;
+      }
       void catalog(client).then(entries => {
         port.onmessage = message => {
           port.onmessage = null;

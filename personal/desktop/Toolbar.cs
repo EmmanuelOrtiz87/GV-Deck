@@ -84,7 +84,9 @@ internal sealed partial class Desktop
         for (int i = 0; i < 4; i++) bar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         bar.RowStyles.Add(new RowStyle(SizeType.Percent, 52));
         bar.RowStyles.Add(new RowStyle(SizeType.Percent, 48));
-        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        using var panel = typeof(Desktop).Assembly.GetManifestResourceStream("Panel.ico")!;
+        Icon = new Icon(panel, 64, 64);
+        ShowIcon = true;
         var brand = Line("GV Deck", 15, Color.White);
         if (Icon != null) {
             brand.Padding = new Padding(40, 0, 0, 0);

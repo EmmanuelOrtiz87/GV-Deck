@@ -71,7 +71,7 @@ internal sealed class HostListenerPlan
 
 	internal void Apply(KestrelServerOptions options)
 	{
-		var address = Environment.GetEnvironmentVariable("GVDECK_LAN") == "1" ? IPAddress.IPv6Any : IPAddress.Loopback;
+		var address = IPAddress.Loopback;
 		if (Endpoints.HttpPort is { } httpPort)
 		{
 			options.Listen(address, httpPort, listen => listen.UseBridgedConnectionStamp(BridgedConnections));
@@ -85,9 +85,33 @@ internal sealed class HostListenerPlan
 			options.Listen(address, httpsPort,
 				listen => listen.UseBridgedConnectionStamp(BridgedConnections)
 					.UseHttps(https => https.ServerCertificateSelector = (_, _) => CertificateHolder.Current));
+			// GV Deck: only the authenticated TLS endpoint is available to the paired phone.
+			if (httpsPort == 8294
+				&& IPAddress.TryParse(Environment.GetEnvironmentVariable("GVDECK_WIFI_IP"), out var local)
+				&& IPAddress.TryParse(Environment.GetEnvironmentVariable("GVDECK_PHONE_IP"), out var phone)
+				&& IsPrivateAddress(local) && IsPrivateAddress(phone)
+				&& System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces().Any(adapter =>
+					adapter.NetworkInterfaceType == System.Net.NetworkInformation.NetworkInterfaceType.Wireless80211
+					&& adapter.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up
+					&& adapter.GetIPProperties().UnicastAddresses.Any(item => item.Address.Equals(local))))
+			{
+				options.Listen(local, httpsPort, listen =>
+				{
+					listen.Use(next => connection =>
+						connection.RemoteEndPoint is IPEndPoint peer && peer.Address.Equals(phone)
+							? next(connection)
+							: Task.CompletedTask);
+					listen.UseHttps(https => https.ServerCertificateSelector = (_, _) => CertificateHolder.Current);
+				});
+			}
 		}
 
 		options.Listen(IPAddress.Loopback, LoopbackPort);
+	}
+
+	internal static bool IsPrivateAddress(IPAddress address)
+	{
+		return address.GetAddressBytes() is [10, _, _, _] or [192, 168, _, _] or [172, >= 16 and <= 31, _, _];
 	}
 
 	private static bool TryOpen(int port, string protocol, Func<int, PublicListenerProbeResult> probe)

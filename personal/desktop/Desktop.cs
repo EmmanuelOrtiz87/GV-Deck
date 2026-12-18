@@ -107,6 +107,16 @@ internal sealed class Desktop : Form
             WorkingDirectory = dir, UseShellExecute = false, CreateNoWindow = true
         };
         start.Environment["MACRODECK_LOOPBACK_SECRET"] = Convert.ToHexStringLower(secret);
+        start.Environment.Remove("GVDECK_WIFI_IP");
+        start.Environment.Remove("GVDECK_PHONE_IP");
+        var wifi = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"GVDeck","wifi.json");
+        string? wifiAddress = null;
+        if (File.Exists(wifi)) {
+            var settings = JsonSerializer.Deserialize<JsonElement>(await File.ReadAllTextAsync(wifi));
+            wifiAddress = settings.GetProperty("pc").GetString();
+            start.Environment["GVDECK_WIFI_IP"] = wifiAddress;
+            start.Environment["GVDECK_PHONE_IP"] = settings.GetProperty("phone").GetString();
+        }
         host = Process.Start(start) ?? throw new IOException("No se pudo iniciar GVDeckHost.");
         var file = Path.Combine(Path.GetTempPath(),"gv-deck-host.port");
         using var probe = new HttpClient(new HttpClientHandler { UseProxy = false, AllowAutoRedirect = false })
@@ -142,6 +152,9 @@ internal sealed class Desktop : Form
         var signature = Mac("macro-deck-loopback-code:"+ticket);
         editor.Source = new Uri(origin,$"api/auth/loopback-session?code={ticket}.{signature}");
         pair.Enabled = true;
-        status.Text = "GV Deck · USB 127.0.0.1:8293";
+        var listening = System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners();
+        status.Text = listening.Any(p => p.Port == 8294 && p.Address.ToString() == wifiAddress)
+            ? $"Wi-Fi · https://{wifiAddress}:8294      USB · 127.0.0.1:8293"
+            : "GV Deck · USB 127.0.0.1:8293";
     }
 }

@@ -108,6 +108,14 @@ public class CompanionScriptsEndpointTests
 	}
 
 	[Test]
+	public async Task Activity_history_requires_the_private_editor()
+	{
+		const string route = "/api/gv-phone/history";
+		Assert.That((await Send(HttpMethod.Get, route, token: _clientToken)).StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
+		Assert.That((await Send(HttpMethod.Get, route)).StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+	}
+
+	[Test]
 	public async Task Volume_accepts_only_authenticated_output_percentages()
 	{
 		const string route = "/api/gv-volume";

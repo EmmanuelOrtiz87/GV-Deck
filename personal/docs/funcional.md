@@ -1,4 +1,8 @@
-# GV Deck 0.8.0 · Alcance funcional
+# GV Deck 0.9.0 · Alcance funcional
+
+## Alcance de 0.9
+
+El panel Android opcional presenta botones de pulsación corta y carpetas con controles nativos. Los tamaños modifican el espacio ocupado dentro de la celda. La personalización vive en el Samsung. Los widgets de una y dos teclas usan los seis accesos de confianza. Los demás botones siguen disponibles en el tablero. La [activación automática](contexto.md) se vincula a un dispositivo. El editor permite consultar el historial de la sesión y programar respaldos con el servicio de Windows.
 
 GV Deck permite manejar una PC con Windows desde un panel en Android. La PC guarda los perfiles y ejecuta las acciones. El teléfono muestra el panel y permite navegar entre carpetas, pulsar botones y adaptar la pantalla. Para empezar, consultá la [guía de uso](uso.md).
 

@@ -2,7 +2,7 @@ Unicode True
 RequestExecutionLevel user
 !include "MUI2.nsh"
 !include "x64.nsh"
-Name "GV Deck 0.8.0"
+Name "GV Deck 0.9.0"
 OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\GV Deck\v0.2"
 SetCompressor zlib

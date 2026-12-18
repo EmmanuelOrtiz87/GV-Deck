@@ -110,15 +110,42 @@ internal sealed partial class Desktop
         Icon = new Icon(panel, 64, 64);
         ShowIcon = true;
         var brand = wordmark;
-        if (Icon != null) {
-            brand.Padding = new Padding(40, 0, 0, 0);
-            brand.Paint += (_, e) => {
-                var side = LogicalToDeviceUnits(32);
-                e.Graphics.DrawIcon(Icon, new Rectangle(0, (brand.Height - side) / 2, side, side));
-            };
-        }
-        brand.AutoSize = true;
-        brand.Margin = new Padding(4, 0, 20, 0);
+        brand.Text = "";
+        brand.AccessibleName = "GentleVanguard · GV Deck";
+        brand.Cursor = Cursors.Hand;
+        brand.TabStop = true;
+        brand.Width = 225;
+        brand.Dock = DockStyle.None;
+        brand.Height = 54;
+        brand.Anchor = AnchorStyles.Left;
+        using var picture = typeof(Desktop).Assembly.GetManifestResourceStream("GV.png")!;
+        using var source = Image.FromStream(picture);
+        var star = new Bitmap(source, 96, 96);
+        brand.Disposed += (_,_) => star.Dispose();
+        brand.Paint += (_, e) => {
+            var g = e.Graphics;
+            var side = LogicalToDeviceUnits(34);
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            g.DrawImage(star, 0, (brand.Height - side) / 2, side, side);
+            float x = LogicalToDeviceUnits(41);
+            using var face = new Font("Segoe UI", 14, FontStyle.Bold);
+            using var context = new Font("Segoe UI Semibold", 9);
+            using var ink = new SolidBrush(Ink);
+            using var muted = new SolidBrush(Muted);
+            var format = StringFormat.GenericTypographic;
+            var y = (brand.Height - face.GetHeight(g) - context.GetHeight(g)) / 2;
+            g.DrawString("Gentle", face, ink, x, y, format);
+            var split = x + g.MeasureString("Gentle", face, PointF.Empty, format).Width;
+            using var gradient = new System.Drawing.Drawing2D.LinearGradientBrush(
+                new PointF(split,0),new PointF(split+LogicalToDeviceUnits(90),0),
+                light ? Color.FromArgb(103,67,198) : Color.FromArgb(174,150,255), Cyan);
+            g.DrawString("Vanguard", face, gradient, split, y, format);
+            g.DrawString(light ? "GV Deck   /   Luz" : "GV Deck   /   Estudio", context, muted, x, y + face.GetHeight(g), format);
+        };
+        brand.Click += (_,_) => ShowHealth();
+        brand.KeyDown += (_,e) => { if(e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space) ShowHealth(); };
+        tips.SetToolTip(brand, "Estado, copias e historial");
+        brand.Margin = new Padding(0, 0, 8, 0);
         var help = ActionButton("Ayuda");
         bar.Controls.Add(brand, 0, 0);
         bar.Controls.Add(presence, 1, 0);
@@ -133,7 +160,14 @@ internal sealed partial class Desktop
         Controls.Add(bar);
         pair.Enabled = false;
         pair.Click += async (_, _) => await ShowCode();
-        help.Click += (_, _) => ShowHelp();
+        help.Click += (_, _) => {
+            var menu = new ContextMenuStrip();
+            menu.Items.Add("Guía de uso", null, (_,_) => ShowHelp());
+            menu.Items.Add("Activación automática", null, (_,_) => ShowHelp("contexto"));
+            menu.Items.Add("Estado, copias e historial", null, (_,_) => ShowHealth());
+            menu.Closed += (_,_) => menu.Dispose();
+            menu.Show(help, 0, help.Height);
+        };
         diagnostics.Tick += async (_, _) => await RefreshStatus();
         activation.Tick += (_, _) => {
             if (!activate.WaitOne(0)) return;
@@ -324,7 +358,7 @@ internal sealed partial class Desktop
         }
     }
 
-    void ShowHelp()
+    void ShowHelp(string page = "uso")
     {
         using var dialog = Dialog("Guía de uso", 680, 530);
         dialog.FormBorderStyle = FormBorderStyle.Sizable;
@@ -334,7 +368,7 @@ internal sealed partial class Desktop
         };
         dialog.Controls.Add(text);
         try {
-            foreach (var line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "docs", "uso.md"))) {
+            foreach (var line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "docs", page + ".md"))) {
                 var heading = line.StartsWith('#');
                 text.SelectionColor = heading ? Cyan : Ink;
                 using var font = new Font(heading ? "Segoe UI Semibold" : "Segoe UI", heading ? 14 : 11);

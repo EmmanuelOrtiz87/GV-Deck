@@ -1,4 +1,10 @@
-# GV Deck 0.8.0 · Referencia técnica
+# GV Deck 0.9.0 · Referencia técnica
+
+## Cambios de 0.9
+
+NativeBoard presenta la cuadrícula Android con vistas Java. El cliente WebView mantiene autenticación y transporte HTTPS. El canal gv-board-v1 recibe el catálogo de botones y la carpeta actual. El cambio de ubicación invalida el canal anterior. No se reintentan pulsaciones. Los iconos del perfil personal se incorporan al APK al compilar. Los estilos se guardan por identificador. SmallWidget valida los accesos y guarda su selección por instancia.
+
+La barra de Windows usa el recurso oficial de GV Agenda. El editor accede a /api/gv-phone/history exclusivamente mediante el secreto de escritorio y la conexión local de confianza. El servidor conserva en memoria hasta 50 resultados de acciones, sin parámetros ni rutas. Al cerrarlo se descartan. Las copias se programan con /api/backups/settings y el servicio BackupScheduleBackgroundService. Incluí contexto.md junto a las demás guías.
 
 ## Cambios de 0.8
 

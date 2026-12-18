@@ -31,7 +31,7 @@ internal sealed partial class Desktop : Form
     {
         Text = "GV Deck";
         Size = new Size(1320, 860);
-        MinimumSize = new Size(800,540);
+        MinimumSize = new Size(960,540);
         StartPosition = FormStartPosition.CenterScreen;
         BuildToolbar(activate);
         Shown += async (_,_) => {

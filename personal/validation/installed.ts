@@ -31,7 +31,7 @@ for (const endpoint of [8293, port]) {
   assert([401,403,404].includes(response.status), 'Respuesta inesperada del control de pantalla sin autenticar');
 }
 console.log('Acceso anónimo rechazado en ambos puertos');
-for (const file of ['uso','tecnico','funcional','comparativa']) {
+for (const file of ['uso','tecnico','funcional','comparativa','contexto']) {
   assert.equal(readFileSync(join(app,'docs',file+'.md'),'utf8'),
     readFileSync(join(import.meta.dirname,'../docs',file+'.md'),'utf8'));
 }

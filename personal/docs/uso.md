@@ -1,4 +1,12 @@
-# GV Deck 0.8.0 · Guía de uso
+# GV Deck 0.9.0 · Guía de uso
+
+## Novedades de 0.9
+
+**Panel nativo en el Samsung.** Desde el tablero, usá Atrás. En Conexión, desplazate hasta **Panel nativo · Wi-Fi**. Tocá el nombre de la carpeta para cambiarla. Mantené pulsada una tecla para elegir su tamaño, fondo y onda de color. Aceptá para guardar o restablecé el estilo de esa tecla. Un toque corto solicita confirmación para ejecutar en la PC. Elegí **Clásico** para recuperar los gestos, las teclas de pulsación larga y el control de volumen del panel habitual.
+
+**Widgets.** Mantené pulsada una zona libre del inicio de Android y elegí Widgets → GV Deck. Para 1 × 1 seleccioná una acción. Para 2 × 1 elegí primero la izquierda y después la derecha. Solo se ofrecen las seis acciones verificadas de un toque. El widget 2 × 3 existente conserva sus accesos.
+
+**Windows.** Abrí Ayuda → Activación automática para configurar cambios de carpeta o perfil según el programa activo. En Ayuda → Estado, copias e historial podés consultar la sesión, actualizar los datos o reconectar por USB si está disponible. Si no hay un horario, el botón Copia diaria permite programar las 20:00 con confirmación. Revisá almacenamiento, retención y clave de recuperación en Configuración antes de activarlo. Para restaurar, elegí la copia desde Configuración, verificá la fecha y guardá los cambios pendientes antes de confirmar.
 
 Abrí **GV Deck** en Windows y dejalo abierto mientras usás el teléfono. Podés minimizarlo. Si ya vinculaste el equipo, abrí GV Deck en Android y tocá **Abrir panel** para usar la última dirección guardada.
 

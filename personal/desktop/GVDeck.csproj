@@ -8,10 +8,11 @@
     <Nullable>enable</Nullable>
     <AssemblyName>GVDeck</AssemblyName>
     <Product>GV Deck</Product>
-    <Version>0.8.0</Version>
+    <Version>0.9.0</Version>
     <ApplicationIcon>gv.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../android/res/drawable/gv_brand.png" LogicalName="GV.png" />
     <EmbeddedResource Include="gv.ico" LogicalName="Panel.ico" />
     <Compile Remove="tests/**/*.cs" />
     <None Update="QRCoder-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />

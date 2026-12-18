@@ -1,4 +1,8 @@
-# Companion Android y GV Deck 0.8.0
+# Companion Android y GV Deck 0.9.0
+
+## Avance de 0.9
+
+GV Deck suma un tablero Android opcional con controles nativos, estilo por tecla, widgets configurables de uno y dos accesos y consulta de actividad en Windows. El tablero clásico continúa disponible para gestos y funciones avanzadas. La autenticación y el transporte del nuevo panel todavía dependen de WebView. Las pruebas de navegación contextual usan perfiles de ensayo.
 
 ## Actualización de la comparación
 

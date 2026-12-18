@@ -25,6 +25,7 @@ internal sealed record DeckRelease(Version Version, DeckRelease.Asset WindowsSet
         {
             var name = $"GV-Deck-{version}-{suffix}";
             var item = release.GetProperty("assets").EnumerateArray().Single(x => x.GetProperty("name").GetString() == name);
+            if (item.GetProperty("state").GetString() != "uploaded") throw new InvalidDataException();
             var size = item.GetProperty("size").GetInt64();
             var id = item.GetProperty("id").GetInt64();
             var digest = item.GetProperty("digest").GetString() ?? "";
@@ -32,7 +33,10 @@ internal sealed record DeckRelease(Version Version, DeckRelease.Asset WindowsSet
                 throw new InvalidDataException();
             return new(name,id,size,digest);
         }
-        return new(version,Read("Windows-x64.exe"),Read("Android.apk"));
+        var windows = Read("Windows-x64.exe");
+        var android = Read("Android.apk");
+        if (windows.Id == android.Id || windows.Digest == android.Digest) throw new InvalidDataException();
+        return new(version,windows,android);
     }
 
     // gh handles private authentication. Never pass a token to the phone or to a log.

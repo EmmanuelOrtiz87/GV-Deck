@@ -7,16 +7,18 @@ static class ReleaseChecks
     {
         byte[] bytes = [1,2,3];
         var digest = "sha256:" + Convert.ToHexStringLower(SHA256.HashData(bytes));
+        var windowsDigest = "sha256:" + new string('0',64);
         var metadata = JsonSerializer.Serialize(new {
             tag_name="v1.1.0", draft=false, prerelease=false, assets=new[]{
-                new {name="GV-Deck-1.1.0-Android.apk", digest, id=1, size=3},
-                new {name="GV-Deck-1.1.0-Windows-x64.exe", digest, id=2, size=3}
+                new {name="GV-Deck-1.1.0-Android.apk", state="uploaded", digest, id=1, size=3},
+                new {name="GV-Deck-1.1.0-Windows-x64.exe", state="uploaded", digest=windowsDigest, id=2, size=3}
             }
         });
         DeckRelease Parse(string input) => DeckRelease.Parse(JsonSerializer.Deserialize<JsonElement>(input));
+        var original = metadata.Replace(windowsDigest,digest);
         var release = Parse(metadata);
         if (release.Version!=new Version(1,1,0) || release.WindowsSetup.Id != 2) throw new InvalidProgramException("Selection");
-        foreach (var invalid in new[]{metadata.Replace("false","true"), metadata.Replace("v1.1.0","v1.2.0"),
+        foreach (var invalid in new[]{original, metadata.Replace("uploaded","starter"),metadata.Replace("\"id\":2","\"id\":1"),metadata.Replace("false","true"), metadata.Replace("v1.1.0","v1.2.0"),
             metadata.Replace(digest,"sha256:001"),metadata.Replace("v1.1.0","../v1.1.0")}) {
             try { Parse(invalid); throw new InvalidProgramException("Invalid release accepted"); }
             catch (Exception e) when (e is InvalidOperationException or InvalidDataException) {}

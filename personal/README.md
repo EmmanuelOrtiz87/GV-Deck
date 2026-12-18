@@ -2,9 +2,9 @@
 
 [Guía de uso](docs/uso.md) · [Alcance funcional](docs/funcional.md) · [Referencia técnica](docs/tecnico.md)
 
-En **1.2**, entrá en **Panel nativo · Wi-Fi** y tocá **Diseño** para elegir tema, columnas y animación. Mantené pulsada una tecla para personalizarla. Los seis accesos verificados permiten activar **Un toque sin confirmar** por separado. En Windows, abrí **Ayuda → Estado, copias e historial** para consultar la conexión y programar respaldos. La [guía de activación automática](docs/contexto.md) explica el cambio de carpeta según la aplicación activa.
+En **1.3**, entrá en **Panel nativo · Wi-Fi** y tocá **Diseño** para elegir tema, columnas y animación. Mantené pulsada una tecla para personalizarla. Los seis accesos verificados permiten activar **Un toque sin confirmar** por separado. En Windows, abrí **Ayuda → Estado, copias e historial** para consultar la conexión y programar respaldos. La [guía de activación automática](docs/contexto.md) explica el cambio de carpeta según la aplicación activa.
 
-Tocá **Vivo** para consultar la PC y el stack. Para actualizar, usá **Ayuda → Actualizaciones de GV Deck** en Windows. La [guía de recuperación](UPGRADE.md) explica cómo volver a 1.1.
+Tocá **Vivo** para consultar la PC y el stack. Para actualizar, usá **Ayuda → Actualizaciones de GV Deck** en Windows. La [guía de recuperación](UPGRADE.md) explica cómo volver a 1.2.
 
 ## Uso diario
 

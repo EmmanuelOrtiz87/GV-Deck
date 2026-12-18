@@ -1,4 +1,12 @@
-# GV Deck 1.2.0 · Referencia técnica
+# GV Deck 1.3.0 · Referencia técnica
+
+## Versión 1.3
+
+La respuesta de /api/gv-live añade contadores del arranque y actividad de los últimos cinco minutos. El servidor descarta datos inválidos y evita enviar rutas, instrucciones o contenido de las tareas. Los pasos de fondo lanzados pueden seguir en ejecución.
+
+Las reglas focusApps de boardStyles asocian nombres de proceso normalizados con tema, columnas y movimiento. Se usa una consulta compartida con los indicadores. El widget recibe CPU y RAM de lecturas existentes sin servicio adicional y conserva solo la preferencia de visibilidad. SequencePlan procesa disparadores locales y exige una confirmación separada. No se modifica el esquema de los perfiles.
+
+Compilá el host y los clientes desde la misma revisión. Comprobá /api/system/build-info con personal/validation/installed.ts --usb después de actualizar.
 
 ## Versión 1.2
 

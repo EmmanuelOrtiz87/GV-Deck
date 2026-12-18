@@ -1,4 +1,16 @@
-# GV Deck 1.2.0 · Guía de uso
+# GV Deck 1.3.0 · Guía de uso
+
+## Versión 1.3
+
+**Vivo → Stack → Astra · Operaciones.** Consultá el último arranque registrado, las sesiones recientes, el uso de herramientas y los resultados de delegaciones. Si un arranque deja de informar durante dos minutos, aparece desactualizado.
+
+**Ajustes → Agregar widget de PC.** Aceptá la ubicación en Android, elegí Mostrar y tocá el widget para abrir Vivo. El contador indica la antigüedad de la última lectura de CPU y RAM. Ocultar vuelve a proteger los datos.
+
+**Ajustes → Secuencia del stack.** Agregá una app, elegí Manual, 10 o 30 segundos o el evento de silenciar Windows. El evento espera hasta un minuto el cambio de audible a silencio. Mantené la pantalla abierta. Solo apps activas impide iniciar servicios detenidos. Revisá la vista previa antes de confirmar.
+
+**Diseño → Diseño por aplicación.** Elegí tema, columnas y movimiento antes de entrar. Revisá el proceso sugerido o escribí un nombre como chrome.exe. Tocá Vincular. Cuando otra app ocupe el primer plano se recupera el diseño general, salvo que tenga su propia regla. Para quitar una regla, tocá su nombre y confirmá. Guardar bajo una regla activa modifica solo ese diseño. Para cambiar de carpeta usá [Activación automática](contexto.md).
+
+**Mantené pulsada una tecla.** Probá los bordes, las insignias, el ancho y la animación Ascenso en la muestra. Cancelar conserva el diseño previo.
 
 ## Versión 1.2
 

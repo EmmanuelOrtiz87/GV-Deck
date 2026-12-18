@@ -1,4 +1,8 @@
-# GV Deck 1.2.0 · Alcance funcional
+# GV Deck 1.3.0 · Alcance funcional
+
+## Versión 1.3
+
+El tablero nativo admite hasta 24 diseños por proceso y conserva la función original de cada tecla. Las reglas de carpeta de Windows se siguen administrando desde el editor. El widget de estado muestra la última lectura recibida y permite ocultarla por separado. Las secuencias esperan eventos solo en primer plano. Astra informa el progreso del arranque y la actividad registrada. El stack no publica el progreso de cada tarea individual.
 
 ## Versión 1.2
 

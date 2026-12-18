@@ -1,4 +1,4 @@
-# GV Deck 0.5 · Guía de uso
+# GV Deck 0.6 · Guía de uso
 
 Abrí **GV Deck** en Windows y dejalo abierto mientras usás el teléfono. Podés minimizarlo. Si ya vinculaste el equipo, abrí GV Deck en Android y tocá **Abrir panel** para usar la última dirección guardada.
 
@@ -30,7 +30,7 @@ Una vez conectado, marcá **Reconectar** debajo de **Conectar USB** para recuper
 
 ## Usar y editar el panel
 
-- Para probar la navegación sin ejecutar acciones, deslizá el dedo sobre una franja libre arriba o abajo de los botones. Hacia la izquierda avanzás a la carpeta siguiente del mismo nivel y hacia la derecha volvés. Hacia arriba avanzás al siguiente perfil y hacia abajo volvés al anterior. Usá un solo dedo y evitá los botones. Si hay un único perfil, aparece un aviso. Podés desactivar ambos gestos en **Ajustes → Pantalla → Gestos de navegación** dentro del panel de cada conexión.
+- Para probar la navegación sin ejecutar acciones, deslizá el dedo sobre una franja libre arriba o abajo de los botones. Hacia la izquierda avanzás a la carpeta siguiente del mismo nivel y hacia la derecha volvés. Hacia arriba avanzás al siguiente perfil y hacia abajo volvés al anterior. También podés cambiar de perfil con dos dedos en horizontal. Evitá los botones. Si hay un único perfil, aparece un aviso. Podés desactivar ambos gestos en **Ajustes → Pantalla → Gestos de navegación** dentro del panel de cada conexión.
 - Antes de probar un atajo de teclado, poné en primer plano la aplicación correcta en Windows. Las pulsaciones pueden modificar lo que estés editando.
 - Para cambiar una acción, abrí el perfil en el editor de Windows, elegí la carpeta y el botón, revisá su acción y guardá los cambios. Comprobá el resultado en el teléfono.
 - Para volver a la configuración de Android, usá **Atrás**. Si las barras están ocultas, deslizá desde el borde de la pantalla para mostrarlas.
@@ -65,4 +65,10 @@ Activá **Controles desde la PC** en Android y abrí el panel por la conexión W
 
 ## Aspecto y accesos de la versión 0.5
 
-El ícono de GV identifica la aplicación en ambos equipos. En el editor, el cian señala la acción principal y el violeta destaca los controles secundarios. Las preferencias personalizadas y los iconos del perfil se conservan. El mosaico de ajustes rápidos abre la configuración del teléfono. Para volver al panel, tocá **Wi-Fi** o **USB** según la conexión que estés usando.
+El ícono Panel identifica la aplicación en ambos equipos. En el editor, el cian señala la acción principal y el violeta destaca los controles secundarios. Las preferencias personalizadas y los iconos del perfil se conservan. El mosaico de ajustes rápidos abre la configuración del teléfono. Para volver al panel, tocá **Wi-Fi** o **USB** según la conexión que estés usando.
+
+## Novedades de 0.6
+
+En Android elegí **Giro del panel** y **Tema de ajustes**. Para atenuar el panel elegí un intervalo y un nivel de brillo. El primer toque recupera la imagen sin pulsar botones. En **Ajustes → Pantalla** del panel podés probar la vibración. Para agregar el widget mantené presionada una zona libre del inicio de Android y buscá GV Deck en Widgets.
+
+Para conservar la conexión al cambiar de app, activá **Conexión en segundo plano**, permití las notificaciones y abrí Wi-Fi de esta PC o USB. Tocá la notificación para volver o **Detener** para cerrar el panel. Para desactivar esta función en futuras conexiones apagá el interruptor. Android puede cerrar la actividad para recuperar recursos.

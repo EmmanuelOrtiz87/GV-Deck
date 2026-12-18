@@ -1,4 +1,4 @@
-# GV Deck 0.5 · Alcance funcional
+# GV Deck 0.6 · Alcance funcional
 
 GV Deck permite manejar una PC con Windows desde un panel en Android. La PC guarda los perfiles y ejecuta las acciones. El teléfono muestra el panel y permite navegar entre carpetas, pulsar botones y adaptar la pantalla. Para empezar, consultá la [guía de uso](uso.md).
 
@@ -26,7 +26,7 @@ Cada vía guarda una sesión independiente. Al cambiar de Wi-Fi a USB puede hace
 
 El panel recupera una conexión interrumpida con el mismo servidor. Windows también puede restablecer el túnel USB para el teléfono elegido durante esa sesión. Para conectar otra PC, elegí su dirección en Android y vinculala por separado. Guardar un destino no instala certificados.
 
-Los deslizamientos horizontales cambian de carpeta y los verticales recorren perfiles en orden, sin volver al principio al llegar al final. Solo cuentan los gestos con un dedo iniciados sobre espacio libre. En ajustes nativos, el gesto horizontal sobre Conexión selecciona un destino antes de abrirlo.
+Los deslizamientos horizontales cambian de carpeta y los verticales recorren perfiles en orden, sin volver al principio al llegar al final. Con dos dedos en horizontal también podés recorrer perfiles. Iniciá los gestos en espacio libre. En ajustes nativos, el gesto horizontal sobre Conexión selecciona un destino antes de abrirlo.
 
 ## Controles opcionales del teléfono
 
@@ -60,3 +60,7 @@ La copia inicial conserva un perfil, dos carpetas y 22 botones con sus iconos. L
 Las [22 pruebas de acciones](../validation/README.md) comprueban qué órdenes genera el perfil inicial. Usan sustitutos para el teclado, el audio y la apertura de programas y sitios. También revisan las rutas y los directorios de trabajo. No ejecutan esas acciones sobre el escritorio real.
 
 Para validar la experiencia completa, comprobá por separado la vinculación por cada medio, la navegación, la recepción de una acción segura en la aplicación correcta y la recuperación tras desconectar el cable o cerrar el servidor. Verificá los controles opcionales con la casilla activada y desactivada. Este alcance no acredita equivalencia con todas las funciones de Companion.
+
+## Novedades de 0.6
+
+El ícono Panel identifica la app en Windows y Android. El widget permite elegir Wi-Fi, USB o el último destino con confirmación. El servicio opcional mantiene un panel en segundo plano mientras Android conserve la actividad. No abre ventanas sobre otras apps. Consultá la [comparativa](comparativa.md) para ver las diferencias con Companion.

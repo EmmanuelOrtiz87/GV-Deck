@@ -1,4 +1,4 @@
-# GV Deck 0.5 · Referencia técnica
+# GV Deck 0.6 · Referencia técnica
 
 ## Componentes y límites
 
@@ -72,3 +72,7 @@ Se verificó el alta inicial del servidor vacío en Android y la vuelta al panel
 El [repositorio original](https://github.com/Macro-Deck-App/Macro-Deck) publica [versiones](https://github.com/Macro-Deck-App/Macro-Deck/releases). El monitor semanal de GentleVanguard compara la última estable con la referencia registrada bajo `macro-deck-published-release`. Los cambios requieren revisión manual de notas, compatibilidad de perfiles, seguridad, licencias y pruebas del fork. No hay descarga automática de ejecutables ni fusión automática.
 
 El APK incluye LICENSE, NOTICE y THIRD-PARTY-NOTICES en assets/legal. En Windows están en host. La marca y los iconos son propios. Las dos integraciones de Discord quedan sin registrar y se desactiva el canal de anuncios del proyecto original. Se conservan los mensajes de diagnóstico locales y los datos del usuario.
+
+## Novedades de 0.6
+
+PanelService es un servicio Android connectedDevice no exportado. El WebView de la actividad conserva el socket. La notificación usa acciones explícitas e inmutables. El servicio termina al liberar el panel o quitar la tarea y no se reinicia solo. Requiere notificaciones habilitadas. Los favoritos externos quedan fuera. Para verificarlo, esperá al menos 25 segundos en Inicio, comprobá la presencia en Windows y pulsá Detener en la notificación. Confirmá la desaparición de la sesión tras el plazo de presencia.

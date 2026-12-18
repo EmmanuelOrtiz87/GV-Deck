@@ -1,0 +1,46 @@
+# Companion Android y GV Deck 0.6
+
+Comparación del 18 de diciembre de 2026. El objetivo es conservar el uso diario del perfil de 22 acciones y detectar diferencias antes de retirar la aplicación anterior.
+
+## Qué se comparó
+
+REA identificó en el Samsung los paquetes instalados app.macrodeck.companion 26.4.6 y app.gentlevanguard.deck 0.5.0. Android registra en Companion componentes para cinco mosaicos de scripts, tres de encendido, widgets de equipo y scripts, arranque, accesibilidad y NFC. La declaración de un componente no demuestra que esté habilitado, configurado o incluido en la licencia de esa cuenta.
+
+El comportamiento esperado procede de la [guía de Companion del motor 3.1.2](https://github.com/Macro-Deck-App/Macro-Deck/blob/v3.1.2/docs/src/content/docs/guide/companion-app/index.mdx). La [guía de licencia](https://github.com/Macro-Deck-App/Macro-Deck/blob/v3.1.2/docs/src/content/docs/guide/companion-app/license.md) describe una prueba de siete días y una compra única. La instalación por sí sola no acredita una renovación ni una compra. Ninguna prueba cambia la licencia.
+
+## Capacidades
+
+| Función | Companion | GV Deck 0.6 | Evidencia y límite |
+| --- | --- | --- | --- |
+| Panel y macros | Perfiles, carpetas, botones y widgets | Disponibles | Samsung con 15 + 7 botones en 0.5. Los 22 flujos se probaron con efectos simulados. |
+| Wi-Fi y USB | Equipos guardados, elección automática de dirección y USB | HTTPS anclado a la PC y USB por ADB. Reintento al abrir y opción de reconexión USB en Windows | Probado en 0.5 con un segundo servidor vacío. No hay selección automática entre varias redes de un equipo. |
+| Varios equipos | Conexiones simultáneas y cambio con tres dedos | Hasta seis favoritos HTTPS adicionales. Un panel activo | Cambiar de destino libera el WebView anterior. |
+| Gestos | Horizontal entre carpetas, vertical entre padre e hija, dos dedos entre perfiles | Horizontal entre carpetas hermanas. Vertical o dos dedos en horizontal entre perfiles | Pruebas del panel. Solo se inicia en espacio libre para proteger los botones. |
+| Vibración de botones | Efecto del sistema o duración fija | Duración opcional de 20 a 200 ms por conexión | Depende de la API de vibración del WebView. Se puede probar sin ejecutar una acción. |
+| Pantalla | Tema, giro, brillo, atenuación y pantalla activa | Tema de ajustes, giro separado para inicio y panel, atenuación visual y primer toque protegido | GV Deck oscurece la vista. No modifica el brillo global. Falta giro específico por equipo. |
+| Accesos de Android | Widgets de equipo y de scripts, mosaicos, accesos y automatización | Widget de última conexión, Wi-Fi y USB con confirmación. Mosaico de ajustes y cuatro accesos | El widget no ejecuta scripts. No se instala automáticamente en la pantalla de inicio. |
+| NFC | Configuración de etiquetas para acciones y scripts | Cuatro destinos fijos para abrir la app o una conexión | Intenciones simuladas en Android. Sin escritura, ejecución de scripts ni prueba de radio. |
+| Mensajes, bloqueo y video | Avisos, diálogos, política del equipo bloqueado y video en widgets | Implementados en el cliente web | Revisión de notification-feed.ts, host-lock.ts, shell.ts y video-stream-view.ts. Falta validación física completa. |
+| Control del teléfono | Incluye acceso remoto, captura y acciones de pantalla con permisos | Canal opcional en primer plano para brillo, giro, vibración y batería | Sin captura del teléfono, accesibilidad ni superposición sobre otras apps. |
+| Inicio y energía | Arranque con Android, conexión en segundo plano y Wake-on-LAN del equipo | Apertura Wi-Fi y servicio opcional con notificación y botón Detener | Sin inicio tras reinicio ni encendido del host desde Android. |
+| Conexión y automatización | Cámara para QR, enlaces de scripts, Tasker y MacroDroid | Código manual, búsqueda local y enlaces de conexión | Sin lector QR ni ejecución externa de scripts. |
+| Idiomas | Catálogo ampliado de Companion | Español, portugués e inglés en controles nativos. El panel usa el catálogo del servidor | La cobertura lingüística es parcial. |
+
+## Prioridad para decidir la migración
+
+1. Probar los ajustes nuevos y la reconexión con el perfil habitual. Comprobar las macros de forma controlada en aplicaciones de prueba antes de depender exclusivamente del fork.
+2. Si se usan scripts desde fuera del panel, priorizar el selector de scripts y una confirmación con el equipo desbloqueado. Separar esa autorización de los enlaces de conexión.
+3. Evaluar por separado las conexiones simultáneas, el encendido del equipo y el consumo de batería. No habilitar accesibilidad o captura por defecto.
+
+Fuentes de contraste adicionales: [Android](https://github.com/Macro-Deck-App/Macro-Deck/blob/v3.1.2/docs/src/content/docs/guide/companion-app/android.md), [ajustes](https://github.com/Macro-Deck-App/Macro-Deck/blob/v3.1.2/docs/src/content/docs/guide/companion-app/settings.md), [panel](https://github.com/Macro-Deck-App/Macro-Deck/blob/v3.1.2/docs/src/content/docs/guide/companion-app/deck.md) y [automatización](https://github.com/Macro-Deck-App/Macro-Deck/blob/v3.1.2/docs/src/content/docs/guide/companion-app/automation.md).
+
+## Ajustes observados
+
+En el Samsung, Companion mostraba siete días de prueba. No se consultó la facturación. Estaban activos el tema del sistema, giro automático del inicio, panel horizontal, gestos, vibración del sistema, pantalla activa durante el panel, detección USB, búsqueda de equipos, conexión al abrir para la PC guardada, segundo plano y superposición. Estaban desactivados la duración fija, la atenuación, el inicio al reiniciar Android, la batería sin restricciones, el apagado de pantalla, la accesibilidad, la captura, la lectura del nombre de Wi-Fi y la automatización. GV Deck conserva sus preferencias propias de apertura y no pide superposición.
+
+## Pruebas en el Samsung con 0.6
+
+- Se abrió el panel Wi-Fi con el perfil original. Tras 41 segundos en Inicio, Windows seguía mostrando un dispositivo conectado y Android mantenía el servicio con su notificación. Al pulsar **Detener** desapareció el servicio y Windows dejó de mostrar dispositivos después del margen de presencia. La prueba no cubre una noche en reposo ni el cierre forzado por Android.
+- Con la atenuación de 30 segundos, el primer toque en el engranaje recuperó la imagen y el segundo abrió los ajustes. Se restauró **Nunca**.
+- Se verificaron el registro del widget, las cuatro rutas NDEF simuladas y el rechazo de una desconocida. También se comprobó el acceso por USB a una segunda instancia temporal sin perfiles personales.
+- Las 22 acciones pasaron con efectos simulados. Las 10 pruebas del transporte USB y las 736 del panel pasaron, incluida la visualización inicial del selector de vibración.

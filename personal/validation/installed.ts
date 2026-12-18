@@ -23,6 +23,11 @@ assert(expected && expected.length >= 7);
 assert.equal(commit(await panel.text()), expected);
 console.log('Panel local y revisión instalada OK', expected);
 for (const endpoint of [8293, port]) {
+  const board = await fetch('http://127.0.0.1:' + endpoint + '/api/gv-board', {
+    method: 'POST', body: '{}', headers: { 'Content-Type':'application/json' },
+    redirect: 'manual', signal: AbortSignal.timeout(4500)
+  });
+  assert([401,403].includes(board.status), 'El panel nativo requiere vinculación');
   const history = await read('http://127.0.0.1:' + endpoint + '/api/gv-phone/history');
   assert([401,403,404].includes(history.status), 'El historial requiere al editor de Windows');
   const audio = await read('http://127.0.0.1:' + endpoint + '/api/gv-volume');

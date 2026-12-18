@@ -1,4 +1,8 @@
-# Companion Android y GV Deck 0.9.0
+# Companion Android y GV Deck 1.0.0
+
+## Versión 1.0
+
+El panel nativo se conecta directamente al servidor por HTTPS. Incluye cuatro temas, gestos y ejecución directa opcional en seis acciones. Para vincular, renovar la sesión o usar otros tipos de pulsación, usá Clásico. Las pruebas con códigos QR y etiquetas simuladas no acreditan la lectura física por NFC ni el despertar de un equipo suspendido.
 
 ## Avance de 0.9
 

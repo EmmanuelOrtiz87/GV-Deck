@@ -6,7 +6,7 @@ import {tmpdir} from 'node:os';
 import {setTimeout as sleep} from 'node:timers/promises';
 import assert from 'node:assert/strict';
 
-const cwd = join(process.env.LOCALAPPDATA!, 'GV Deck', 'v0.2', 'host');
+const cwd = process.env.GVDECK_LAB_HOST || join(process.env.LOCALAPPDATA!, 'GV Deck', 'v0.2', 'host');
 const adb = (...args:string[]) => execFileSync(join(process.env.ANDROID_HOME!, 'platform-tools','adb.exe'),
   ['-d', ...args], {windowsHide:true, timeout:9000,encoding:'utf8'}).trim();
 const component = 'app.gentlevanguard.deck/.DeckActivity';

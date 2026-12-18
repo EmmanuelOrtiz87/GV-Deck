@@ -1,4 +1,10 @@
-# GV Deck 0.9.0 · Guía de uso
+# GV Deck 1.0.0 · Guía de uso
+
+## Versión 1.0
+
+En **Conexión**, elegí **Panel nativo · Wi-Fi**. Deslizá hacia la izquierda para ir a la carpeta siguiente y hacia la derecha para volver. Abrí **Diseño** y probá Pulso, Aqua, Ocaso o Luz. Elegí columnas automáticas o de 3 a 6 según el ancho y previsualizá la animación.
+
+Mantené pulsado un acceso verificado para habilitar **Un toque sin confirmar**. El rayo indica ejecución directa. Para volver a pedir confirmación, desmarcá esa opción. Si Windows cambia la acción, el acceso pierde la autorización directa. Ante una respuesta incierta, verificá la PC antes de repetir. Si la sesión venció, abrí **Clásico** y volvé a entrar.
 
 ## Novedades de 0.9
 

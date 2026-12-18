@@ -1,4 +1,8 @@
-# GV Deck 0.9.0 · Alcance funcional
+# GV Deck 1.0.0 · Alcance funcional
+
+## Versión 1.0
+
+El panel nativo admite gestos entre carpetas, temas, ajuste de columnas y efectos. Solo los seis accesos conocidos admiten ejecución directa opcional. Las demás acciones requieren confirmación. El panel Clásico mantiene la vinculación y las funciones avanzadas. Los cambios visuales se guardan en Android. La actualización conserva los perfiles de Windows.
 
 ## Alcance de 0.9
 

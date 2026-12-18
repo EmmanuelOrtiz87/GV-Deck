@@ -11,9 +11,9 @@ Cliente personal para Android 10 o posterior. Usa Android System WebView y el pa
 
 ## Compilación
 
-Con Node 24, JDK 21, Android SDK Platform 34 y Build Tools 34.0.0 en ANDROID_HOME, ejecutá `node build.ts` desde esta carpeta. El proceso valida direcciones con pruebas JVM, genera el APK, verifica su firma y lo deja en `out/GV-Deck.apk`.
+Con Node 24, JDK 21, Android SDK Platform 34 y Build Tools 34.0.0 en ANDROID_HOME, ejecutá `node build.ts` desde esta carpeta. La primera compilación descarga ZXing 3.5.4 y D8 8.9.35 y verifica sus hashes. El proceso valida direcciones y el paquete Wake-on-LAN con pruebas JVM, genera el APK, verifica su firma y lo deja en `out/GV-Deck.apk`.
 
-Guardá una copia privada y cifrada de `signing/` para firmar actualizaciones. Contiene la clave personal y su contraseña en archivos separados, excluidos de Git. Sin la misma firma Android exige desinstalar para cambiar de clave. Este APK es personal y contiene la dirección local y el certificado público de la PC.
+Guardá una copia privada y cifrada de `signing/` para firmar actualizaciones. Contiene la clave personal y su contraseña en archivos separados, excluidos de Git. Sin la misma firma Android exige desinstalar para cambiar de clave. Este APK es personal y contiene la dirección local, la MAC del adaptador y el certificado público de la PC.
 
 ## Alcance
 
@@ -26,9 +26,24 @@ El inicio muestra el nivel de batería y la carga. El brillo se ajusta solo para
 - Agregá el mosaico **GV Deck** desde la edición de ajustes rápidos de Android para abrir la configuración.
 - Mantené presionado el icono del lanzador y elegí **Abrir panel** para solicitar el último destino guardado.
 - Usá una etiqueta NFC con un registro URI NDEF o una automatización Android con acción VIEW dirigida a `app.gentlevanguard.deck`. El enlace `gvdeck://settings` abre la configuración. El enlace exacto `gvdeck://open` pide confirmación antes de abrir la dirección guardada. Si no hay una dirección guardada se muestra la configuración.
-- Los enlaces no permiten seleccionar otro servidor ni ejecutar scripts o pulsaciones. Las etiquetas requieren NFC habilitado y compatibilidad con el esquema de URI en el teléfono.
+- Los enlaces de conexión solo abren destinos conocidos. Los enlaces de acción de 0.7 solicitan confirmación para un botón o script guardado. Las etiquetas requieren NFC habilitado y compatibilidad con el esquema de URI en el teléfono.
 
-El gesto horizontal en un espacio vacío cambia de carpeta. El menú Pantalla admite brillo temporal de la ventana, giro y vibración con permiso local en Wi-Fi. El gesto vertical recorre los perfiles. En los ajustes nativos, deslizá sobre Conexión para elegir otro destino. Los enlaces gvdeck://wifi y gvdeck://usb solo permiten los destinos integrados. No se admiten scripts externos.
+El gesto horizontal en un espacio vacío cambia de carpeta. El menú Pantalla admite brillo temporal de la ventana, giro y vibración con permiso local en Wi-Fi. El gesto vertical recorre los perfiles. En los ajustes nativos, deslizá sobre Conexión para elegir otro destino. Los enlaces gvdeck://wifi y gvdeck://usb solo permiten los destinos integrados. Los scripts deben existir previamente en la PC.
+
+## Acciones y emparejamiento de 0.7
+
+La [guía de uso](../docs/uso.md) explica las cuatro posiciones, el widget, el permiso de cámara y los efectos. Los enlaces gvdeck://action/1 hasta gvdeck://action/4 no admiten argumentos. Para probarlos sin generar efectos, cancelá en la confirmación. Un QR con el texto gvdeck://test comprueba la lectura sin cambiar la sesión.
+
+Para verificar el contrato del QR de Windows con Android, ejecutá desde la raíz del fork después de compilar el APK y con el SDK de .NET 10 disponible.
+
+```powershell
+$qr = Join-Path $env:TEMP ("gv-test-" + [guid]::NewGuid() + ".png")
+dotnet run --project personal/desktop/tests -c Release -- --test-qr $qr
+$src = "personal/android"
+$jar = "$src/out/zxing-3.5.4.jar"
+javac --release 11 -encoding UTF-8 -cp $jar -d "$src/out" "$src/Endpoint.java" "$src/QrData.java" "$src/QrDataTest.java"
+java -cp "$src/out;$jar" app.gentlevanguard.deck.QrDataTest $qr
+```
 
 ## Pruebas locales de Android
 

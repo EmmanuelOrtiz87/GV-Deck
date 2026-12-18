@@ -56,3 +56,11 @@ $classes = (Get-ChildItem out -Directory -Filter 'build-*' | Sort-Object LastWri
 javac --release 11 -cp $classes -d out DeviceTest.java
 java -cp "out;$classes" app.gentlevanguard.deck.DeviceTest
 ```
+
+### Estado de PC · 1.4
+
+En Ajustes → Conexión → Actualización del widget de PC, «Solo con el panel» conserva el funcionamiento anterior. Los intervalos de 15, 30 y 60 minutos son aproximados. La consulta automática usa la sesión HTTPS existente, necesita Wi-Fi y batería suficiente, y puede demorarse por ahorro de energía. La antigüedad de la última lectura permite detectar datos desactualizados. Si la sesión caducó, abrí el panel para renovarla.
+
+Android conserva la tarea con el permiso normal RECEIVE_BOOT_COMPLETED. El servicio protegido por BIND_JOB_SERVICE usa JobScheduler (14001). Solo se agenda si hay algún widget con métricas visibles. Ocultar todos cancela la tarea y quitar el último restaura el valor predeterminado. Las lecturas no se guardan en preferencias. Cada consulta usa el mismo endpoint de lectura de Vivo, sin comandos ni renovación de credenciales.
+
+Para verificar en un equipo de prueba con datos visibles, seleccioná 15 min y cerrá el panel. Verificá la tarea con `adb shell cmd jobscheduler get-job-state app.gentlevanguard.deck 14001`. Con Wi-Fi, ejecutá `adb shell cmd jobscheduler run -f app.gentlevanguard.deck 14001` y comprobá en el inicio la antigüedad de la lectura. Ocultá las métricas y verificá que la tarea desaparece de la lista. Restaurá «Solo con el panel» y la visibilidad previa.

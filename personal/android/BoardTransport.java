@@ -17,7 +17,8 @@ final class BoardTransport {
         void result(boolean ok);
         void offline(String message);
     }
-    private final DeckActivity app;
+    private final android.content.Context app;
+    private final android.net.Network network;
     private final String origin;
     private final Listener listener;
     private final Handler main=new Handler(Looper.getMainLooper());
@@ -31,9 +32,23 @@ final class BoardTransport {
     private JSONArray entries;
 
     BoardTransport(DeckActivity app,String origin,Listener listener) {
+        this(app,origin,listener,null);
+    }
+
+    private BoardTransport(android.content.Context app,String origin,Listener listener,android.net.Network network) {
+        this.network=network;
         this.app=app;
         this.origin=origin;
         this.listener=listener;
+    }
+
+    // A scheduled read is bound to the Wi-Fi network selected by Android. It has
+    // no activity, listener, subscription, refresh-token flow or command input.
+    static JSONObject snapshot(android.content.Context app,android.net.Network network) throws IOException, JSONException {
+        if(network==null) throw new IOException();
+        BoardTransport client=new BoardTransport(app,app.getString(R.string.wifi_origin),null,network);
+        try { return client.live(null,null); }
+        finally { client.close(); }
     }
 
     void start() { subscribe(null,false); }
@@ -60,7 +75,7 @@ final class BoardTransport {
                 || !app.getSystemService(PowerManager.class).isInteractive()) throw new IOException();
             request.put("id",id).put("action",action);
         }
-        HttpsURLConnection c=open(control?"/api/gv-live/control":"/api/gv-live",request,epoch,false);
+        HttpsURLConnection c=open(!control?"/api/gv-live":"media".equals(id)?"/api/gv-media":"/api/gv-live/control",request,epoch,false);
         try(BufferedReader in=new BufferedReader(new InputStreamReader(c.getInputStream(),StandardCharsets.UTF_8))) {
             StringBuilder body=new StringBuilder();
             char[] buf=new char[2048];
@@ -70,7 +85,7 @@ final class BoardTransport {
                 body.append(buf,0,count);
             }
             JSONObject data=new JSONObject(body.toString());
-            if(!control && !closed) StatusWidget.publish(app.getApplicationContext(),data);
+            if(!control && !closed && network==null) StatusWidget.publish(app.getApplicationContext(),data);
             return data;
         } finally { c.disconnect(); }
     }
@@ -88,7 +103,7 @@ final class BoardTransport {
             if(cookie.startsWith(prefix)) token=cookie.substring(prefix.length());
         }
         if(token==null || token.isEmpty()) throw new LoginRequired();
-        HttpsURLConnection c=(HttpsURLConnection)url.openConnection();
+        HttpsURLConnection c=(HttpsURLConnection)(network==null ? url.openConnection() : network.openConnection(url));
         if(watch) stream=c;
         try {
             c.setConnectTimeout(4500);
@@ -182,7 +197,7 @@ final class BoardTransport {
 
     void press(String key,String pin) {
         if(closed || busy) return;
-        if(entries!=null && app.isResumedForBoard() && !app.getSystemService(KeyguardManager.class).isKeyguardLocked()
+        if(entries!=null && app instanceof DeckActivity && ((DeckActivity)app).isResumedForBoard() && !app.getSystemService(KeyguardManager.class).isKeyguardLocked()
                 && app.getSystemService(PowerManager.class).isInteractive() && key.startsWith("b/"+folder+"/")) {
             for(int i=0;i<entries.length();i++) {
                 JSONObject entry=entries.optJSONObject(i);

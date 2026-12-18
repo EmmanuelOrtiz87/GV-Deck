@@ -451,6 +451,10 @@ public final class DeckActivity extends Activity {
                     if(!widgets.requestPinAppWidget(new android.content.ComponentName(this,StatusWidget.class),null,null))
                         Toast.makeText(this,tr("Agregalo desde Widgets","Add it from Widgets","Adicione em Widgets"),Toast.LENGTH_LONG).show();
                 });
+            button(tr("Actualización del widget de PC","PC widget refresh","Atualização do widget do PC"),()->StatusWidget.configure(this));
+            label(tr("Solo por Wi-Fi, con datos visibles y batería suficiente. Android puede demorar la lectura.",
+                "Only on Wi-Fi with visible readings and enough battery. Android can delay updates.",
+                "Somente por Wi-Fi com dados visíveis e bateria suficiente. O Android pode atrasar a leitura."),13);
             button(tr("Acciones rápidas","Quick actions","Ações rápidas"), quick::menu);
             button(tr("Secuencia del stack","Stack sequence","Sequência do stack"),()->{
                 sequence=new SequenceEditor(this,wifi);

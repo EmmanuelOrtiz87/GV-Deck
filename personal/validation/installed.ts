@@ -1,13 +1,18 @@
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import assert from 'node:assert/strict';
 
 // Read-only installation smoke test. Never fetch a pairing code, profile or credential.
 const app = join(process.env.LOCALAPPDATA!, 'GV Deck', 'v0.2');
-const port = Number(readFileSync(join(tmpdir(), 'gv-deck-host.port'), 'utf8').trim());
+const portFile = join(tmpdir(), 'gv-deck-host.port');
+for (let attempt = 0; !existsSync(portFile) && attempt < 60; attempt++) {
+  await new Promise(resolve => setTimeout(resolve, 500));
+}
+assert(existsSync(portFile), 'El servidor local no publicó su puerto en 30 segundos');
+const port = Number(readFileSync(portFile, 'utf8').trim());
 assert(Number.isInteger(port) && port > 0 && port < 65536 && ![8293,8294].includes(port));
 const read = (url: string) => fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(4500) });
 const panel = await read('http://127.0.0.1:8293/');
@@ -18,11 +23,13 @@ assert(expected && expected.length >= 7);
 assert.equal(commit(await panel.text()), expected);
 console.log('Panel local y revisión instalada OK', expected);
 for (const endpoint of [8293, port]) {
+  const audio = await read('http://127.0.0.1:' + endpoint + '/api/gv-volume');
+  assert([401,403].includes(audio.status), 'El volumen requiere autenticación');
   const response = await read('http://127.0.0.1:' + endpoint + '/api/gv-phone');
   assert([401,403,404].includes(response.status), 'Respuesta inesperada del control de pantalla sin autenticar');
 }
 console.log('Acceso anónimo rechazado en ambos puertos');
-for (const file of ['uso','tecnico','funcional']) {
+for (const file of ['uso','tecnico','funcional','comparativa']) {
   assert.equal(readFileSync(join(app,'docs',file+'.md'),'utf8'),
     readFileSync(join(import.meta.dirname,'../docs',file+'.md'),'utf8'));
 }

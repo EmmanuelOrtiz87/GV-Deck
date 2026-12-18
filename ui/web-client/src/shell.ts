@@ -1,3 +1,4 @@
+import { gestureText, gesturesEnabled } from './gestures';
 import {
   activationClaim,
   activationFor,
@@ -442,32 +443,69 @@ export class Shell {
     }
   }
 
+  private changingProfile = false;
+
+  private async stepProfile(step: 1 | -1, folderId: string): Promise<void> {
+    if (this.changingProfile) return;
+    this.changingProfile = true;
+    try {
+      const result = await this.client.adjacentProfile(step, () =>
+        gesturesEnabled() && this.client.app.screen.get() === 'deck' &&
+        this.client.deck.currentFolder?.id === folderId && !this.edgeSwipeBlocked());
+      if (!result) return;
+      if (result === 'only') showToast(gestureText('Solo hay un perfil.', 'Only one profile.', 'Há apenas um perfil.'));
+      else if (result === 'boundary') showToast(step > 0
+        ? gestureText('Último perfil.', 'Last profile.', 'Último perfil.')
+        : gestureText('Primer perfil.', 'First profile.', 'Primeiro perfil.'));
+      else if (result === 'failed') showToast(gestureText(
+        'No se pudo cambiar de perfil.', 'Could not switch profiles.', 'Não foi possível mudar de perfil.'), { kind: 'error' });
+      else showToast(result.name);
+    } finally {
+      this.changingProfile = false;
+    }
+  }
+
   private deckElement(): HTMLElement {
     if (!this.deckHost) {
       this.deckHost = document.createElement('div');
       this.deckHost.className = 'wc-deck';
       // GV Deck: begin on unoccupied space only. A tile owns its entire touch sequence.
-      let start: { x: number; y: number; at: number; id: string } | null = null;
-      this.deckHost.addEventListener('touchstart', event => {
+      let start: { x: number; y: number; at: number; id: string; finger: number } | null = null;
+      // A second finger can land outside the deck or on a widget that stops propagation.
+      const reset = () => {
         start = null;
+        document.removeEventListener('touchstart', reset, true);
+      };
+      this.deckHost.addEventListener('touchstart', event => {
+        reset();
         const current = this.client.deck.currentFolder;
-        if (!current || event.touches.length !== 1 || this.edgeSwipeBlocked()) return;
+        if (!gesturesEnabled() || !current || event.touches.length !== 1 || this.edgeSwipeBlocked()) return;
         if (!(event.target instanceof Element) ||
-            event.target.closest('.deck-grid-tile-surface,button,input,a,[role="button"]')) return;
+            event.target.closest('.deck-grid-tile-surface,button,input,a,textarea,select,[contenteditable],[role="button"],[role="slider"]')) return;
         const point = event.touches[0];
         if (this.edgeSwipe && point.clientX < 60) return;
-        start = {x: point.clientX, y: point.clientY, at: Date.now(), id: current.id};
+        document.addEventListener('touchstart', reset, { capture: true, passive: true });
+        start = {x: point.clientX, y: point.clientY, at: Date.now(), id: current.id, finger: point.identifier};
       }, { passive: true });
-      this.deckHost.addEventListener('touchcancel', () => { start = null; });
+      this.deckHost.addEventListener('touchmove', event => {
+        if (event.touches.length !== 1) reset();
+      }, { passive: true });
+      this.deckHost.addEventListener('touchcancel', reset);
       this.deckHost.addEventListener('touchend', event => {
         const from = start;
-        start = null;
+        reset();
         const deck = this.client.deck;
         const current = deck.currentFolder;
         if (!from || !current || from.id !== current.id || Date.now() - from.at > 700 ||
-            event.touches.length || !event.changedTouches.length || this.edgeSwipeBlocked()) return;
+            event.touches.length || event.changedTouches.length !== 1 || !gesturesEnabled() || this.edgeSwipeBlocked()) return;
         const end = event.changedTouches[0];
+        if (end.identifier !== from.finger) return;
         const dx = end.clientX - from.x;
+        const dy = end.clientY - from.y;
+        if (Math.abs(dy) >= 65 && Math.abs(dy) >= Math.abs(dx) * 2) {
+          void this.stepProfile(dy < 0 ? 1 : -1, current.id);
+          return;
+        }
         if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(end.clientY - from.y) * 2) return;
         const peers = deck.folders.get().filter(f => f.parentId === current.parentId)
           .sort((a, b) => a.order - b.order);

@@ -1,3 +1,4 @@
+import { gestureText, gesturesEnabled, setGesturesEnabled } from '../gestures';
 import {
   ClientAppStrings,
   Strings,
@@ -581,6 +582,28 @@ export function createClientSettings(options: ClientSettingsOptions): ClientSett
         toggle.element,
         () => text(ClientAppStrings.WebClient.Settings.HideSettingsButton.Description)));
     }
+
+    const gestureLabel = () => gestureText('Gestos de navegación', 'Navigation gestures', 'Gestos de navegação');
+    const gestureToggle = createToggle({
+      ariaLabel: gestureLabel(),
+      checked: gesturesEnabled(),
+      onChange: setGesturesEnabled,
+    });
+    const gestureRow = createSettingsRow({
+      label: gestureLabel(), description: ' ', control: gestureToggle.element,
+    });
+    gestureRow.classList.add('gv-gestures');
+    localized(() => {
+      gestureToggle.setAriaLabel(gestureLabel());
+      const label = gestureRow.querySelector('.wc-settings-row-label');
+      if (label) label.textContent = gestureLabel();
+      const detail = description(gestureRow);
+      if (detail) detail.textContent = gestureText(
+        'Deslizá en un espacio vacío. Izquierda o derecha cambia de carpeta. Arriba o abajo cambia de perfil.',
+        'Swipe on empty space. Left or right changes folders. Up or down changes profiles.',
+        'Deslize em um espaço vazio. Esquerda ou direita muda a pasta. Para cima ou para baixo muda o perfil.');
+    });
+    displayRows.push(gestureRow);
 
     const display = localizedSection(localized, ClientAppStrings.WebClient.Settings.DisplaySection, displayRows);
     if (keepAwakeOffered) display.body.appendChild(wakeLockStatus);

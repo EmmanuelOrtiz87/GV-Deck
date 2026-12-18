@@ -250,7 +250,7 @@ function buttonLabelled(label: string): HTMLButtonElement | null {
 }
 
 function wakeLockToggle(): HTMLInputElement | null {
-  return dialog().querySelector<HTMLInputElement>('.wc-toggle-input');
+  return dialog().querySelector<HTMLInputElement>('.wc-client-settings-control .wc-toggle-input');
 }
 
 function statusLines(): string[] {
@@ -266,6 +266,20 @@ describe('client settings', () => {
   afterEach(() => {
     live.forEach(handle => handle.destroy());
     live = [];
+  });
+
+  it('stores the deck gesture switch independently of wake lock', () => {
+    const fixture = create();
+    fixture.handle.element.click();
+    const toggle = dialog().querySelector<HTMLInputElement>('.gv-gestures input')!;
+    expect(toggle.checked).toBeTrue();
+    try {
+      toggle.click();
+      expect(window.localStorage.getItem('gv-deck.navigation-gestures')).toBe('off');
+    } finally {
+      if (!toggle.checked) toggle.click();
+      window.localStorage.removeItem('gv-deck.navigation-gestures');
+    }
   });
 
   it('offers a gear the user can name, and opens the settings dialog with it', () => {

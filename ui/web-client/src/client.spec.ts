@@ -937,6 +937,26 @@ describe('Client', () => {
       expect(host.pathsFor('GET', '/api/folders')).toEqual(['/api/folders?profileId=profile-b']);
     });
 
+    it('navigates profiles in order and discards an interrupted gesture', async () => {
+      twoProfiles();
+      host.loginAnswer = token({ device: { deviceId: 'device-1' } });
+      const client = build();
+      await client.probe();
+      await client.signIn('owner', 'secret');
+      expect(await client.adjacentProfile(-1, () => true)).toBe('boundary');
+      expect(await client.adjacentProfile(1, () => false)).toBeNull();
+      expect(folderIds(client)).toEqual(['a-root', 'a-child']);
+      await client.adjacentProfile(1, () => true);
+      expect(folderIds(client)).toEqual(['b-root', 'b-child']);
+      await client.adjacentProfile(-1, () => true);
+      expect(folderIds(client)).toEqual(['a-root', 'a-child']);
+      host.profiles = host.profiles.slice().sort((a, b) => a.order - b.order).slice(0, 1);
+      expect(await client.adjacentProfile(1, () => true)).toBe('only');
+      host.profilesFail = true;
+      expect(await client.adjacentProfile(1, () => true)).toBe('failed');
+      expect(folderIds(client)).toEqual(['a-root', 'a-child']);
+    });
+
     it('starts on the first profile in order when the device is assigned none', async () => {
       twoProfiles();
       host.loginAnswer = token({ device: { deviceId: 'device-1' } });

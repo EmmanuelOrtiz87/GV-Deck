@@ -614,6 +614,38 @@ export class Client {
     }
   }
 
+  async adjacentProfile(step: 1 | -1, stillActive: () => boolean): Promise<
+    'only' | 'boundary' | 'failed' | { name: string } | null
+  > {
+    const current = this.selectedProfileId;
+    if (!current) return null;
+    const move = this.deckMove;
+    const valid = () => move === this.deckMove && current === this.selectedProfileId && stillActive();
+    try {
+      const response = await this.http.get<GetProfilesResponse>('/api/profiles');
+      if (!valid()) return null;
+      const profiles = (response.profiles || []).slice().sort((a, b) => a.order - b.order);
+      const index = profiles.findIndex(profile => profile.id === current);
+      if (index < 0) return 'failed';
+      if (profiles.length === 1) return 'only';
+      const target = profiles[index + step];
+      if (!target) return 'boundary';
+      const data = await this.http.get<GetFoldersResponse>(
+        `/api/folders?profileId=${encodeURIComponent(target.id)}`);
+      if (!valid()) return null;
+      const folders = foldersFromWire(data.folders);
+      if (!folders.length) return 'failed';
+      this.deckMove++;
+      this.selectedProfileId = target.id;
+      this.rememberGridDefaults(profiles, target.id);
+      this.pendingNavigation = null;
+      this.deck.load(folders);
+      return { name: target.name };
+    } catch {
+      return valid() ? 'failed' : null;
+    }
+  }
+
   private navigateTo(folderId: string, profileId: string | null, navigationToken: string | null): void {
     if (profileId === null || profileId === this.selectedProfileId) {
       this.deckMove++;

@@ -208,6 +208,44 @@ describe('Shell', () => {
     expect(root.textContent).toContain(text(ClientAppStrings.WebClient.Connecting));
   });
 
+  it('GV Deck respects widgets, multitouch, the preference and both profile directions', async () => {
+    mount();
+    client.deck.load([folder('root'), folder('other')]);
+    client.app.set({ probed: true, authenticated: true, connected: true });
+    const deck = root.querySelector('.wc-deck')!;
+    const tile = document.createElement('div');
+    tile.className = 'deck-grid-tile-surface';
+    deck.appendChild(tile);
+    const change = spyOn(client, 'adjacentProfile').and.resolveTo('only');
+    const swipe = (target: Element, dy: number, dx = 0, multi = false) => {
+      const p = { identifier: 1, clientX: 210, clientY: 200 };
+      target.dispatchEvent(Object.assign(new Event('touchstart', { bubbles: true }), { touches: [p] }));
+      if (multi) target.dispatchEvent(Object.assign(new Event('touchmove', { bubbles: true }),
+        { touches: [p, { ...p, identifier: 2 }] }));
+      target.dispatchEvent(Object.assign(new Event('touchend', { bubbles: true }),
+        { touches: [], changedTouches: [{ ...p, clientX: 210 + dx, clientY: 200 + dy }] }));
+    };
+    swipe(tile, -120);
+    swipe(deck, -120, 0, true);
+    swipe(deck, -120, 100);
+    try {
+      window.localStorage.setItem('gv-deck.navigation-gestures', 'off');
+      swipe(deck, -120);
+      swipe(deck, 0, -120);
+      expect(client.deck.currentFolder?.id).toBe('root');
+      expect(change).not.toHaveBeenCalled();
+    } finally {
+      window.localStorage.removeItem('gv-deck.navigation-gestures');
+    }
+    swipe(deck, -120);
+    await Promise.resolve();
+    expect(change.calls.first().args[0]).toBe(1);
+    expect(root.textContent).toMatch(/Solo hay un perfil|Only one profile|Há apenas um perfil/);
+    swipe(deck, 120);
+    await Promise.resolve();
+    expect(change.calls.mostRecent().args[0]).toBe(-1);
+  });
+
   it('GV Deck navigates siblings from blank space without consuming tile gestures', () => {
     mount();
     client.deck.load([folder('root'), folder('other')]);

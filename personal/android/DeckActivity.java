@@ -30,7 +30,7 @@ public final class DeckActivity extends Activity {
     private QuickActions quick;
 
     void loadActions() {
-        if (deck != null && !wifi.equals(current)) settings();
+        if (nativeBoard != null || (deck != null && !wifi.equals(current))) settings();
         if (deck == null) connect(wifi);
         else quick.attach(deck, wifi);
     }
@@ -73,7 +73,7 @@ public final class DeckActivity extends Activity {
     private void handleLaunch(Intent intent) {
         String action = intent.getAction();
         String uri = intent.getDataString();
-        if (Intent.ACTION_MAIN.equals(action) && deck == null && intent.hasCategory(Intent.CATEGORY_LAUNCHER)
+        if (Intent.ACTION_MAIN.equals(action) && deckSurface == null && intent.hasCategory(Intent.CATEGORY_LAUNCHER)
                 && prefs.getBoolean("autoWifi", false) && !wifi.isEmpty()) {
             address.setText(wifi);
             openPanel.performClick();
@@ -81,12 +81,12 @@ public final class DeckActivity extends Activity {
         }
         if (launchPrompt != null && launchPrompt.isShowing()) launchPrompt.dismiss();
         if ("gvdeck://settings".equals(uri) && (Intent.ACTION_VIEW.equals(action) || android.nfc.NfcAdapter.ACTION_NDEF_DISCOVERED.equals(action))) {
-            if (deck != null) settings();
+            if (deckSurface != null) settings();
             return;
         }
         if (!wifi.isEmpty() && uri != null && uri.matches("gvdeck://action/[1-6]")
                 && (Intent.ACTION_VIEW.equals(action) || android.nfc.NfcAdapter.ACTION_NDEF_DISCOVERED.equals(action))) {
-            if (deck != null && !wifi.equals(current)) settings();
+            if (nativeBoard != null || (deck != null && !wifi.equals(current))) settings();
             quick.request(uri.charAt(uri.length()-1)-'0', false);
             return;
         }
@@ -95,13 +95,14 @@ public final class DeckActivity extends Activity {
             launchPrompt = dialog().setTitle(tr("Abrir panel", "Open deck", "Abrir painel"))
                 .setMessage(saved).setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, (dialog, which) -> {
-                    if (deck != null) settings();
+                    if (deckSurface != null) settings();
                     address.setText(saved);
                     openPanel.performClick();
                 }).show();
         }
     }
 
+    private boolean pairing;
     private boolean light;
     private int canvas, surface, muted;
     int ink, accent;
@@ -385,7 +386,7 @@ public final class DeckActivity extends Activity {
             }
             Runnable open = () -> {
                 prefs.edit().putString("origin", origin).apply();
-                connect(origin);
+                connect(origin,origin.equals(wifi) && prefs.getBoolean("nativeStart",false) && !pairing);
             };
             if (origin.startsWith("https:")) open.run();
             else dialog().setTitle(origin)
@@ -419,11 +420,13 @@ public final class DeckActivity extends Activity {
             button(tr("Encender PC","Wake PC","Ligar PC"), () -> Wake.confirm(this, wifi));
             button(tr("Escanear QR","Scan QR","Ler QR"), () -> qr.scan(wifi, () -> {
                 address.setText(wifi);
-                openPanel.performClick();
+                pairing=true;
+                try { openPanel.performClick(); } finally { pairing=false; }
             }));
             panel = connection;
             button(tr("Panel nativo · Wi-Fi","Native panel · Wi-Fi","Painel nativo · Wi-Fi"),()->connect(wifi,true));
-            label(tr("Mantené pulsada una tecla para personalizarla.","Hold a key to customize it.","Segure uma tecla para personalizar."),13);
+            label(tr("Deslizá para cambiar de carpeta. Mantené pulsada una tecla para editarla.","Swipe to switch folders. Hold a key to edit it.","Deslize para trocar de pasta. Segure uma tecla para editar."),13);
+            toggle("nativeStart",tr("Usar panel nativo al abrir Wi-Fi","Use native board when opening Wi-Fi","Usar painel nativo ao abrir Wi-Fi"));
             button(tr("Acciones rápidas","Quick actions","Ações rápidas"), quick::menu);
         }
         if (!wifi.isEmpty()) toggle("autoWifi", tr("Abrir Wi-Fi al iniciar", "Open Wi-Fi on launch", "Abrir Wi-Fi ao iniciar"));
@@ -634,12 +637,38 @@ public final class DeckActivity extends Activity {
 
     private void connect(String origin) { connect(origin,false); }
 
+    void showClassic() {
+        releaseDeck();
+        connect(wifi,false);
+    }
+
     private void connect(String origin, boolean nativeMode) {
         stopSearch();
         failures = 0;
         current = origin;
         Uri base = Uri.parse(origin);
         controls.hide();
+        deckSurface=new FrameLayout(this);
+        if(nativeMode && origin.equals(wifi) && !wifi.isEmpty()) {
+            nativeBoard=new NativeBoard(this,wifi,light);
+            deckSurface.addView(nativeBoard);
+        } else {
+            createWebPanel(origin,base);
+            deckSurface.addView(deck);
+        }
+        applyScreen(true);
+        setContentView(deckSurface);
+        if (prefs.getBoolean("background", false) && (origin.equals(wifi) || origin.equals(Connections.USB))) {
+            background = PanelService.start(this);
+            if (!background) notificationHint();
+        }
+        scheduleDim();
+        immersive();
+        if(nativeBoard!=null) nativeBoard.start();
+        else deck.loadUrl(origin + "/");
+    }
+
+    private void createWebPanel(String origin, Uri base) {
         deck = new WebView(this);
         deck.setBackgroundColor(canvas);
         WebSettings cfg = deck.getSettings();
@@ -654,14 +683,12 @@ public final class DeckActivity extends Activity {
                 if (v == deck) {
                     link.close();
                     quick.navigating();
-                    if (nativeBoard!=null) nativeBoard.navigating();
                 }
             }
             @Override public void onPageFinished(WebView v, String url) {
                 if (v == deck) {
                     qr.submit(v, origin, url);
                     if (origin.equals(wifi)) quick.attach(v, wifi);
-                    if (nativeBoard!=null) nativeBoard.attach();
                 }
                 if (v == deck && (origin + "/").equals(url) && url.equals(v.getUrl())
                         && LocalAction.trusted(prefs.getBoolean("remote", false), wifi, origin))
@@ -699,28 +726,13 @@ public final class DeckActivity extends Activity {
                 else failed(v, tr("Revisá el Wi-Fi, la IP y el puerto de la PC.", "Check Wi-Fi, IP address and port.", "Verifique o Wi-Fi, o IP e a porta do computador."));
             }
         });
-        applyScreen(true);
-        deckSurface=new FrameLayout(this);
-        deckSurface.addView(deck);
-        if(nativeMode && origin.equals(wifi) && !wifi.isEmpty()) {
-            nativeBoard=new NativeBoard(this,deck,wifi,light);
-            deckSurface.addView(nativeBoard);
-        }
-        setContentView(deckSurface);
-        if (prefs.getBoolean("background", false) && (origin.equals(wifi) || origin.equals(Connections.USB))) {
-            background = PanelService.start(this);
-            if (!background) notificationHint();
-        }
-        scheduleDim();
-        immersive();
-        deck.loadUrl(origin + "/");
     }
 
     // Dim the panel surface, never system brightness. A PC brightness update remains in effect.
     private boolean dimmed, swallowTouch;
     private int swallowKey = -1;
     private final Runnable dim = () -> {
-        if (deck == null || !resumed || !hasWindowFocus()) return;
+        if (deckSurface == null || !resumed || !hasWindowFocus()) return;
         int alpha = DeckDisplay.dimAlpha(prefs.getInt("idleLight", 0));
         deckSurface.setForeground(new android.graphics.drawable.ColorDrawable(alpha << 24));
         dimmed = true;
@@ -728,13 +740,13 @@ public final class DeckActivity extends Activity {
 
     private void resetDim() {
         retry.removeCallbacks(dim);
-        if (dimmed && deck != null) deckSurface.setForeground(null);
+        if (dimmed && deckSurface != null) deckSurface.setForeground(null);
         dimmed = false;
     }
 
     private void scheduleDim() {
         resetDim();
-        if (deck == null || !resumed) return;
+        if (deckSurface == null || !resumed) return;
         int seconds = DeckDisplay.dimSeconds(prefs.getInt("idleDim", 0));
         if (seconds > 0) retry.postDelayed(dim, seconds * 1000L);
     }
@@ -755,7 +767,7 @@ public final class DeckActivity extends Activity {
 
     @Override public boolean dispatchKeyEvent(KeyEvent event) {
         int key = event.getKeyCode();
-        if (deck != null && key != KeyEvent.KEYCODE_VOLUME_UP && key != KeyEvent.KEYCODE_VOLUME_DOWN
+        if (deckSurface != null && key != KeyEvent.KEYCODE_VOLUME_UP && key != KeyEvent.KEYCODE_VOLUME_DOWN
                 && key != KeyEvent.KEYCODE_VOLUME_MUTE) {
             if (dimmed) swallowKey = key;
             scheduleDim();
@@ -768,7 +780,7 @@ public final class DeckActivity extends Activity {
     }
 
     private void immersive() {
-        if (deck != null && prefs.getBoolean("immersive", true)) getWindow().getDecorView().setSystemUiVisibility(
+        if (deckSurface != null && prefs.getBoolean("immersive", true)) getWindow().getDecorView().setSystemUiVisibility(
             View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
     }
     @Override public void onWindowFocusChanged(boolean focus) {
@@ -777,7 +789,7 @@ public final class DeckActivity extends Activity {
     }
     @Override public void onBackPressed() {
         if (dimmed) { scheduleDim(); return; }
-        if (deck != null) settings();
+        if (deckSurface != null) settings();
         else super.onBackPressed();
     }
     private void releaseDeck() {
@@ -788,10 +800,10 @@ public final class DeckActivity extends Activity {
         resetDim();
         swallowKey = -1;
         cancelRetry();
-        if (deck == null) return;
         if(nativeBoard!=null) nativeBoard.close();
         nativeBoard=null;
         deckSurface=null;
+        if (deck == null) return;
         if (deck.getParent() instanceof android.view.ViewGroup)
             ((android.view.ViewGroup) deck.getParent()).removeView(deck);
         link.close();
@@ -811,6 +823,7 @@ public final class DeckActivity extends Activity {
         // Persist WebView's latest rotated session before the OS can reclaim the process.
         if (deck != null) CookieManager.getInstance().flush();
         if (deck != null && !background) deck.onPause();
+        if (nativeBoard!=null && !background) nativeBoard.stop();
         stopSearch();
         link.resume(false);
         controls.pause();
@@ -828,6 +841,7 @@ public final class DeckActivity extends Activity {
             background = false;
         }
         if (deck != null) deck.onResume();
+        if (nativeBoard!=null) nativeBoard.start();
     }
     @Override protected void onDestroy() {
         releaseDeck();

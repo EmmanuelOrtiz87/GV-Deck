@@ -5,34 +5,26 @@ import android.content.*;
 import android.content.res.ColorStateList;
 import android.graphics.*;
 import android.graphics.drawable.*;
-import android.net.Uri;
 import android.view.*;
-import android.webkit.*;
 import android.widget.*;
 import org.json.*;
 import java.util.*;
 
-/** Optional native grid. The existing HTTPS client owns authentication and validates every short press. */
+/** Origin-bound native board. No action is queued or retried across connections. */
 final class NativeBoard extends LinearLayout {
     private final DeckActivity app;
     private final SharedPreferences styles;
-    private final WebView client;
     private final String origin;
-    private final boolean light;
-    private WebMessagePort port;
+    private BoardDesign design;
+    private final boolean defaultLight;
+    private BoardTransport transport;
     private AlertDialog prompt;
     private String folder, lastHostFolder;
-    private boolean sending, closed, refreshed, loaded;
-    // A service worker can replace the document during a server update. Only retry a read.
-    private final Runnable retryCatalog = this::refreshCatalog;
-    private void refreshCatalog() {
-        if (closed || loaded || sending || refreshed || !app.isResumedForBoard()
-            || !(origin+"/").equals(client.getUrl())) return;
-        refreshed=true;
-        navigating();
-        client.reload();
-    }
-    private final Runnable timeout = () -> fallback();
+    private boolean sending, closed;
+    private long lastPress;
+    private JSONArray catalog;
+    private final Map<String,List<JSONObject>> groups=new LinkedHashMap<>();
+    private final Map<String,String> names=new LinkedHashMap<>();
 
     private String t(String es,String en,String pt) { return app.tr(es,en,pt); }
     private int dp(int n) { return app.dp(n); }
@@ -57,95 +49,144 @@ final class NativeBoard extends LinearLayout {
             new float[]{0f,.005f,.02f,1f},Shader.TileMode.CLAMP));
     }
 
-    NativeBoard(DeckActivity owner, WebView web, String wifi, boolean bright) {
+    NativeBoard(DeckActivity owner, String wifi, boolean bright) {
         super(owner);
         app=owner;
         styles=app.getSharedPreferences("boardStyles",0);
-        client=web;
         origin=wifi;
-        light=bright;
+        defaultLight=bright;
+        design=new BoardDesign(styles.getInt("theme",bright ? 3 : 0),styles.getInt("columns",0),styles.getInt("motion",0));
         setOrientation(VERTICAL);
-        setBackgroundColor(light ? 0xffeef3fa : 0xff0c0d1c);
         setClickable(true);
         setPadding(dp(8),0,dp(8),dp(4));
-        client.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        TextView loading = new TextView(app);
-        loading.setText(t("Conectando…","Connecting…","Conectando…"));
-        loading.setTextColor(light ? Color.BLACK : Color.WHITE);
-        loading.setGravity(Gravity.CENTER);
-        addView(loading,-1,-1);
-        postDelayed(timeout,16000);
+        background();
     }
 
-    void navigating() {
-        // The port is scoped to one document. Never carry a pending press into its replacement.
-        if (closed) return;
-        if (sending) { fallback(); return; }
-        if (prompt!=null) prompt.dismiss();
-        if (port!=null) { port.close(); port=null; }
-        removeCallbacks(timeout);
-        removeCallbacks(retryCatalog);
-        postDelayed(timeout,16000);
+    private void background() {
+        setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[]{design.colors[1],design.colors[0]}));
     }
 
-    void attach() {
-        if (closed || port!=null || !(origin+"/").equals(client.getUrl())) return;
-        if (!loaded && !refreshed) postDelayed(retryCatalog,6500);
-        WebMessagePort[] pair = client.createWebMessageChannel();
-        port = pair[0];
-        port.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
-            @Override public void onMessage(WebMessagePort sender, WebMessage message) {
-                if (closed || sender!=port) return;
-                removeCallbacks(timeout);
-                removeCallbacks(retryCatalog);
-                String raw = message.getData();
-                if (raw==null || raw.length()>131072 || !(origin+"/").equals(client.getUrl())) { fallback(); return; }
-                if (sending) {
-                    if (!"sent".equals(raw)) { fallback(); return; }
-                    sending=false;
-                    port.close();
-                    port=null;
-                    Toast.makeText(app,t("Solicitud aceptada","Request accepted","Solicitação aceita"),Toast.LENGTH_SHORT).show();
-                    postDelayed(timeout,16000);
-                    attach();
-                    return;
-                }
-                if ("reload".equals(raw)) {
-                    if(prompt!=null) prompt.dismiss();
-                    port.close();
-                    port=null;
-                    postDelayed(timeout,16000);
-                    postDelayed(NativeBoard.this::attach,200);
-                    return;
-                }
-                try {
-                    JSONObject data=new JSONObject(raw);
-                    String current=data.optString("folder");
-                    if (!current.equals(lastHostFolder)) folder=lastHostFolder=current;
-                    render(data.getJSONArray("entries"));
-                }
-                catch (JSONException bad) { fallback(); }
+    void start() {
+        if (closed || transport!=null) return;
+        status(t("Conectando…","Connecting…","Conectando…"));
+        transport=new BoardTransport(app,origin,new BoardTransport.Listener() {
+            private boolean active() { return !closed && generation==session; }
+            private final int generation=session;
+            public void catalog(String current,JSONArray entries) {
+                if(!active()) return;
+                if(Objects.equals(current,lastHostFolder) && NativeBoard.this.catalog!=null &&
+                    NativeBoard.this.catalog.toString().equals(entries.toString())) return;
+                if(!Objects.equals(current,lastHostFolder)) folder=lastHostFolder=current;
+                NativeBoard.this.catalog=entries;
+                dismissPrompt();
+                redraw();
+            }
+            public void offline(String message) {
+                if(!active()) return;
+                if(sending) result(false);
+                status(message);
+            }
+            public void result(boolean ok) {
+                if(!active()) return;
+                sending=false;
+                Toast.makeText(app,ok ? t("Solicitud aceptada","Request accepted","Solicitação aceita")
+                    : t("Sin confirmar. Revisá la PC.","Unconfirmed. Check the PC.","Sem confirmação. Verifique o PC."),
+                    Toast.LENGTH_SHORT).show();
             }
         });
-        client.postWebMessage(new WebMessage("gv-board-v1",new WebMessagePort[]{pair[1]}),Uri.parse(origin));
+        transport.start();
     }
-
+    private int session;
+    private void dismissPrompt() {
+        if(prompt!=null) prompt.dismiss();
+        prompt=null;
+    }
+    void stop() {
+        session++;
+        dismissPrompt();
+        if(transport!=null) transport.close();
+        transport=null;
+        catalog=null;
+        sending=false;
+    }
     void close() {
-        if (closed) return;
         closed=true;
-        removeCallbacks(retryCatalog);
-        removeCallbacks(timeout);
-        if (port!=null) port.close();
-        if (prompt!=null) prompt.dismiss();
-        client.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_AUTO);
-        setVisibility(GONE);
+        stop();
+    }
+    private void status(String message) {
+        dismissPrompt();
+        catalog=null;
+        removeAllViews();
+        TextView text = new TextView(app);
+        text.setText(transport==null ? message : message+"\n\n"+t("Para renovar la sesión, abrí Clásico.","To renew your session, open Classic.","Para renovar a sessão, abra Clássico."));
+        text.setTextSize(16);
+        text.setTextColor(design.colors[4]);
+        text.setGravity(Gravity.CENTER);
+        addView(text,new LayoutParams(-1,0,1));
+        Button classic=classic();
+        addView(classic,-1,dp(56));
+    }
+    private Button classic() {
+        Button button=control(t("Clásico","Classic","Clássico"));
+        button.setOnClickListener(v->{if(!sending && !closed) app.showClassic();});
+        return button;
+    }
+    private void redraw() {
+        if(closed || catalog==null) return;
+        try { render(catalog); }
+        catch (JSONException bad) { status(t("Panel no disponible","Deck unavailable","Painel indisponível")); }
     }
 
-    private void fallback() {
-        if (closed) return;
-        close();
-        Toast.makeText(app,sending ? t("Sin confirmar. Revisá la PC.","Unconfirmed. Check the PC.","Sem confirmação. Verifique o PC.")
-            : t("Se abrió el panel clásico","Classic panel opened","Painel clássico aberto"),Toast.LENGTH_LONG).show();
+    @Override protected void onConfigurationChanged(android.content.res.Configuration config) {
+        super.onConfigurationChanged(config);
+        dismissPrompt();
+        redraw();
+    }
+
+    // Intercept before child buttons can turn a horizontal gesture into a click.
+    private float downX,downY;
+    private boolean swipe,blocked;
+    @Override public boolean onInterceptTouchEvent(MotionEvent event) {
+        if(catalog==null) return false;
+        switch(event.getActionMasked()) {
+            case MotionEvent.ACTION_DOWN:
+                downX=event.getX(); downY=event.getY(); swipe=false; blocked=false; break;
+            case MotionEvent.ACTION_POINTER_DOWN:
+                blocked=true; swipe=true; return true;
+            case MotionEvent.ACTION_MOVE:
+            case MotionEvent.ACTION_UP:
+                float dx=event.getX()-downX,dy=event.getY()-downY;
+                if(Math.abs(dx)>dp(14) && Math.abs(dx)>1.5f*Math.abs(dy)) {
+                    swipe=true;
+                    return true;
+                }
+                if(Math.abs(dy)>dp(14)) blocked=true;
+                // A vertical drag can stay inside a tall key when there is nothing to scroll.
+                if(blocked && event.getActionMasked()==MotionEvent.ACTION_UP) return true;
+                break;
+        }
+        return false;
+    }
+    @Override public boolean onTouchEvent(MotionEvent event) {
+        if(!swipe) return super.onTouchEvent(event);
+        if(event.getPointerCount()!=1) blocked=true;
+        if(event.getActionMasked()==MotionEvent.ACTION_UP && !blocked && !sending && catalog!=null) {
+            int step=BoardDesign.swipe(event.getX()-downX,event.getY()-downY,getResources().getDisplayMetrics().density);
+            List<String> ids=new ArrayList<>(groups.keySet());
+            int index=ids.indexOf(folder)+step;
+            if(step!=0 && index>=0 && index<ids.size()) {
+                choose(ids.get(index));
+            }
+        }
+        return true;
+    }
+
+    private void choose(String id) {
+        if(closed || sending || transport==null || catalog==null || id.equals(folder)) return;
+        folder=id;
+        redraw();
+        transport.select(id);
     }
 
     private Button control(String text) {
@@ -153,7 +194,7 @@ final class NativeBoard extends LinearLayout {
         button.setText(text);
         button.setAllCaps(false);
         button.setTextSize(14);
-        button.setTextColor(light ? 0xff155e75 : 0xff67e8f9);
+        button.setTextColor(design.colors[4]);
         button.setBackgroundColor(Color.TRANSPARENT);
         button.setSingleLine();
         button.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -164,8 +205,9 @@ final class NativeBoard extends LinearLayout {
     }
 
     private void render(JSONArray list) throws JSONException {
-        Map<String,List<JSONObject>> groups=new LinkedHashMap<>();
-        Map<String,String> names=new LinkedHashMap<>();
+        groups.clear();
+        names.clear();
+        boolean light=design.theme==3;
         if (list.length()>256) throw new JSONException("catalog");
         for(int i=0;i<list.length();i++) {
             JSONObject entry=list.getJSONObject(i);
@@ -175,8 +217,7 @@ final class NativeBoard extends LinearLayout {
             groups.computeIfAbsent(id,ignored->new ArrayList<>()).add(entry);
             names.put(id,entry.getString("label").split(" · ",2)[0]);
         }
-        if(groups.isEmpty()) { fallback(); return; }
-        loaded=true;
+        if(groups.isEmpty()) throw new JSONException("empty");
         if(!groups.containsKey(folder)) folder=groups.keySet().iterator().next();
         removeAllViews();
         LinearLayout bar=new LinearLayout(app);
@@ -184,7 +225,7 @@ final class NativeBoard extends LinearLayout {
         brand(app,mark,light);
         if(getResources().getConfiguration().screenWidthDp < 490) mark.setText("");
         bar.addView(mark,-2,-1);
-        if (getResources().getConfiguration().screenWidthDp >= 590) {
+        if (getResources().getConfiguration().screenWidthDp >= 680) {
             TextView context = new TextView(app);
             context.setText("GV Deck");
             context.setTextColor(light ? 0xff415372 : 0xffb1bfd6);
@@ -197,18 +238,18 @@ final class NativeBoard extends LinearLayout {
         select.setOnClickListener(v->{
             String[] ids=groups.keySet().toArray(new String[0]);
             prompt=app.dialog().setItems(names.values().toArray(new String[0]),(d,i)->{
-                folder=ids[i];
-                try { render(list); } catch(JSONException bad) { fallback(); }
+                choose(ids[i]);
             }).show();
         });
-        Button classic=control(t("Clásico","Classic","Clássico"));
-        classic.setOnClickListener(v->close());
-        bar.addView(classic,-2,-1);
+        Button customize=control(t("Diseño","Design","Design"));
+        customize.setOnClickListener(v->designDialog());
+        bar.addView(customize,-2,-1);
+        bar.addView(classic(),-2,-1);
         addView(bar,-1,dp(48));
 
         List<JSONObject> entries=groups.get(folder);
         entries.sort(Comparator.comparingInt(e->position(e.optString("label"))));
-        int cols=getResources().getConfiguration().screenWidthDp>=490 ? 5 : 3;
+        int cols=design.count(getResources().getConfiguration().screenWidthDp);
         int rows=(entries.size()+cols-1)/cols;
         ScrollView scroll=new ScrollView(app);
         scroll.setFillViewport(true);
@@ -216,6 +257,7 @@ final class NativeBoard extends LinearLayout {
         LinearLayout grid=new LinearLayout(app);
         grid.setOrientation(VERTICAL);
         scroll.addView(grid);
+        animateGrid(grid,design.motion);
         for(int row=0;row<rows;row++) {
             LinearLayout line=new LinearLayout(app);
             grid.addView(line,new LayoutParams(-1,dp(68),1));
@@ -253,22 +295,49 @@ final class NativeBoard extends LinearLayout {
         tile.setContentDescription(label);
         tile.setFilterTouchesWhenObscured(true);
         style(cell,key);
-        tile.setOnLongClickListener(v->{ edit(cell,key,label); return true; });
+        String digest=entry.optString("digest","");
+        int slot=trusted(key,digest);
+        if(slot>0) tile.setContentDescription(ActionWidget.title(app,slot)+" · "+label);
+        if(slot>0 && digest.equals(styles.getString("direct:"+key,null))) {
+            TextView badge=new TextView(app);
+            badge.setText("⚡");
+            badge.setTextSize(12);
+            badge.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+            cell.addView(badge,new FrameLayout.LayoutParams(dp(19),dp(21),Gravity.TOP|Gravity.END));
+            tile.setContentDescription(ActionWidget.title(app,slot)+" · "+t("Directo","Direct","Direto"));
+        }
+        tile.setOnLongClickListener(v->{ if(!sending) edit(key,label,digest,slot); return true; });
         tile.setOnClickListener(v->{
-            if(closed || sending || port==null || !hasWindowFocus()) return;
-            WebMessagePort active=port;
-            prompt=app.dialog().setTitle(t("¿Ejecutar en la PC?","Run on PC?","Executar no PC?")).setMessage(label)
+            if(closed || sending || transport==null || !hasWindowFocus() || catalog==null || !v.isAttachedToWindow()) return;
+            if(slot>0 && trusted(key,digest)==slot && digest.equals(styles.getString("direct:"+key,null))) {
+                press(key,digest);
+                return;
+            }
+            prompt=app.dialog().setTitle(t("¿Ejecutar en la PC?","Run on PC?","Executar no PC?"))
+                .setMessage(slot>0?ActionWidget.title(app,slot)+" · "+label:label)
                 .setNegativeButton(android.R.string.cancel,null)
-                .setPositiveButton(android.R.string.ok,(d,i)->{
-                    if(closed || sending || port!=active || !app.isResumedForBoard() ||
-                       app.getSystemService(KeyguardManager.class).isKeyguardLocked() || !(origin+"/").equals(client.getUrl())) return;
-                    sending=true;
-                    postDelayed(timeout,16000);
-                    active.postMessage(new WebMessage(key));
-                }).show();
+                .setPositiveButton(android.R.string.ok,(d,i)->press(key,null)).show();
             prompt.getButton(AlertDialog.BUTTON_POSITIVE).setFilterTouchesWhenObscured(true);
         });
         return cell;
+    }
+    private int trusted(String key,String digest) {
+        String[] keys=getResources().getStringArray(R.array.keys);
+        String[] pins=getResources().getStringArray(R.array.digests);
+        for(int i=0;i<Math.min(keys.length,pins.length);i++) {
+            if(BoardDesign.trusted(key,digest,keys[i],pins[i]) && WidgetPress.allowed(app,i+1)) return i+1;
+        }
+        return 0;
+    }
+    private void press(String key,String digest) {
+        if(closed || sending || transport==null || catalog==null || !app.isResumedForBoard()
+            || app.getSystemService(KeyguardManager.class).isKeyguardLocked()
+            || !app.getSystemService(android.os.PowerManager.class).isInteractive()) return;
+        long now=android.os.SystemClock.elapsedRealtime();
+        if(digest!=null && (trusted(key,digest)==0 || now-lastPress<700)) return;
+        lastPress=now;
+        sending=true;
+        transport.press(key,digest);
     }
 
     private void style(FrameLayout cell,String key) {
@@ -276,22 +345,25 @@ final class NativeBoard extends LinearLayout {
         int gap=dp(new int[]{4,9,2}[value%3]);
         cell.setPadding(gap,gap,gap,gap);
         View tile=cell.getChildAt(0);
-        int color=new int[]{light ? 0xff475569 : 0xff2b2446,0xff115569,0xff5b309d,0xff90385b}[value/3%4];
+        int color=new int[]{design.colors[2],0xff115569,0xff5b309d,0xff90385b}[value/3%4];
         GradientDrawable shape=new GradientDrawable();
-        shape.setColor(color);
+        if(value/3%4==0) {
+            shape.setOrientation(GradientDrawable.Orientation.TL_BR);
+            shape.setColors(new int[]{color,design.colors[3]});
+        } else shape.setColor(color);
         shape.setCornerRadius(dp(17));
         shape.setStroke(dp(1),0x44ffffff);
         int effect=value/12;
-        tile.setBackground(effect==2 ? shape : new RippleDrawable(ColorStateList.valueOf(effect==0 ? 0x9067e8f9 : 0x99ff89dc),shape,null));
+        tile.setBackground(effect==2 || design.motion==2 || !android.animation.ValueAnimator.areAnimatorsEnabled() ? shape : new RippleDrawable(ColorStateList.valueOf(effect==0 ? 0x9067e8f9 : 0x99ff89dc),shape,null));
         int pad=dp(11);
         tile.setPadding(pad,pad,pad,pad);
     }
 
-    private void edit(FrameLayout cell,String key,String label) {
+    private void edit(String key,String label,String digest,int slot) {
         int value=styles.getInt(key,0);
         String[][] choices={
             {t("Normal","Standard","Normal"),t("Compacto","Compact","Compacto"),t("Grande","Large","Grande")},
-            {"Pulso","Aqua","Violeta","Rosa"},
+            {t("Del tema","Theme","Do tema"),"Aqua",t("Violeta","Violet","Violeta"),t("Rosa","Pink","Rosa")},
             {t("Onda azul","Blue ripple","Onda azul"),t("Onda rosa","Pink ripple","Onda rosa"),t("Sin efecto","No effect","Sem efeito")}
         };
         LinearLayout form=new LinearLayout(app);
@@ -307,18 +379,118 @@ final class NativeBoard extends LinearLayout {
             row.setPadding(dp(21),0,dp(10),0);
             TextView name = new TextView(app);
             name.setText(new String[]{t("Tamaño","Size","Tamanho"),t("Fondo","Background","Fundo"),t("Efecto","Effect","Efeito")}[i]);
-            name.setTextColor(light ? 0xff415372 : 0xffb1bfd6);
+            name.setTextColor(defaultLight ? 0xff415372 : 0xffb1bfd6);
             row.addView(name,new LayoutParams(0,-2,2));
             row.addView(field,new LayoutParams(0,-1,4));
             form.addView(row,-1,dp(48));
         }
-        prompt=app.dialog().setTitle(label).setView(form)
+        CheckBox direct=new CheckBox(app.dialog().getContext());
+        if(slot>0) {
+            direct.setText(t("Un toque sin confirmar","One tap without confirmation","Um toque sem confirmar")+" · "+ActionWidget.title(app,slot));
+            direct.setChecked(digest.equals(styles.getString("direct:"+key,null)));
+            direct.setFilterTouchesWhenObscured(true);
+            direct.setMinHeight(dp(48));
+            form.addView(direct);
+        }
+        ScrollView scroll=new ScrollView(app);
+        scroll.addView(form);
+        prompt=app.dialog().setTitle(label).setView(scroll)
             .setNegativeButton(android.R.string.cancel,null)
-            .setNeutralButton(t("Restaurar","Reset","Restaurar"),(d,i)->{styles.edit().remove(key).apply();style(cell,key);})
+            .setNeutralButton(t("Restaurar","Reset","Restaurar"),(d,i)->{
+                styles.edit().remove(key).remove("direct:"+key).apply();
+                redraw();
+            })
             .setPositiveButton(android.R.string.ok,(d,i)->{
-                styles.edit().putInt(key,fields[0].getSelectedItemPosition()+3*fields[1].getSelectedItemPosition()+12*fields[2].getSelectedItemPosition()).apply();
-                style(cell,key);
+                SharedPreferences.Editor change=styles.edit();
+                change.putInt(key,fields[0].getSelectedItemPosition()+3*fields[1].getSelectedItemPosition()+12*fields[2].getSelectedItemPosition());
+                if(slot>0 && direct.isChecked() && trusted(key,digest)==slot)
+                    change.putString("direct:"+key,digest);
+                else change.remove("direct:"+key);
+                change.apply();
+                redraw();
+            }).show();
+        prompt.getButton(AlertDialog.BUTTON_POSITIVE).setFilterTouchesWhenObscured(true);
+    }
+    private void animateGrid(View grid,int motion) {
+        if(motion==2 || !android.animation.ValueAnimator.areAnimatorsEnabled()) return;
+        grid.setAlpha(.5f);
+        if(motion==0) {grid.setScaleX(.96f);grid.setScaleY(.96f);}
+        else grid.setTranslationX(dp(22));
+        grid.animate().scaleX(1).scaleY(1).translationX(0).alpha(1).setDuration(190).start();
+    }
+
+    private void designDialog() {
+        LinearLayout form=new LinearLayout(app);
+        form.setOrientation(VERTICAL);
+        form.setPadding(dp(18),dp(6),dp(18),dp(4));
+        LinearLayout preview=new LinearLayout(app);
+        preview.setGravity(Gravity.CENTER);
+        preview.setPadding(dp(4),dp(4),dp(4),dp(4));
+        form.addView(preview,-1,dp(64));
+        int[] selection={design.theme,design.columns==0?0:design.columns-2,design.motion};
+        String[] labels={t("Tema","Theme","Tema"),t("Columnas","Columns","Colunas"),t("Animación","Animation","Animação")};
+        String[][] choices={
+            {"Pulso","Aqua",t("Ocaso","Dusk","Pôr do sol"),t("Luz","Light","Luz")},
+            {"Auto","3","4","5","6"},
+            {t("Zoom","Zoom","Zoom"),t("Deslizar","Slide","Deslizar"),t("Sin movimiento","Still","Sem movimento")}
+        };
+        java.util.function.Supplier<BoardDesign> draft=()->new BoardDesign(selection[0],selection[1]==0?0:selection[1]+2,selection[2]);
+        Runnable update=()->{
+            BoardDesign active=draft.get();
+            preview.removeAllViews();
+            GradientDrawable bg=new GradientDrawable();
+            bg.setColor(active.colors[0]);
+            bg.setCornerRadius(dp(14));
+            preview.setBackground(bg);
+            int cols=active.count(getResources().getConfiguration().screenWidthDp);
+            for(int i=0;i<cols;i++) {
+                TextView sample=new TextView(app);
+                sample.setText(new String[]{"▶","Ⅱ","■","●","♪","◆"}[i]);
+                sample.setGravity(Gravity.CENTER);
+                sample.setTextColor(active.theme==3 ? Color.WHITE : active.colors[4]);
+                GradientDrawable fill=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{active.colors[2],active.colors[3]});
+                fill.setCornerRadius(dp(10));
+                sample.setBackground(fill);
+                LayoutParams lp=new LayoutParams(0,-1,1);
+                lp.setMargins(dp(3),dp(3),dp(3),dp(3));
+                preview.addView(sample,lp);
+                animateGrid(sample,active.motion);
+            }
+        };
+        for(int i=0;i<3;i++) {
+            int index=i;
+            LinearLayout row=new LinearLayout(app);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            TextView name=new TextView(app);
+            name.setTextColor(defaultLight?0xff415372:0xffc7d5ee);
+            name.setText(labels[i]);
+            row.addView(name,new LayoutParams(0,-2,2));
+            Spinner spinner=new Spinner(app.dialog().getContext());
+            spinner.setContentDescription(labels[i]);
+            spinner.setAdapter(new ArrayAdapter<String>(spinner.getContext(),android.R.layout.simple_spinner_dropdown_item,choices[i]));
+            spinner.setSelection(selection[i]);
+            spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+                public void onNothingSelected(AdapterView<?> parent) {}
+                public void onItemSelected(AdapterView<?> parent,View view,int position,long id) {
+                    if(selection[index]!=position) {
+                        selection[index]=position;
+                        update.run();
+                    }
+                }
+            });
+            row.addView(spinner,new LayoutParams(0,-1,3));
+            form.addView(row,-1,dp(48));
+        }
+        update.run();
+        ScrollView scroll=new ScrollView(app);
+        scroll.addView(form);
+        prompt=app.dialog().setTitle(t("Diseño del panel","Board design","Design do painel")).setView(scroll)
+            .setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(t("Guardar","Save","Salvar"),(d,i)->{
+                design=draft.get();
+                styles.edit().putInt("theme",design.theme).putInt("columns",design.columns).putInt("motion",design.motion).apply();
+                background();
+                redraw();
             }).show();
     }
 }
-

@@ -2,7 +2,7 @@
 
 Cliente personal para Android 10 o posterior. Usa Android System WebView y el panel web del servidor. Muestra el perfil que el servidor asigne a este dispositivo. Companion y GV Deck tienen sesiones distintas.
 
-Desde 0.9, **Panel nativo · Wi-Fi** muestra una cuadrícula Android opcional con estilos locales y confirmación por toque. La sesión usa el transporte HTTPS del cliente web. **Clásico** devuelve el control al panel completo. Al cambiar de versión, si aparece el clásico durante la primera carga, volvé a entrar desde Ajustes. Los widgets 1 × 1 y 2 × 1 admiten selección de accesos verificados por instancia.
+Desde 0.9, **Panel nativo · Wi-Fi** muestra una cuadrícula Android opcional con estilos locales y confirmación por toque. En 1.0 el panel usa HTTPS nativo con la sesión de Clásico. Deslizá para cambiar de carpeta y abrí Diseño para elegir tema, columnas y animación. **Clásico** devuelve el control al panel completo. Al cambiar de versión, si aparece el clásico durante la primera carga, volvé a entrar desde Ajustes. Los widgets 1 × 1 y 2 × 1 admiten selección de accesos verificados por instancia.
 
 ## Conexión
 

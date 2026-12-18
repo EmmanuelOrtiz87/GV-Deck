@@ -1,3 +1,4 @@
+import { vibrateOnPress } from './haptics';
 import { gestureText, gesturesEnabled } from './gestures';
 import {
   activationClaim,
@@ -546,10 +547,14 @@ export class Shell {
     if (!this.grid) {
       this.grid = renderWidgetGrid(this.deckHost, {
         host: this.host,
-        onWidgetEvent: (widgetId, node, name, data) =>
-          this.client.widgetSessions.sendEvent(widgetId, node.id, name, data),
-        onWidgetTrigger: (widgetId, triggerType) =>
-          void this.client.executeTrigger(widgetId, triggerType, true),
+        onWidgetEvent: (widgetId, node, name, data) => {
+          vibrateOnPress(name);
+          this.client.widgetSessions.sendEvent(widgetId, node.id, name, data);
+        },
+        onWidgetTrigger: (widgetId, triggerType) => {
+          vibrateOnPress(triggerType);
+          void this.client.executeTrigger(widgetId, triggerType, true);
+        },
         geometry,
         borderRadius: grid.borderRadius,
         emptyCellStyle: grid.emptyCellStyle,

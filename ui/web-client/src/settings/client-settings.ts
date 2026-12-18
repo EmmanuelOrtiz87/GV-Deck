@@ -1,3 +1,4 @@
+import { hapticsRow } from '../haptics';
 import { gestureText, gesturesEnabled, setGesturesEnabled } from '../gestures';
 import {
   ClientAppStrings,
@@ -603,7 +604,7 @@ export function createClientSettings(options: ClientSettingsOptions): ClientSett
         'Swipe on empty space. Left or right changes folders. Up or down changes profiles.',
         'Deslize em um espaço vazio. Esquerda ou direita muda a pasta. Para cima ou para baixo muda o perfil.');
     });
-    displayRows.push(gestureRow);
+    displayRows.push(gestureRow, hapticsRow(localized));
 
     const display = localizedSection(localized, ClientAppStrings.WebClient.Settings.DisplaySection, displayRows);
     if (keepAwakeOffered) display.body.appendChild(wakeLockStatus);

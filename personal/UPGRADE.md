@@ -1,6 +1,6 @@
 # Actualización de GV Deck en Windows
 
-El instalador 1.1.0 trabaja con el usuario actual de Windows x64. Requiere Microsoft Edge WebView2. Admite una instalación nueva o el paso desde la edición 1.0.0 en la ruta personal original. La carpeta sigue llamándose v0.2 para mantener la ubicación del ejecutable y su regla de red.
+El instalador 1.2.0 trabaja con el usuario actual de Windows x64. Requiere Microsoft Edge WebView2. Admite una instalación nueva o el paso desde la edición 1.1.0 en la ruta personal original. La carpeta sigue llamándose v0.2 para mantener la ubicación del ejecutable y su regla de red.
 
 ## Antes de actualizar
 
@@ -9,7 +9,7 @@ El instalador 1.1.0 trabaja con el usuario actual de Windows x64. Requiere Micro
 3. Usá la copia local de confianza. En la carpeta que contiene el instalador, ejecutá en PowerShell lo siguiente y compará el valor con SHA256SUMS.txt.
 
 ~~~powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\GV-Deck-1.1.0-Windows-x64.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\GV-Deck-1.2.0-Windows-x64.exe
 ~~~
 
 ## Actualizar
@@ -18,15 +18,15 @@ Abrí el instalador y confirmá la actualización. La preparación usa una carpe
 
 Si ya existe una versión distinta, una preparación incompleta o una carpeta de recuperación que podría perderse, el instalador se detiene. Conservá esas carpetas y revisá su contenido antes de cualquier intervención. La instalación nueva crea accesos directos. La actualización mantiene los que ya existían.
 
-## Volver a 1.0.0
+## Volver a 1.1.0
 
 Guardá los cambios, cerrá GV Deck y abrí PowerShell en la carpeta del instalador. Ejecutá el siguiente comando y confirmá que querés volver.
 
 ~~~powershell
-& .\GV-Deck-1.1.0-Windows-x64.exe /RESTORE
+& .\GV-Deck-1.2.0-Windows-x64.exe /RESTORE
 ~~~
 
-La recuperación requiere la copia anterior creada al actualizar. Conserva 1.1.0 en otra carpeta. No borra las preferencias de Android ni revierte cambios de formato en la base de datos. Si hiciste cambios incompatibles, revisá el respaldo de datos antes de abrir una versión anterior. El APK 1.1 puede requerir el panel clásico al conectarse a un servidor anterior.
+La recuperación requiere la copia anterior creada al actualizar. Conserva 1.2.0 en otra carpeta. No borra las preferencias de Android ni revierte cambios de formato en la base de datos. Si hiciste cambios incompatibles, revisá el respaldo de datos antes de abrir una versión anterior. El APK 1.2 puede requerir el panel clásico al conectarse a un servidor anterior.
 
 ## Interrupciones
 
@@ -35,15 +35,15 @@ En **%LOCALAPPDATA%\GV Deck** las siguientes carpetas cumplen funciones distinta
 | Carpeta | Contenido |
 | --- | --- |
 | v0.2 | Instalación activa |
-| previous-100 | Instalación original completa tras actualizar |
-| staging-110 | Archivos preparados si se interrumpió la instalación |
-| reverted-110 | Versión 1.1 conservada tras volver a 1.0 |
+| previous-110 | Instalación original completa tras actualizar |
+| staging-120 | Archivos preparados si se interrumpió la instalación |
+| reverted-120 | Versión 1.2 conservada tras volver a 1.1 |
 
-Si falla el segundo cambio de nombre el instalador intenta restaurar la carpeta activa de inmediato. Ante un corte de energía con v0.2 ausente y previous-100 presente, usá /RESTORE. Si queda una carpeta incompleta, cerrá los programas y preservá todas las copias mientras revisás qué versión contiene cada una. Evitá mezclar archivos de distintas versiones.
+Si falla el segundo cambio de nombre el instalador intenta restaurar la carpeta activa de inmediato. Ante un corte de energía con v0.2 ausente y previous-110 presente, usá /RESTORE. Si queda una carpeta incompleta, cerrá los programas y preservá todas las copias mientras revisás qué versión contiene cada una. Evitá mezclar archivos de distintas versiones.
 
 ## Compilar y validar
 
-Desde la raíz del repositorio, prepará una salida limpia siguiendo personal/HOST.md. La versión de archivo de GVDeck.exe debe ser 1.1.0.0. El directorio de salida del instalador debe existir y estar fuera de la carpeta de distribución. Usá rutas absolutas para $out y $setup. La marca Panel-080.ico se conserva por compatibilidad con los accesos anteriores.
+Desde la raíz del repositorio, prepará una salida limpia siguiendo personal/HOST.md. La versión de archivo de GVDeck.exe debe ser 1.2.0.0. El directorio de salida del instalador debe existir y estar fuera de la carpeta de distribución. Usá rutas absolutas para $out y $setup. La marca Panel-080.ico se conserva por compatibilidad con los accesos anteriores.
 
 ~~~powershell
 Copy-Item -LiteralPath personal/desktop/gv.ico -Destination "$out\Panel-080.ico"

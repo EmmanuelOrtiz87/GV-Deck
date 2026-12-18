@@ -1,5 +1,7 @@
 internal sealed partial class Desktop
 {
+    static readonly string[] Symbols = ["▶","Ⅱ","■","●","♪","◆"];
+
     void ShowDesign()
     {
         using var window = new Form {
@@ -100,7 +102,7 @@ internal sealed partial class Desktop
             for (int i=0; i<n*(270/side); i++) {
                 var rect = new Rectangle(17+i%n*side,86+i/n*side,side-6,side-6);
                 g.FillRoundedRectangle(tile,rect,new Size(10,10));
-                g.DrawString(new[]{"▶","Ⅱ","■","●","♪","◆"}[i%6],face,index==3 ? Brushes.White : accent,rect,center);
+                g.DrawString(Symbols[i%6],face,index==3 ? Brushes.White : accent,rect,center);
             }
             g.DrawString("Muestra   /   "+motion.Text,small,accent,18,372);
         };

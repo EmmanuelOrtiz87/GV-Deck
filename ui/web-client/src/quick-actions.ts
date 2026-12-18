@@ -57,8 +57,18 @@ export async function directWidget(client: Client, key: string, widgetDigest: st
 // Android transfers one origin-bound port per request. A page message cannot invoke an action.
 export function installQuickActions(client: Client): void {
   if (location.protocol !== 'https:' || window.top !== window) return;
+  let board: MessagePort | undefined;
+  const syncBoard = () => {
+    const port = board;
+    if (!port) return;
+    board = undefined;
+    port.onmessage = null;
+    port.postMessage('reload');
+  };
+  client.deck.location.subscribe(syncBoard);
+  client.deck.folders.subscribe(syncBoard);
   window.addEventListener('message', event => {
-    if (event.source !== null || !['gv-actions-v1','gv-widget-v1'].includes(event.data) || event.ports.length !== 1) return;
+    if (event.source !== null || !['gv-actions-v1','gv-widget-v1','gv-board-v1'].includes(event.data) || event.ports.length !== 1) return;
     const port = event.ports[0];
     const fail = () => port.postMessage('failed');
     let attempts = 0;
@@ -76,13 +86,19 @@ export function installQuickActions(client: Client): void {
         return;
       }
       void catalog(client).then(entries => {
+        const native = event.data === 'gv-board-v1';
+        if (native) board = port;
         port.onmessage = message => {
           port.onmessage = null;
+          if (native) {
+            if (board !== port) return fail();
+            board = undefined;
+          }
           const pick = entries.find(item => item.key === message.data);
           if (!pick) return fail();
           void runQuick(client, pick).then(ok => port.postMessage(ok ? 'sent' : 'failed'), fail);
         };
-        port.postMessage(JSON.stringify(entries));
+        port.postMessage(JSON.stringify(native ? {folder: client.deck.currentFolder?.id, entries} : entries));
       }, fail);
     };
     load();

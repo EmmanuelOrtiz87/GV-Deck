@@ -21,7 +21,7 @@ final class NativeBoard extends LinearLayout {
     private final boolean light;
     private WebMessagePort port;
     private AlertDialog prompt;
-    private String folder;
+    private String folder, lastHostFolder;
     private boolean sending, closed;
     private final Runnable timeout = () -> fallback();
 
@@ -93,11 +93,24 @@ final class NativeBoard extends LinearLayout {
                     attach();
                     return;
                 }
-                try { render(new JSONArray(raw)); }
+                if ("reload".equals(raw)) {
+                    if(prompt!=null) prompt.dismiss();
+                    port.close();
+                    port=null;
+                    postDelayed(timeout,16000);
+                    postDelayed(NativeBoard.this::attach,200);
+                    return;
+                }
+                try {
+                    JSONObject data=new JSONObject(raw);
+                    String current=data.optString("folder");
+                    if (!current.equals(lastHostFolder)) folder=lastHostFolder=current;
+                    render(data.getJSONArray("entries"));
+                }
                 catch (JSONException bad) { fallback(); }
             }
         });
-        client.postWebMessage(new WebMessage("gv-actions-v1",new WebMessagePort[]{pair[1]}),Uri.parse(origin));
+        client.postWebMessage(new WebMessage("gv-board-v1",new WebMessagePort[]{pair[1]}),Uri.parse(origin));
     }
 
     void close() {
@@ -178,7 +191,7 @@ final class NativeBoard extends LinearLayout {
         scroll.addView(grid);
         for(int row=0;row<rows;row++) {
             LinearLayout line=new LinearLayout(app);
-            grid.addView(line,new LayoutParams(-1,-2,1));
+            grid.addView(line,new LayoutParams(-1,dp(68),1));
             line.setMinimumHeight(dp(68));
             for(int col=0;col<cols;col++) {
                 int i=row*cols+col;

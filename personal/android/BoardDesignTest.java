@@ -25,6 +25,10 @@ public final class BoardDesignTest {
         check(BoardDesign.accent("cpu",-1)==BoardDesign.accent("cpu",101));
         for(int i=0;i<4;i++) check(BoardDesign.preset(i).theme==i);
         check(BoardDesign.preset(3).motion==2 && BoardDesign.preset(1).count(720)==5);
+        check(BoardDesign.process(" Code.EXE ").equals("code"));
+        check(BoardDesign.process("C:/code.exe").isEmpty() && BoardDesign.process("*").isEmpty());
+        check(BoardDesign.unpack(dense.pack(),auto).pack()==dense.pack());
+        check(BoardDesign.unpack(-1,auto)==auto && BoardDesign.unpack(199,auto)==auto);
         String pin="1".repeat(64);
         check(BoardDesign.trusted("home",pin,"home",pin));
         check(!BoardDesign.trusted("home",pin,"other",pin));

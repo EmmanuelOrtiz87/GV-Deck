@@ -60,6 +60,7 @@ final class NativeBoard extends LinearLayout {
         origin=wifi;
         defaultLight=bright;
         design=new BoardDesign(styles.getInt("theme",bright ? 3 : 0),styles.getInt("columns",0),styles.getInt("motion",0));
+        base=design;
         setOrientation(VERTICAL);
         setClickable(true);
         setPadding(dp(8),0,dp(8),dp(4));
@@ -102,6 +103,93 @@ final class NativeBoard extends LinearLayout {
         });
         transport.start();
     }
+    private BoardDesign base;
+    private String activeRule="";
+    private boolean touching;
+    @Override public boolean dispatchTouchEvent(MotionEvent event) {
+        int action=event.getActionMasked();
+        if(action==MotionEvent.ACTION_DOWN) touching=true;
+        if(action==MotionEvent.ACTION_UP || action==MotionEvent.ACTION_CANCEL) touching=false;
+        return super.dispatchTouchEvent(event);
+    }
+    private Set<String> rules() {
+        return new TreeSet<>(styles.getStringSet("focusApps",Collections.emptySet()));
+    }
+    private void focus(JSONObject data) {
+        if(data==null || data.isNull("app") || touching || sending || draftOrder!=null
+            || !hasWindowFocus() || (prompt!=null && prompt.isShowing())) return;
+        String process=BoardDesign.process(data.optString("app"));
+        String rule=rules().contains(process)?process:"";
+        if(rule.equals(activeRule)) return;
+        activeRule=rule;
+        design=rule.isEmpty()?base:BoardDesign.unpack(styles.getInt("focus:"+rule,-1),base);
+        background();
+        redraw();
+    }
+    private void startSampler() {
+        if(sampler!=null) return;
+        sampler=java.util.concurrent.Executors.newSingleThreadExecutor();
+        post(refresh);
+    }
+    private void ruleDialog(BoardDesign selected) {
+        dismissPrompt();
+        LinearLayout content=new LinearLayout(app);
+        content.setOrientation(VERTICAL);
+        content.setPadding(dp(20),dp(8),dp(20),dp(8));
+        TextView hint=new TextView(app);
+        hint.setTextColor(app.ink);
+        hint.setText(t("Este diseño se aplicará mientras la app esté al frente en Windows. Tocá una regla para quitarla.",
+            "Use this design while the app is in front on Windows. Tap a rule to remove it.",
+            "Use este design com o app em primeiro plano no Windows. Toque numa regra para removê-la."));
+        content.addView(hint);
+        EditText entry=new EditText(app.dialog().getContext());
+        entry.setSingleLine();
+        entry.setHint("chrome.exe");
+        content.addView(entry);
+        Set<String> saved=rules();
+        for(String id:saved) {
+            Button row=control(id+"   ×");
+            row.setTextColor(app.ink);
+            row.setOnClickListener(v->{
+                dismissPrompt();
+                prompt=app.dialog().setTitle(t("Quitar regla","Remove rule","Remover regra")+" · "+id)
+                    .setNegativeButton(android.R.string.cancel,null)
+                    .setPositiveButton(android.R.string.ok,(d,i)->{
+                        saved.remove(id);
+                        styles.edit().putStringSet("focusApps",saved).remove("focus:"+id).apply();
+                        if(id.equals(activeRule)){activeRule="";design=base;background();}
+                        redraw();
+                    }).show();
+            });
+            content.addView(row,-1,dp(48));
+        }
+        ScrollView scroll=new ScrollView(app);
+        scroll.addView(content);
+        AlertDialog dialog=prompt=app.dialog().setTitle(t("Diseño por aplicación","Design by app","Design por aplicativo"))
+            .setView(scroll).setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(t("Vincular","Link","Vincular"),null).show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{
+            String id=BoardDesign.process(entry.getText().toString());
+            if(id.isEmpty() || (!saved.contains(id) && saved.size()>=24)){
+                entry.setError(t("Revisá el nombre. Máximo 24 reglas.","Check the name. Limit 24 rules.","Confira o nome. Máximo de 24 regras."));
+                return;
+            }
+            saved.add(id);
+            styles.edit().putStringSet("focusApps",saved).putInt("focus:"+id,selected.pack()).apply();
+            if(id.equals(activeRule)){design=selected;background();}
+            dialog.dismiss();
+            redraw();
+        });
+        BoardTransport source=transport;
+        if(source!=null) new Thread(()->{
+            try {
+                String current=BoardDesign.process(source.live(null,null).optString("app",""));
+                app.runOnUiThread(()->{
+                    if(dialog.isShowing() && entry.length()==0 && !current.isEmpty())entry.setText(current);
+                });
+            } catch(java.io.IOException | JSONException unavailable) { /* Manual entry remains available. */ }
+        },"GV-focus").start();
+    }
     private final Map<TextView,String> indicators=new LinkedHashMap<>();
     private java.util.concurrent.ExecutorService sampler;
     private final Runnable expire=()->display(null);
@@ -114,7 +202,7 @@ final class NativeBoard extends LinearLayout {
     }
     private final Runnable refresh=new Runnable() {
         public void run() {
-            if(closed || transport==null || indicators.isEmpty() || sampler==null) return;
+            if(closed || transport==null || sampler==null) return;
             BoardTransport source=transport;
             java.util.concurrent.ExecutorService worker=sampler;
             worker.execute(()->{
@@ -126,6 +214,8 @@ final class NativeBoard extends LinearLayout {
                     if(worker!=sampler || source!=transport || closed) return;
                     removeCallbacks(expire);
                     display(snapshot);
+                    focus(snapshot);
+                    if(worker!=sampler) return;
                     postDelayed(expire,12000);
                     postDelayed(this,snapshot==null?10000:5000);
                 });
@@ -164,10 +254,7 @@ final class NativeBoard extends LinearLayout {
         lp.bottomMargin=dp(3);
         cell.addView(badge,lp);
         indicators.put(badge,metric);
-        if(sampler==null) {
-            sampler=java.util.concurrent.Executors.newSingleThreadExecutor();
-            post(refresh);
-        }
+        startSampler();
         display(null);
     }
 
@@ -332,10 +419,11 @@ final class NativeBoard extends LinearLayout {
         } else addControls(bar);
         addView(bar,-1,dp(48));
         renderGrid();
+        if(draftOrder==null && !rules().isEmpty()) startSampler();
     }
 
     private void addControls(LinearLayout bar) {
-        Button select=control(names.get(folder)+"  ▾");
+        Button select=control((activeRule.isEmpty()?"":activeRule+" · ")+names.get(folder)+"  ▾");
         bar.addView(select,new LayoutParams(0,-1,1));
         select.setOnClickListener(v->{
             String[] ids=groups.keySet().toArray(new String[0]);
@@ -696,6 +784,10 @@ final class NativeBoard extends LinearLayout {
             row.addView(spinner,new LayoutParams(0,-1,3));
             form.addView(row,-1,dp(48));
         }
+        Button focusButton=control(t("Diseño por aplicación","Design by app","Design por aplicativo")+"   ›");
+        focusButton.setTextColor(app.ink);
+        focusButton.setOnClickListener(v->ruleDialog(draft.get()));
+        form.addView(focusButton,-1,dp(48));
         update.run();
         ScrollView scroll=new ScrollView(app);
         scroll.addView(form);
@@ -711,6 +803,14 @@ final class NativeBoard extends LinearLayout {
             .setPositiveButton(t("Guardar","Save","Salvar"),(d,i)->{
                 BoardDesign next=draft.get();
                 if(next.theme==design.theme && next.motion==design.motion && next.columns==design.columns) return;
+                if(!activeRule.isEmpty()) {
+                    styles.edit().putInt("focus:"+activeRule,next.pack()).apply();
+                    design=next;
+                    background();
+                    redraw();
+                    return;
+                }
+                base=next;
                 SharedPreferences.Editor edit=styles.edit().putInt("lastTheme",design.theme)
                     .putInt("lastCols",design.columns).putInt("lastMotion",design.motion);
                 design=next;

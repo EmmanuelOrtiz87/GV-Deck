@@ -12,6 +12,17 @@ final class BoardDesign {
     static String metric(int index) {
         return index>0 && index<METRICS.length ? METRICS[index] : "";
     }
+    static String process(String raw) {
+        String id=raw.trim().toLowerCase(java.util.Locale.ROOT);
+        if(id.endsWith(".exe")) id=id.substring(0,id.length()-4);
+        return id.matches("[\\p{L}\\p{N}_][\\p{L}\\p{N} ._+-]{0,79}") ? id : "";
+    }
+    int pack() { return theme*100+columns*10+motion; }
+    static BoardDesign unpack(int code,BoardDesign fallback) {
+        if(code<0 || code>=400) return fallback;
+        BoardDesign design=new BoardDesign(code/100,(code/10)%10,code%10);
+        return design.pack()==code?design:fallback;
+    }
     static int accent(String metric,int value) {
         if(value<0 || value>100) return 0xffccd5e4;
         boolean warning="battery".equals(metric) ? value<=20 :

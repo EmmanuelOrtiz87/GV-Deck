@@ -17,6 +17,11 @@ public sealed class GvPhoneController(CompanionDeviceRegistry registry) : Contro
     private KeyValuePair<Guid, CompanionDeviceState>[] Phones() => registry.ConnectedStates()
         .Where(p => p.Value is { Model: "GV Deck", Platform: "Android" }).Take(2).ToArray();
 
+    [HttpGet("history")]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    public IActionResult History() => Desktop
+        ? Ok(MacroDeckHost.Application.Actions.DeckActivityLog.Read()) : Forbid();
+
     [HttpGet]
     public IActionResult Read()
     {

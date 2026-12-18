@@ -180,6 +180,11 @@ public sealed class FlowExecutor : IFlowExecutor
 		int matchedFlows,
 		long durationMs)
 	{
+		foreach (var action in run.Outcomes)
+		{
+			DeckActivityLog.Record(action.ActionId, action.Status.ToString(), action.DurationMs);
+		}
+
 		var firstFailure = run.Outcomes.FirstOrDefault(o => o.Status == ActionOutcomeStatus.Failed);
 		var errorCode = firstFailure?.ErrorCode;
 		var errorMessage = firstFailure?.ErrorMessage ?? default;

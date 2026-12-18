@@ -63,6 +63,7 @@ public final class DeckActivity extends Activity {
     }
 
     private LivePanel live;
+    private SequenceEditor sequence;
     void openLive() { openLive(0); }
     private void openLive(int page) {
         if(live!=null) live.close();
@@ -441,6 +442,10 @@ public final class DeckActivity extends Activity {
             toggle("nativeStart",tr("Usar panel nativo al abrir Wi-Fi","Use native board when opening Wi-Fi","Usar painel nativo ao abrir Wi-Fi"));
             button(tr("Diagnóstico y stack","Diagnostics and stack","Diagnóstico e stack"),()->openLive(2));
             button(tr("Acciones rápidas","Quick actions","Ações rápidas"), quick::menu);
+            button(tr("Secuencia del stack","Stack sequence","Sequência do stack"),()->{
+                sequence=new SequenceEditor(this,wifi);
+                sequence.show();
+            });
         }
         if (!wifi.isEmpty()) toggle("autoWifi", tr("Abrir Wi-Fi al iniciar", "Open Wi-Fi on launch", "Abrir Wi-Fi ao iniciar"));
         toggle("retry", tr("Reintentar al abrir", "Retry on startup", "Tentar ao abrir"));
@@ -828,6 +833,7 @@ public final class DeckActivity extends Activity {
         previous.destroy();
     }
     @Override protected void onPause() {
+        if(sequence!=null){sequence.close();sequence=null;}
         if(live!=null) {live.close();live=null;}
         qr.pause();
         quick.close();

@@ -160,15 +160,14 @@ internal sealed partial class Desktop
         Controls.Add(bar);
         pair.Enabled = false;
         pair.Click += async (_, _) => await ShowCode();
-        help.Click += (_, _) => {
-            var menu = new ContextMenuStrip();
-            menu.Items.Add("Actualizaciones de GV Deck", null, (_,_) => ShowUpdates());
-            menu.Items.Add("Guía de uso", null, (_,_) => ShowHelp());
-            menu.Items.Add("Activación automática", null, (_,_) => ShowHelp("contexto"));
-            menu.Items.Add("Estado, copias e historial", null, (_,_) => ShowHealth());
-            menu.Closed += (_,_) => menu.Dispose();
-            menu.Show(help, 0, help.Height);
-        };
+        // Windows may still access a dropdown handle after Closed. Keep it for the form lifetime.
+        var helpMenu = new ContextMenuStrip();
+        helpMenu.Items.Add("Actualizaciones de GV Deck", null, (_,_) => ShowUpdates());
+        helpMenu.Items.Add("Guía de uso", null, (_,_) => ShowHelp());
+        helpMenu.Items.Add("Activación automática", null, (_,_) => ShowHelp("contexto"));
+        helpMenu.Items.Add("Estado, copias e historial", null, (_,_) => ShowHealth());
+        help.Click += (_, _) => helpMenu.Show(help, 0, help.Height);
+        FormClosed += (_, _) => helpMenu.Dispose();
         diagnostics.Tick += async (_, _) => await RefreshStatus();
         activation.Tick += (_, _) => {
             if (!activate.WaitOne(0)) return;

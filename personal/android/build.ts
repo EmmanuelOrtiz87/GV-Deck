@@ -67,6 +67,9 @@ writeFileSync(join(xml,'network_security_config.xml'),
 mkdirSync(drawable, { recursive: true });
 copyFileSync('gv.png', join(drawable, 'gv.png'));
 cpSync('res', join(tmp, 'res'), {recursive: true});
+// Give Spanish an explicit qualifier so Android doesn't prefer a secondary en-US locale.
+mkdirSync(join(tmp,'res/values-es'),{recursive:true});
+copyFileSync('res/values/pc_status.xml',join(tmp,'res/values-es/pc_status.xml'));
 widgetDefaults(values, drawable);
 const archive = join(tmp, 'resources.zip');
 const apk = join(tmp, 'raw.apk');

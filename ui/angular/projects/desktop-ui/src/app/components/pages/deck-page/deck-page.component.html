@@ -103,6 +103,7 @@
       (shellDropHover)="onShellDropHover($event)"
       (shellDropped)="onShellDropped($event)">
       <app-deck-editor-grid
+        [class.studio-keys]="!folderService.currentBackground()"
         [cols]="folderService.currentCols()"
         [rows]="folderService.currentRows()"
         [widgets]="folderService.currentWidgets()"

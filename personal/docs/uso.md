@@ -1,6 +1,13 @@
-# GV Deck 0.7.2 · Guía de uso
+# GV Deck 0.8.0 · Guía de uso
 
 Abrí **GV Deck** en Windows y dejalo abierto mientras usás el teléfono. Podés minimizarlo. Si ya vinculaste el equipo, abrí GV Deck en Android y tocá **Abrir panel** para usar la última dirección guardada.
+
+## Diseño y controles de 0.8
+
+- **Windows.** Junto al perfil elegí Estudio, Luz o el tema del sistema. En modo edición, desplegá Carpetas y elegí la fila y la columna en el inspector. También podés seleccionar con Ctrl + clic. Revisá el ícono y el tamaño antes de copiar o editar. El clic habitual en edición sigue abriendo el editor del botón.
+- **Android.** Desde el tablero, usá Atrás para ver los ajustes nativos. Pulso, Luz y Sistema cambian estos ajustes y los widgets del inicio. En el tablero, el engranaje abre los ajustes del panel. En Pantalla elegí el modo oscuro para Pulso o el claro para Luz. La preferencia del panel es independiente de la portada y puede seguir a la PC.
+- **Volumen de la PC.** Abrí los ajustes del tablero con la sesión conectada. Si hay una salida disponible, el deslizador muestra su volumen. Al soltarlo se envía el porcentaje elegido. No modifica el micrófono ni el silencio. Ante un error, volvé a abrir los ajustes para consultar el valor actual.
+- **Actualización.** Si aparece la interfaz anterior en el teléfono, volvé a conectar por Wi-Fi para renovar la caché. Conservá la sesión. El instalador de Windows es para una instalación nueva y evita sobrescribir el programa existente.
 
 ## Efectos al pulsar
 

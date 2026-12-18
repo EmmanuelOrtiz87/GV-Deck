@@ -1,6 +1,8 @@
-# Companion Android y GV Deck 0.7.2
+# Companion Android y GV Deck 0.8.0
 
 ## Actualización de la comparación
+
+La edición 0.8 incorpora Estudio, Pulso, Luz y control de volumen. La comparación con Companion sigue referida a la versión examinada, sin presuponer equivalencia con versiones posteriores.
 
 En 0.7.2 se probaron los seis accesos directos desde el inicio de Samsung, con aceptación de Windows y retorno a la pantalla de inicio. Los enlaces externos conservan la confirmación.
 

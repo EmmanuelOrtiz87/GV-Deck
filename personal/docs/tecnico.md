@@ -1,4 +1,10 @@
-# GV Deck 0.7.2 · Referencia técnica
+# GV Deck 0.8.0 · Referencia técnica
+
+## Cambios de 0.8
+
+El editor Angular gobierna los modos de color y comunica el tema resuelto a WinForms por WebView2. Solo se admiten dos mensajes de tema del documento local de administración. Estudio conserva el modelo de carpetas y las coordenadas. Pulso aplica superficies a teclas sin relleno propio y sin fondo personalizado en la carpeta. El tablero sigue usando WebView. La portada y los widgets Android son nativos.
+
+GET y POST /api/gv-volume requieren la política ClientAccess. La entrada level es un entero de 0 a 100. Se usa IVolumeService sobre AudioTarget.DefaultOutput, se consulta el resultado y se rechaza el acceso si el host está bloqueado. La salida ausente devuelve 503. El control no reintenta una escritura.
 
 ## Cambios de 0.7.2
 

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import { GridWidget, WidgetIconRef, iconPackReferenceOf } from '@macro-deck/runtime';
-import { ButtonComponent, IconImageService, TranslatePipe } from '@shared';
+import { AppStrings, GridWidget, WidgetIconRef, iconPackReferenceOf } from '@macro-deck/runtime';
+import { ButtonComponent, IconImageService, LocalizationService, TranslatePipe } from '@shared';
 
 @Component({
   selector:'app-studio-inspector',
@@ -46,6 +46,7 @@ export class StudioInspectorComponent {
   readonly choose = output<string>();
   readonly edit = output<GridWidget>();
   readonly copy = output<GridWidget>();
+  private readonly localization = inject(LocalizationService);
   private readonly images = inject(IconImageService);
   protected readonly ordered = computed(() => [...this.widgets()].sort((a,b) => a.y-b.y || a.x-b.x));
   protected readonly selected = computed(() => this.selection().size === 1
@@ -57,7 +58,9 @@ export class StudioInspectorComponent {
 
   protected caption(item:GridWidget):string {
     const label = (item.data as {label?:unknown})?.label;
-    return (item.y+1)+' × '+(item.x+1)+'　'+(typeof label==='string' && label.trim() ? label : item.type);
+    const fallback = item.type === 'ActionButton'
+      ? this.localization.translateKey(AppStrings.WebClient.Widgets.ActionButton.Name) : item.type;
+    return (item.y+1)+' × '+(item.x+1)+'　'+(typeof label==='string' && label.trim() ? label : fallback);
   }
 
   protected pick(event:Event):void {

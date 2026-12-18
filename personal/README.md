@@ -2,7 +2,7 @@
 
 [Guía de uso](docs/uso.md) · [Alcance funcional](docs/funcional.md) · [Referencia técnica](docs/tecnico.md)
 
-En **0.9**, entrá en **Panel nativo · Wi-Fi** para personalizar cada tecla en el Samsung. En Windows, abrí **Ayuda → Estado, copias e historial** para consultar la conexión y programar respaldos. La [guía de activación automática](docs/contexto.md) explica el cambio de carpeta según la aplicación activa.
+En **1.0**, entrá en **Panel nativo · Wi-Fi** y tocá **Diseño** para elegir tema, columnas y animación. Mantené pulsada una tecla para personalizarla. Los seis accesos verificados permiten activar **Un toque sin confirmar** por separado. En Windows, abrí **Ayuda → Estado, copias e historial** para consultar la conexión y programar respaldos. La [guía de activación automática](docs/contexto.md) explica el cambio de carpeta según la aplicación activa.
 
 ## Uso diario
 

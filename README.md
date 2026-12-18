@@ -1,3 +1,13 @@
+# GV Deck 1.0
+
+Control personal de Windows desde Android por Wi-Fi o USB. El editor administra los perfiles y ejecuta las acciones. En el teléfono podés elegir el tablero nativo o el cliente clásico.
+
+[Primeros pasos](personal/README.md) · [Diseño y gestos](personal/docs/uso.md) · [Automatizaciones](personal/docs/contexto.md) · [Actualización y recuperación](personal/UPGRADE.md) · [Pruebas de la versión](personal/validation/1.0.md)
+
+Este repositorio privado conserva el código del proyecto original y las adaptaciones de GV Deck. Los instaladores personalizados, la firma de Android y los datos del usuario se conservan localmente. Las instrucciones de distribución y los enlaces que siguen corresponden al proyecto original.
+
+---
+
 <p align="center">
   <img src="https://assets.macro-deck.app/branding/Macro%20Deck%20Icon.svg" alt="Macro Deck" width="180" />
 </p>

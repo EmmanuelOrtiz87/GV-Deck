@@ -10,7 +10,7 @@ const STORAGE_KEY_DEVICE_MODE = 'macro-deck.theme-mode';
 const STORAGE_KEY_DEVICE_ACCENT = 'macro-deck.accent-color';
 
 export const DEFAULT_THEME_MODE: ThemeMode = 'system';
-export const DEFAULT_ACCENT_COLOR = '#2196F3';
+export const DEFAULT_ACCENT_COLOR = '#06B6D4';
 
 interface Rgb {
   r: number;
@@ -213,6 +213,10 @@ export class Appearance {
       muted: withAlpha(accent, 0.15),
     };
     root.style.setProperty('--color-accent', colors.accent);
+    const rgb = parseHex(accent);
+    const linear = (value: number) => value <= 10 ? value / 3294.6 : Math.pow((value / 255 + 0.055) / 1.055, 2.4);
+    const lightFill = rgb && 0.2126 * linear(rgb.r) + 0.7152 * linear(rgb.g) + 0.0722 * linear(rgb.b) > 0.20;
+    root.style.setProperty('--deck-on-accent', lightFill ? '#0b1020' : '#ffffff');
     root.style.setProperty('--color-accent-hover', colors.hover);
     root.style.setProperty('--color-accent-muted', colors.muted);
     // The three properties above are inert on the compatibility floor, where the same colours have

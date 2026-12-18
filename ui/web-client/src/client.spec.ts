@@ -252,6 +252,22 @@ describe('Client', () => {
   const build = (options?: ConstructorParameters<typeof Client>[2]) =>
     new Client(() => 'http://host', 'client-1', options);
 
+  it('brands product strings before interpolation and preserves external values', async () => {
+    const client = build();
+    const title = ClientAppStrings.WebClient.Meta.Title;
+    expect(client.translate(title)).toContain('GV Deck');
+    host.localizationAnswer = { culture: 'es', translations: {
+      [title]: 'Panel Macro Deck ({name})',
+      'external:Title': 'Macro Deck',
+    } };
+    await client.probe();
+    await client.signIn('owner', 'secret');
+    await settle();
+    expect(client.translate(title, { name: 'Macro Deck Local CA' })).toBe('Panel GV Deck (Macro Deck Local CA)');
+    expect(client.localization.translate('external', 'Title')).toBe('Macro Deck');
+    expect(client.translate(ClientAppStrings.WebClient.Connecting)).toContain('GV Deck');
+  });
+
   const twoProfiles = () => {
     host.profiles = [
       // Grids that differ in every dimension, and in none of them match the built-in fallback: a deck

@@ -2,6 +2,8 @@ import { PhoneLink } from './phone-link';
 import {
   type ActionExecutionStatus,
   ClientAppStrings,
+  ClientAppStringsDefaults,
+  type LocalizationCatalogSnapshot,
   DeckState,
   type ExecuteActionButtonTriggerResponse,
   isFailureExecutionStatus,
@@ -170,10 +172,27 @@ function removeStored(key: string): void {
   }
 }
 
+// Adapt only product templates, before resolving arguments. Certificate names, user labels,
+// third-party scopes and the separate legal notices must keep their exact text.
+function deckStrings(snapshot: LocalizationCatalogSnapshot): LocalizationCatalogSnapshot {
+  const translations = { ...snapshot.translations };
+  for (const key of Object.keys(ClientAppStringsDefaults)) {
+    const template = translations[key] ?? ClientAppStringsDefaults[key];
+    if (template.includes('Macro Deck')) translations[key] = template.replace(/Macro Deck/g, 'GV Deck');
+  }
+  return { ...snapshot, translations };
+}
+
+function createCatalog(): LocalizationCatalog {
+  const catalog = new LocalizationCatalog();
+  catalog.apply(deckStrings({}));
+  return catalog;
+}
+
 export class Client {
   readonly app = new AppState();
   readonly deck = new DeckState();
-  readonly localization = new LocalizationCatalog();
+  readonly localization = createCatalog();
   readonly sessions = new UiSessionStore();
   readonly widgetSessions: WidgetSessions;
   readonly hostLock: HostLock;
@@ -728,7 +747,7 @@ export class Client {
   // start()/signIn() never block on it.
   private async loadLocalization(): Promise<void> {
     try {
-      this.localization.apply(await this.http.get<GetLocalizationResponse>('/api/localization'));
+      this.localization.apply(deckStrings(await this.http.get<GetLocalizationResponse>('/api/localization')));
       this.clearLocalizationRetryTimer();
       this.localizationRetryDelayMs = INITIAL_LOCALIZATION_RETRY_DELAY_MS;
     } catch {

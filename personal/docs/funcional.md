@@ -1,4 +1,10 @@
-# GV Deck 1.1.0 · Alcance funcional
+# GV Deck 1.2.0 · Alcance funcional
+
+## Versión 1.2
+
+El panel nativo admite indicadores por tecla y cuatro plantillas de tema, densidad y movimiento. Una secuencia local ordena hasta tres aplicaciones distintas. Command Center debe estar activo. GV Agenda y Gentle Music pueden iniciarse si están disponibles. La secuencia se detiene ante un fallo y conserva las acciones ya realizadas.
+
+El panel Stack distingue agentes configurados, sesiones con actividad en los últimos cinco minutos y últimos resultados registrados por agente. NFC sigue en fase experimental.
 
 ## Versión 1.1
 

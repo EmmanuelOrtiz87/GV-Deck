@@ -1,4 +1,14 @@
-# GV Deck 1.1.0 · Guía de uso
+# GV Deck 1.2.0 · Guía de uso
+
+## Versión 1.2
+
+**Teclas con datos de la PC.** En Panel nativo · Wi-Fi, mantené pulsada una tecla. En Indicador elegí CPU, RAM, batería de la PC o volumen. Confirmá para ver el valor sobre el botón. Elegí Ninguno para quitarlo. El color naranja avisa cuando CPU o RAM alcanzan el 85 % o cuando la batería baja al 20 %. Un guion significa que falta la lectura.
+
+**Probá un diseño.** Tocá Diseño y elegí Pulso, Aqua, Ocaso o Luz. Ajustá las columnas o el movimiento y revisá la muestra antes de guardar. Cancelar conserva tu diseño. Después de guardar un cambio, Anterior permite recuperar el conjunto previo. El orden y las opciones de cada tecla se conservan.
+
+**Prepará una secuencia.** Abrí Ajustes → Secuencia del stack y agregá hasta tres herramientas. Usá ↑ para subir un paso y × para quitarlo. El teléfono guarda los cambios al editar. Vista previa muestra el plan sin contactar a Windows. Solo Ejecutar en PC envía las solicitudes. Cerrar cancela los pasos pendientes. Si falla un paso, revisá la PC antes de repetir.
+
+**Consultá actividad.** En Vivo → Stack, tocá la tarjeta de agentes para ver resultados recientes. Una sesión reciente puede haber terminado. El registro no permite determinar qué tarea está en curso.
 
 ## Versión 1.1
 

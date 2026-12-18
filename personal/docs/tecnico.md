@@ -1,4 +1,12 @@
-# GV Deck 1.1.0 · Referencia técnica
+# GV Deck 1.2.0 · Referencia técnica
+
+## Versión 1.2
+
+Si hay indicadores visibles, el tablero consulta el servidor por HTTPS con cinco segundos entre lecturas correctas y diez tras un error. Descarta lecturas vencidas y cancela la actualización al salir. Las teclas mantienen sus acciones originales. Las preferencias boardStyles guardan el indicador y la plantilla anterior por separado del perfil de Windows.
+
+La respuesta de /api/gv-live incluye activity. El host consulta hasta 64 archivos recientes de live-metrics y los últimos 256 KiB de inter-agent-calls.jsonl. Solo comunica recuentos, nombres configurados, resultados ok o fail y antigüedad de hasta 30 días. La secuencia usa el mismo control autenticado y una lista fija de pares de aplicación y operación.
+
+El actualizador verifica que los archivos estén completos en GitHub, con identificadores y resúmenes diferentes. SHA-256 comprueba integridad frente a los metadatos de la release. El instalador de Windows carece de firma Authenticode. Para firmarlo se necesita un certificado de firma de código confiable y un servicio de sellado de tiempo. La clave privada debe quedar fuera del repositorio.
 
 ## Versión 1.1
 

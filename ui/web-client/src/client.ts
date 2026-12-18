@@ -1,3 +1,4 @@
+import { PhoneLink } from './phone-link';
 import {
   type ActionExecutionStatus,
   ClientAppStrings,
@@ -189,6 +190,10 @@ export class Client {
     () => this.translate(ClientAppStrings.Errors.Folder.ActionRunFailed));
   readonly http: HttpClient;
   readonly connection: UiConnection;
+  private readonly phone = new PhoneLink(state => {
+    if (this.connection.state.get() !== 'connected' || !this.app.conditions.get().authenticated) return;
+    void this.connection.request('ReportCompanionState', [state]).catch(() => undefined);
+  });
   readonly links: LinkOpener;
   readonly modal: WritableStore<UiModalOpenedEvent | null> = store<UiModalOpenedEvent | null>(null);
   readonly notifications = new NotificationFeed((type, payload) => this.connection.request(type, payload));
@@ -300,6 +305,7 @@ export class Client {
       if (state === 'connected') {
         // A deck that has painted outlives a later drop - see `screenFor`.
         this.app.set({ connected: true, deckRendered: true });
+        this.phone.refresh();
         // The host keeps no sessions across a socket, so they are asked for again rather than reused.
         this.widgetSessions.sync(this.deck.displayedWidgets);
         this.widgetSessions.forgetHidden(this.deck.displayedWidgets);
@@ -1155,6 +1161,9 @@ export class Client {
     const body = (payload ?? {}) as Record<string, unknown>;
 
     switch (type) {
+      case 'CompanionCommandEvent':
+        this.phone.command(body);
+        break;
       case 'FolderCreatedEvent':
       case 'FolderUpdatedEvent': {
         const folder = body['folder'] as IpcFolder | undefined;

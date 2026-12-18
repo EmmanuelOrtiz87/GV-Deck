@@ -18,6 +18,7 @@ import java.util.Locale;
 
 public final class DeckActivity extends Activity {
     private WebView deck;
+    private final PhoneLink link = new PhoneLink(this);
     private SharedPreferences prefs;
     private NsdManager.DiscoveryListener search;
     private NsdManager nsd;
@@ -133,7 +134,7 @@ public final class DeckActivity extends Activity {
         item.setTextColor(TEXT);
         item.setMinHeight(dp(48));
         item.setButtonTintList(android.content.res.ColorStateList.valueOf(MINT));
-        item.setChecked(prefs.getBoolean(key, true));
+        item.setChecked(prefs.getBoolean(key, !"remote".equals(key)));
         item.setOnCheckedChangeListener((v, on) -> prefs.edit().putBoolean(key, on).apply());
         panel.addView(item);
         return item;
@@ -227,6 +228,12 @@ public final class DeckActivity extends Activity {
         controls.addTo(panel);
         toggle("awake", tr("Mantener pantalla encendida", "Keep screen awake", "Manter tela ligada"));
         toggle("immersive", tr("Pantalla completa", "Full screen", "Tela cheia"));
+        if (!wifi.isEmpty()) {
+            toggle("remote", tr("Controles desde la PC", "PC controls", "Controles pelo PC"));
+            label(tr("Solo en tu Wi-Fi. Comparte batería, carga, brillo y orientación. Permite ajustar el brillo del panel, girarlo y vibrar.",
+                "On your Wi-Fi only. Shares battery, charging, brightness and orientation. Allows panel brightness, rotation and vibration.",
+                "Só no seu Wi-Fi. Compartilha bateria, carga, brilho e orientação. Permite ajustar o brilho do painel, girar e vibrar."), 13);
+        }
         panel = root;
         label(tr("Usá Atrás para volver a los ajustes.", "Use Back to return to settings.", "Use Voltar para retornar aos ajustes."), 14)
             .setPadding(dp(4), dp(14), 0, dp(4));
@@ -315,6 +322,14 @@ public final class DeckActivity extends Activity {
         cfg.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         CookieManager.getInstance().setAcceptThirdPartyCookies(deck, false);
         deck.setWebViewClient(new WebViewClient() {
+            @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) {
+                if (v == deck) link.close();
+            }
+            @Override public void onPageFinished(WebView v, String url) {
+                if (v == deck && (origin + "/").equals(url) && url.equals(v.getUrl())
+                        && LocalAction.trusted(prefs.getBoolean("remote", false), wifi, origin))
+                    link.attach(v, base);
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
                 return !allowed(base, req.getUrl());
             }
@@ -358,17 +373,21 @@ public final class DeckActivity extends Activity {
         if (deck == null) return;
         if (deck.getParent() instanceof android.view.ViewGroup)
             ((android.view.ViewGroup) deck.getParent()).removeView(deck);
+        link.close();
+        setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         deck.destroy();
         deck = null;
     }
     @Override protected void onPause() {
         if (deck != null) deck.onPause();
         stopSearch();
+        link.resume(false);
         controls.pause();
         super.onPause();
     }
     @Override protected void onResume() {
         super.onResume();
+        link.resume(true);
         controls.resume();
         if (deck != null) deck.onResume();
     }
@@ -487,6 +506,11 @@ final class DeviceControls extends BroadcastReceiver {
 }
 
 final class LocalAction {
+    static boolean trusted(boolean consent, String configured, String origin) {
+        return consent && configured.startsWith("https://") && configured.equals(origin);
+    }
+
+
     static boolean twoColumns(int widthDp, float fontScale) {
         return widthDp >= 660 * Math.max(1f, fontScale);
     }

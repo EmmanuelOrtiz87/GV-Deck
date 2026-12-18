@@ -7,6 +7,11 @@ public class DeviceTest {
         require(!LocalAction.twoColumns(380, 1f));
         require(LocalAction.discovered("10.0.0.1", "https://10.0.0.1:8443").equals("https://10.0.0.1:8443"));
         require(LocalAction.discovered("10.0.0.1", "https://10.0.0.10:8443").equals("https://10.0.0.1:8294"));
+        String pc = "https://10.0.0.1:8294";
+        require(LocalAction.trusted(true, pc, pc));
+        require(!LocalAction.trusted(false, pc, pc));
+        require(!LocalAction.trusted(true, pc, pc + ".other"));
+        require(!LocalAction.trusted(true, "http://127.0.0.1:8293", "http://127.0.0.1:8293"));
         String view = "android.intent.action.VIEW";
         String nfc = "android.nfc.action.NDEF_DISCOVERED";
         for (String action : new String[]{view, nfc}) {

@@ -246,7 +246,7 @@ describe('Shell', () => {
     expect(change.calls.mostRecent().args[0]).toBe(-1);
   });
 
-  it('GV Deck accepts two parallel blank-space swipes once and rejects pinches and tile starts', () => {
+  it('GV Deck accepts two parallel blank-space swipes once and rejects pinches and tile starts', async () => {
     mount();
     client.deck.load([folder('root'), folder('other')]);
     client.app.set({ probed: true, authenticated: true, connected: true });
@@ -270,6 +270,9 @@ describe('Shell', () => {
     swipe(deck, -20);
     expect(change).not.toHaveBeenCalled();
     swipe(deck, -100);
+    // Let stepProfile render its notification before this spec tears down the shared toast host.
+    await change.calls.first().returnValue;
+    expect(root.textContent).toMatch(/Solo hay un perfil|Only one profile|Há apenas um perfil/);
     expect(change).toHaveBeenCalledTimes(1);
     expect(change.calls.first().args[0]).toBe(1);
     expect(client.deck.currentFolder?.id).toBe('root');

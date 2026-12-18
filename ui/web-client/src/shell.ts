@@ -1,3 +1,4 @@
+import { bindPressEffects } from './press-effects';
 import { vibrateOnPress } from './haptics';
 import { gestureText, gesturesEnabled } from './gestures';
 import {
@@ -470,6 +471,7 @@ export class Shell {
     if (!this.deckHost) {
       this.deckHost = document.createElement('div');
       this.deckHost.className = 'wc-deck';
+      bindPressEffects(this.deckHost);
       // GV Deck: begin on unoccupied space only. A tile owns its entire touch sequence.
       let start: { x: number; y: number; at: number; id: string; finger: number } | null = null;
       let second: Touch | null = null;

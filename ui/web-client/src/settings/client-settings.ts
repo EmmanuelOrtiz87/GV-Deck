@@ -1,3 +1,4 @@
+import { effectsRow } from '../press-effects';
 import { hapticsRow } from '../haptics';
 import { gestureText, gesturesEnabled, setGesturesEnabled } from '../gestures';
 import {
@@ -606,7 +607,7 @@ export function createClientSettings(options: ClientSettingsOptions): ClientSett
     };
     paintGestures();
     localized(paintGestures);
-    displayRows.push(gestureRow, hapticsRow(localized));
+    displayRows.push(gestureRow, effectsRow(localized), hapticsRow(localized));
 
     const display = localizedSection(localized, ClientAppStrings.WebClient.Settings.DisplaySection, displayRows);
     if (keepAwakeOffered) display.body.appendChild(wakeLockStatus);

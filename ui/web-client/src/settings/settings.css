@@ -174,3 +174,33 @@
 @media (max-width: 420px) {
   .gv-haptics { flex-direction: column; }
 }
+
+.gv-preview { position: relative; overflow: hidden; }
+.gv-pulse {
+  position: absolute;
+  z-index: 8;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, transparent 14%, rgba(124, 58, 237, .26) 28%, rgba(34, 211, 238, .62) 34%, transparent 36%);
+  animation: gv-wave 460ms cubic-bezier(.15, .65, .3, 1) forwards;
+}
+.gv-prism {
+  background: conic-gradient(#22d3ee, #818cf8, #e879f9, #fb7185, #facc15, #34d399, #22d3ee);
+  mask-image: radial-gradient(circle, transparent 10%, black 31%, transparent 36%);
+  -webkit-mask-image: radial-gradient(circle, transparent 10%, black 31%, transparent 36%);
+}
+.gv-glow {
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px #67e8f9, inset 0 0 25px #0891b2;
+  animation: gv-glow 360ms ease-out forwards;
+}
+@keyframes gv-wave {
+  from { transform: translate(-50%, -50%) scale(.04); opacity: .98; }
+  to { transform: translate(-50%, -50%) scale(1.25); opacity: 0; }
+}
+@keyframes gv-glow { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .gv-pulse { display: none; animation: none; }
+  .wc-deck .deck-grid-tile-pressed { transform: none; }
+}

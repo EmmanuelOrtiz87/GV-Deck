@@ -162,7 +162,9 @@ final class LivePanel {
     private String sessions(){
         JSONObject activity=data==null?null:data.optJSONObject("activity");
         if(activity==null || activity.isNull("recentSessions"))return t("Sin datos","No data","Sem dados");
-        return activity.optInt("recentSessions")+t(" sesiones · 5 min"," sessions · 5 min"," sessões · 5 min");
+        int sessions=activity.optInt("recentSessions");
+        if(sessions==1)return t("1 sesión · 5 min","1 session · 5 min","1 sessão · 5 min");
+        return sessions+t(" sesiones · 5 min"," sessions · 5 min"," sessões · 5 min");
     }
     private String summary(){
         StringBuilder message=new StringBuilder(sessions());

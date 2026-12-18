@@ -21,6 +21,19 @@ const xml = join(tmp,'res/xml');
 const raw = join(tmp,'res/raw');
 const values = join(tmp,'res/values');
 for (const dir of [xml,raw,values]) mkdirSync(dir,{recursive:true});
+writeFileSync(join(values, 'theme.xml'), `<resources>
+  <style name="DeckTheme" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:colorAccent">#67e8f9</item>
+    <item name="android:windowBackground">#0b1020</item>
+    <item name="android:colorBackground">#1a1f2a</item>
+    <item name="android:alertDialogTheme">@style/DeckDialog</item>
+  </style>
+  <style name="DeckDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+    <item name="android:colorAccent">#67e8f9</item>
+    <item name="android:colorBackground">#1a1f2a</item>
+    <item name="android:dialogCornerRadius">24dp</item>
+  </style>
+</resources>`);
 const saved = join(process.env.LOCALAPPDATA!, 'GVDeck', 'wifi.json');
 const pc = existsSync(saved) ? JSON.parse(readFileSync(saved,'utf8')).pc : '';
 if (pc && (typeof pc !== 'string' || !/^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)[\d.]+$/.test(pc) ||

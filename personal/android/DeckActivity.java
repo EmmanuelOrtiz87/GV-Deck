@@ -78,8 +78,8 @@ public final class DeckActivity extends Activity {
         }
     }
 
-    private static final int BASE = 0xff10141c, SURFACE = 0xff1b2330, MINT = 0xff62e5bf;
-    private static final int TEXT = 0xfff2f6fa, MUTED = 0xffb7c6d8;
+    private static final int BASE = 0xff0b1020, SURFACE = 0xff1a1f2a, CYAN = 0xff06b6d4;
+    private static final int TEXT = 0xffe8eef4, MUTED = 0xffc4cdd8;
     private LinearLayout columns, connection, display, results;
     private TextView status;
     private String wifi;
@@ -89,7 +89,7 @@ public final class DeckActivity extends Activity {
     private android.graphics.drawable.GradientDrawable shape(int color) {
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         bg.setColor(color);
-        bg.setCornerRadius(dp(14));
+        bg.setCornerRadius(dp(color == SURFACE ? 24 : 18));
         return bg;
     }
 
@@ -108,7 +108,7 @@ public final class DeckActivity extends Activity {
         TextView v = new TextView(this);
         v.setText(caption);
         v.setTextSize(size);
-        v.setTextColor(size >= 18 ? TEXT : MUTED);
+        v.setTextColor(size >= 18 ? 0xff67e8f9 : MUTED);
         if (size >= 18) v.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         v.setPadding(0, dp(3), 0, dp(7));
         panel.addView(v);
@@ -126,7 +126,7 @@ public final class DeckActivity extends Activity {
         b.setMinHeight(dp(48));
         b.setPadding(dp(8), dp(6), dp(8), dp(6));
         b.setBackground(new android.graphics.drawable.RippleDrawable(
-            android.content.res.ColorStateList.valueOf(0x44ffffff), shape(0xff2a3749), null));
+            android.content.res.ColorStateList.valueOf(0x44ffffff), shape(0xff252b38), null));
         b.setOnClickListener(v -> action.run());
         boolean row = panel.getOrientation() == LinearLayout.HORIZONTAL;
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(row ? 0 : -1, -2, row ? 1 : 0);
@@ -152,17 +152,19 @@ public final class DeckActivity extends Activity {
         if (columns != null) layoutCards();
     }
 
-    private CheckBox toggle(String key, String name) {
-        CheckBox item = new CheckBox(this);
+    private void toggle(String key, String name) {
+        Switch item = new Switch(this);
         item.setText(name);
         item.setTextSize(15);
         item.setTextColor(TEXT);
         item.setMinHeight(dp(48));
-        item.setButtonTintList(android.content.res.ColorStateList.valueOf(MINT));
+        item.setSwitchPadding(dp(12));
+        int[][] states = {{android.R.attr.state_checked}, {}};
+        item.setThumbTintList(new android.content.res.ColorStateList(states, new int[]{0xff67e8f9, MUTED}));
+        item.setTrackTintList(new android.content.res.ColorStateList(states, new int[]{0xff0891b2, 0xff8b95a8}));
         item.setChecked(prefs.getBoolean(key, !"remote".equals(key) && !"autoWifi".equals(key)));
         item.setOnCheckedChangeListener((v, on) -> prefs.edit().putBoolean(key, on).apply());
-        panel.addView(item);
-        return item;
+        panel.addView(item, -1, -2);
     }
 
     private void settings() {
@@ -182,7 +184,11 @@ public final class DeckActivity extends Activity {
         releaseDeck();
         panel = root;
         TextView title = label("GV Deck", 26);
-        title.setTextColor(MINT);
+        title.setTextColor(TEXT);
+        android.graphics.drawable.Drawable mark = getApplicationInfo().loadIcon(getPackageManager());
+        mark.setBounds(0, 0, dp(36), dp(36));
+        title.setCompoundDrawablesRelative(mark, null, null, null);
+        title.setCompoundDrawablePadding(dp(10));
         title.setPadding(dp(3), dp(6), 0, dp(16));
         columns = group(root, false);
         connection = group(columns, true);
@@ -200,7 +206,7 @@ public final class DeckActivity extends Activity {
         address.setTextSize(15);
         address.setMinHeight(dp(48));
         address.setPadding(dp(12), dp(4), dp(12), dp(4));
-        address.setBackground(shape(BASE));
+        address.setBackground(shape(0xff090c11));
         address.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
         address.setText(prefs.getString("origin", wifi.isEmpty() ? "127.0.0.1:8293" : wifi));
         address.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_GO);
@@ -231,7 +237,7 @@ public final class DeckActivity extends Activity {
         openPanel.setTextColor(BASE);
         openPanel.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         openPanel.setBackground(new android.graphics.drawable.RippleDrawable(
-            android.content.res.ColorStateList.valueOf(0x33000000), shape(MINT), null));
+            android.content.res.ColorStateList.valueOf(0x33000000), shape(CYAN), null));
         panel = group(connection, false);
         panel.setOrientation(LinearLayout.HORIZONTAL);
         if (!wifi.isEmpty()) button("Wi-Fi", () -> {
@@ -277,7 +283,7 @@ public final class DeckActivity extends Activity {
                     WebStorage.getInstance().deleteAllData();
                     prefs.edit().clear().apply();
                     settings();
-                }).show()).setTextColor(0xffffb3b3);
+                }).show()).setTextColor(0xffee6d75);
         panel = results;
         root.requestFocus();
     }
@@ -430,7 +436,7 @@ public final class DeckActivity extends Activity {
             if (source != deck || isFinishing() || isDestroyed()) return;
             settings();
             openPanel.setText(tr("Reintentar", "Retry", "Tentar novamente"));
-            status.setTextColor(0xffffbb9b);
+            status.setTextColor(0xfff4bb4f);
             status.setText(detail);
         });
     }
@@ -613,19 +619,19 @@ final class DeviceControls extends BroadcastReceiver {
     void addTo(LinearLayout panel) {
         hide();
         battery = new TextView(activity);
-        battery.setTextColor(0xff62e5bf);
+        battery.setTextColor(0xff67e8f9);
         battery.setTextSize(15);
         panel.addView(battery);
         TextView caption = new TextView(activity);
         caption.setPadding(0, activity.dp(14), 0, 0);
-        caption.setTextColor(0xfff2f6fa);
+        caption.setTextColor(0xffe8eef4);
         caption.setTextSize(15);
         panel.addView(caption);
         SeekBar slider = new SeekBar(activity);
         slider.setMax(100);
         slider.setMinimumHeight(activity.dp(48));
-        slider.setProgressTintList(android.content.res.ColorStateList.valueOf(0xff62e5bf));
-        slider.setThumbTintList(android.content.res.ColorStateList.valueOf(0xff62e5bf));
+        slider.setProgressTintList(android.content.res.ColorStateList.valueOf(0xff8b5cf6));
+        slider.setThumbTintList(android.content.res.ColorStateList.valueOf(0xff67e8f9));
         slider.setContentDescription(activity.tr("Brillo de GV Deck", "GV Deck brightness", "Brilho do GV Deck"));
         slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             public void onStartTrackingTouch(SeekBar bar) {}

@@ -26,7 +26,7 @@ internal sealed partial class Desktop
             await RefreshStatus();
         };
         reconnect.CheckedChanged += (_, _) => {
-            reconnect.ForeColor = reconnect.Checked ? Mint : Muted;
+            reconnect.ForeColor = reconnect.Checked ? LightCyan : Muted;
             if (!reconnect.Checked) usbAttempt?.Cancel();
             nextUsbCheck = DateTime.MinValue;
             UpdateUsbControls();

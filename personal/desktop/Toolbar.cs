@@ -5,15 +5,17 @@ using Timer = System.Windows.Forms.Timer;
 
 internal sealed partial class Desktop
 {
-    static readonly Color Canvas = Color.FromArgb(16, 20, 28);
-    static readonly Color Surface = Color.FromArgb(27, 35, 48);
-    static readonly Color Mint = Color.FromArgb(98, 229, 191);
-    static readonly Color Muted = Color.FromArgb(181, 195, 214);
+    static readonly Color Canvas = Color.FromArgb(11, 16, 32);
+    static readonly Color Surface = Color.FromArgb(37, 43, 56);
+    static readonly Color Cyan = Color.FromArgb(6, 182, 212);
+    static readonly Color Violet = Color.FromArgb(124, 58, 237);
+    static readonly Color LightCyan = Color.FromArgb(103, 232, 249);
+    static readonly Color Muted = Color.FromArgb(196, 205, 216);
 
-    readonly Button usb = ActionButton("Conectar USB");
-    readonly Button pair = ActionButton("Vincular teléfono", true);
+    readonly DeckButton usb = ActionButton("Conectar USB");
+    readonly DeckButton pair = ActionButton("Vincular teléfono", true);
     readonly Label status = Line("Iniciando el servidor local…", 9, Muted);
-    readonly Label presence = Line("Conectando…", 10, Mint);
+    readonly Label presence = Line("Conectando…", 10, LightCyan);
     readonly Timer diagnostics = new() { Interval = 4000 };
     readonly Timer activation = new() { Interval = 350 };
     readonly ToolTip tips = new();
@@ -21,12 +23,40 @@ internal sealed partial class Desktop
     DateTime usbConfirmed;
     bool polling;
 
-    static Button ActionButton(string text, bool primary = false)
+    sealed class DeckButton : Button
     {
-        var button = new Button {
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (SystemInformation.HighContrast) {
+                base.OnPaint(e);
+                return;
+            }
+            var g = e.Graphics;
+            g.Clear(Parent?.BackColor ?? Canvas);
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            var bounds = new Rectangle(2, 2, Width - 4, Height - 4);
+            if (bounds.Width <= 0 || bounds.Height <= 0) return;
+            var radius = Math.Min(bounds.Height / 2, LogicalToDeviceUnits(14));
+            var corners = new Size(radius, radius);
+            var hover = Enabled && ClientRectangle.Contains(PointToClient(MousePosition));
+            var highlight = BackColor == Cyan ? LightCyan : Violet;
+            using var fill = new SolidBrush(!Enabled ? Surface : hover && !Capture ? highlight : BackColor);
+            g.FillRoundedRectangle(fill, bounds, corners);
+            if (Focused && ShowFocusCues) {
+                using var ring = new Pen(Color.White, 2);
+                g.DrawRoundedRectangle(ring, bounds, corners);
+            }
+            TextRenderer.DrawText(g, Text, Font, bounds, Enabled ? ForeColor : Muted,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+        }
+    }
+
+    static DeckButton ActionButton(string text, bool primary = false)
+    {
+        var button = new DeckButton {
             Text = text, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
             Font = new Font("Segoe UI Semibold", 9.5f), Cursor = Cursors.Hand,
-            BackColor = primary ? Mint : Surface, ForeColor = primary ? Canvas : Color.White,
+            BackColor = primary ? Cyan : Surface, ForeColor = primary ? Canvas : Color.White,
             Padding = new Padding(11, 5, 11, 5), Margin = new Padding(4, 0, 4, 0),
             FlatStyle = FlatStyle.Flat, Anchor = AnchorStyles.None
         };
@@ -46,7 +76,7 @@ internal sealed partial class Desktop
         AutoScaleDimensions = new SizeF(96, 96);
         BackColor = editor.DefaultBackgroundColor = Canvas;
         var bar = new TableLayoutPanel {
-            Dock = DockStyle.Top, Height = 66, BackColor = Canvas, Padding = new Padding(15, 9, 11, 9),
+            Dock = DockStyle.Top, Height = 74, BackColor = Canvas, Padding = new Padding(15, 9, 11, 9),
             ColumnCount = 6, RowCount = 2
         };
         bar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -54,7 +84,15 @@ internal sealed partial class Desktop
         for (int i = 0; i < 4; i++) bar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         bar.RowStyles.Add(new RowStyle(SizeType.Percent, 52));
         bar.RowStyles.Add(new RowStyle(SizeType.Percent, 48));
+        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         var brand = Line("GV Deck", 15, Color.White);
+        if (Icon != null) {
+            brand.Padding = new Padding(40, 0, 0, 0);
+            brand.Paint += (_, e) => {
+                var side = LogicalToDeviceUnits(32);
+                e.Graphics.DrawIcon(Icon, new Rectangle(0, (brand.Height - side) / 2, side, side));
+            };
+        }
         brand.AutoSize = true;
         brand.Margin = new Padding(4, 0, 20, 0);
         var help = ActionButton("Ayuda");
@@ -112,7 +150,7 @@ internal sealed partial class Desktop
             var sockets = IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners();
             var wifi = sockets.Any(p => p.Port == 8294 && p.Address.ToString() == wifiAddress);
             var local = sockets.Any(p => p.Port == 8293 && System.Net.IPAddress.IsLoopback(p.Address));
-            presence.ForeColor = Mint;
+            presence.ForeColor = LightCyan;
             presence.Text = online switch {
                 0 => "Servidor activo · Sin dispositivos",
                 1 => "1 dispositivo conectado",
@@ -155,7 +193,7 @@ internal sealed partial class Desktop
         var stack = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 5, ColumnCount = 1 };
         foreach (int height in new[] { 42, 72, 88, 46, 49 })
             stack.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
-        var code = Line("···", 32, Mint);
+        var code = Line("···", 32, LightCyan);
         code.BackColor = Surface;
         code.TextAlign = ContentAlignment.MiddleCenter;
         var remaining = Line("Solicitando código…", 10, Muted);
@@ -199,7 +237,7 @@ internal sealed partial class Desktop
         await RefreshStatus();
     }
 
-    readonly Button phone = ActionButton("Pantalla");
+    readonly DeckButton phone = ActionButton("Pantalla");
 
     async Task ShowPhone()
     {
@@ -258,7 +296,7 @@ internal sealed partial class Desktop
         try {
             foreach (var line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "docs", "uso.md"))) {
                 var heading = line.StartsWith('#');
-                text.SelectionColor = heading ? Mint : Color.White;
+                text.SelectionColor = heading ? LightCyan : Color.White;
                 using var font = new Font(heading ? "Segoe UI Semibold" : "Segoe UI", heading ? 14 : 11);
                 text.SelectionFont = font;
                 text.AppendText(line.TrimStart('#', ' ').Replace("**", "", StringComparison.Ordinal)

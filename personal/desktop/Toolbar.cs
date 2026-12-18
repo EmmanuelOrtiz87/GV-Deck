@@ -99,11 +99,11 @@ internal sealed partial class Desktop
         bar.Height = 74;
         bar.BackColor = Canvas;
         bar.Padding = new Padding(15, 9, 11, 9);
-        bar.ColumnCount = 6;
+        bar.ColumnCount = 7;
         bar.RowCount = 2;
         bar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         bar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        for (int i = 0; i < 4; i++) bar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        for (int i = 0; i < 5; i++) bar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         bar.RowStyles.Add(new RowStyle(SizeType.Percent, 52));
         bar.RowStyles.Add(new RowStyle(SizeType.Percent, 48));
         using var panel = typeof(Desktop).Assembly.GetManifestResourceStream("Panel.ico")!;
@@ -153,7 +153,11 @@ internal sealed partial class Desktop
         ConfigureUsb(bar);
         bar.Controls.Add(pair, 3, 0);
         bar.Controls.Add(phone, 4, 0);
-        bar.Controls.Add(help, 5, 0);
+        var design = ActionButton("Diseño");
+        design.Click += (_, _) => ShowDesign();
+        bar.Controls.Add(design, 5, 0);
+        bar.SetRowSpan(design, 2);
+        bar.Controls.Add(help, 6, 0);
         phone.Click += async (_, _) => await ShowPhone();
         foreach (var item in new Control[] { brand, pair, phone, help }) bar.SetRowSpan(item, 2);
         Controls.Add(editor);

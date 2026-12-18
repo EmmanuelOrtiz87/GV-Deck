@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Net.NetworkInformation;
@@ -54,8 +55,9 @@ public sealed class GvLiveController(IHostLockState host, IVolumeService volume,
 			&& track.IndexOfAny(['/', '\\', ':']) < 0) media += " " + track;
 		var app = OperatingSystem.IsWindows() ? new WindowsKeyboardInputProvider().GetForegroundProcessName() : null;
 		var (cpu, ram, battery) = GvStats.Sample();
+		var agents = GvTool.Agents();
 		return Denied() ?? Ok(new {
-			cpu, ram, battery, muted, media, app, tools, agents = GvTool.Agents(),
+			cpu, ram, battery, muted, media, app, tools, agents, activity = GvActivity.Read(@"C:\Workspace_local\gentle-vanguard\.session", agents, DateTimeOffset.UtcNow),
 			volume = level is null ? (int?)null : Math.Clamp((int)MathF.Round(level.Value * 100), 0, 100)
 		});
 	}
@@ -197,4 +199,75 @@ internal static class GvStats
 	[DllImport("kernel32.dll")] private static extern bool GetSystemTimes(out ulong idle, out ulong kernel, out ulong user);
 	[DllImport("kernel32.dll")] private static extern bool GlobalMemoryStatusEx(ref Memory status);
 	[DllImport("kernel32.dll")] private static extern bool GetSystemPowerStatus(out Power status);
+}
+
+
+// Only aggregate recently observed turns and completed delegations. No tasks, IDs or model names.
+internal sealed record GvActivity(int? RecentSessions, GvActivity.Outcome[] Results)
+{
+	internal sealed record Outcome(string Name, string Result, int AgeSeconds);
+	private static bool Stamp(JsonElement obj, string key, out DateTimeOffset time)
+	{
+		time = default;
+		return obj.ValueKind == JsonValueKind.Object && obj.TryGetProperty(key, out var field)
+			&& field.ValueKind == JsonValueKind.String && field.TryGetDateTimeOffset(out time);
+	}
+
+	internal static GvActivity Read(string directory, string[] agents, DateTimeOffset now)
+	{
+		var latest = new Dictionary<string, Outcome>(StringComparer.Ordinal);
+		try
+		{
+			using var stream = new FileStream(Path.Combine(directory, "inter-agent-calls.jsonl"), FileMode.Open,
+				FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+			var buffer = new byte[(int)Math.Min(stream.Length, 256 * 1024)];
+			stream.Seek(-buffer.Length, SeekOrigin.End);
+			stream.ReadExactly(buffer);
+			foreach (var line in System.Text.Encoding.UTF8.GetString(buffer).Split('\n', StringSplitOptions.RemoveEmptyEntries))
+			{
+				try
+				{
+					using var doc = JsonDocument.Parse(line);
+					var entry = doc.RootElement;
+					if (!Stamp(entry, "timestamp", out var when) || when > now || now - when > TimeSpan.FromDays(30)
+						|| !entry.TryGetProperty("target", out var target) || target.ValueKind != JsonValueKind.String
+						|| target.GetString() is not { } name || !agents.Contains(name, StringComparer.Ordinal)
+						|| !entry.TryGetProperty("result", out var result) || result.ValueKind != JsonValueKind.String
+						|| result.GetString() is not ("ok" or "fail")) continue;
+					var age = (int)(now - when).TotalSeconds;
+					if (!latest.TryGetValue(name, out var old) || old.AgeSeconds >= age)
+						latest[name] = new(name, result.GetString()!, age);
+				}
+				catch (JsonException) { /* partial line during rotation or append */ }
+			}
+		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* optional log */ }
+		return new(Recent(directory, now), latest.Values.OrderBy(x => x.AgeSeconds).ToArray());
+	}
+
+	private static int? Recent(string directory, DateTimeOffset now)
+	{
+		try
+		{
+			var cutoff = now.AddMinutes(-5);
+			var count = 0;
+			foreach (var file in new DirectoryInfo(Path.Combine(directory, "live-metrics")).EnumerateFiles("*.json")
+				.Where(f => f.LastWriteTimeUtc >= cutoff.UtcDateTime).OrderByDescending(f => f.LastWriteTimeUtc).Take(64))
+			{
+				if ((file.Attributes & FileAttributes.ReparsePoint) != 0 || file.Length > 512 * 1024) continue;
+				try
+				{
+					using var stream = file.Open(FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+					using var doc = JsonDocument.Parse(stream);
+					if (doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("turns", out var turns)
+						&& turns.ValueKind == JsonValueKind.Array && turns.GetArrayLength() > 0
+						&& Stamp(turns[turns.GetArrayLength() - 1], "timestamp", out var time)
+						&& time >= cutoff && time <= now) count++;
+				}
+				catch (JsonException) { /* writer still flushing */ }
+			}
+			return count;
+		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
+	}
 }

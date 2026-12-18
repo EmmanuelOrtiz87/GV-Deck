@@ -68,3 +68,32 @@ public class GvLiveTests
 		if (next.Battery.HasValue) Assert.That(next.Battery, Is.InRange(0, 100));
 	}
 }
+
+public class GvActivityTests
+{
+	[Test]
+	public void ReportsOnlyObservedTurnsAndLatestKnownOutcomes()
+	{
+		var now = DateTimeOffset.UtcNow;
+		var folder = Directory.CreateTempSubdirectory();
+		try
+		{
+			var missing = GvActivity.Read(folder.FullName, ["doc-agent"], now);
+			Assert.That(missing.RecentSessions, Is.Null);
+			Assert.That(missing.Results, Is.Empty);
+			var metrics = folder.CreateSubdirectory("live-metrics");
+			foreach (var age in new[] { -1, 0, 6 })
+				File.WriteAllText(Path.Combine(metrics.FullName, $"{age}.json"),
+					System.Text.Json.JsonSerializer.Serialize(new { turns = new[] { new { timestamp = now.AddMinutes(-age) } } }));
+			string Entry(string target, string result, int age) =>
+				System.Text.Json.JsonSerializer.Serialize(new { target, result, timestamp = now.AddMinutes(-age), task = "private" });
+			File.WriteAllLines(Path.Combine(folder.FullName, "inter-agent-calls.jsonl"),
+				[Entry("doc-agent", "ok", 2), Entry("doc-agent", "fail", 3), Entry("doc-agent", "fail", -1),
+				Entry("other", "ok", 1), Entry("doc-agent", "private", 0), "{"]);
+			var activity = GvActivity.Read(folder.FullName, ["doc-agent"], now);
+			Assert.That(activity.RecentSessions, Is.EqualTo(1));
+			Assert.That(activity.Results, Is.EqualTo(new[] { new GvActivity.Outcome("doc-agent", "ok", 120) }));
+		}
+		finally { folder.Delete(true); }
+	}
+}

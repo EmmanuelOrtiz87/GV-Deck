@@ -148,6 +148,7 @@ final class LivePanel {
                 if(closed)return;
                 status.setText(label);
                 data=frame;
+                if(activityDialog!=null)activityDialog.setMessage(summary());
                 draw();
                 main.postDelayed(this::refresh,frame==null?5000:3000);
             });
@@ -157,11 +158,40 @@ final class LivePanel {
     private String value(String key){return data.isNull(key)?"—":data.optString(key);}
     private int index;
     private int focus=-1;
-    private void agents(JSONArray entries) {
-        String[] list=new String[entries.length()];
-        for(int i=0;i<list.length;i++) list[i]=entries.optString(i);
-        prompt=app.dialog().setTitle(t("Agentes configurados","Configured agents","Agentes configurados"))
-            .setItems(list,null).setNegativeButton(t("Cerrar","Close","Fechar"),null).show();
+    private AlertDialog activityDialog;
+    private String sessions(){
+        JSONObject activity=data==null?null:data.optJSONObject("activity");
+        if(activity==null || activity.isNull("recentSessions"))return t("Sin datos","No data","Sem dados");
+        return activity.optInt("recentSessions")+t(" sesiones · 5 min"," sessions · 5 min"," sessões · 5 min");
+    }
+    private String summary(){
+        StringBuilder message=new StringBuilder(sessions());
+        JSONArray entries=data==null?null:data.optJSONArray("agents");
+        if(entries==null)return message.toString();
+        JSONObject activity=data.optJSONObject("activity");
+        JSONArray results=activity==null?null:activity.optJSONArray("results");
+        message.append("\n\n").append(t("Última delegación · 30 días","Latest delegation · 30 days","Última delegação · 30 dias"));
+        java.util.HashSet<String> seen=new java.util.HashSet<>();
+        if(results!=null)for(int i=0;i<results.length();i++){
+            JSONObject event=results.optJSONObject(i);
+            if(event==null)continue;
+            String name=event.optString("name");
+            int age=event.optInt("ageSeconds");
+            String elapsed=age<60?age+" s":age<3600?age/60+" min":age<86400?age/3600+" h":age/86400+" d";
+            message.append("\n").append(name).append(" · ").append("ok".equals(event.optString("result"))?"OK":t("Error","Failed","Erro")).append(" · ").append(elapsed);
+            seen.add(name);
+        }
+        if(seen.isEmpty())message.append("  —");
+        if(seen.size()<entries.length()){
+            message.append("\n\n").append(t("Sin registro reciente","No recent record","Sem registro recente"));
+            for(int i=0;i<entries.length();i++)if(!seen.contains(entries.optString(i)))message.append("\n").append(entries.optString(i));
+        }
+        return message.toString();
+    }
+    private void agents(){
+        prompt=activityDialog=app.dialog().setTitle(t("Actividad del stack","Stack activity","Atividade do stack"))
+            .setMessage(summary()).setNegativeButton(t("Cerrar","Close","Fechar"),null).show();
+        activityDialog.setOnDismissListener(d->activityDialog=null);
     }
     private void card(String title,String detail,JSONObject tool){
         LinearLayout box=(LinearLayout)grid.getChildAt(index);
@@ -250,9 +280,9 @@ final class LivePanel {
             }
             JSONArray configured=data.optJSONArray("agents");
             if(configured!=null && configured.length()>0){
-                card(t("Agentes","Agents","Agentes"),configured.length()+t(" configurados ›"," configured ›"," configurados ›"),null);
+                card(configured.length()+t(" agentes configurados"," configured agents"," agentes configurados"),sessions()+" ›",null);
                 View item=grid.getChildAt(index-1);
-                item.setOnClickListener(v->agents(configured));
+                item.setOnClickListener(v->agents());
                 item.setFocusable(true);
             }
             if(index==0)card("Stack",t("Sin servicios","No services","Sem serviços"),null);

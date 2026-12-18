@@ -115,7 +115,7 @@ public sealed class BuiltInUiResources : IUiResourceRegistry
 				sourceHash,
 				UiResourceRules.SvgMediaType),
 			SvgRasterizationOutcome.Busy => throw new UiResourceException(UiResourceErrorCode.RateLimited,
-				"Macro Deck is busy drawing other SVGs; try again later."),
+				"GV Deck is busy drawing other SVGs; try again later."),
 			_ => throw new UiResourceException(UiResourceErrorCode.Failed, "The SVG was refused: " + drawn.Reason)
 		};
 	}

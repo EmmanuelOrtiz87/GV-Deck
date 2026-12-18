@@ -231,7 +231,7 @@ public sealed class StoreOperationTracker : IStoreOperationTracker
 				{
 					State = StoreOperationState.Failed,
 					Error = StoreOperationError.Interrupted,
-					ErrorMessage = "Macro Deck stopped while this was running.",
+					ErrorMessage = "GV Deck stopped while this was running.",
 					UpdatedAt = now,
 					CompletedAt = now
 				};
@@ -241,7 +241,7 @@ public sealed class StoreOperationTracker : IStoreOperationTracker
 		Persist();
 	}
 
-	// A refusal because of the Macro Deck version is only true for the version that refused it, so after
+	// A refusal because of the GV Deck version is only true for the version that refused it, so after
 	// an update the package is offered for install again instead of showing a stale failure.
 	private bool NoLongerApplies(StoreOperation operation)
 	{

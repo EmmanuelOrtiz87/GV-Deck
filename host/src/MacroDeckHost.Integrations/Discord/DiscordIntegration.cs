@@ -22,7 +22,7 @@ using Serilog;
 
 namespace MacroDeckHost.Integrations.Discord;
 
-[MacroDeckIntegration]
+// GV Deck: intentionally unregistered. Keep existing profile data intact.
 public sealed class DiscordIntegration
 	: IIntegration,
 		IConfigFlowProvider,

@@ -968,8 +968,7 @@ public class Startup
 			.ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
 		services.AddSingleton<IPlatformAnnouncementClient, PlatformAnnouncementClient>();
 		services.AddSingleton<IAnnouncementService, AnnouncementService>();
-		services.AddHostedService<AnnouncementRefreshBackgroundService>();
-		services.AddHostedService<AnnouncementBroadcastBackgroundService>();
+		// GV Deck personal keeps local notices, without upstream announcements.
 		services.AddSingleton<CompanionLicenseService>();
 		services.AddSingleton<ICompanionLicenseService>(sp => sp.GetRequiredService<CompanionLicenseService>());
 		services.AddHostedService<CompanionLicenseBackgroundService>();

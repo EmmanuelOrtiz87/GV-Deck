@@ -143,16 +143,16 @@ public sealed class McpConfirmationGate
 				return;
 			}
 
-			throw McpToolErrors.Create(McpConsent.Declined, "The user declined in Macro Deck.");
+			throw McpToolErrors.Create(McpConsent.Declined, "The user declined in GV Deck.");
 		}
 
 		if (entry.Completion.IsCanceled)
 		{
-			throw McpToolErrors.Create(McpConsent.Declined, "The user did not answer in Macro Deck in time.");
+			throw McpToolErrors.Create(McpConsent.Declined, "The user did not answer in GV Deck in time.");
 		}
 
 		throw McpToolErrors.Create(McpConsent.Pending,
-			"Macro Deck is asking the user to allow or decline this. Once they answered in Macro Deck, call the "
+			"GV Deck is asking the user to allow or decline this. Once they answered in GV Deck, call the "
 			+ "same tool again with the same arguments.");
 	}
 

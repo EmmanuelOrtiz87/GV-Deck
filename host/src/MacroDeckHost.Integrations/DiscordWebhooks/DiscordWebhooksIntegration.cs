@@ -11,7 +11,7 @@ using Serilog;
 
 namespace MacroDeckHost.Integrations.DiscordWebhooks;
 
-[MacroDeckIntegration]
+// GV Deck: intentionally unregistered. Keep existing profile data intact.
 public sealed class DiscordWebhooksIntegration : IIntegration, IConfigFlowProvider, IIntegrationIconProvider
 {
 	public const string IntegrationId = "app.macro-deck.discord-webhooks";

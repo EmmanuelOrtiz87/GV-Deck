@@ -696,7 +696,7 @@ public sealed class PluginCallbackRouter : IPluginCallbackRouter
 				== VariableHistoryErrorCode.LimitExceeded)
 			{
 				return HostCallbackResult.Fail(ProtocolErrorCodes.CapabilityUnavailable,
-					"This plugin holds as many variable history windows as Macro Deck allows.");
+					"This plugin holds as many variable history windows as GV Deck allows.");
 			}
 		}
 
@@ -2502,7 +2502,7 @@ public sealed class PluginCallbackRouter : IPluginCallbackRouter
 			PluginUiResourceOutcome.InvalidSvg => HostCallbackResult.Fail(ProtocolErrorCodes.InvalidPayload,
 				"The SVG was refused: " + result.Reason),
 			PluginUiResourceOutcome.RateLimited => HostCallbackResult.Fail(ProtocolErrorCodes.RateLimited,
-				"Macro Deck is busy drawing other SVGs; try again later.",
+				"GV Deck is busy drawing other SVGs; try again later.",
 				true),
 			PluginUiResourceOutcome.MediaTypeMismatch => HostCallbackResult.Fail(ProtocolErrorCodes.InvalidPayload,
 				"The media type differs from the one the upload declared."),

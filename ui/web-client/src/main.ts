@@ -1,3 +1,4 @@
+import { installQuickActions } from './quick-actions';
 import {
   ClientAppStrings,
   disablePageZoom,
@@ -82,6 +83,7 @@ export function start(root: HTMLElement, target: WebClientTarget = ACTIVE_TARGET
   // the client is what reads them off it.
   const appearance = new Appearance();
   const client = new Client(hostBaseUrl, clientId(), { appearance });
+  installQuickActions(client);
   const clock = new ServerClock(client.http);
   // Expiry is stated in the host's time, so a device whose clock is off still drops a popup on time.
   client.notifications.useClock(() => clock.now());

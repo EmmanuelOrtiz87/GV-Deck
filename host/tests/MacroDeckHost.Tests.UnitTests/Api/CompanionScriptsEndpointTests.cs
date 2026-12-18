@@ -108,6 +108,14 @@ public class CompanionScriptsEndpointTests
 	}
 
 	[Test]
+	public async Task NativeBoardRequiresAnAuthenticatedSecureDevice()
+	{
+		const string route = "/api/gv-board";
+		Assert.That((await Send(HttpMethod.Post, route, new {})).StatusCode, Is.EqualTo(HttpStatusCode.Unauthorized));
+		Assert.That((await Send(HttpMethod.Post, route, new {}, token: _clientToken)).StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
+	}
+
+	[Test]
 	public async Task Daily_backup_patch_preserves_retention_in_the_isolated_host()
 	{
 		const string route = "/api/backups/settings";

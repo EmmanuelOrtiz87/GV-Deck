@@ -1,0 +1,103 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Channels;
+using MacroDeckHost.Application.Auth;
+using MacroDeckHost.Application.Caching;
+using MacroDeckHost.Application.Deck;
+using MacroDeckHost.Application.Devices;
+using MacroDeckHost.Application.HostLocking;
+using MacroDeckHost.Application.Ui.Transport;
+using MacroDeckHost.Application.Ui.Transport.Messages.Folders;
+using MacroDeckHost.Auth;
+using MacroDeckHost.Domain.Widgets;
+using MacroDeckHost.Ui;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace MacroDeckHost.Api.Controllers;
+
+[ApiController]
+[Route("api/gv-board")]
+[Authorize(Policy = AuthPolicies.ClientAccess)]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+public sealed class GvBoardController(IFolderCache folders, IDeviceService devices, IHostLockState host,
+	DeviceConnectionTracker connections, WebSocketUiTransport transport, IApplicationFocusCoordinator focus,
+	DeckClientTracker clients) : ControllerBase
+{
+	public sealed record Subscription(Guid? Folder, bool Manual);
+
+	// A read-only subscription. Only send the paired device its own navigation and key metadata.
+	[HttpPost]
+	public async Task<IActionResult> Subscribe(Subscription request, CancellationToken cancelled)
+	{
+		if (!Request.IsHttps || !Guid.TryParse(User.FindFirst(AuthDefaults.DeviceClaim)?.Value, out var device))
+			return Forbid();
+		if (host.IsLocked) return StatusCode(423);
+		var startup = await devices.ResolveStartupProfileId(device);
+		var available = folders.GetAllFolders();
+		var initial = available.Find(f => f.Id == request.Folder)
+			?? available.OrderByDescending(f => f.ProfileId.ToString() == startup)
+				.ThenByDescending(f => f.IsDefault).ThenBy(f => f.Order).FirstOrDefault();
+		if (initial is null) return NoContent();
+		var current = initial.Id;
+		var id = "gv-" + Guid.NewGuid().ToString("N");
+		var client = "android-" + device.ToString("N");
+		using var lifetime = CancellationTokenSource.CreateLinkedTokenSource(cancelled, connections.ShutdownToken);
+		lifetime.CancelAfter(TimeSpan.FromMinutes(10));
+		var ct = lifetime.Token;
+		var queue = Channel.CreateBounded<FolderNavigationEvent>(new BoundedChannelOptions(4)
+			{ FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true });
+		if (!transport.Add(id, (message, _) =>
+		{
+			if (message.Payload is FolderNavigationEvent nav) queue.Writer.TryWrite(nav);
+			return ValueTask.FromResult(true);
+		})) return Conflict();
+
+		try
+		{
+			connections.Attach(id, device, HttpContext.Abort, User);
+			await transport.AddToGroup(id, UiDeviceGroups.For(device), ct);
+			connections.Register(id, client);
+			await focus.OnFolderReported(device, current, null, !request.Manual, ct);
+			Response.ContentType = "application/x-ndjson";
+			Response.Headers.CacheControl = "no-store, no-transform";
+			string? last = null;
+			while (!ct.IsCancellationRequested && !host.IsLocked)
+			{
+				while (queue.Reader.TryRead(out var nav))
+				{
+					if (nav.Command != "changeTo" || !Guid.TryParse(nav.FolderId, out var target)
+						|| folders.GetFolderById(target) is null) continue;
+					current = target;
+					await focus.OnFolderReported(device, current, nav.NavigationToken, false, ct);
+				}
+				var folder = folders.GetFolderById(current);
+				if (folder is null) break;
+				clients.Publish(clients.Report(client, device, folder.ProfileId.ToString(), current.ToString()));
+				var entries = folders.GetFoldersByProfileId(folder.ProfileId).OrderBy(f => f.Order)
+					.SelectMany(f => f.Widgets.Where(w => w.Type == WidgetTypeIds.ActionButton && w.Data is not null)
+						.Select(w => new {
+							key = $"b/{f.Id}/{w.Id}",
+							label = $"{f.Name[..Math.Min(f.Name.Length,40)]} · {w.PositionY + 1} × {w.PositionX + 1}",
+							digest = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(w.Data!)))
+						})).Take(256).ToArray();
+				var json = JsonSerializer.Serialize(new {folder = current, client, entries});
+				await Response.WriteAsync(json == last ? "\n" : json + "\n", ct);
+				await Response.Body.FlushAsync(ct);
+				last = json;
+				using var tick = CancellationTokenSource.CreateLinkedTokenSource(ct);
+				tick.CancelAfter(TimeSpan.FromSeconds(3));
+				try { await queue.Reader.WaitToReadAsync(tick.Token); }
+				catch (OperationCanceledException) when (!ct.IsCancellationRequested) { /* heartbeat */ }
+			}
+		}
+		catch (OperationCanceledException) when (ct.IsCancellationRequested) { /* normal disconnect */ }
+		finally
+		{
+			transport.Remove(id);
+			connections.Remove(id);
+		}
+		return new EmptyResult();
+	}
+}

@@ -21,6 +21,9 @@ const commit = (html: string) => html.match(/name="macro-deck-ui-commit" content
 const expected = commit(readFileSync(join(app,'host/wwwroot/index.html'),'utf8'));
 assert(expected && expected.length >= 7);
 assert.equal(commit(await panel.text()), expected);
+const build = await read('http://127.0.0.1:8293/api/system/build-info');
+assert.equal(build.status, 200);
+assert.equal((await build.json()).commit, expected, 'Host y panel compilados desde revisiones distintas');
 console.log('Panel local y revisión instalada OK', expected);
 for (const endpoint of [8293, port]) {
   const board = await fetch('http://127.0.0.1:' + endpoint + '/api/gv-board', {
@@ -63,4 +66,17 @@ if (process.argv.includes('--usb')) {
   const apk = readFileSync(join(import.meta.dirname, '../android/out/GV-Deck.apk'));
   assert.equal(installed, createHash('sha256').update(apk).digest('hex'), 'El APK instalado difiere de la compilación local');
   console.log('Versión e integridad del APK instalado OK', version);
+  // Opt-in. Keep the native board in front with a CPU, RAM or volume indicator enabled.
+  if (process.argv.includes('--indicator')) {
+    for (let i=0; i<2; i++) {
+      if (i) await new Promise(resolve => setTimeout(resolve, 6500));
+      const tree = execFileSync(adb, ['-d','exec-out','uiautomator','dump','/dev/stdout'],
+        {windowsHide:true,encoding:'utf8',timeout:12000});
+      const nodes = tree.match(/<node\b[^>]*>/g) ?? [];
+      assert(nodes.some(node => node.includes('package="app.gentlevanguard.deck"') &&
+        /content-desc="[^"]* · (CPU|RAM|Volumen|Volume) (100|[1-9]?\d)%"/.test(node)),
+        'Se esperaba una lectura numérica sobre una tecla del panel nativo');
+    }
+    console.log('Indicador de tecla con sesión activa OK');
+  }
 }

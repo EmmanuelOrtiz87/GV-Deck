@@ -1,4 +1,4 @@
-# GV Deck 0.3 · Alcance funcional
+# GV Deck 0.4 · Alcance funcional
 
 GV Deck permite manejar una PC con Windows desde un panel en Android. La PC guarda los perfiles y ejecuta las acciones. El teléfono muestra el panel y permite navegar entre carpetas, pulsar botones y adaptar la pantalla. Para empezar, consultá la [guía de uso](uso.md).
 
@@ -21,6 +21,12 @@ GV Deck permite manejar una PC con Windows desde un panel en Android. La PC guar
 **USB** permite seguir trabajando si cambia la red. Requiere un cable de datos, ADB en Windows y depuración USB autorizada en Android. La PC dirige el tráfico del teléfono al servidor local. El aviso de túnel creado confirma la redirección. El recuento de dispositivos indica si hay una conexión activa.
 
 Cada vía guarda una sesión independiente. Al cambiar de Wi-Fi a USB puede hacer falta otro código y revisar el perfil asignado. Si cerrás GV Deck en Windows, el teléfono pierde acceso al panel hasta que vuelvas a abrir el servidor.
+
+## Recuperación y navegación
+
+El panel recupera una conexión interrumpida con el mismo servidor. Windows también puede restablecer el túnel USB para el teléfono elegido durante esa sesión. Para conectar otra PC, elegí su dirección en Android y vinculala por separado. Guardar un destino no instala certificados.
+
+Los deslizamientos horizontales cambian de carpeta y los verticales recorren perfiles en orden, sin volver al principio al llegar al final. Solo cuentan los gestos con un dedo iniciados sobre espacio libre. En ajustes nativos, el gesto horizontal sobre Conexión selecciona un destino antes de abrirlo.
 
 ## Controles opcionales del teléfono
 

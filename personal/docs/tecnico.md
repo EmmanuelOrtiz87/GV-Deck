@@ -1,4 +1,4 @@
-# GV Deck 0.3 · Referencia técnica
+# GV Deck 0.4 · Referencia técnica
 
 ## Componentes y límites
 
@@ -24,7 +24,7 @@ No publicar el APK personal, la configuración de red ni las carpetas de datos. 
 
 - [Compilación de Windows](../HOST.md) y [Android](../android/README.md). La carpeta de instalación de Windows conserva el nombre v0.2 para mantener válida la ruta autorizada por el firewall. Consultá la versión en las propiedades del ejecutable.
 - El perfil, la base SQLite y las claves están en %APPDATA%\GVDeck. La configuración Wi-Fi y los datos de WebView2 están en %LOCALAPPDATA%\GVDeck. Las instantáneas privadas están en %LOCALAPPDATA%\GVDeckSnapshots. No mezcles bases y claves de otros equipos.
-- Para volver a la versión anterior, cerrá el editor, verificá que terminó GVDeckHost y respaldá los datos actuales. Conservá la carpeta instalada con otro nombre y restaurá la copia backup-02 como v0.2 en %LOCALAPPDATA%\GV Deck. No sobrescribas los datos del perfil. Android exige la misma firma y un código de versión igual o superior para actualizar conservando datos.
+- Para volver a 0.2, cerrá el editor, verificá que terminó GVDeckHost y respaldá los datos actuales. Conservá la carpeta instalada con otro nombre y restaurá la copia backup-02 como v0.2 en %LOCALAPPDATA%\GV Deck. No sobrescribas los datos del perfil. Android exige la misma firma y un código de versión igual o superior para actualizar conservando datos.
 - Ante una falla, revisá primero la barra del editor, el estado de red y los registros locales en %APPDATA%\GVDeck\logs. No compartas registros sin revisar su contenido.
 
 ## Verificación reproducible
@@ -49,3 +49,16 @@ Con GV Deck abierto, ejecutá `node personal/validation/installed.ts` desde la r
 En Android 17 se verificaron las dos sesiones, la navegación 15 + 7, la lectura de batería, el cambio de brillo al 50 %, el giro vertical y la recuperación de giro automático. Android registró una solicitud de vibración. Tras volver a ajustes se recuperó el brillo del sistema y se desactivó el permiso opcional. En la primera apertura tras actualizar, si Pantalla no detecta el teléfono, volvé a ajustes y abrí Wi-Fi otra vez para cargar el cliente actualizado.
 
 La compilación Angular emitió avisos de tamaño del paquete inicial y tres hojas de estilo, además de una importación sin uso. La compilación Java señala uso de API obsoletas. Las advertencias no impidieron instalar ni probar esta versión.
+
+## 0.4 · Recuperación y gestos
+
+La instalación conserva la ruta autorizada por el firewall. En esta PC, backup-03-delta contiene los binarios reemplazados, la documentación y los dos archivos de arranque del cliente 0.3. Las dependencias y recursos con hash de esa versión siguen en la instalación. Es una copia parcial para revertir este cambio, no un instalador.
+
+- Android usa una sola actividad. Las solicitudes VIEW y NDEF se limitan a destinos predefinidos y requieren confirmación para conectar. Los favoritos quedan en preferencias locales. El acceso desde la PC sigue restringido a la dirección HTTPS integrada.
+- Antes de cargar el cliente, los fallos transitorios de GET se reintentan tras 1, 2, 4, 8 y luego 16 segundos. Se pausa en segundo plano. Se excluyen errores de certificado, credenciales y solicitudes POST. Después de cargar el cliente, la recuperación de sesión y WebSocket queda a cargo del panel web.
+- Windows conserva en memoria el número de serie confirmado con Conectar USB. Con Reconectar activo comprueba el transporte ADB y el mapeo, sin sustituir un puerto ocupado. El cierre cancela la tarea. El servidor sostiene la presencia durante 15 segundos después de cada desconexión.
+- Los gestos exigen un desplazamiento mínimo de 65 píxeles CSS en menos de 701 ms y un eje dominante de al menos el doble del otro. La preferencia del panel se guarda por origen. Navegar no cambia el perfil de inicio configurado en la PC.
+
+Para repetir las pruebas del túnel con dispositivos simulados, ejecutá `dotnet run --project personal/desktop/tests -c Release`. En el Samsung se probó la recuperación al reiniciar el servidor con la segunda carpeta abierta, la apertura sin servidor disponible y el restablecimiento automático de una redirección USB retirada durante la sesión. El equipo tenía el cliente en caché. No se aisló la ruta de arranque sin caché en el teléfono.
+
+Se verificaron los cuatro accesos registrados, la entrega de un intento NDEF simulado con confirmación y una sola actividad tras alternar USB y Wi-Fi. La prueba de perfil único mostró el aviso correcto. Las pruebas automatizadas cubren el cambio entre varios perfiles. Quedan por verificar una etiqueta NFC física, el mosaico desde el panel del sistema y un segundo servidor real.

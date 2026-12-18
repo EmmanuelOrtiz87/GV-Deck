@@ -1,4 +1,4 @@
-# GV Deck 0.3 · Guía de uso
+# GV Deck 0.4 · Guía de uso
 
 Abrí **GV Deck** en Windows y dejalo abierto mientras usás el teléfono. Podés minimizarlo. Si ya vinculaste el equipo, abrí GV Deck en Android y tocá **Abrir panel** para usar la última dirección guardada.
 
@@ -18,11 +18,19 @@ El código sirve una sola vez. El contador muestra cuánto tiempo queda. Si venc
 3. En Android, tocá **USB**. Confirmá el aviso de HTTP solo si la dirección es **http://127.0.0.1:8293** y el cable está conectado a tu PC.
 4. Si te pide un código, generá uno nuevo con **Vincular teléfono**. USB y Wi-Fi guardan sesiones distintas.
 
-Si desenchufás el cable, repetí **Conectar USB** al volver a conectarlo. Podés desactivar la depuración USB cuando dejes de usar este modo.
+Una vez conectado, marcá **Reconectar** debajo de **Conectar USB** para recuperar el túnel si se corta. Solo funciona con ese teléfono durante esta sesión de Windows. Desmarcar la casilla pausa los intentos y conserva la conexión. Al reiniciar GV Deck, volvé a conectar manualmente. Podés desactivar la depuración USB cuando dejes de usar este modo.
+
+## Reconectar y cambiar de destino
+
+- Si se interrumpe la conexión, dejá abierto el panel. Al volver el servidor, Android intenta recuperar la sesión. Esperá a que vuelvan los botones antes de pulsar. Si caducó la sesión, usá el código de vinculación.
+- **Reintentar al abrir** cubre las fallas de red al cargar la página inicial. **Ajustes** cancela el intento. Una vez cargado el cliente, su propia reconexión funciona de forma independiente.
+- Para ir directo al panel de la PC configurada al abrir la app desde el lanzador, activá **Abrir Wi-Fi al iniciar**. Con **Atrás** volvés a los ajustes.
+- Para elegir otro destino, deslizá horizontalmente sobre el título **Conexión**. Revisá la dirección y pulsá **Abrir panel**. Para guardar una dirección, escribí una URL HTTPS privada con puerto, tocá **Conexión** y elegí **Guardar HTTPS**. Se conservan las seis más recientes además de Wi-Fi y USB. Solo usá servidores de confianza.
+- Al cambiar entre USB y Wi-Fi, Windows puede contar las dos sesiones durante 15 segundos más el tiempo de actualización de la barra. Si cambió la IP autorizada, la reconexión no modifica el firewall ni acepta otro certificado.
 
 ## Usar y editar el panel
 
-- Para probar la navegación sin ejecutar acciones, deslizá el dedo sobre una franja libre arriba o abajo de los botones. Hacia la izquierda avanzás a la carpeta siguiente del mismo nivel y hacia la derecha volvés.
+- Para probar la navegación sin ejecutar acciones, deslizá el dedo sobre una franja libre arriba o abajo de los botones. Hacia la izquierda avanzás a la carpeta siguiente del mismo nivel y hacia la derecha volvés. Hacia arriba avanzás al siguiente perfil y hacia abajo volvés al anterior. Usá un solo dedo y evitá los botones. Si hay un único perfil, aparece un aviso. Podés desactivar ambos gestos en **Ajustes → Pantalla → Gestos de navegación** dentro del panel de cada conexión.
 - Antes de probar un atajo de teclado, poné en primer plano la aplicación correcta en Windows. Las pulsaciones pueden modificar lo que estés editando.
 - Para cambiar una acción, abrí el perfil en el editor de Windows, elegí la carpeta y el botón, revisá su acción y guardá los cambios. Comprobá el resultado en el teléfono.
 - Para volver a la configuración de Android, usá **Atrás**. Si las barras están ocultas, deslizá desde el borde de la pantalla para mostrarlas.
@@ -31,7 +39,9 @@ Si desenchufás el cable, repetí **Conectar USB** al volver a conectarlo. Podé
 
 **Brillo de GV Deck** afecta solo a esta aplicación. Llevá el deslizador al extremo izquierdo para volver al brillo del sistema. **Mantener pantalla encendida** evita que la pantalla se apague mientras el panel está abierto. Desactivá **Pantalla completa** si preferís ver las barras de Android. Volvé a abrir el panel para aplicar estas opciones.
 
-Para volver rápido a los ajustes, agregá el mosaico **GV Deck** desde la edición de ajustes rápidos de Android. Para usar la última conexión, mantené presionado el icono de la app, elegí **Abrir panel** y confirmá la dirección.
+En Android 13 o posterior, tocá **Agregar mosaico de ajustes rápidos** y confirmá en el sistema. También podés agregar **GV Deck** desde la edición de ajustes rápidos de Android. Para usar la última conexión, mantené presionado el icono de la app, elegí **Abrir panel** y confirmá la dirección.
+
+Los accesos directos del icono incluyen **Wi-Fi**, **USB**, **Abrir panel** y **Ajustes**. Las etiquetas NFC pueden usar gvdeck://wifi, gvdeck://usb, gvdeck://open o gvdeck://settings. Los enlaces de conexión piden confirmación y no ejecutan acciones.
 
 ## Controles desde la PC
 

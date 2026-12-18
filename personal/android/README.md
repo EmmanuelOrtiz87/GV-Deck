@@ -4,7 +4,7 @@ Cliente personal para Android 10 o posterior. Usa Android System WebView y el pa
 
 ## Conexión
 
-- Por USB, la dirección inicial es `127.0.0.1:8293`. Requiere una redirección ADB activa al puerto HTTP del servidor. Conectá el cable y usá **Conectar USB** en GV Deck para Windows. El botón reserva el puerto 8293 sin sustituir otras redirecciones. Al terminar, `adb reverse --remove tcp:8293` quita esa redirección.
+- Por USB, la dirección inicial es `127.0.0.1:8293`. Requiere una redirección ADB activa al puerto HTTP del servidor. Conectá el cable y usá **Conectar USB** en GV Deck para Windows. El botón reserva el puerto 8293 sin sustituir otras redirecciones. Desmarcá **Reconectar** en Windows antes de quitar el túnel. Al terminar, `adb reverse --remove tcp:8293` quita esa redirección.
 - Para la PC configurada, tocá **Wi-Fi**. La primera conexión por Wi-Fi requiere emparejar el teléfono una vez. El botón **Vincular teléfono** de Windows muestra el código temporal.
 - El cliente solo admite HTTP en la dirección de bucle local. Para la red, escribí la dirección HTTPS completa con el puerto. El certificado local se incorpora al APK solo para la IP configurada. Un anuncio mDNS por HTTP requiere ingresar la dirección HTTPS del equipo.
 - Tocá **Abrir panel** y seguí el emparejamiento del servidor. Atrás vuelve al inicio. Para cambiar de servidor en la misma IP, borrá la sesión local antes de conectarte. Las cookies del navegador pueden compartirse entre puertos del mismo equipo.
@@ -28,7 +28,7 @@ El inicio muestra el nivel de batería y la carga. El brillo se ajusta solo para
 - Usá una etiqueta NFC con un registro URI NDEF o una automatización Android con acción VIEW dirigida a `app.gentlevanguard.deck`. El enlace `gvdeck://settings` abre la configuración. El enlace exacto `gvdeck://open` pide confirmación antes de abrir la dirección guardada. Si no hay una dirección guardada se muestra la configuración.
 - Los enlaces no permiten seleccionar otro servidor ni ejecutar scripts o pulsaciones. Las etiquetas requieren NFC habilitado y compatibilidad con el esquema de URI en el teléfono.
 
-El gesto horizontal en un espacio vacío cambia de carpeta. El menú Pantalla admite brillo temporal de la ventana, giro y vibración con permiso local en Wi-Fi. Quedan fuera los scripts de terceros y los gestos de cambio de servidor o perfil.
+El gesto horizontal en un espacio vacío cambia de carpeta. El menú Pantalla admite brillo temporal de la ventana, giro y vibración con permiso local en Wi-Fi. El gesto vertical recorre los perfiles. En los ajustes nativos, deslizá sobre Conexión para elegir otro destino. Los enlaces gvdeck://wifi y gvdeck://usb solo permiten los destinos integrados. No se admiten scripts externos.
 
 ## Pruebas locales de Android
 

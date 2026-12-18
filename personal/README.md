@@ -6,8 +6,8 @@
 
 1. Abrí **GV Deck** desde Inicio o el escritorio de Windows. El editor debe quedar abierto mientras uses el panel. Podés minimizarlo.
 2. Para Wi-Fi, tocá **Wi-Fi** en Android. En la primera conexión, restaurá la ventana de GV Deck en Windows y pulsá **Vincular teléfono**. Escribí los seis dígitos en **Pairing code** y tocá **Sign in**. El código caduca a los 15 minutos y se consume al usarlo.
-3. Para USB, conectá el cable a tu PC autorizada y elegí **Conectar USB** en el editor. Luego tocá **USB** en el teléfono. Si reconectás el cable, repetí **Conectar USB**. Cada conexión guarda su propia sesión.
-4. Deslizá horizontalmente sobre el espacio libre por encima o debajo de los botones para cambiar entre carpetas del mismo nivel. Hacia la izquierda avanza, hacia la derecha vuelve. Atrás abre la configuración de la aplicación.
+3. Para USB, conectá el cable a tu PC autorizada y elegí **Conectar USB** en el editor. Luego tocá **USB** en el teléfono. Marcá **Reconectar** para recuperar el túnel durante la sesión de Windows. Cada conexión guarda su propia sesión.
+4. Deslizá horizontalmente sobre el espacio libre por encima o debajo de los botones para cambiar entre carpetas del mismo nivel. Hacia la izquierda avanza, hacia la derecha vuelve. El gesto vertical recorre perfiles. Atrás abre la configuración de la aplicación.
 
 La sesión de Windows, el perfil y la cuenta están en `%APPDATA%\GVDeck`. El inicio usa una conexión privada distinta del puerto del panel. No compartas ese puerto ni los archivos de claves. Para volver a Macro Deck, cerrá el editor GV Deck y abrí Companion con su conexión anterior. Las ediciones posteriores en cada producto son independientes.
 

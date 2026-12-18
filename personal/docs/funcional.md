@@ -1,4 +1,4 @@
-# GV Deck 0.7 · Alcance funcional
+# GV Deck 0.7.1 · Alcance funcional
 
 GV Deck permite manejar una PC con Windows desde un panel en Android. La PC guarda los perfiles y ejecuta las acciones. El teléfono muestra el panel y permite navegar entre carpetas, pulsar botones y adaptar la pantalla. Para empezar, consultá la [guía de uso](uso.md).
 
@@ -38,7 +38,7 @@ Los deslizamientos horizontales cambian de carpeta y los verticales recorren per
 
 ## Accesos y automatizaciones
 
-En 0.7, cuatro posiciones compartidas entre el widget y los enlaces de acción permiten solicitar una pulsación corta o un script independiente sin parámetros. El panel vuelve a consultar el catálogo y valida la selección. Solo la PC Wi-Fi configurada recibe solicitudes confirmadas. Un cambio de perfil o una acción movida puede requerir reasignación. La guía de uso detalla la configuración, los efectos visuales y el encendido por red.
+En 0.7, seis posiciones compartidas entre el widget y los enlaces de acción permiten solicitar una pulsación corta o un script independiente sin parámetros. El panel vuelve a consultar el catálogo y valida la selección. Solo la PC Wi-Fi configurada recibe solicitudes confirmadas. Un cambio de perfil o una acción movida puede requerir reasignación. La guía de uso detalla la configuración, los efectos visuales y el encendido por red.
 
 ### Enlaces de conexión
 

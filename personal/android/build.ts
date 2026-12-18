@@ -3,6 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { cpSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
+import { widgetDefaults } from './widget.ts';
 import { wakeMac } from './wake.ts';
 import { qrJar, qrLicense } from './qr.ts';
 process.chdir(import.meta.dirname);
@@ -66,6 +67,7 @@ writeFileSync(join(xml,'network_security_config.xml'),
 mkdirSync(drawable, { recursive: true });
 copyFileSync('gv.png', join(drawable, 'gv.png'));
 cpSync('res', join(tmp, 'res'), {recursive: true});
+widgetDefaults(values, drawable);
 const archive = join(tmp, 'resources.zip');
 const apk = join(tmp, 'raw.apk');
 run(tool('aapt2'), 'compile', '--dir', join(tmp, 'res'), '-o', archive);

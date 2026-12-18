@@ -1,8 +1,10 @@
-# Companion Android y GV Deck 0.7
+# Companion Android y GV Deck 0.7.1
 
 ## Actualización de la comparación
 
-En 0.7 se agregaron la lectura QR de vinculación por Wi-Fi, el envío Wake-on-LAN, las acciones rápidas con cuatro posiciones, los enlaces con confirmación y los efectos Onda, Prisma y Halo. En el Samsung se verificaron la lectura de diagnóstico, el envío con la PC encendida, el catálogo de 22 botones, la confirmación cancelada y la vista previa Prisma. La generación y decodificación del QR de vinculación se probaron con datos ficticios.
+En 0.7.1 se comprobó el widget de dos filas y tres columnas, las seis confirmaciones y la apertura de Codex hasta la confirmación desde el inicio de Samsung.
+
+En 0.7 se agregaron la lectura QR de vinculación por Wi-Fi, el envío Wake-on-LAN, las acciones rápidas, los enlaces con confirmación y los efectos Onda, Prisma y Halo. En el Samsung se verificaron la lectura de diagnóstico, el envío con la PC encendida, el catálogo de 22 botones, la confirmación cancelada y la vista previa Prisma. La generación y decodificación del QR de vinculación se probaron con datos ficticios.
 
 Quedan fuera de estas pruebas el despertar físico, el canje real del QR, los disparadores desde aplicaciones de terceros y las etiquetas físicas. Todavía hay diferencias en equipos simultáneos, automatizaciones sin intervención, scripts con parámetros, escritura NFC y control de otras aplicaciones.
 

@@ -31,16 +31,16 @@ final class QuickActions {
         return !app.isFinishing() && !app.isDestroyed() && !app.getSystemService(KeyguardManager.class).isKeyguardLocked();
     }
     void menu() {
-        String[] names = new String[5];
-        names[4] = t("Agregar widget al inicio","Add widget to home","Adicionar widget à tela inicial");
-        for(int i=1; i<=4; i++) names[i-1] = i+"   ·   "+ActionWidget.title(app,i);
+        String[] names = new String[7];
+        names[0] = t("Agregar widget al inicio","Add widget to home","Adicionar widget à tela inicial");
+        for(int i=1; i<=6; i++) names[i] = i+"   ·   "+ActionWidget.title(app,i);
         prompt = dialog().setTitle(t("Acciones rápidas","Quick actions","Ações rápidas"))
             .setItems(names,(d,i)->{
-                if(i<4) { options(i+1); return; }
+                if(i>0) { options(i); return; }
                 AppWidgetManager manager = AppWidgetManager.getInstance(app);
                 if (!manager.isRequestPinAppWidgetSupported() ||
                     !manager.requestPinAppWidget(new ComponentName(app,ActionWidget.class),null,null))
-                    toast(t("Buscá GV Deck · 4 en Widgets","Find GV Deck · 4 in Widgets","Procure GV Deck · 4 em Widgets"));
+                    toast(t("Buscá GV Deck · 2 × 3 en Widgets","Find GV Deck · 2 × 3 in Widgets","Procure GV Deck · 2 × 3 em Widgets"));
             }).show();
     }
     private void options(int n) {

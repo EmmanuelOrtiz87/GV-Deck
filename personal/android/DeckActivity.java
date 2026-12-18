@@ -49,6 +49,7 @@ public final class DeckActivity extends Activity {
         prefs = getSharedPreferences("deck", MODE_PRIVATE);
         nsd = getSystemService(NsdManager.class);
         controls = new DeviceControls(this, prefs);
+        ActionWidget.defaults(this);
         quick = new QuickActions(this);
         settings();
         shortcuts();
@@ -77,7 +78,7 @@ public final class DeckActivity extends Activity {
             if (deck != null) settings();
             return;
         }
-        if (!wifi.isEmpty() && uri != null && uri.matches("gvdeck://action/[1-4]")
+        if (!wifi.isEmpty() && uri != null && uri.matches("gvdeck://action/[1-6]")
                 && (Intent.ACTION_VIEW.equals(action) || android.nfc.NfcAdapter.ACTION_NDEF_DISCOVERED.equals(action))) {
             if (deck != null && !wifi.equals(current)) settings();
             quick.request(uri.charAt(uri.length()-1)-'0', false);
@@ -413,7 +414,7 @@ public final class DeckActivity extends Activity {
                 .setPositiveButton(android.R.string.ok, (d, i) -> {
                     CookieManager.getInstance().removeAllCookies(null);
                     WebStorage.getInstance().deleteAllData();
-                    prefs.edit().clear().apply();
+                    prefs.edit().clear().putBoolean("sixKeys",true).apply();
                     ActionWidget.update(this);
                     settings();
                 }).show()).setTextColor(light ? 0xffb91c1c : 0xffee6d75);

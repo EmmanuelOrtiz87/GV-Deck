@@ -1,4 +1,8 @@
-# GV Deck 0.7 · Referencia técnica
+# GV Deck 0.7.1 · Referencia técnica
+
+## Cambios de 0.7.1
+
+El widget 2 × 3 usa seis PendingIntent inmutables y una posición por URI. El build personal resuelve la selección desde un único perfil local, valida los destinos de las macros e incorpora referencias e íconos al APK privado. No incluye los comandos ni los argumentos. Si falta una acción o hay ambigüedad queda la asignación manual. Las asignaciones guardadas prevalecen al actualizar.
 
 ## Cambios de 0.7
 

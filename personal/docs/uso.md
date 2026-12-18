@@ -1,4 +1,4 @@
-# GV Deck 0.7 · Guía de uso
+# GV Deck 0.7.1 · Guía de uso
 
 Abrí **GV Deck** en Windows y dejalo abierto mientras usás el teléfono. Podés minimizarlo. Si ya vinculaste el equipo, abrí GV Deck en Android y tocá **Abrir panel** para usar la última dirección guardada.
 
@@ -8,12 +8,21 @@ En el panel, tocá el engranaje y bajá hasta **Pantalla → Efecto al pulsar**.
 
 ## Acciones rápidas y widget
 
-1. En ajustes de Android de GV Deck, tocá **Acciones rápidas** y elegí una de las cuatro posiciones.
+En el Samsung, el widget de la segunda página controla aplicaciones de Windows. Para colocarlo desde el lanzador de Samsung, poné el teléfono en vertical.
+
+| Fila | Izquierda | Centro | Derecha |
+| --- | --- | --- | --- |
+| Superior | 1 · WhatsApp | 2 · Codex | 3 · OpenCode |
+| Inferior | 4 · YouTube | 5 · Chrome | 6 · Explorer |
+
+### Cambiar una asignación
+
+1. En ajustes de Android de GV Deck, tocá **Acciones rápidas** y elegí una de las seis posiciones.
 2. Tocá **Asignar botón o script**. La app abre la conexión Wi-Fi de esta PC. Elegí la carpeta, la fila y la columna contando desde 1, o un script sin parámetros. Poné un nombre breve y aceptá.
-3. Volvé con Atrás y elegí **Acciones rápidas → Agregar widget al inicio**. Si el lanzador lo requiere, buscá **GV Deck · 4** en Widgets. Todas las copias comparten los cuatro accesos.
+3. Volvé con Atrás y elegí **Acciones rápidas → Agregar widget al inicio**. Si el lanzador lo requiere, buscá **GV Deck · 2 × 3** en Widgets. Todas las copias comparten los seis accesos.
 4. Tocá una tecla. Revisá el nombre y la ubicación antes de pulsar **Ejecutar**. Si cambiaste la macro en Windows, revisá también qué hace. **Quitar del widget** borra la asignación local.
 
-Para Tasker o MacroDroid, elegí **Copiar enlace** en la posición y configurá una acción de abrir URI o enviar intent con acción `android.intent.action.VIEW`, paquete `app.gentlevanguard.deck` y datos `gvdeck://action/1` a `gvdeck://action/4`. El enlace sigue la posición si la reasignás. Android puede exigir abrir la app desde una notificación. También admite etiquetas NDEF con estas URI. El teléfono debe estar desbloqueado. Siempre se pide confirmación. Si no llega respuesta, verificá el resultado en Windows antes de repetir.
+Para Tasker o MacroDroid, elegí **Copiar enlace** en la posición y configurá una acción de abrir URI o enviar intent con acción `android.intent.action.VIEW`, paquete `app.gentlevanguard.deck` y datos `gvdeck://action/1` a `gvdeck://action/6`. El enlace sigue la posición si la reasignás. Android puede exigir abrir la app desde una notificación. También admite etiquetas NDEF con estas URI. El teléfono debe estar desbloqueado. Siempre se pide confirmación. Si no llega respuesta, verificá el resultado en Windows antes de repetir.
 
 ## Encender la PC
 

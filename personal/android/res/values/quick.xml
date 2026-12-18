@@ -1,0 +1,20 @@
+<resources>
+    <style name="QuickKey">
+        <item name="android:layout_width">0dp</item><item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item><item name="android:layout_margin">3dp</item>
+        <item name="android:orientation">vertical</item><item name="android:gravity">center</item>
+        <item name="android:padding">4dp</item><item name="android:background">@drawable/quick_key</item>
+    </style>
+    <style name="QuickIcon">
+        <item name="android:layout_width">match_parent</item><item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">1</item><item name="android:scaleType">fitCenter</item>
+        <item name="android:padding">3dp</item><item name="android:importantForAccessibility">no</item>
+    </style>
+    <style name="QuickCaption">
+        <item name="android:layout_width">match_parent</item><item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#F1F5F9</item><item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item><item name="android:ellipsize">end</item>
+        <item name="android:autoSizeTextType">uniform</item><item name="android:autoSizeMinTextSize">9sp</item>
+        <item name="android:autoSizeMaxTextSize">13sp</item>
+    </style>
+</resources>

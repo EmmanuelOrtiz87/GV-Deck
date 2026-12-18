@@ -1,21 +1,32 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="horizontal" android:gravity="center" android:padding="4dp"
-    android:background="@drawable/widget_background">
-    <TextView android:id="@+id/a1" android:text="+ 1" android:layout_width="0dp"
-        android:layout_weight="1" android:layout_height="match_parent" android:gravity="center"
-        android:ellipsize="end" android:maxLines="2" android:padding="4dp" android:textStyle="bold"
-        android:textColor="#67E8F9" android:textSize="14sp"/>
-    <TextView android:id="@+id/a2" android:text="+ 2" android:layout_width="0dp"
-        android:layout_weight="1" android:layout_height="match_parent" android:gravity="center"
-        android:ellipsize="end" android:maxLines="2" android:padding="4dp" android:textStyle="bold"
-        android:textColor="#E8EEF4" android:textSize="14sp"/>
-    <TextView android:id="@+id/a3" android:text="+ 3" android:layout_width="0dp"
-        android:layout_weight="1" android:layout_height="match_parent" android:gravity="center"
-        android:ellipsize="end" android:maxLines="2" android:padding="4dp" android:textStyle="bold"
-        android:textColor="#67E8F9" android:textSize="14sp"/>
-    <TextView android:id="@+id/a4" android:text="+ 4" android:layout_width="0dp"
-        android:layout_weight="1" android:layout_height="match_parent" android:gravity="center"
-        android:ellipsize="end" android:maxLines="2" android:padding="4dp" android:textStyle="bold"
-        android:textColor="#E8EEF4" android:textSize="14sp"/>
+    android:orientation="vertical" android:padding="6dp" android:background="@drawable/widget_background">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:id="@+id/key1" style="@style/QuickKey">
+            <ImageView android:id="@+id/icon1" style="@style/QuickIcon" android:src="@drawable/quick0"/>
+            <TextView android:id="@+id/a1" style="@style/QuickCaption" android:text="WhatsApp"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/key2" style="@style/QuickKey">
+            <ImageView android:id="@+id/icon2" style="@style/QuickIcon" android:src="@drawable/quick1"/>
+            <TextView android:id="@+id/a2" style="@style/QuickCaption" android:text="Codex"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/key3" style="@style/QuickKey">
+            <ImageView android:id="@+id/icon3" style="@style/QuickIcon" android:src="@drawable/quick2"/>
+            <TextView android:id="@+id/a3" style="@style/QuickCaption" android:text="OpenCode"/>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:id="@+id/key4" style="@style/QuickKey">
+            <ImageView android:id="@+id/icon4" style="@style/QuickIcon" android:src="@drawable/quick3"/>
+            <TextView android:id="@+id/a4" style="@style/QuickCaption" android:text="YouTube"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/key5" style="@style/QuickKey">
+            <ImageView android:id="@+id/icon5" style="@style/QuickIcon" android:src="@drawable/quick4"/>
+            <TextView android:id="@+id/a5" style="@style/QuickCaption" android:text="Chrome"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/key6" style="@style/QuickKey">
+            <ImageView android:id="@+id/icon6" style="@style/QuickIcon" android:src="@drawable/quick5"/>
+            <TextView android:id="@+id/a6" style="@style/QuickCaption" android:text="Explorer"/>
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>

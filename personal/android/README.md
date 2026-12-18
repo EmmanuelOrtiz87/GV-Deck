@@ -32,7 +32,7 @@ El gesto horizontal en un espacio vacío cambia de carpeta. El menú Pantalla ad
 
 ## Acciones y emparejamiento de 0.7
 
-La [guía de uso](../docs/uso.md) explica las cuatro posiciones, el widget, el permiso de cámara y los efectos. Los enlaces gvdeck://action/1 hasta gvdeck://action/4 no admiten argumentos. Para probarlos sin generar efectos, cancelá en la confirmación. Un QR con el texto gvdeck://test comprueba la lectura sin cambiar la sesión.
+La [guía de uso](../docs/uso.md) explica las seis posiciones, el widget, el permiso de cámara y los efectos. Los enlaces gvdeck://action/1 hasta gvdeck://action/6 no admiten argumentos. Para probarlos sin generar efectos, cancelá en la confirmación. Un QR con el texto gvdeck://test comprueba la lectura sin cambiar la sesión.
 
 Para verificar el contrato del QR de Windows con Android, ejecutá desde la raíz del fork después de compilar el APK y con el SDK de .NET 10 disponible.
 

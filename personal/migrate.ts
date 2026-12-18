@@ -108,5 +108,3 @@ async function main() {
   assert.deepEqual(inspect(join(target,'data')),expected);
 }
 void main().catch(error => { console.error(error); process.exitCode=1; });
-
-

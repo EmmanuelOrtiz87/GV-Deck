@@ -1,0 +1,49 @@
+import { execFileSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
+process.chdir(import.meta.dirname);
+const sdk = process.env.ANDROID_HOME;
+if (!sdk) throw new Error('Falta ANDROID_HOME');
+const bt = join(sdk, 'build-tools', '34.0.0');
+const lib = join(sdk, 'platforms', 'android-34', 'android.jar');
+const tool = (name: string) => join(bt, name + (process.platform === 'win32' ? '.exe' : ''));
+function run(program: string, ...args: string[]) {
+  execFileSync(program, args, { windowsHide: true, stdio: 'inherit' });
+}
+mkdirSync('out', { recursive: true });
+const tmp = mkdtempSync(resolve('out/build-'));
+const classes = join(tmp, 'classes');
+const drawable = join(tmp, 'res/drawable-nodpi');
+mkdirSync(classes);
+mkdirSync(drawable, { recursive: true });
+copyFileSync('gv.png', join(drawable, 'gv.png'));
+run('javac', '--release', '11', '-parameters', '-encoding', 'UTF-8', '-cp', lib, '-d', classes, 'DeckActivity.java', 'Endpoint.java');
+run('javac', '--release', '11', '-parameters', '-cp', classes, '-d', tmp, 'EndpointTest.java');
+run('java', '-cp', [tmp, classes].join(process.platform === 'win32' ? ';' : ':'), 'app.gentlevanguard.deck.EndpointTest');
+run('jar', 'cf', join(tmp, 'src.jar'), '-C', classes, '.');
+run('java', '-cp', join(bt, 'lib/d8.jar'), 'com.android.tools.r8.D8', '--min-api', '29', '--lib', lib, '--output', tmp, join(tmp, 'src.jar'));
+const archive = join(tmp, 'resources.zip');
+const apk = join(tmp, 'raw.apk');
+run(tool('aapt2'), 'compile', '--dir', join(tmp, 'res'), '-o', archive);
+run(tool('aapt2'), 'link', '--manifest', 'AndroidManifest.xml', '-I', lib, '-o', apk, archive);
+run('jar', 'uf', apk, '-C', tmp, 'classes.dex');
+run(tool('zipalign'), '4', apk, join(tmp, 'aligned.apk'));
+mkdirSync('signing', { recursive: true, mode: 0o700 });
+const key = 'signing/gv-deck.p12';
+const pass = 'signing/password';
+if (!existsSync(key) && !existsSync(pass)) {
+  writeFileSync(pass, randomBytes(32).toString('hex'), { flag: 'wx', mode: 0o600 });
+}
+process.env.GV_DECK_PASS = readFileSync(pass, 'utf8');
+if (!existsSync(key)) {
+  run('keytool', '-genkeypair', '-alias', 'gvdeck', '-keyalg', 'RSA', '-keysize', '3072', '-validity', '10000',
+    '-keystore', key, '-storepass:env', 'GV_DECK_PASS', '-dname', 'CN=GV Deck Personal');
+}
+const signer = join(bt, 'lib/apksigner.jar');
+const output = join(tmp, 'GV-Deck.apk');
+run('java', '-jar', signer, 'sign', '--ks', key, '--ks-pass', 'env:GV_DECK_PASS', '--out', output, join(tmp, 'aligned.apk'));
+delete process.env.GV_DECK_PASS;
+run('java', '-jar', signer, 'verify', '--verbose', output);
+copyFileSync(output, 'out/GV-Deck.apk');

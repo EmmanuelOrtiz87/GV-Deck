@@ -191,6 +191,26 @@ final class LivePanel {
             message.append("\n").append(t("Turnos","Turns","Turnos")).append(" ").append(activity.optInt("recentTurns"))
                 .append("   ·   ").append(t("Llamadas a herramientas","Tool calls","Chamadas de ferramentas"))
                 .append(" ").append(activity.optLong("recentTools"));
+        JSONArray jobs=activity==null?null:activity.optJSONArray("tasks");
+        if(jobs!=null && jobs.length()>0){
+            message.append("\n\n").append(t("Últimos registros · 24 h","Latest records · 24 h","Últimos registros · 24 h"));
+            for(int i=0;i<jobs.length();i++){
+                JSONObject job=jobs.optJSONObject(i);
+                if(job==null)continue;
+                String state;
+                switch(job.optString("status")){
+                    case "ok": state="✓";break;
+                    case "failed": state=t("Fallo","Failed","Falha");break;
+                    case "timeout": state=t("Tiempo agotado","Timeout","Tempo esgotado");break;
+                    case "running": state=t("Iniciada","Started","Iniciada");break;
+                    default: state=t("Sin cierre","No completion","Sem conclusão");
+                }
+                int age=job.optInt("ageSeconds");
+                message.append("\n").append(state).append("  ").append(job.optString("name"))
+                    .append(" · ").append(age<60?age+" s":age<3600?age/60+" min":age/3600+" h");
+                if(!job.isNull("durationMs"))message.append("  (").append(job.optLong("durationMs")).append(" ms)");
+            }
+        }
         JSONArray entries=data==null?null:data.optJSONArray("agents");
         if(entries==null || entries.length()==0)return message.toString();
         message.append("\n\n").append(entries.length()).append(t(" agentes configurados"," configured agents"," agentes configurados"));

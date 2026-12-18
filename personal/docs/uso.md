@@ -1,0 +1,54 @@
+# GV Deck 0.3 · Guía de uso
+
+Abrí **GV Deck** en Windows y dejalo abierto mientras usás el teléfono. Podés minimizarlo. Si ya vinculaste el equipo, abrí GV Deck en Android y tocá **Abrir panel** para usar la última dirección guardada.
+
+## Primera conexión por Wi-Fi
+
+1. Conectá el teléfono y la PC a la misma red de confianza. En la barra superior de Windows, buscá la dirección de Wi-Fi con el puerto 8294.
+2. En Android, tocá **Wi-Fi**. Si el botón no aparece, escribí la dirección de la barra con el prefijo **https://** y tocá **Abrir panel**.
+3. Si aparece la pantalla de ingreso, pulsá **Vincular teléfono** en Windows. Escribí los seis dígitos en **Pairing code** y tocá **Sign in** en el teléfono.
+4. Esperá a que aparezcan tus botones. En Windows, verificá que la barra indique un dispositivo conectado. El estado puede tardar unos segundos en actualizarse.
+
+El código sirve una sola vez. El contador muestra cuánto tiempo queda. Si vence, cerrá el cuadro y volvé a pulsar **Vincular teléfono**. No compartas el código ni capturas donde se vea.
+
+## Conexión por cable
+
+1. Usá un cable de datos. Desbloqueá el teléfono y activá la depuración USB en las opciones de desarrollador. Autorizá únicamente tu PC.
+2. En Windows, pulsá **Conectar USB**. Esperá el aviso **Túnel USB creado**.
+3. En Android, tocá **USB**. Confirmá el aviso de HTTP solo si la dirección es **http://127.0.0.1:8293** y el cable está conectado a tu PC.
+4. Si te pide un código, generá uno nuevo con **Vincular teléfono**. USB y Wi-Fi guardan sesiones distintas.
+
+Si desenchufás el cable, repetí **Conectar USB** al volver a conectarlo. Podés desactivar la depuración USB cuando dejes de usar este modo.
+
+## Usar y editar el panel
+
+- Para probar la navegación sin ejecutar acciones, deslizá el dedo sobre una franja libre arriba o abajo de los botones. Hacia la izquierda avanzás a la carpeta siguiente del mismo nivel y hacia la derecha volvés.
+- Antes de probar un atajo de teclado, poné en primer plano la aplicación correcta en Windows. Las pulsaciones pueden modificar lo que estés editando.
+- Para cambiar una acción, abrí el perfil en el editor de Windows, elegí la carpeta y el botón, revisá su acción y guardá los cambios. Comprobá el resultado en el teléfono.
+- Para volver a la configuración de Android, usá **Atrás**. Si las barras están ocultas, deslizá desde el borde de la pantalla para mostrarlas.
+
+## Pantalla y accesos rápidos
+
+**Brillo de GV Deck** afecta solo a esta aplicación. Llevá el deslizador al extremo izquierdo para volver al brillo del sistema. **Mantener pantalla encendida** evita que la pantalla se apague mientras el panel está abierto. Desactivá **Pantalla completa** si preferís ver las barras de Android. Volvé a abrir el panel para aplicar estas opciones.
+
+Para volver rápido a los ajustes, agregá el mosaico **GV Deck** desde la edición de ajustes rápidos de Android. Para usar la última conexión, mantené presionado el icono de la app, elegí **Abrir panel** y confirmá la dirección.
+
+## Controles desde la PC
+
+Activá **Controles desde la PC** en Android y abrí el panel por la conexión Wi-Fi configurada. Dejá GV Deck visible y el teléfono desbloqueado. En Windows, pulsá **Pantalla** para consultar batería, carga, orientación y brillo de la ventana, ajustar ese brillo, cambiar la orientación y solicitar una vibración breve. Para dejar de compartir esos datos y recibir órdenes, desmarcá la opción. El panel funciona sin activarla. Si después de actualizar Windows no detecta el teléfono en **Pantalla**, usá Atrás en Android y volvé a abrir **Wi-Fi**.
+
+## Si algo falla
+
+**La PC dice “Servidor activo · Sin dispositivos”.** El servidor está listo. Abrí el panel en el teléfono y completá la vinculación si se solicita. Si el texto de la barra aparece cortado, mantené el puntero sobre él.
+
+**No puedo vincular.** Esperá a que termine el inicio de Windows. Si el botón sigue inactivo o no hay código disponible, revisá el mensaje de la barra y reiniciá GV Deck en la PC. Esto interrumpe las conexiones activas.
+
+**Wi-Fi inactivo o búsqueda sin resultados.** Compará la IP de la PC con la que figura en Android. Si Windows muestra una dirección válida, probá ingresarla manualmente con HTTPS y el puerto 8294. La búsqueda depende de que la red permita detectar equipos. Si cambió la IP del teléfono o de la PC, usá USB hasta actualizar la configuración de red.
+
+**El certificado no se puede verificar.** No ignores el aviso. Revisá que sea la IP correcta y que el APK corresponda a esa instalación. Cambiar la IP de la PC puede exigir renovar el certificado y actualizar el APK. No desactives el firewall.
+
+**USB no conecta.** “Puerto USB disponible” indica que la PC está preparada. Revisá el cable, la autorización de depuración y que haya un solo teléfono conectado por USB. Si Windows menciona ANDROID_HOME, revisá la instalación del SDK y de ADB en la PC. Repetí **Conectar USB** y tocá **Reintentar** en Android.
+
+**El panel aparece, pero un botón no responde.** Comprobá qué perfil está asignado a esa conexión, la aplicación que tiene el foco y la ruta del programa. Si falla una integración, revisá sus credenciales dentro de GV Deck.
+
+**Necesito volver a vincular desde cero.** Usá **Borrar sesión local** y confirmá solo si querés quitar las sesiones y preferencias de GV Deck de ese teléfono. Tendrás que volver a vincular cada conexión. Tus perfiles en Windows se conservan.

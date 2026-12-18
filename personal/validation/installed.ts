@@ -1,0 +1,37 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import assert from 'node:assert/strict';
+
+// Read-only installation smoke test. Never fetch a pairing code, profile or credential.
+const app = join(process.env.LOCALAPPDATA!, 'GV Deck', 'v0.2');
+const port = Number(readFileSync(join(tmpdir(), 'gv-deck-host.port'), 'utf8').trim());
+assert(Number.isInteger(port) && port > 0 && port < 65536 && ![8293,8294].includes(port));
+const read = (url: string) => fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(4500) });
+const panel = await read('http://127.0.0.1:8293/');
+assert.equal(panel.status, 200);
+const commit = (html: string) => html.match(/name="macro-deck-ui-commit" content="([a-f0-9]+)"/)?.[1];
+const expected = commit(readFileSync(join(app,'host/wwwroot/index.html'),'utf8'));
+assert(expected && expected.length >= 7);
+assert.equal(commit(await panel.text()), expected);
+console.log('Panel local y revisión instalada OK', expected);
+for (const endpoint of [8293, port]) {
+  const response = await read('http://127.0.0.1:' + endpoint + '/api/gv-phone');
+  assert([401,403,404].includes(response.status), 'Respuesta inesperada del control de pantalla sin autenticar');
+}
+console.log('Acceso anónimo rechazado en ambos puertos');
+for (const file of ['uso','tecnico','funcional']) {
+  assert.equal(readFileSync(join(app,'docs',file+'.md'),'utf8'),
+    readFileSync(join(import.meta.dirname,'../docs',file+'.md'),'utf8'));
+}
+console.log('Documentación instalada OK');
+if (process.argv.includes('--usb')) {
+  const adb = join(process.env.ANDROID_HOME!, 'platform-tools', 'adb.exe');
+  const result = execFileSync(adb, ['-d','shell','dumpsys','package','app.gentlevanguard.deck'],
+    { windowsHide: true, encoding: 'utf8' });
+  const manifest = readFileSync(join(import.meta.dirname,'../android/AndroidManifest.xml'),'utf8');
+  const version = manifest.match(/android:versionName="([^"]+)"/)?.[1];
+  assert(version && result.match(/versionName=([^\s]+)/)?.[1] === version);
+  console.log('Versión Android instalada OK', version);
+}

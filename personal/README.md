@@ -1,9 +1,11 @@
 # GV Deck personal
 
+[Guía de uso](docs/uso.md) · [Alcance funcional](docs/funcional.md) · [Referencia técnica](docs/tecnico.md)
+
 ## Uso diario
 
 1. Abrí **GV Deck** desde Inicio o el escritorio de Windows. El editor debe quedar abierto mientras uses el panel. Podés minimizarlo.
-2. Para Wi-Fi, tocá **Wi-Fi · HTTPS** en Android. En la primera conexión, restaurá la ventana de GV Deck en Windows y pulsá **Vincular teléfono**. Escribí los seis dígitos en **Pairing code** y tocá **Sign in**. El código caduca a los 15 minutos y se consume al usarlo.
+2. Para Wi-Fi, tocá **Wi-Fi** en Android. En la primera conexión, restaurá la ventana de GV Deck en Windows y pulsá **Vincular teléfono**. Escribí los seis dígitos en **Pairing code** y tocá **Sign in**. El código caduca a los 15 minutos y se consume al usarlo.
 3. Para USB, conectá el cable a tu PC autorizada y elegí **Conectar USB** en el editor. Luego tocá **USB** en el teléfono. Si reconectás el cable, repetí **Conectar USB**. Cada conexión guarda su propia sesión.
 4. Deslizá horizontalmente sobre el espacio libre por encima o debajo de los botones para cambiar entre carpetas del mismo nivel. Hacia la izquierda avanza, hacia la derecha vuelve. Atrás abre la configuración de la aplicación.
 
@@ -13,7 +15,7 @@ La sesión de Windows, el perfil y la cuenta están en `%APPDATA%\GVDeck`. El in
 
 - Servidor x64 y cliente web compilados juntos, editor WinForms, conexión USB real a Android 17 y APK firmado. La cuenta de GV Deck es independiente.
 - Un perfil, dos carpetas, 22 acciones y sus iconos. [Las 22 pruebas](validation/README.md) ejecutan el motor de flujos y comparan las órdenes sin enviar pulsaciones ni ejecutar programas en Windows. Se verifican rutas, argumentos y directorios de trabajo.
-- Se verificó una conexión HTTPS desde el teléfono con emparejamiento independiente de USB. El APK incluye [controles nativos](android/README.md) de batería, brillo, pantalla, mosaico, NFC y enlaces. La representación del panel usa WebView. El servidor no controla el brillo ni recibe la batería. Si cambia la red, revisá la [configuración de Wi-Fi](HOST.md).
+- Se verificó una conexión HTTPS desde el teléfono con emparejamiento independiente de USB. El APK incluye [controles nativos](android/README.md) de batería, brillo, pantalla, mosaico, NFC y enlaces. La representación del panel usa WebView. El menú **Pantalla** requiere activar **Controles desde la PC** en Android. Si cambia la red, revisá la [configuración de Wi-Fi](HOST.md).
 
 ## Mantenimiento
 

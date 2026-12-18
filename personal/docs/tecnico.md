@@ -1,0 +1,51 @@
+# GV Deck 0.3 · Referencia técnica
+
+## Componentes y límites
+
+El fork personal parte de Macro Deck 3.1.2 (f2b90f7). El editor de Windows usa WinForms, WebView2 y la interfaz Angular compilada desde este repositorio. El ejecutable GVDeck.exe administra el ciclo de vida de GVDeckHost.exe. La interfaz de Android combina una actividad Java con un WebView para el panel. El cliente y el servidor deben compilarse desde el mismo commit. La versión 3.1.2 que aparece en el editor identifica el motor.
+
+| Canal | Uso | Límite |
+| --- | --- | --- |
+| Loopback aleatorio | Editor y administración | Puerto privado, secreto nuevo por arranque y verificación HMAC antes de abrir sesión. Nunca redirigirlo. |
+| HTTP 127.0.0.1 TCP 8293 | Panel por USB | Redirección ADB de un solo puerto, autorización de la PC y sesión propia. |
+| HTTPS TCP 8294 | Panel por Wi-Fi | IP fija de la interfaz inalámbrica y del teléfono. Regla de Windows limitada al ejecutable y al par de IP. CA pública de la instalación incorporada al APK para ese destino. |
+
+No publicar el APK personal, la configuración de red ni las carpetas de datos. El cambio de IP requiere revisar la regla y el archivo local. Si cambia la PC, revisar también el certificado y reconstruir el APK. La reserva DHCP de ambas IP en el router evita cambios imprevistos.
+
+## Control del teléfono
+
+1. En Android, la preferencia remote está apagada al instalar. Solo abre un WebMessagePort al cargar la página inicial del origen HTTPS configurado. El canal se cierra al navegar y al destruir el panel.
+2. PhoneLink.java informa batería, carga, orientación y brillo explícito de la ventana cada 30 segundos en primer plano. El brillo automático se representa sin valor. El cliente autenticado envía ReportCompanionState por el WebSocket existente. El servidor obtiene el identificador de dispositivo de la sesión.
+3. El botón Pantalla consulta GET /api/gv-phone en el puerto privado. GvPhoneController exige transporte local y el secreto en la cabecera. La etiqueta de modelo GV Deck solo filtra resultados. Con cero o varios candidatos no se habilita la operación.
+4. POST /api/gv-phone/{id}/{action} valida el destino y la lista cerrada de comandos. Las opciones son brillo 25, 50, 75 o 100, giro automático, vertical u horizontal y vibración. HTTP 202 indica envío. Para confirmar el efecto, revisá el teléfono y volvé a consultar Pantalla. La última lectura puede quedar congelada si la ventana pierde foco.
+5. El panel valida y traduce el evento a un mensaje acotado. Android comprueba el foco y restringe la vibración a un pulso de 60 ms por segundo. Al volver a ajustes se recupera el brillo local y se libera la orientación. No se conceden permisos de escritura global, captura de pantalla ni ejecución de scripts.
+
+## Instalación y recuperación
+
+- [Compilación de Windows](../HOST.md) y [Android](../android/README.md). La carpeta de instalación de Windows conserva el nombre v0.2 para mantener válida la ruta autorizada por el firewall. Consultá la versión en las propiedades del ejecutable.
+- El perfil, la base SQLite y las claves están en %APPDATA%\GVDeck. La configuración Wi-Fi y los datos de WebView2 están en %LOCALAPPDATA%\GVDeck. Las instantáneas privadas están en %LOCALAPPDATA%\GVDeckSnapshots. No mezcles bases y claves de otros equipos.
+- Para volver a la versión anterior, cerrá el editor, verificá que terminó GVDeckHost y respaldá los datos actuales. Conservá la carpeta instalada con otro nombre y restaurá la copia backup-02 como v0.2 en %LOCALAPPDATA%\GV Deck. No sobrescribas los datos del perfil. Android exige la misma firma y un código de versión igual o superior para actualizar conservando datos.
+- Ante una falla, revisá primero la barra del editor, el estado de red y los registros locales en %APPDATA%\GVDeck\logs. No compartas registros sin revisar su contenido.
+
+## Verificación reproducible
+
+Desde la raíz, con Node 24 y .NET 10, ejecutá en PowerShell los pasos siguientes. El modo verify presupone que todavía se quiere comparar contra el perfil original. Las ediciones intencionales pueden generar diferencias.
+
+~~~powershell
+node --test personal/migrate.test.ts
+node personal/migrate.ts verify
+node personal/android/build.ts
+npm --prefix ui run test:web-client
+$env:GVDECK_VALIDATE_LOCAL='1'
+dotnet test host/tests/MacroDeckHost.Tests.UnitTests -c Release -p:BuildChannel=Production -p:Version=3.1.2 --filter FullyQualifiedName~GvDeckProfileTests
+~~~
+
+Las [pruebas del perfil](../validation/README.md) sustituyen los servicios del sistema operativo. Para probar la conexión, abrí ambas carpetas sin tocar botones y comprobá el estado en Windows. Repetí con USB y Wi-Fi. Verificá que Pantalla solo permita enviar órdenes al habilitar los controles en Android. No pruebes atajos globales sobre una sesión de trabajo activa.
+
+## Comprobación de la instalación 0.3
+
+Con GV Deck abierto, ejecutá `node personal/validation/installed.ts` desde la raíz. Agregá `--usb` para comparar la versión instalada en el teléfono por ADB. La prueba compara la revisión servida y la instalada, verifica que la consulta anónima de pantalla no entregue datos y compara las tres guías. No envía comandos al teléfono ni pulsa botones.
+
+En Android 17 se verificaron las dos sesiones, la navegación 15 + 7, la lectura de batería, el cambio de brillo al 50 %, el giro vertical y la recuperación de giro automático. Android registró una solicitud de vibración. Tras volver a ajustes se recuperó el brillo del sistema y se desactivó el permiso opcional. En la primera apertura tras actualizar, si Pantalla no detecta el teléfono, volvé a ajustes y abrí Wi-Fi otra vez para cargar el cliente actualizado.
+
+La compilación Angular emitió avisos de tamaño del paquete inicial y tres hojas de estilo, además de una importación sin uso. La compilación Java señala uso de API obsoletas. Las advertencias no impidieron instalar ni probar esta versión.

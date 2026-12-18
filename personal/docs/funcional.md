@@ -1,0 +1,56 @@
+# GV Deck 0.3 · Alcance funcional
+
+GV Deck permite manejar una PC con Windows desde un panel en Android. La PC guarda los perfiles y ejecuta las acciones. El teléfono muestra el panel y permite navegar entre carpetas, pulsar botones y adaptar la pantalla. Para empezar, consultá la [guía de uso](uso.md).
+
+## Qué hace cada equipo
+
+| Función | Windows | Android |
+| --- | --- | --- |
+| Inicio | Abre el editor y el servidor local. Minimizar mantiene el servicio activo. | Recupera la última dirección guardada. |
+| Conexión | Muestra dispositivos en línea y disponibilidad de Wi-Fi y USB. | Permite elegir Wi-Fi, USB, búsqueda local o ingreso manual. |
+| Vinculación | Genera un código temporal de seis dígitos y muestra cuánto tiempo queda. | Solicita el código cuando el servidor requiere iniciar sesión. |
+| Panel | Administra perfiles, carpetas, botones, iconos y acciones. | Muestra el perfil asignado a la conexión. El gesto horizontal en una zona libre cambia de carpeta dentro del mismo nivel. |
+| Acciones | Procesa las órdenes, por ejemplo atajos de teclado, audio, programas y sitios web. | Envía la pulsación elegida. La aplicación de destino puede requerir foco o permisos en Windows. |
+| Preferencias | Mantiene los datos del perfil en la PC. | Conserva brillo de la ventana, pantalla completa y opción de mantenerla encendida. Muestra batería y estado de carga. |
+| Asistencia | **Ayuda** abre la guía local. La barra indica si el servidor responde. | Ante un fallo de conexión, muestra una causa posible y ofrece volver a intentar. |
+
+## Elegir una conexión
+
+**Wi-Fi** permite usar el teléfono sin cable dentro de la red configurada. Requiere HTTPS, un certificado válido para la dirección de la PC y que la instalación permita la IP del teléfono. La búsqueda sirve para completar una dirección. Encontrar un equipo no garantiza que su certificado sea válido ni que acepte la conexión.
+
+**USB** permite seguir trabajando si cambia la red. Requiere un cable de datos, ADB en Windows y depuración USB autorizada en Android. La PC dirige el tráfico del teléfono al servidor local. El aviso de túnel creado confirma la redirección. El recuento de dispositivos indica si hay una conexión activa.
+
+Cada vía guarda una sesión independiente. Al cambiar de Wi-Fi a USB puede hacer falta otro código y revisar el perfil asignado. Si cerrás GV Deck en Windows, el teléfono pierde acceso al panel hasta que vuelvas a abrir el servidor.
+
+## Controles opcionales del teléfono
+
+**Controles desde la PC** comienza desactivado. Su alcance se limita a la conexión Wi-Fi configurada con el panel de GV Deck en primer plano.
+
+- La PC puede consultar el porcentaje de batería, el estado de carga, la orientación y el brillo de la ventana.
+- Puede solicitar un cambio de brillo de GV Deck, un cambio de orientación o una vibración breve. El resultado depende del hardware y de las restricciones de Android.
+- Para retirar el permiso, desmarcá la casilla. El brillo global del teléfono queda bajo el control de Android.
+
+## Accesos y automatizaciones
+
+El mosaico de ajustes rápidos abre la configuración. El acceso directo del lanzador solicita confirmación para volver a la última conexión guardada. Ambos dependen de que el dispositivo admita esas funciones.
+
+Una etiqueta NFC con registro URI NDEF o una automatización Android con acción VIEW puede usar dos enlaces locales.
+
+| Enlace | Resultado |
+| --- | --- |
+| `gvdeck://settings` | Abre la configuración de GV Deck. |
+| `gvdeck://open` | Solicita confirmación para abrir la dirección guardada. Sin una dirección previa, presenta la configuración. |
+
+Estos enlaces no aceptan una dirección de red nueva ni ejecutan botones o programas. Para una automatización explícita, el paquete es `app.gentlevanguard.deck`.
+
+## Datos y continuidad
+
+La copia inicial conserva un perfil, dos carpetas y 22 botones con sus iconos. Los cambios posteriores en GV Deck y Macro Deck son independientes. Las cuentas y las credenciales de integraciones pueden requerir una nueva vinculación. Para volver a Macro Deck, cerrá GV Deck en Windows y usá la conexión anterior de Companion, si sigue disponible.
+
+**Borrar sesión local** quita las preferencias y los datos de sesión de la aplicación Android. Esta operación no elimina los perfiles de Windows ni equivale a revocar el acceso de todos los dispositivos registrados en el servidor.
+
+## Alcance de las pruebas
+
+Las [22 pruebas de acciones](../validation/README.md) comprueban qué órdenes genera el perfil inicial. Usan sustitutos para el teclado, el audio y la apertura de programas y sitios. También revisan las rutas y los directorios de trabajo. No ejecutan esas acciones sobre el escritorio real.
+
+Para validar la experiencia completa, comprobá por separado la vinculación por cada medio, la navegación, la recepción de una acción segura en la aplicación correcta y la recuperación tras desconectar el cable o cerrar el servidor. Verificá los controles opcionales con la casilla activada y desactivada. Este alcance no acredita equivalencia con todas las funciones de Companion.

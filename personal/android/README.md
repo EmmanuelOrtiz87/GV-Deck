@@ -5,7 +5,7 @@ Cliente personal para Android 10 o posterior. Usa Android System WebView y el pa
 ## Conexión
 
 - Por USB, la dirección inicial es `127.0.0.1:8293`. Requiere una redirección ADB activa al puerto HTTP del servidor. Conectá el cable y usá **Conectar USB** en GV Deck para Windows. El botón reserva el puerto 8293 sin sustituir otras redirecciones. Al terminar, `adb reverse --remove tcp:8293` quita esa redirección.
-- Para la PC configurada, tocá **Wi-Fi · HTTPS**. La primera conexión por Wi-Fi requiere emparejar el teléfono una vez. El botón **Vincular teléfono** de Windows muestra el código temporal.
+- Para la PC configurada, tocá **Wi-Fi**. La primera conexión por Wi-Fi requiere emparejar el teléfono una vez. El botón **Vincular teléfono** de Windows muestra el código temporal.
 - El cliente solo admite HTTP en la dirección de bucle local. Para la red, escribí la dirección HTTPS completa con el puerto. El certificado local se incorpora al APK solo para la IP configurada. Un anuncio mDNS por HTTP requiere ingresar la dirección HTTPS del equipo.
 - Tocá **Abrir panel** y seguí el emparejamiento del servidor. Atrás vuelve al inicio. Para cambiar de servidor en la misma IP, borrá la sesión local antes de conectarte. Las cookies del navegador pueden compartirse entre puertos del mismo equipo.
 
@@ -17,18 +17,18 @@ Guardá una copia privada y cifrada de `signing/` para firmar actualizaciones. C
 
 ## Alcance
 
-Incluye pantalla completa, opción para mantener la pantalla encendida, idioma según el sistema (es/en/pt), última dirección y búsqueda mDNS. El servidor conserva la configuración del panel. No hay puente JavaScript nativo. Los filtros de navegación y recursos de WebView no equivalen a un firewall de red. Usá un servidor de confianza.
+Incluye pantalla completa, opción para mantener la pantalla encendida, idioma según el sistema (es/en/pt), última dirección y búsqueda mDNS. El servidor conserva la configuración del panel. El canal opcional de mensajes se restringe al origen HTTPS configurado. Los filtros de navegación y recursos de WebView no equivalen a un firewall de red. Usá un servidor de confianza.
 
 ## Controles del teléfono
 
-El inicio muestra el nivel de batería y la carga. El brillo se ajusta solo para la ventana de GV Deck. En el extremo izquierdo se usa el brillo del sistema. La opción de mantener la pantalla encendida se aplica al abrir el panel y se desactiva al volver al inicio. La aplicación no envía estos datos al servidor.
+El inicio muestra el nivel de batería y la carga. El brillo se ajusta solo para la ventana de GV Deck. En el extremo izquierdo se usa el brillo del sistema. La opción de mantener la pantalla encendida se aplica al abrir el panel y se desactiva al volver al inicio. Con **Controles desde la PC** desactivado, la aplicación no envía estos datos al servidor.
 
 - Agregá el mosaico **GV Deck** desde la edición de ajustes rápidos de Android para abrir la configuración.
 - Mantené presionado el icono del lanzador y elegí **Abrir panel** para solicitar el último destino guardado.
 - Usá una etiqueta NFC con un registro URI NDEF o una automatización Android con acción VIEW dirigida a `app.gentlevanguard.deck`. El enlace `gvdeck://settings` abre la configuración. El enlace exacto `gvdeck://open` pide confirmación antes de abrir la dirección guardada. Si no hay una dirección guardada se muestra la configuración.
 - Los enlaces no permiten seleccionar otro servidor ni ejecutar scripts o pulsaciones. Las etiquetas requieren NFC habilitado y compatibilidad con el esquema de URI en el teléfono.
 
-El gesto horizontal en un espacio vacío cambia de carpeta. Los controles del teléfono son locales. Quedan fuera las acciones remotas del servidor sobre Android, los scripts de terceros y los gestos de cambio de servidor o perfil.
+El gesto horizontal en un espacio vacío cambia de carpeta. El menú Pantalla admite brillo temporal de la ventana, giro y vibración con permiso local en Wi-Fi. Quedan fuera los scripts de terceros y los gestos de cambio de servidor o perfil.
 
 ## Pruebas locales de Android
 

@@ -37,8 +37,8 @@ public class CompanionScriptsEndpointTests
 	public async Task OneTimeSetUp()
 	{
 		_dataDir = Path.Combine(Path.GetTempPath(), "macro-deck-tests", Guid.NewGuid().ToString("N"));
-		_previousDataDir = Environment.GetEnvironmentVariable("MACRODECK_DATA_DIR");
-		Environment.SetEnvironmentVariable("MACRODECK_DATA_DIR", _dataDir);
+		_previousDataDir = Environment.GetEnvironmentVariable(MacroDeckDataRootResolver.DataDirectoryEnvironmentVariable);
+		Environment.SetEnvironmentVariable(MacroDeckDataRootResolver.DataDirectoryEnvironmentVariable, _dataDir);
 
 		DatabaseMigrationHelper.MigrateDatabase(new MacroDeckPaths());
 
@@ -130,7 +130,8 @@ public class CompanionScriptsEndpointTests
 		_client.Dispose();
 		await _host.StopAsync();
 		_host.Dispose();
-		Environment.SetEnvironmentVariable("MACRODECK_DATA_DIR", _previousDataDir);
+		Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+		Environment.SetEnvironmentVariable(MacroDeckDataRootResolver.DataDirectoryEnvironmentVariable, _previousDataDir);
 
 		if (Directory.Exists(_dataDir))
 		{

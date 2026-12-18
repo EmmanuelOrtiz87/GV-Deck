@@ -20,6 +20,23 @@ final class BoardDesign {
         int target=columns==0 ? (widthDp>=490 ? 5 : 3) : columns;
         return Math.max(1,Math.min(target,(widthDp-16)/68));
     }
+    // Preserve desktop order for new keys and ignore stale or duplicate IDs.
+    static java.util.List<String> ordered(java.util.List<String> keys,String saved) {
+        java.util.Set<String> remaining=new java.util.LinkedHashSet<>(keys);
+        java.util.List<String> result=new java.util.ArrayList<>();
+        for(String key:saved.split(",")) if(remaining.remove(key)) result.add(key);
+        result.addAll(remaining);
+        return result;
+    }
+    static boolean swap(java.util.List<String> keys,String from,String to) {
+        int a=keys.indexOf(from), b=keys.indexOf(to);
+        if(a<0 || b<0 || a==b) return false;
+        java.util.Collections.swap(keys,a,b);
+        return true;
+    }
+    static int span(int size,int columns) {
+        return size==3 && columns>1 ? 2 : 1;
+    }
     static int swipe(float x,float y,float density) {
         return Math.abs(x)>=64*density && Math.abs(x)>2*Math.abs(y) ? (x<0 ? 1 : -1) : 0;
     }

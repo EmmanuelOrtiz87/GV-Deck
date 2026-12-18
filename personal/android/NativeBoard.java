@@ -23,6 +23,10 @@ final class NativeBoard extends LinearLayout {
     private boolean sending, closed;
     private long lastPress;
     private JSONArray catalog;
+    private List<String> draftOrder;
+    private String picked;
+    private TextView reorderHint;
+    private void cancelOrder() { draftOrder=null; picked=null; reorderHint=null; }
     private final Map<String,List<JSONObject>> groups=new LinkedHashMap<>();
     private final Map<String,String> names=new LinkedHashMap<>();
 
@@ -78,6 +82,7 @@ final class NativeBoard extends LinearLayout {
                 if(Objects.equals(current,lastHostFolder) && NativeBoard.this.catalog!=null &&
                     NativeBoard.this.catalog.toString().equals(entries.toString())) return;
                 if(!Objects.equals(current,lastHostFolder)) folder=lastHostFolder=current;
+                cancelOrder();
                 NativeBoard.this.catalog=entries;
                 dismissPrompt();
                 redraw();
@@ -104,6 +109,7 @@ final class NativeBoard extends LinearLayout {
     }
     void stop() {
         session++;
+        cancelOrder();
         dismissPrompt();
         if(transport!=null) transport.close();
         transport=null;
@@ -116,6 +122,7 @@ final class NativeBoard extends LinearLayout {
     }
     private void status(String message) {
         dismissPrompt();
+        cancelOrder();
         catalog=null;
         removeAllViews();
         TextView text = new TextView(app);
@@ -148,7 +155,7 @@ final class NativeBoard extends LinearLayout {
     private float downX,downY;
     private boolean swipe,blocked;
     @Override public boolean onInterceptTouchEvent(MotionEvent event) {
-        if(catalog==null) return false;
+        if(catalog==null || draftOrder!=null) return false;
         switch(event.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
                 downX=event.getX(); downY=event.getY(); swipe=false; blocked=false; break;
@@ -224,8 +231,8 @@ final class NativeBoard extends LinearLayout {
         TextView mark=new TextView(app);
         brand(app,mark,light);
         if(getResources().getConfiguration().screenWidthDp < 490) mark.setText("");
-        bar.addView(mark,-2,-1);
-        if (getResources().getConfiguration().screenWidthDp >= 680) {
+        if(draftOrder==null || getResources().getConfiguration().screenWidthDp>=680) bar.addView(mark,-2,-1);
+        if (draftOrder==null && getResources().getConfiguration().screenWidthDp >= 680) {
             TextView context = new TextView(app);
             context.setText("GV Deck");
             context.setTextColor(light ? 0xff415372 : 0xffb1bfd6);
@@ -233,6 +240,30 @@ final class NativeBoard extends LinearLayout {
             context.setGravity(Gravity.CENTER_VERTICAL);
             bar.addView(context,-2,-1);
         }
+        if(draftOrder!=null) {
+            TextView hint=reorderHint=new TextView(app);
+            hint.setGravity(Gravity.CENTER);
+            hint.setTextColor(design.colors[4]);
+            hint.setText(picked==null ? t("Arrastrá o tocá dos teclas","Drag or tap two keys","Arraste ou toque duas teclas")
+                : t("Elegí el destino","Pick a target","Escolha o destino"));
+            bar.addView(hint,new LayoutParams(0,-1,1));
+            Button cancel=control(t("Cancelar","Cancel","Cancelar"));
+            cancel.setOnClickListener(v->{ cancelOrder(); redraw(); });
+            bar.addView(cancel,-2,-1);
+            Button save=control(t("Guardar","Save","Salvar"));
+            save.setOnClickListener(v->{
+                if(draftOrder==null) return;
+                styles.edit().putString("order:"+folder,String.join(",",draftOrder)).apply();
+                cancelOrder();
+                redraw();
+            });
+            bar.addView(save,-2,-1);
+        } else addControls(bar);
+        addView(bar,-1,dp(48));
+        renderGrid();
+    }
+
+    private void addControls(LinearLayout bar) {
         Button select=control(names.get(folder)+"  ▾");
         bar.addView(select,new LayoutParams(0,-1,1));
         select.setOnClickListener(v->{
@@ -241,32 +272,89 @@ final class NativeBoard extends LinearLayout {
                 choose(ids[i]);
             }).show();
         });
+        Button live=control(t("Vivo","Live","Ao vivo"));
+        live.setContentDescription(t("Indicadores en vivo","Live indicators","Indicadores ao vivo"));
+        GradientDrawable pill=new GradientDrawable();
+        pill.setCornerRadius(dp(16));
+        pill.setColor((design.colors[4]&0xffffff)|0x1f000000);
+        live.setBackground(pill);
+        live.setOnClickListener(v->{ if(!sending && !closed) app.openLive(); });
+        LayoutParams chip=new LayoutParams(-2,dp(34));
+        chip.gravity=Gravity.CENTER_VERTICAL;
+        live.setMinimumWidth(dp(48));
+        bar.addView(live,chip);
         Button customize=control(t("Diseño","Design","Design"));
         customize.setOnClickListener(v->designDialog());
         bar.addView(customize,-2,-1);
         bar.addView(classic(),-2,-1);
-        addView(bar,-1,dp(48));
+    }
 
+    private void renderGrid() throws JSONException {
         List<JSONObject> entries=groups.get(folder);
         entries.sort(Comparator.comparingInt(e->position(e.optString("label"))));
         int cols=design.count(getResources().getConfiguration().screenWidthDp);
-        int rows=(entries.size()+cols-1)/cols;
+        Map<String,JSONObject> keys=new LinkedHashMap<>();
+        for(JSONObject entry:entries) keys.put(entry.getString("key"),entry);
+        List<String> order=draftOrder!=null ? draftOrder :
+            BoardDesign.ordered(new ArrayList<>(keys.keySet()),styles.getString("order:"+folder,""));
         ScrollView scroll=new ScrollView(app);
         scroll.setFillViewport(true);
         addView(scroll,-1,-1);
         LinearLayout grid=new LinearLayout(app);
         grid.setOrientation(VERTICAL);
         scroll.addView(grid);
-        animateGrid(grid,design.motion);
-        for(int row=0;row<rows;row++) {
-            LinearLayout line=new LinearLayout(app);
-            grid.addView(line,new LayoutParams(-1,dp(68),1));
-            line.setMinimumHeight(dp(68));
-            for(int col=0;col<cols;col++) {
-                int i=row*cols+col;
-                line.addView(i<entries.size() ? tile(entries.get(i)) : new Space(app),new LayoutParams(0,-1,1));
+        LinearLayout line=null;
+        int free=0;
+        for(String key:order) {
+            int span=BoardDesign.span(styles.getBoolean("wide:"+key,false)?3:0,cols);
+            if(free<span) {
+                if(free>0) line.addView(new Space(app),new LayoutParams(0,-1,free));
+                line=new LinearLayout(app);
+                grid.addView(line,new LayoutParams(-1,dp(68),1));
+                free=cols;
             }
+            View cell=tile(keys.get(key));
+            line.addView(cell,new LayoutParams(0,-1,span));
+            free-=span;
         }
+        if(free>0) line.addView(new Space(app),new LayoutParams(0,-1,free));
+    }
+
+    private void swap(String from,String to) {
+        if(draftOrder==null) return;
+        BoardDesign.swap(draftOrder,from,to);
+        picked=null;
+        int scrollY=getChildAt(1).getScrollY();
+        redraw();
+        View grid=getChildAt(1);
+        if(grid!=null) grid.post(()->grid.scrollTo(0,scrollY));
+    }
+
+    private void arrange(View tile,String key) {
+        tile.setAlpha(key.equals(picked)?.55f:1f);
+        tile.setOnClickListener(v->{
+            if(draftOrder==null) return;
+            if(picked!=null) { swap(picked,key); return; }
+            picked=key;
+            tile.setAlpha(.55f);
+            reorderHint.setText(t("Elegí el destino","Pick a target","Escolha o destino"));
+            tile.announceForAccessibility(reorderHint.getText());
+        });
+        tile.setOnLongClickListener(v->{
+            if(draftOrder!=null) v.startDragAndDrop(ClipData.newPlainText("GV Deck",""),new DragShadowBuilder(v),key,0);
+            return true;
+        });
+        tile.setOnDragListener((v,e)->{
+            Object source=e.getLocalState();
+            if(draftOrder==null || !(source instanceof String) || !draftOrder.contains(source)) return false;
+            switch(e.getAction()) {
+                case DragEvent.ACTION_DRAG_ENTERED: v.setAlpha(.55f); break;
+                case DragEvent.ACTION_DRAG_EXITED:
+                case DragEvent.ACTION_DRAG_ENDED: v.setAlpha(key.equals(picked)?.55f:1f); break;
+                case DragEvent.ACTION_DROP: swap((String)source,key); break;
+            }
+            return true;
+        });
     }
 
     static int position(String label) {
@@ -306,9 +394,12 @@ final class NativeBoard extends LinearLayout {
             cell.addView(badge,new FrameLayout.LayoutParams(dp(19),dp(21),Gravity.TOP|Gravity.END));
             tile.setContentDescription(ActionWidget.title(app,slot)+" · "+t("Directo","Direct","Direto"));
         }
+        if(draftOrder!=null) { arrange(tile,key); return cell; }
+        int motion=styles.getInt("motion:"+key,0);
+        if(design.motion!=2) animateGrid(cell,motion==0 ? design.motion : motion-1);
         tile.setOnLongClickListener(v->{ if(!sending) edit(key,label,digest,slot); return true; });
         tile.setOnClickListener(v->{
-            if(closed || sending || transport==null || !hasWindowFocus() || catalog==null || !v.isAttachedToWindow()) return;
+            if(draftOrder!=null || closed || sending || transport==null || !hasWindowFocus() || catalog==null || !v.isAttachedToWindow()) return;
             if(slot>0 && trusted(key,digest)==slot && digest.equals(styles.getString("direct:"+key,null))) {
                 press(key,digest);
                 return;
@@ -347,12 +438,21 @@ final class NativeBoard extends LinearLayout {
         View tile=cell.getChildAt(0);
         int color=new int[]{design.colors[2],0xff115569,0xff5b309d,0xff90385b}[value/3%4];
         GradientDrawable shape=new GradientDrawable();
-        if(value/3%4==0) {
+        int gradient=styles.getInt("blend:"+key,0);
+        if(gradient>0) {
+            shape.setOrientation(GradientDrawable.Orientation.TL_BR);
+            shape.setColors(new int[]{color,new int[]{0,0xff096a7a,0xff58209a,0xff963c48}[gradient]});
+        } else if(value/3%4==0) {
             shape.setOrientation(GradientDrawable.Orientation.TL_BR);
             shape.setColors(new int[]{color,design.colors[3]});
         } else shape.setColor(color);
         shape.setCornerRadius(dp(17));
         shape.setStroke(dp(1),0x44ffffff);
+        // Fade the surface only. Keep labels and icons crisp.
+        int opacity=styles.getInt("opacity:"+key,0);
+        shape.setAlpha(new int[]{255,204,153,102}[opacity]);
+        if(tile instanceof Button && design.theme==3 && opacity>=2)
+            ((Button)tile).setShadowLayer(dp(3),0,0,Color.BLACK);
         int effect=value/12;
         tile.setBackground(effect==2 || design.motion==2 || !android.animation.ValueAnimator.areAnimatorsEnabled() ? shape : new RippleDrawable(ColorStateList.valueOf(effect==0 ? 0x9067e8f9 : 0x99ff89dc),shape,null));
         int pad=dp(11);
@@ -362,23 +462,30 @@ final class NativeBoard extends LinearLayout {
     private void edit(String key,String label,String digest,int slot) {
         int value=styles.getInt(key,0);
         String[][] choices={
-            {t("Normal","Standard","Normal"),t("Compacto","Compact","Compacto"),t("Grande","Large","Grande")},
+            {t("Normal","Standard","Normal"),t("Compacto","Compact","Compacto"),t("Grande","Large","Grande"),t("Doble ancho","Double width","Largura dupla")},
             {t("Del tema","Theme","Do tema"),"Aqua",t("Violeta","Violet","Violeta"),t("Rosa","Pink","Rosa")},
-            {t("Onda azul","Blue ripple","Onda azul"),t("Onda rosa","Pink ripple","Onda rosa"),t("Sin efecto","No effect","Sem efeito")}
+            {t("Onda azul","Blue ripple","Onda azul"),t("Onda rosa","Pink ripple","Onda rosa"),t("Sin efecto","No effect","Sem efeito")},
+            {t("Original","Original","Original"),"Laguna","Iris","Coral"},
+            {"100 %","80 %","60 %","40 %"},
+            {t("Del panel","Board","Do painel"),"Zoom",t("Deslizar","Slide","Deslizar"),t("Sin movimiento","Still","Sem movimento")}
         };
+        String[] labels={t("Tamaño","Size","Tamanho"),t("Fondo","Background","Fundo"),t("Efecto","Effect","Efeito"),
+            t("Degradado","Gradient","Gradiente"),t("Opacidad","Opacity","Opacidade"),t("Animación","Animation","Animação")};
+        int[] values={styles.getBoolean("wide:"+key,false)?3:value%3,value/3%4,value/12,
+            styles.getInt("blend:"+key,0),styles.getInt("opacity:"+key,0),styles.getInt("motion:"+key,0)};
         LinearLayout form=new LinearLayout(app);
         form.setOrientation(VERTICAL);
-        Spinner[] fields=new Spinner[3];
-        for(int i=0;i<3;i++) {
+        Spinner[] fields=new Spinner[choices.length];
+        for(int i=0;i<fields.length;i++) {
             Spinner field=fields[i]=new Spinner(app.dialog().getContext());
             field.setAdapter(new ArrayAdapter<String>(field.getContext(),android.R.layout.simple_spinner_dropdown_item,choices[i]));
-            field.setSelection(value%choices[i].length);
-            value/=choices[i].length;
+            field.setContentDescription(labels[i]);
+            field.setSelection(values[i]);
             LinearLayout row = new LinearLayout(app);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(dp(21),0,dp(10),0);
             TextView name = new TextView(app);
-            name.setText(new String[]{t("Tamaño","Size","Tamanho"),t("Fondo","Background","Fundo"),t("Efecto","Effect","Efeito")}[i]);
+            name.setText(labels[i]);
             name.setTextColor(defaultLight ? 0xff415372 : 0xffb1bfd6);
             row.addView(name,new LayoutParams(0,-2,2));
             row.addView(field,new LayoutParams(0,-1,4));
@@ -397,12 +504,18 @@ final class NativeBoard extends LinearLayout {
         prompt=app.dialog().setTitle(label).setView(scroll)
             .setNegativeButton(android.R.string.cancel,null)
             .setNeutralButton(t("Restaurar","Reset","Restaurar"),(d,i)->{
-                styles.edit().remove(key).remove("direct:"+key).apply();
+                styles.edit().remove(key).remove("direct:"+key).remove("blend:"+key).remove("opacity:"+key)
+                    .remove("wide:"+key).remove("motion:"+key).apply();
                 redraw();
             })
             .setPositiveButton(android.R.string.ok,(d,i)->{
                 SharedPreferences.Editor change=styles.edit();
-                change.putInt(key,fields[0].getSelectedItemPosition()+3*fields[1].getSelectedItemPosition()+12*fields[2].getSelectedItemPosition());
+                int size=fields[0].getSelectedItemPosition();
+                change.putInt(key,size%3+3*fields[1].getSelectedItemPosition()+12*fields[2].getSelectedItemPosition());
+                change.putBoolean("wide:"+key,size==3);
+                change.putInt("blend:"+key,fields[3].getSelectedItemPosition());
+                change.putInt("opacity:"+key,fields[4].getSelectedItemPosition());
+                change.putInt("motion:"+key,fields[5].getSelectedItemPosition());
                 if(slot>0 && direct.isChecked() && trusted(key,digest)==slot)
                     change.putString("direct:"+key,digest);
                 else change.remove("direct:"+key);
@@ -485,6 +598,13 @@ final class NativeBoard extends LinearLayout {
         ScrollView scroll=new ScrollView(app);
         scroll.addView(form);
         prompt=app.dialog().setTitle(t("Diseño del panel","Board design","Design do painel")).setView(scroll)
+            .setNeutralButton(t("Ordenar","Reorder","Ordenar"),(d,i)->{
+                if(sending || closed || catalog==null) return;
+                List<String> keys=new ArrayList<>();
+                for(JSONObject item:groups.get(folder)) keys.add(item.optString("key"));
+                draftOrder=BoardDesign.ordered(keys,styles.getString("order:"+folder,""));
+                redraw();
+            })
             .setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(t("Guardar","Save","Salvar"),(d,i)->{
                 design=draft.get();

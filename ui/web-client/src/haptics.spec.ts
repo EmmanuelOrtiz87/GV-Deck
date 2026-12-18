@@ -19,6 +19,14 @@ describe('GV Deck local vibration', () => {
     localStorage.removeItem(key);
   });
 
+  it('renders before the first language change', () => {
+    install(() => true);
+    const settings = hapticsRow(() => {});
+    expect(settings.querySelector('select')!.getAttribute('aria-label')).toBeTruthy();
+    expect(settings.querySelector('option')!.textContent).toBeTruthy();
+    expect(settings.querySelector('button')!.textContent).toBeTruthy();
+  });
+
   it('is opt-in, remembers duration, previews locally and ignores lifecycle events', () => {
     const vibrate = jasmine.createSpy().and.returnValue(true);
     install(vibrate);

@@ -594,7 +594,7 @@ export function createClientSettings(options: ClientSettingsOptions): ClientSett
       label: gestureLabel(), description: ' ', control: gestureToggle.element,
     });
     gestureRow.classList.add('gv-gestures');
-    localized(() => {
+    const paintGestures = () => {
       gestureToggle.setAriaLabel(gestureLabel());
       const label = gestureRow.querySelector('.wc-settings-row-label');
       if (label) label.textContent = gestureLabel();
@@ -603,7 +603,9 @@ export function createClientSettings(options: ClientSettingsOptions): ClientSett
         'Deslizá en un espacio vacío. Izquierda o derecha cambia de carpeta. Cambiá de perfil en vertical o con dos dedos en horizontal.',
         'Swipe on empty space. Left or right changes folders. Switch profiles vertically or with two fingers sideways.',
         'Deslize em um espaço vazio. Esquerda ou direita muda a pasta. Mude o perfil na vertical ou com dois dedos na horizontal.');
-    });
+    };
+    paintGestures();
+    localized(paintGestures);
     displayRows.push(gestureRow, hapticsRow(localized));
 
     const display = localizedSection(localized, ClientAppStrings.WebClient.Settings.DisplaySection, displayRows);

@@ -80,6 +80,7 @@ export function hapticsRow(localize: (paint: () => void) => void): HTMLElement {
     failed = false;
     paint();
   });
+  paint();
   localize(paint);
   return row;
 }

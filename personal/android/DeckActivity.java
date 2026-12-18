@@ -2,7 +2,8 @@ package app.gentlevanguard.deck;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.SharedPreferences;
+import android.content.*;
+import android.os.BatteryManager;
 import android.net.Uri;
 import android.net.nsd.NsdManager;
 import android.net.nsd.NsdServiceInfo;
@@ -24,7 +25,10 @@ public final class DeckActivity extends Activity {
     private LinearLayout panel;
     private String lang;
 
-    private String tr(String es, String en, String pt) {
+    private DeviceControls controls;
+    private Button openPanel;
+
+    String tr(String es, String en, String pt) {
         return lang.equals("pt") ? pt : lang.equals("en") ? en : es;
     }
 
@@ -33,7 +37,19 @@ public final class DeckActivity extends Activity {
         lang = Locale.getDefault().getLanguage();
         prefs = getSharedPreferences("deck", MODE_PRIVATE);
         nsd = getSystemService(NsdManager.class);
+        controls = new DeviceControls(this, prefs);
         settings();
+        shortcuts();
+        if (state == null && LocalAction.requestsOpen(getIntent().getAction(), getIntent().getDataString())
+                && prefs.contains("origin")) {
+            String saved = prefs.getString("origin", "");
+            new AlertDialog.Builder(this).setTitle(tr("Abrir panel", "Open deck", "Abrir painel"))
+                .setMessage(saved).setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    address.setText(saved);
+                    openPanel.performClick();
+                }).show();
+        }
     }
 
     private TextView label(String caption, int size) {
@@ -45,12 +61,13 @@ public final class DeckActivity extends Activity {
         return v;
     }
 
-    private void button(String caption, Runnable action) {
+    private Button button(String caption, Runnable action) {
         Button button = new Button(this);
         button.setText(caption);
         button.setAllCaps(false);
         button.setOnClickListener(v -> action.run());
         panel.addView(button);
+        return button;
     }
 
     private void settings() {
@@ -69,7 +86,7 @@ public final class DeckActivity extends Activity {
         label(tr("Conectá tu PC", "Connect your PC", "Conecte seu PC"), 20);
         address = new EditText(this);
         address.setSingleLine(true);
-        address.setHint("192.168.1.2:8193");
+        address.setHint("https://192.168.1.2:8294");
         address.setText(prefs.getString("origin", "127.0.0.1:8293"));
         address.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
         panel.addView(address);
@@ -77,11 +94,15 @@ public final class DeckActivity extends Activity {
         awake.setText(tr("Mantener pantalla encendida", "Keep screen awake", "Manter tela ligada"));
         awake.setChecked(prefs.getBoolean("awake", true));
         panel.addView(awake);
-        button(tr("Abrir panel", "Open deck", "Abrir painel"), () -> {
+        openPanel = button(tr("Abrir panel", "Open deck", "Abrir painel"), () -> {
             String origin;
             try { origin = Endpoint.origin(address.getText().toString()); }
             catch (IllegalArgumentException e) {
                 address.setError(tr("Ingresá una IPv4 privada válida", "Enter a private IPv4 address", "Digite um IPv4 privado"));
+                return;
+            }
+            if (origin.startsWith("http:") && !origin.startsWith("http://127.0.0.1:")) {
+                address.setError(tr("Usá HTTPS para Wi-Fi", "Use HTTPS on Wi-Fi", "Use HTTPS no Wi-Fi"));
                 return;
             }
             Runnable open = () -> {
@@ -94,14 +115,24 @@ public final class DeckActivity extends Activity {
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, (d, i) -> open.run()).show();
         });
+        int wifiId = getResources().getIdentifier("wifi_origin", "string", getPackageName());
+        String wifi = wifiId == 0 ? "" : getString(wifiId);
+        if (!wifi.isEmpty()) button("Wi-Fi · HTTPS", () -> {
+            address.setText(wifi);
+            openPanel.performClick();
+        });
+        button("USB", () -> {
+            address.setText("http://127.0.0.1:8293");
+            openPanel.performClick();
+        });
         label(tr("Usá Atrás para volver a esta pantalla.", "Use Back to return here.", "Use Voltar para retornar."), 15);
+        controls.addTo(panel);
         button(tr("Buscar equipos en la red", "Find local computers", "Buscar computadores locais"), this::discover);
         button(tr("Borrar sesión local", "Clear local session", "Limpar sessão local"), () -> {
             CookieManager.getInstance().removeAllCookies(null);
             WebStorage.getInstance().deleteAllData();
             prefs.edit().clear().apply();
-            address.setText("");
-            awake.setChecked(true);
+            settings();
         });
     }
 
@@ -149,6 +180,7 @@ public final class DeckActivity extends Activity {
     private void connect(String origin, boolean awake) {
         stopSearch();
         Uri base = Uri.parse(origin);
+        controls.hide();
         deck = new WebView(this);
         WebSettings cfg = deck.getSettings();
         cfg.setJavaScriptEnabled(true);
@@ -199,14 +231,132 @@ public final class DeckActivity extends Activity {
     @Override protected void onPause() {
         if (deck != null) deck.onPause();
         stopSearch();
+        controls.pause();
         super.onPause();
     }
     @Override protected void onResume() {
         super.onResume();
+        controls.resume();
         if (deck != null) deck.onResume();
     }
     @Override protected void onDestroy() {
         releaseDeck();
         super.onDestroy();
+    }
+    public static final class QuickTile extends android.service.quicksettings.TileService {
+        @Override public void onClick() {
+            Intent show = new Intent(this, DeckActivity.class)
+                .setAction(Intent.ACTION_VIEW).setData(Uri.parse("gvdeck://settings"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            if (android.os.Build.VERSION.SDK_INT >= 34) {
+                startActivityAndCollapse(android.app.PendingIntent.getActivity(this, 0, show,
+                    android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT));
+            } else {
+                startActivityAndCollapse(show);
+            }
+        }
+    }
+
+    private void shortcuts() {
+        android.content.pm.ShortcutManager manager = getSystemService(android.content.pm.ShortcutManager.class);
+        if (manager == null || !manager.getDynamicShortcuts().isEmpty() || manager.isRateLimitingActive()) return;
+        Intent open = new Intent(this, DeckActivity.class).setAction(Intent.ACTION_VIEW).setData(Uri.parse("gvdeck://open"));
+        manager.setDynamicShortcuts(java.util.Collections.singletonList(
+            new android.content.pm.ShortcutInfo.Builder(this, "open")
+                .setShortLabel(tr("Abrir panel", "Open deck", "Abrir painel"))
+                .setIntent(open).build()));
+    }
+}
+
+// Independent of the WebView. No battery information or settings are sent to a server.
+final class DeviceControls extends BroadcastReceiver {
+    private final DeckActivity activity;
+    private final SharedPreferences prefs;
+    private TextView battery;
+    private boolean listening;
+    private boolean active;
+
+    DeviceControls(DeckActivity activity, SharedPreferences prefs) {
+        this.activity = activity;
+        this.prefs = prefs;
+    }
+
+    void addTo(LinearLayout panel) {
+        hide();
+        battery = new TextView(activity);
+        panel.addView(battery);
+        TextView caption = new TextView(activity);
+        caption.setPadding(0, 16, 0, 0);
+        panel.addView(caption);
+        SeekBar slider = new SeekBar(activity);
+        slider.setMax(100);
+        slider.setContentDescription(activity.tr("Brillo de GV Deck", "GV Deck brightness", "Brilho do GV Deck"));
+        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onStartTrackingTouch(SeekBar bar) {}
+            public void onStopTrackingTouch(SeekBar bar) {}
+            public void onProgressChanged(SeekBar bar, int value, boolean user) {
+                update(value, caption);
+                if (user) prefs.edit().putInt("brightness", value).apply();
+            }
+        });
+        panel.addView(slider);
+        slider.setProgress(prefs.getInt("brightness", 0));
+        update(slider.getProgress(), caption);
+        if (active) resume();
+    }
+
+    private void update(int value, TextView caption) {
+        float brightness = LocalAction.brightness(value);
+        WindowManager.LayoutParams params = activity.getWindow().getAttributes();
+        params.screenBrightness = brightness;
+        activity.getWindow().setAttributes(params);
+        caption.setText(activity.tr("Brillo de GV Deck · ", "GV Deck brightness · ", "Brilho do GV Deck · ")
+            + (brightness < 0 ? activity.tr("Sistema", "System", "Sistema") : Math.round(brightness * 100) + "%"));
+    }
+
+    @Override public void onReceive(Context context, Intent intent) {
+        if (battery == null || !Intent.ACTION_BATTERY_CHANGED.equals(intent.getAction())) return;
+        int percent = LocalAction.percent(intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1),
+            intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1));
+        int status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+        String state = status == BatteryManager.BATTERY_STATUS_FULL ? activity.tr("Completa", "Full", "Completa")
+            : status == BatteryManager.BATTERY_STATUS_CHARGING ? activity.tr("Cargando", "Charging", "Carregando")
+            : activity.tr("Sin cargar", "Not charging", "Sem carregar");
+        battery.setText(activity.tr("Batería ", "Battery ", "Bateria ") + (percent < 0 ? "—" : percent + "%") + " · " + state);
+    }
+
+    void resume() {
+        active = true;
+        if (listening || battery == null) return;
+        activity.registerReceiver(this, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        listening = true;
+    }
+
+    void pause() {
+        active = false;
+        if (listening) activity.unregisterReceiver(this);
+        listening = false;
+    }
+
+    void hide() {
+        boolean foreground = active;
+        pause();
+        active = foreground;
+        battery = null;
+    }
+}
+
+final class LocalAction {
+    static boolean requestsOpen(String action, String uri) {
+        return ("android.intent.action.VIEW".equals(action) || "android.nfc.action.NDEF_DISCOVERED".equals(action))
+            && "gvdeck://open".equals(uri);
+    }
+
+    static int percent(int level, int scale) {
+        return scale <= 0 || level < 0 || level > scale ? -1 : Math.round(level * 100f / scale);
+    }
+
+    static float brightness(int value) {
+        return value <= 0 ? -1f : Math.max(5, Math.min(100, value)) / 100f;
     }
 }

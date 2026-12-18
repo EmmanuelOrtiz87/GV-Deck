@@ -1,0 +1,29 @@
+package app.gentlevanguard.deck;
+
+public class DeviceTest {
+    public static void main(String[] args) {
+        String view = "android.intent.action.VIEW";
+        String nfc = "android.nfc.action.NDEF_DISCOVERED";
+        for (String action : new String[]{view, nfc}) {
+            require(LocalAction.requestsOpen(action, "gvdeck://open"));
+            for (String uri : new String[]{null, "gvdeck://settings", "gvdeck://open?host=10.0.0.1",
+                    "gvdeck://open/other", "gvdeck://open@host", "https://example.org", "javascript:alert(1)"})
+                require(!LocalAction.requestsOpen(action, uri));
+        }
+        require(!LocalAction.requestsOpen(null, "gvdeck://open"));
+        require(!LocalAction.requestsOpen("android.intent.action.SEND", "gvdeck://open"));
+        require(LocalAction.brightness(0) == -1f);
+        require(LocalAction.brightness(1) == 0.05f);
+        require(LocalAction.brightness(55) == 0.55f);
+        require(LocalAction.brightness(120) == 1f);
+        require(LocalAction.percent(50, 200) == 25);
+        require(LocalAction.percent(-1, 100) == -1);
+        require(LocalAction.percent(20, 0) == -1);
+        require(LocalAction.percent(101, 100) == -1);
+        System.out.println("Device tests passed");
+    }
+
+    private static void require(boolean valid) {
+        if (!valid) throw new AssertionError();
+    }
+}

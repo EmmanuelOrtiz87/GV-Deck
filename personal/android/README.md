@@ -5,18 +5,37 @@ Cliente personal para Android 10 o posterior. Usa Android System WebView y el pa
 ## Conexión
 
 - Por USB, la dirección inicial es `127.0.0.1:8293`. Requiere una redirección ADB activa al puerto HTTP del servidor. Conectá el cable y usá **Conectar USB** en GV Deck para Windows. El botón reserva el puerto 8293 sin sustituir otras redirecciones. Al terminar, `adb reverse --remove tcp:8293` quita esa redirección.
-- Por Wi-Fi, ingresá la IPv4 privada y el puerto o buscá equipos por mDNS. Verificá la dirección del equipo antes de aceptar. La búsqueda detecta anuncios HTTP de `_macrodeck._tcp` y puede fallar en redes con aislamiento de clientes.
-- HTTP carece de cifrado. Preferí USB o HTTPS con un certificado de confianza para la IP. La app acepta puertos explícitos. Por defecto usa 8193 para HTTP y 8194 para HTTPS.
+- Para la PC configurada, tocá **Wi-Fi · HTTPS**. La primera conexión por Wi-Fi requiere emparejar el teléfono una vez. El botón **Vincular teléfono** de Windows muestra el código temporal.
+- El cliente solo admite HTTP en la dirección de bucle local. Para la red, escribí la dirección HTTPS completa con el puerto. El certificado local se incorpora al APK solo para la IP configurada. Un anuncio mDNS por HTTP requiere ingresar la dirección HTTPS del equipo.
 - Tocá **Abrir panel** y seguí el emparejamiento del servidor. Atrás vuelve al inicio. Para cambiar de servidor en la misma IP, borrá la sesión local antes de conectarte. Las cookies del navegador pueden compartirse entre puertos del mismo equipo.
 
 ## Compilación
 
 Con Node 24, JDK 21, Android SDK Platform 34 y Build Tools 34.0.0 en ANDROID_HOME, ejecutá `node build.ts` desde esta carpeta. El proceso valida direcciones con pruebas JVM, genera el APK, verifica su firma y lo deja en `out/GV-Deck.apk`.
 
-Guardá una copia privada y cifrada de `signing/` antes de retirar el worktree. Contiene la clave personal y su contraseña en archivos separados, excluidos de Git. Sin la misma firma Android exige desinstalar para cambiar de clave. Distribuí únicamente el APK.
+Guardá una copia privada y cifrada de `signing/` para firmar actualizaciones. Contiene la clave personal y su contraseña en archivos separados, excluidos de Git. Sin la misma firma Android exige desinstalar para cambiar de clave. Este APK es personal y contiene la dirección local y el certificado público de la PC.
 
 ## Alcance
 
 Incluye pantalla completa, opción para mantener la pantalla encendida, idioma según el sistema (es/en/pt), última dirección y búsqueda mDNS. El servidor conserva la configuración del panel. No hay puente JavaScript nativo. Los filtros de navegación y recursos de WebView no equivalen a un firewall de red. Usá un servidor de confianza.
 
-No implementa el motor nativo propietario, acciones de batería o brillo, NFC, intents, mosaicos de ajustes rápidos ni gestos propios de Companion. Verificá los controles en un equipo físico antes de cambiar de cliente.
+## Controles del teléfono
+
+El inicio muestra el nivel de batería y la carga. El brillo se ajusta solo para la ventana de GV Deck. En el extremo izquierdo se usa el brillo del sistema. La opción de mantener la pantalla encendida se aplica al abrir el panel y se desactiva al volver al inicio. La aplicación no envía estos datos al servidor.
+
+- Agregá el mosaico **GV Deck** desde la edición de ajustes rápidos de Android para abrir la configuración.
+- Mantené presionado el icono del lanzador y elegí **Abrir panel** para solicitar el último destino guardado.
+- Usá una etiqueta NFC con un registro URI NDEF o una automatización Android con acción VIEW dirigida a `app.gentlevanguard.deck`. El enlace `gvdeck://settings` abre la configuración. El enlace exacto `gvdeck://open` pide confirmación antes de abrir la dirección guardada. Si no hay una dirección guardada se muestra la configuración.
+- Los enlaces no permiten seleccionar otro servidor ni ejecutar scripts o pulsaciones. Las etiquetas requieren NFC habilitado y compatibilidad con el esquema de URI en el teléfono.
+
+El gesto horizontal en un espacio vacío cambia de carpeta. Los controles del teléfono son locales. Quedan fuera las acciones remotas del servidor sobre Android, los scripts de terceros y los gestos de cambio de servidor o perfil.
+
+## Pruebas locales de Android
+
+El proceso de compilación ejecuta las pruebas de direcciones, enlaces, brillo y batería. Para repetir las de dispositivo en PowerShell, usá este bloque.
+
+```powershell
+$classes = (Get-ChildItem out -Directory -Filter 'build-*' | Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName + '\classes'
+javac --release 11 -cp $classes -d out DeviceTest.java
+java -cp "out;$classes" app.gentlevanguard.deck.DeviceTest
+```

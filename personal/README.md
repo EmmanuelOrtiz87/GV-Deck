@@ -3,8 +3,8 @@
 ## Uso diario
 
 1. Abrí **GV Deck** desde Inicio o el escritorio de Windows. El editor debe quedar abierto mientras uses el panel. Podés minimizarlo.
-2. Conectá el teléfono por USB a tu PC autorizada y elegí **Conectar USB** en el editor. Volvé a usar ese botón si reconectás el cable.
-3. Abrí **GV Deck** en Android con la dirección `127.0.0.1:8293` y elegí **Abrir panel**. El enlace HTTP viaja por USB. Si pide código, elegí **Vincular teléfono** en Windows e introducí el código temporal en Android.
+2. Para Wi-Fi, tocá **Wi-Fi · HTTPS** en Android. En la primera conexión, restaurá la ventana de GV Deck en Windows y pulsá **Vincular teléfono**. Escribí los seis dígitos en **Pairing code** y tocá **Sign in**. El código caduca a los 15 minutos y se consume al usarlo.
+3. Para USB, conectá el cable a tu PC autorizada y elegí **Conectar USB** en el editor. Luego tocá **USB** en el teléfono. Si reconectás el cable, repetí **Conectar USB**. Cada conexión guarda su propia sesión.
 4. Deslizá horizontalmente sobre el espacio libre por encima o debajo de los botones para cambiar entre carpetas del mismo nivel. Hacia la izquierda avanza, hacia la derecha vuelve. Atrás abre la configuración de la aplicación.
 
 La sesión de Windows, el perfil y la cuenta están en `%APPDATA%\GVDeck`. El inicio usa una conexión privada distinta del puerto del panel. No compartas ese puerto ni los archivos de claves. Para volver a Macro Deck, cerrá el editor GV Deck y abrí Companion con su conexión anterior. Las ediciones posteriores en cada producto son independientes.
@@ -12,8 +12,8 @@ La sesión de Windows, el perfil y la cuenta están en `%APPDATA%\GVDeck`. El in
 ## Qué se comprobó
 
 - Servidor x64 y cliente web compilados juntos, editor WinForms, conexión USB real a Android 17 y APK firmado. La cuenta de GV Deck es independiente.
-- Un perfil, dos carpetas, 22 acciones y sus iconos. La comparación verifica los archivos de los perfiles, paquetes de iconos, fuentes, datos de integración, scripts y automatizaciones. Excluye la caché regenerable. No se dispararon atajos ni aplicaciones para probarlos.
-- El cliente Android usa WebView, pantalla completa, búsqueda mDNS y opción de mantener la pantalla encendida. El host se limita a la PC por defecto. La red Wi-Fi y las acciones exclusivas de Companion sobre el teléfono no están validadas. No se copiaron licencias, cuentas, emparejamientos ni credenciales al host nuevo.
+- Un perfil, dos carpetas, 22 acciones y sus iconos. [Las 22 pruebas](validation/README.md) ejecutan el motor de flujos y comparan las órdenes sin enviar pulsaciones ni ejecutar programas en Windows. Se verifican rutas, argumentos y directorios de trabajo.
+- Se verificó una conexión HTTPS desde el teléfono con emparejamiento independiente de USB. El APK incluye [controles nativos](android/README.md) de batería, brillo, pantalla, mosaico, NFC y enlaces. La representación del panel usa WebView. El servidor no controla el brillo ni recibe la batería. Si cambia la red, revisá la [configuración de Wi-Fi](HOST.md).
 
 ## Mantenimiento
 

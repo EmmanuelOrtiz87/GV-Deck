@@ -17,11 +17,35 @@ const tmp = mkdtempSync(resolve('out/build-'));
 const classes = join(tmp, 'classes');
 const drawable = join(tmp, 'res/drawable-nodpi');
 mkdirSync(classes);
+const xml = join(tmp,'res/xml');
+const raw = join(tmp,'res/raw');
+const values = join(tmp,'res/values');
+for (const dir of [xml,raw,values]) mkdirSync(dir,{recursive:true});
+const saved = join(process.env.LOCALAPPDATA!, 'GVDeck', 'wifi.json');
+const pc = existsSync(saved) ? JSON.parse(readFileSync(saved,'utf8')).pc : '';
+if (pc && (typeof pc !== 'string' || !/^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)[\d.]+$/.test(pc) ||
+    pc.split('.').length !== 4 || pc.split('.').some((v:string)=>String(Number(v))!==v || Number(v)>255))) {
+  throw new Error('IP de GV Deck inválida');
+}
+if (pc) {
+  const cert = readFileSync(join(process.env.APPDATA!, 'GVDeck/keys/public-tls.ca.crt.pem'),'utf8');
+  if (!cert.includes('BEGIN CERTIFICATE') || cert.includes('PRIVATE KEY')) throw new Error('Certificado público inválido');
+  writeFileSync(join(raw,'gv_authority.pem'),cert);
+}
+writeFileSync(join(values,'wifi.xml'), '<resources><string name="wifi_origin">' +
+  (pc ? 'https://' + pc + ':8294' : '') + '</string></resources>');
+writeFileSync(join(xml,'network_security_config.xml'),
+  '<network-security-config><base-config cleartextTrafficPermitted="false"/>' +
+  '<domain-config cleartextTrafficPermitted="true"><domain>127.0.0.1</domain></domain-config>' +
+  (pc ? '<domain-config cleartextTrafficPermitted="false"><domain>' + pc +
+    '</domain><trust-anchors><certificates src="@raw/gv_authority"/></trust-anchors></domain-config>' : '') +
+  '</network-security-config>');
 mkdirSync(drawable, { recursive: true });
 copyFileSync('gv.png', join(drawable, 'gv.png'));
 run('javac', '--release', '11', '-parameters', '-encoding', 'UTF-8', '-cp', lib, '-d', classes, 'DeckActivity.java', 'Endpoint.java');
-run('javac', '--release', '11', '-parameters', '-cp', classes, '-d', tmp, 'EndpointTest.java');
+run('javac', '--release', '11', '-parameters', '-cp', classes, '-d', tmp, 'EndpointTest.java','DeviceTest.java');
 run('java', '-cp', [tmp, classes].join(process.platform === 'win32' ? ';' : ':'), 'app.gentlevanguard.deck.EndpointTest');
+run('java', '-cp', [tmp, classes].join(process.platform === 'win32' ? ';' : ':'), 'app.gentlevanguard.deck.DeviceTest');
 run('jar', 'cf', join(tmp, 'src.jar'), '-C', classes, '.');
 run('java', '-cp', join(bt, 'lib/d8.jar'), 'com.android.tools.r8.D8', '--min-api', '29', '--lib', lib, '--output', tmp, join(tmp, 'src.jar'));
 const archive = join(tmp, 'resources.zip');

@@ -35,6 +35,14 @@ Get-Item "$out/GVDeck.exe"
 
 - Usar la carpeta del ejecutable como directorio de trabajo. El archivo vacío `.macro-deck-packaged` selecciona `%APPDATA%\GVDeck`. Para una prueba aislada, establecer `GVDECK_DATA_DIRECTORY` solo en el proceso hijo.
 - El cliente escucha en `http://127.0.0.1:8293/`. HTTPS requiere certificado y configuración en el puerto 8294. Conservar el modo local hasta crear la cuenta desde el editor y probar las acciones.
-- Solo si se necesita red local, `GVDECK_LAN=1` habilita las interfaces de red al iniciar. Preferir HTTPS en red. El descubrimiento y las conexiones automáticas USB se desactivan por defecto en un perfil nuevo. Las preferencias importadas pueden cambiar los valores.
+- La red se configura en `%LOCALAPPDATA%\GVDeck\wifi.json`. El host solo admite la IP de teléfono configurada en la interfaz Wi-Fi seleccionada, con TLS en 8294. No reenvíes el puerto del editor.
 - El puerto privado del editor se publica en `%TEMP%\gv-deck-host.port`. Nunca reenviar ese puerto. La configuración inicial exige el flujo autenticado de escritorio. El navegador puede acceder a `/admin/` con credenciales después del alta.
 - No copiar claves ni la base de datos activa entre instalaciones. El almacén de credenciales distingue la identidad de GV Deck. Volver a vincular las integraciones que lo requieran.
+
+## Wi-Fi personal
+
+El archivo local contiene un objeto JSON con las claves `pc` y `phone`, ambas IPv4 privadas. La regla entrante de Windows **GV Deck 0.2 HTTPS phone** se limita al programa instalado, esas dos direcciones, perfil público, interfaz inalámbrica y TCP 8294. El control de acceso del propio host rechaza otras IP. El emparejamiento sigue siendo obligatorio.
+
+Si cambia la dirección del teléfono, actualizá el archivo y la regla para el mismo teléfono y reiniciá GV Deck. Si cambia la de la PC, además verificá que el certificado incluya la nueva IP y recompilá el APK personal con el certificado público de esta instalación. Mantené la misma firma para conservar las preferencias. Si cambiás la ruta del ejecutable, actualizá también el programa autorizado por la regla. Usá USB mientras tanto.
+
+Para volver a modo local, cerrá el editor, guardá el archivo de configuración con otro nombre y deshabilitá la regla. Al volver a abrir, ambos puertos solo escucharán en la PC. No cambies el perfil de red ni desactives el firewall.

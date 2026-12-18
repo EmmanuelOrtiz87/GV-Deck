@@ -14,6 +14,10 @@ public class DeviceTest {
         require(DeckDisplay.orientation(0) == -1);
         require(DeckDisplay.orientation(1) == 7);
         require(DeckDisplay.orientation(2) == 6);
+        require(DeckDisplay.dimSeconds(0) == 0 && DeckDisplay.dimSeconds(-1) == 0);
+        require(DeckDisplay.dimSeconds(1) == 30 && DeckDisplay.dimSeconds(7) == 1800);
+        require(DeckDisplay.dimAlpha(0) == 230 && DeckDisplay.dimAlpha(1) == 242);
+        require(DeckDisplay.dimAlpha(9) == 128);
         require(LocalAction.twoColumns(720, 1f));
         require(!LocalAction.twoColumns(720, 1.5f));
         require(!LocalAction.twoColumns(380, 1f));

@@ -9,6 +9,8 @@ import android.net.nsd.NsdManager;
 import android.net.nsd.NsdServiceInfo;
 import android.os.Bundle;
 import android.view.View;
+import android.view.MotionEvent;
+import android.view.KeyEvent;
 import android.view.WindowManager;
 import android.webkit.*;
 import android.widget.*;
@@ -312,6 +314,14 @@ public final class DeckActivity extends Activity {
             label(tr("En pantallas OLED, bajá el brillo y evitá imágenes fijas durante horas.",
                 "On OLED screens, lower brightness and avoid static images for hours.",
                 "Em telas OLED, reduza o brilho e evite imagens fixas por horas."), 13);
+        choice("idleDim", tr("Atenuar panel", "Dim deck", "Escurecer painel"),
+            tr("Nunca", "Never", "Nunca"), "30 s", "1 min", "2 min", "5 min", "10 min", "15 min", "30 min");
+        if (prefs.getInt("idleDim", 0) > 0) {
+            choice("idleLight", tr("Luz al atenuar", "Dimmed level", "Luz em repouso"),
+                "10 %", "5 %", "15 %", "20 %", "25 %", "30 %", "35 %", "40 %", "45 %", "50 %");
+            label(tr("El primer toque solo ilumina el panel.", "First touch only wakes the deck.",
+                     "O primeiro toque só ilumina o painel."), 13);
+        }
         toggle("immersive", tr("Pantalla completa", "Full screen", "Tela cheia"));
         if (!wifi.isEmpty()) {
             toggle("remote", tr("Controles desde la PC", "PC controls", "Controles pelo PC"));
@@ -554,8 +564,60 @@ public final class DeckActivity extends Activity {
         });
         applyScreen(true);
         setContentView(deck);
+        scheduleDim();
         immersive();
         deck.loadUrl(origin + "/");
+    }
+
+    // Dim the panel surface, never system brightness. A PC brightness update remains in effect.
+    private boolean dimmed, swallowTouch;
+    private int swallowKey = -1;
+    private final Runnable dim = () -> {
+        if (deck == null || !resumed || !hasWindowFocus()) return;
+        int alpha = DeckDisplay.dimAlpha(prefs.getInt("idleLight", 0));
+        deck.setForeground(new android.graphics.drawable.ColorDrawable(alpha << 24));
+        dimmed = true;
+    };
+
+    private void resetDim() {
+        retry.removeCallbacks(dim);
+        if (dimmed && deck != null) deck.setForeground(null);
+        dimmed = false;
+    }
+
+    private void scheduleDim() {
+        resetDim();
+        if (deck == null || !resumed) return;
+        int seconds = DeckDisplay.dimSeconds(prefs.getInt("idleDim", 0));
+        if (seconds > 0) retry.postDelayed(dim, seconds * 1000L);
+    }
+
+    @Override public boolean dispatchTouchEvent(MotionEvent event) {
+        int action = event.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            swallowTouch = dimmed;
+            resetDim();
+        }
+        boolean consume = swallowTouch;
+        if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            swallowTouch = false;
+            scheduleDim();
+        }
+        return consume || super.dispatchTouchEvent(event);
+    }
+
+    @Override public boolean dispatchKeyEvent(KeyEvent event) {
+        int key = event.getKeyCode();
+        if (deck != null && key != KeyEvent.KEYCODE_VOLUME_UP && key != KeyEvent.KEYCODE_VOLUME_DOWN
+                && key != KeyEvent.KEYCODE_VOLUME_MUTE) {
+            if (dimmed) swallowKey = key;
+            scheduleDim();
+            if (key == swallowKey) {
+                if (event.getAction() == KeyEvent.ACTION_UP) swallowKey = -1;
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
     }
 
     private void immersive() {
@@ -564,13 +626,16 @@ public final class DeckActivity extends Activity {
     }
     @Override public void onWindowFocusChanged(boolean focus) {
         super.onWindowFocusChanged(focus);
-        if (focus) immersive();
+        if (focus) { immersive(); scheduleDim(); }
     }
     @Override public void onBackPressed() {
+        if (dimmed) { scheduleDim(); return; }
         if (deck != null) settings();
         else super.onBackPressed();
     }
     private void releaseDeck() {
+        resetDim();
+        swallowKey = -1;
         cancelRetry();
         if (deck == null) return;
         if (deck.getParent() instanceof android.view.ViewGroup)
@@ -583,6 +648,7 @@ public final class DeckActivity extends Activity {
         previous.destroy();
     }
     @Override protected void onPause() {
+        resetDim();
         resumed = false;
         retry.removeCallbacks(retryNow);
         if (deck != null) deck.onPause();
@@ -594,6 +660,7 @@ public final class DeckActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         resumed = true;
+        scheduleDim();
         if (waiting) retry.post(retryNow);
         link.resume(true);
         controls.resume();
@@ -659,6 +726,14 @@ public final class DeckActivity extends Activity {
 
 // Preserve stored choice indices across upgrades. These preferences belong to the native window.
 final class DeckDisplay {
+    static int dimSeconds(int option) {
+        int[] seconds = {0,30,60,120,300,600,900,1800};
+        return option >= 0 && option < seconds.length ? seconds[option] : 0;
+    }
+    static int dimAlpha(int option) {
+        int percent = option == 1 ? 5 : option >= 2 && option <= 9 ? (option + 1) * 5 : 10;
+        return Math.round(255f * (100 - percent) / 100);
+    }
     static int migrate(boolean awake) { return awake ? 1 : 0; }
     static boolean stayAwake(int mode, boolean panel) { return mode == 2 || mode == 1 && panel; }
     static boolean light(int theme, boolean systemLight) { return theme == 1 || theme == 2 && systemLight; }

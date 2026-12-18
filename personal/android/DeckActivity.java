@@ -62,6 +62,14 @@ public final class DeckActivity extends Activity {
         if (state == null) handleLaunch(getIntent());
     }
 
+    private LivePanel live;
+    void openLive() { openLive(0); }
+    private void openLive(int page) {
+        if(live!=null) live.close();
+        live=new LivePanel(this,wifi,light);
+        live.show(page);
+    }
+
     private AlertDialog launchPrompt;
 
     @Override protected void onNewIntent(Intent intent) {
@@ -73,6 +81,10 @@ public final class DeckActivity extends Activity {
     private void handleLaunch(Intent intent) {
         String action = intent.getAction();
         String uri = intent.getDataString();
+        if(android.nfc.NfcAdapter.ACTION_NDEF_DISCOVERED.equals(action)
+                && intent.hasExtra(android.nfc.NfcAdapter.EXTRA_TAG)
+                && uri!=null && uri.matches("gvdeck://(open|settings|wifi|usb|action/[1-6])"))
+            prefs.edit().putLong("ndefAt",System.currentTimeMillis()).apply();
         if (Intent.ACTION_MAIN.equals(action) && deckSurface == null && intent.hasCategory(Intent.CATEGORY_LAUNCHER)
                 && prefs.getBoolean("autoWifi", false) && !wifi.isEmpty()) {
             address.setText(wifi);
@@ -427,6 +439,7 @@ public final class DeckActivity extends Activity {
             button(tr("Panel nativo · Wi-Fi","Native panel · Wi-Fi","Painel nativo · Wi-Fi"),()->connect(wifi,true));
             label(tr("Deslizá para cambiar de carpeta. Mantené pulsada una tecla para editarla.","Swipe to switch folders. Hold a key to edit it.","Deslize para trocar de pasta. Segure uma tecla para editar."),13);
             toggle("nativeStart",tr("Usar panel nativo al abrir Wi-Fi","Use native board when opening Wi-Fi","Usar painel nativo ao abrir Wi-Fi"));
+            button(tr("Diagnóstico y stack","Diagnostics and stack","Diagnóstico e stack"),()->openLive(2));
             button(tr("Acciones rápidas","Quick actions","Ações rápidas"), quick::menu);
         }
         if (!wifi.isEmpty()) toggle("autoWifi", tr("Abrir Wi-Fi al iniciar", "Open Wi-Fi on launch", "Abrir Wi-Fi ao iniciar"));
@@ -815,6 +828,7 @@ public final class DeckActivity extends Activity {
         previous.destroy();
     }
     @Override protected void onPause() {
+        if(live!=null) {live.close();live=null;}
         qr.pause();
         quick.close();
         resetDim();

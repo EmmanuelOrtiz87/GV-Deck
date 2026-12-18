@@ -50,6 +50,8 @@ final class Wake {
         } catch (IOException | IllegalArgumentException | SecurityException failure) {
             sent = false;
         }
+        app.getSharedPreferences("deck",0).edit().putLong("wakeAt",System.currentTimeMillis())
+            .putBoolean("wakeSent",sent).apply();
         String message = sent ? app.tr("Señal enviada. Esperá y abrí Wi-Fi para comprobar el encendido.",
             "Signal sent. Wait and open Wi-Fi to check.", "Sinal enviado. Aguarde e abra Wi-Fi para verificar.")
             : app.tr("No se pudo enviar. Revisá la Wi-Fi de la PC y la VPN.",

@@ -1,0 +1,268 @@
+package app.gentlevanguard.deck;
+
+import android.app.AlertDialog;
+import android.content.SharedPreferences;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.net.*;
+import android.nfc.NfcAdapter;
+import android.os.*;
+import android.view.*;
+import android.widget.*;
+import java.io.IOException;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.Date;
+import java.util.concurrent.*;
+import org.json.*;
+
+/** Visible-only telemetry. Reads refresh independently of explicit, single-shot commands. */
+final class LivePanel {
+    private final DeckActivity app;
+    private final BoardTransport transport;
+    private final SharedPreferences prefs;
+    private final Handler main=new Handler(Looper.getMainLooper());
+    private final ExecutorService reads=Executors.newSingleThreadExecutor();
+    private final ExecutorService commands=Executors.newSingleThreadExecutor();
+    private final int surface, muted;
+    private final LinearLayout root;
+    private final Button[] tabs=new Button[3];
+    private final GridLayout grid;
+    private final TextView status;
+    private AlertDialog dialog, prompt;
+    private JSONObject data;
+    private int page;
+    private boolean closed, busy, usb;
+    private String shape="";
+    private long lastUsb;
+
+    LivePanel(DeckActivity app,String wifi,boolean light) {
+        this.app=app;
+        transport=new BoardTransport(app,wifi,null);
+        prefs=app.getSharedPreferences("deck",0);
+        surface=light?0xffedf3fb:0xff222337;
+        muted=light?0xff40536b:0xffb8c0da;
+        root=new LinearLayout(app);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(14),dp(10),dp(14),0);
+        LinearLayout nav=new LinearLayout(app);
+        String[] titles={t("En vivo","Live","Ao vivo"),"Stack",t("Diagnóstico","Diagnostics","Diagnóstico")};
+        for(int i=0;i<tabs.length;i++){
+            int target=i;
+            Button b=tabs[i]=new Button(app);
+            b.setAllCaps(false);
+            b.setText(titles[i]);
+            b.setTextSize(14);
+            b.setPadding(0,0,0,0);
+            b.setOnClickListener(v->select(target));
+            nav.addView(b,new LinearLayout.LayoutParams(0,dp(48),1));
+        }
+        root.addView(nav,-1,-2);
+        status=text(13,muted);
+        status.setPadding(dp(6),dp(5),dp(6),dp(6));
+        root.addView(status,-1,-2);
+        ScrollView scroll=new ScrollView(app);
+        grid=new GridLayout(app);
+        grid.setColumnCount(app.getResources().getConfiguration().screenWidthDp>=600?3:2);
+        scroll.addView(grid,new ScrollView.LayoutParams(-1,-2));
+        root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+    }
+    private int dp(int v){return app.dp(v);}
+    private String t(String es,String en,String pt){return app.tr(es,en,pt);}
+    private TextView text(int size,int color){
+        TextView v=new TextView(app);
+        v.setTextSize(size);
+        v.setTextColor(color);
+        return v;
+    }
+    private GradientDrawable fill(int color){
+        GradientDrawable g=new GradientDrawable();
+        g.setColor(color);
+        g.setCornerRadius(dp(12));
+        return g;
+    }
+    void show(int initial) {
+        dialog=app.dialog().setView(root).setNegativeButton(t("Cerrar","Close","Fechar"),null).create();
+        dialog.setOnDismissListener(d->close());
+        dialog.show();
+        Window w=dialog.getWindow();
+        android.util.DisplayMetrics m=app.getResources().getDisplayMetrics();
+        w.setLayout(Math.min(dp(730),(int)(m.widthPixels*.97)),(int)(m.heightPixels*.94));
+        status.setText(t("Comprobando conexión…","Checking connection…","Verificando conexão…"));
+        select(initial);
+        refresh();
+    }
+    void close(){
+        if(closed)return;
+        closed=true;
+        main.removeCallbacksAndMessages(null);
+        transport.close();
+        reads.shutdownNow();
+        commands.shutdownNow();
+        if(prompt!=null)prompt.dismiss();
+        if(dialog!=null && dialog.isShowing())dialog.dismiss();
+    }
+    private void select(int target){
+        page=target;
+        for(int i=0;i<tabs.length;i++){
+            tabs[i].setBackground(fill(i==page?app.accent:0));
+            tabs[i].setTextColor(i==page? (android.graphics.Color.luminance(app.accent)>.42?0xff081326:0xffffffff):app.ink);
+            tabs[i].setSelected(i==page);
+        }
+        shape="";
+        draw();
+        ((ScrollView)grid.getParent()).scrollTo(0,0);
+    }
+    private static boolean usbReady(){
+        HttpURLConnection c=null;
+        try {
+            c=(HttpURLConnection)new URL(Connections.USB+"/").openConnection();
+            c.setConnectTimeout(900);
+            c.setReadTimeout(1200);
+            c.setUseCaches(false);
+            c.setInstanceFollowRedirects(false);
+            c.setRequestMethod("HEAD");
+            return c.getResponseCode()==200;
+        }catch(IOException e){return false;}
+        finally{if(c!=null)c.disconnect();}
+    }
+    private void refresh(){
+        if(closed)return;
+        reads.execute(()->{
+            long start=SystemClock.elapsedRealtime();
+            String message;
+            JSONObject result=null;
+            try {
+                result=transport.live(null,null);
+                message="Wi-Fi  ·  HTTPS   "+(SystemClock.elapsedRealtime()-start)+" ms";
+            }catch(BoardTransport.LoginRequired e){
+                message=t("Abrí Clásico para renovar tu sesión","Open Classic to renew your session","Abra Clássico para renovar sua sessão");
+            }catch(IOException|JSONException|RuntimeException e){
+                message=t("Sin respuesta de la PC · Reintentando","PC unavailable · Retrying","PC indisponível · Tentando novamente");
+            }
+            if(lastUsb==0 || start-lastUsb>12000){usb=usbReady();lastUsb=start;}
+            JSONObject frame=result;
+            String label=message;
+            main.post(()->{
+                if(closed)return;
+                status.setText(label);
+                data=frame;
+                draw();
+                main.postDelayed(this::refresh,frame==null?5000:3000);
+            });
+        });
+    }
+    private String pct(String key){return data.isNull(key)?"—":data.optInt(key)+"%";}
+    private String value(String key){return data.isNull(key)?"—":data.optString(key);}
+    private int index;
+    private void card(String title,String detail,JSONObject tool){
+        LinearLayout box=(LinearLayout)grid.getChildAt(index);
+        if(box==null){
+            box=new LinearLayout(app);
+            box.setOrientation(LinearLayout.VERTICAL);
+            box.setGravity(Gravity.CENTER_VERTICAL);
+            box.setMinimumHeight(dp(74));
+            box.setPadding(dp(13),dp(8),dp(10),dp(8));
+            box.setBackground(fill(surface));
+            box.setFilterTouchesWhenObscured(true);
+            TextView caption=text(13,muted),v=text(page==0?19:15,app.ink);
+            v.setTypeface(Typeface.DEFAULT_BOLD);
+            box.addView(caption);
+            box.addView(v);
+            GridLayout.LayoutParams lp=new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED),GridLayout.spec(index%grid.getColumnCount(),1f));
+            lp.width=0;
+            int gap=dp(4);
+            lp.setMargins(gap,gap,gap,gap);
+            grid.addView(box,lp);
+        }
+        index++;
+        ((TextView)box.getChildAt(0)).setText(title);
+        ((TextView)box.getChildAt(1)).setText(detail);
+        if(tool!=null){
+            box.setOnClickListener(v->confirm(tool));
+            box.setEnabled(!busy);
+            box.setFocusable(true);
+        }else{
+            box.setOnClickListener(null);
+            box.setClickable(false);
+            box.setFocusable(false);
+        }
+    }
+    private String state(boolean ok){return ok?t("Activo","Active","Ativo"):t("Inactivo","Inactive","Inativo");}
+    private String when(String key){
+        long ts=prefs.getLong(key,0);
+        return ts==0?"—":java.text.DateFormat.getDateTimeInstance(3,3).format(new Date(ts));
+    }
+    private void draw(){
+        String next=page+"-"+(data!=null);
+        if(!shape.equals(next)){grid.removeAllViews();shape=next;}
+        index=0;
+        if(page==2){
+            ConnectivityManager cm=app.getSystemService(ConnectivityManager.class);
+            Network n=cm.getActiveNetwork();
+            NetworkCapabilities caps=n==null?null:cm.getNetworkCapabilities(n);
+            boolean wifi=caps!=null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
+            card("Wi-Fi",state(wifi),null);
+            card("USB · HTTP 8293",state(usb),null);
+            card("GV Deck · HTTPS",state(data!=null),null);
+            card("Wake-on-LAN",!prefs.contains("wakeAt")?
+                (app.getString(R.string.wake_mac).isEmpty()?t("Sin configurar","Not configured","Não configurado"):t("Configurado","Configured","Configurado")):
+                (prefs.getBoolean("wakeSent",false)?t("Enviado","Sent","Enviado"):t("Falló","Failed","Falhou"))+" · "+when("wakeAt"),null);
+            NfcAdapter nfc=NfcAdapter.getDefaultAdapter(app);
+            card("NFC · Experimental",nfc==null?t("No disponible","Unavailable","Indisponível"):state(nfc.isEnabled()),null);
+            card(t("Última lectura NFC","Last NFC read","Última leitura NFC"),when("ndefAt"),null);
+        } else if(data==null){
+            card("GV Deck",t("Esperando datos","Waiting for data","Aguardando dados"),null);
+        } else if(page==0){
+            card("CPU",pct("cpu"),null);
+            card("RAM",pct("ram"),null);
+            card(t("Batería PC","PC battery","Bateria PC"),pct("battery"),null);
+            card(t("Volumen","Volume","Volume"),data.optBoolean("muted")?t("Silencio","Muted","Mudo"):pct("volume"),null);
+            card(t("Multimedia","Media","Mídia"),value("media"),null);
+            card(t("En primer plano","Foreground","Em primeiro plano"),value("app"),null);
+        } else {
+            JSONArray tools=data.optJSONArray("tools");
+            if(tools!=null)for(int i=0;i<tools.length();i++){
+                JSONObject tool=tools.optJSONObject(i);
+                if(tool==null)continue;
+                String verb=verb(tool);
+                card(tool.optString("name"),state(tool.optBoolean("online"))+(verb.isEmpty()?"":" · "+verb+" ›"),verb.isEmpty()?null:tool);
+            }
+            if(index==0)card("Stack",t("Sin servicios","No services","Sem serviços"),null);
+        }
+        while(grid.getChildCount()>index)grid.removeViewAt(grid.getChildCount()-1);
+    }
+    private String verb(JSONObject tool){
+        switch(tool.optString("action")){
+            case "start":return t("Iniciar","Start","Iniciar");
+            case "open":return t("Abrir","Open","Abrir");
+            default:return "";
+        }
+    }
+    private void confirm(JSONObject tool){
+        if(busy || closed || data==null || !app.isResumedForBoard())return;
+        prompt=app.dialog().setTitle(verb(tool)+" · "+tool.optString("name"))
+            .setMessage(t("Se ejecutará en tu PC.","This runs on your PC.","Será executado no PC."))
+            .setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(verb(tool),(d,i)->run(tool)).show();
+        prompt.getButton(AlertDialog.BUTTON_POSITIVE).setFilterTouchesWhenObscured(true);
+    }
+    private void run(JSONObject tool){
+        if(closed || busy || data==null || !app.isResumedForBoard())return;
+        busy=true;
+        draw();
+        commands.execute(()->{
+            boolean accepted=false;
+            try{accepted=transport.live(tool.optString("id"),tool.optString("action")).optBoolean("success");}
+            catch(IOException|JSONException|RuntimeException e){/* Ambiguous outcome. Never retry. */}
+            boolean ok=accepted;
+            main.post(()->{
+                if(closed)return;
+                busy=false;
+                draw();
+                Toast.makeText(app,ok?t("Solicitud aceptada","Request accepted","Solicitação aceita"):
+                    t("Sin confirmar. Revisá la PC.","Unconfirmed. Check PC.","Sem confirmação. Verifique o PC."),Toast.LENGTH_LONG).show();
+            });
+        });
+    }
+}

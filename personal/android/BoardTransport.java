@@ -51,7 +51,29 @@ final class BoardTransport {
     }
     private boolean active(int n) { return !closed && epoch==n; }
 
-    private static final class LoginRequired extends IOException {}
+    // Only the paired LAN endpoint can receive these calls. Never retry a command.
+    JSONObject live(String id,String action) throws IOException, JSONException {
+        boolean control=id!=null;
+        JSONObject request=new JSONObject();
+        if(control) {
+            if(app.getSystemService(KeyguardManager.class).isKeyguardLocked()
+                || !app.getSystemService(PowerManager.class).isInteractive()) throw new IOException();
+            request.put("id",id).put("action",action);
+        }
+        HttpsURLConnection c=open(control?"/api/gv-live/control":"/api/gv-live",request,0,false);
+        try(BufferedReader in=new BufferedReader(new InputStreamReader(c.getInputStream(),StandardCharsets.UTF_8))) {
+            StringBuilder body=new StringBuilder();
+            char[] buf=new char[2048];
+            int count;
+            while((count=in.read(buf))!=-1) {
+                if(body.length()+count>65536) throw new IOException();
+                body.append(buf,0,count);
+            }
+            return new JSONObject(body.toString());
+        } finally { c.disconnect(); }
+    }
+
+    static final class LoginRequired extends IOException {}
     private HttpsURLConnection open(String path,JSONObject body,int n,boolean watch) throws IOException {
         if(!origin.equals(app.getString(R.string.wifi_origin)) || !origin.startsWith("https://")
                 || !origin.equals(Endpoint.origin(origin))) throw new LoginRequired();

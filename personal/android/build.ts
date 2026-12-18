@@ -72,7 +72,7 @@ const archive = join(tmp, 'resources.zip');
 const apk = join(tmp, 'raw.apk');
 run(tool('aapt2'), 'compile', '--dir', join(tmp, 'res'), '-o', archive);
 run(tool('aapt2'), 'link', '--manifest', 'AndroidManifest.xml', '-I', lib, '-o', apk, '--java', tmp, archive);
-run('javac', '--release', '11', '-parameters', '-encoding', 'UTF-8', '-cp', [lib, qr].join(process.platform==='win32'?';':':'), '-d', classes, join(tmp, 'app/gentlevanguard/deck/R.java'), 'SmallWidget.java', 'WidgetSlots.java', 'NativeBoard.java', 'BoardTransport.java', 'BoardDesign.java', 'ActionWidget.java', 'WidgetPress.java', 'QuickActions.java', 'PairQr.java', 'QrData.java', 'Wake.java', 'WakePacket.java', 'PanelService.java', 'DeckWidget.java', 'DeckActivity.java', 'PhoneLink.java', 'Connections.java', 'Endpoint.java');
+run('javac', '--release', '11', '-parameters', '-encoding', 'UTF-8', '-cp', [lib, qr].join(process.platform==='win32'?';':':'), '-d', classes, join(tmp, 'app/gentlevanguard/deck/R.java'), 'SmallWidget.java', 'WidgetSlots.java', 'NativeBoard.java', 'BoardTransport.java', 'LivePanel.java', 'BoardDesign.java', 'ActionWidget.java', 'WidgetPress.java', 'QuickActions.java', 'PairQr.java', 'QrData.java', 'Wake.java', 'WakePacket.java', 'PanelService.java', 'DeckWidget.java', 'DeckActivity.java', 'PhoneLink.java', 'Connections.java', 'Endpoint.java');
 run('javac', '--release', '11', '-parameters', '-cp', classes, '-d', tmp, 'EndpointTest.java','DeviceTest.java','WakeTest.java','BoardDesignTest.java','WidgetSlotsTest.java');
 run('java', '-cp', [tmp, classes].join(process.platform === 'win32' ? ';' : ':'), 'app.gentlevanguard.deck.WidgetSlotsTest');
 run('java', '-cp', [tmp, classes].join(process.platform === 'win32' ? ';' : ':'), 'app.gentlevanguard.deck.BoardDesignTest');

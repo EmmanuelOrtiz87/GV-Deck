@@ -203,7 +203,8 @@ internal static class GvStats
 
 
 // Only aggregate recently observed turns and completed delegations. No tasks, IDs or model names.
-internal sealed record GvActivity(int? RecentSessions, GvActivity.Outcome[] Results)
+internal sealed record GvActivity(int? RecentSessions, GvActivity.Outcome[] Results,
+	GvActivity.Startup? Boot, int? RecentTurns, long? RecentTools)
 {
 	internal sealed record Outcome(string Name, string Result, int AgeSeconds);
 	private static bool Stamp(JsonElement obj, string key, out DateTimeOffset time)
@@ -242,15 +243,50 @@ internal sealed record GvActivity(int? RecentSessions, GvActivity.Outcome[] Resu
 			}
 		}
 		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { /* optional log */ }
-		return new(Recent(directory, now), latest.Values.OrderBy(x => x.AgeSeconds).ToArray());
+		var recent = Recent(directory, now);
+		return new(recent?.Sessions, latest.Values.OrderBy(x => x.AgeSeconds).ToArray(),
+			ReadStartup(Path.Combine(directory, "..", ".runtime", "autostart-progress.json"), now), recent?.Turns, recent?.Tools);
 	}
 
-	private static int? Recent(string directory, DateTimeOffset now)
+	internal sealed record Startup(string Status, int Step, int Total, int Launched, int LazyTotal, int Failures, int AgeSeconds);
+
+	// Stack AutostartProgress reports dispatched work. Never export step IDs, failures or commands.
+	internal static Startup? ReadStartup(string path, DateTimeOffset now)
+	{
+		try
+		{
+			var file = new FileInfo(path);
+			if (!file.Exists || (file.Attributes & FileAttributes.ReparsePoint) != 0 || file.Length > 65536) return null;
+			using var stream = file.Open(FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+			using var doc = JsonDocument.Parse(stream);
+			var obj = doc.RootElement;
+			if (!Stamp(obj, "updatedAt", out var when) || when > now || now - when > TimeSpan.FromDays(30)
+				|| !obj.TryGetProperty("status", out var state) || state.ValueKind != JsonValueKind.String
+				|| state.GetString() is not ("running" or "failed" or "done")
+				|| !obj.TryGetProperty("failed", out var failed) || failed.ValueKind != JsonValueKind.Array) return null;
+			int Count(string key) => obj.TryGetProperty(key, out var prop) && prop.ValueKind == JsonValueKind.Number
+				&& prop.TryGetInt32(out var value) && value is >= 0 and <= 100000 ? value : -1;
+			var step = Count("stepNum");
+			var total = Count("totalSteps");
+			var launched = Count("lazyLaunched");
+			var lazy = Count("lazyTotal");
+			if (total < 1 || step < 0 || step > total || launched < 0 || launched > lazy) return null;
+			var age = (int)(now - when).TotalSeconds;
+			var status = state.GetString()!;
+			if (status == "running" && age >= 120) status = "stale";
+			return new(status, step, total, launched, lazy, failed.GetArrayLength(), age);
+		}
+		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException) { return null; }
+	}
+
+	private static (int Sessions, int Turns, long Tools)? Recent(string directory, DateTimeOffset now)
 	{
 		try
 		{
 			var cutoff = now.AddMinutes(-5);
 			var count = 0;
+			var observed = 0;
+			long calls = 0;
 			foreach (var file in new DirectoryInfo(Path.Combine(directory, "live-metrics")).EnumerateFiles("*.json")
 				.Where(f => f.LastWriteTimeUtc >= cutoff.UtcDateTime).OrderByDescending(f => f.LastWriteTimeUtc).Take(64))
 			{
@@ -259,14 +295,21 @@ internal sealed record GvActivity(int? RecentSessions, GvActivity.Outcome[] Resu
 				{
 					using var stream = file.Open(FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 					using var doc = JsonDocument.Parse(stream);
-					if (doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("turns", out var turns)
-						&& turns.ValueKind == JsonValueKind.Array && turns.GetArrayLength() > 0
-						&& Stamp(turns[turns.GetArrayLength() - 1], "timestamp", out var time)
-						&& time >= cutoff && time <= now) count++;
+					if (doc.RootElement.ValueKind != JsonValueKind.Object || !doc.RootElement.TryGetProperty("turns", out var turns)
+						|| turns.ValueKind != JsonValueKind.Array) continue;
+					var before = observed;
+					foreach (var turn in turns.EnumerateArray())
+					{
+						if (!Stamp(turn, "timestamp", out var time) || time < cutoff || time > now) continue;
+						observed++;
+						if (turn.TryGetProperty("toolCalls", out var tools) && tools.ValueKind == JsonValueKind.Number
+							&& tools.TryGetInt32(out var n) && n >= 0) calls += n;
+					}
+					if (observed > before) count++;
 				}
 				catch (JsonException) { /* writer still flushing */ }
 			}
-			return count;
+			return (count, observed, calls);
 		}
 		catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
 	}

@@ -72,6 +72,34 @@ public class GvLiveTests
 public class GvActivityTests
 {
 	[Test]
+	public void StartupOnlyExposesObservedCountersAndExpiresRunningState()
+	{
+		var now = DateTimeOffset.UtcNow;
+		var path = Path.GetTempFileName();
+		try
+		{
+			GvActivity.Startup? Read(string status, int age, int step = 3)
+			{
+				File.WriteAllText(path, global::System.Text.Json.JsonSerializer.Serialize(new {
+					status, updatedAt = now.AddSeconds(-age), stepNum = step, totalSteps = 4,
+					lazyLaunched = 1, lazyTotal = 8, failed = new[] { "private" }, currentStep = "private"
+				}));
+				return GvActivity.ReadStartup(path, now);
+			}
+			Assert.That(Read("running", 20), Is.EqualTo(new GvActivity.Startup("running", 3, 4, 1, 8, 1, 20)));
+			Assert.That(Read("running", 120)?.Status, Is.EqualTo("stale"));
+			Assert.That(Read("done", 500, 4)?.Status, Is.EqualTo("done"));
+			Assert.That(Read("failed", 1)?.Status, Is.EqualTo("failed"));
+			Assert.That(Read("private", 1), Is.Null);
+			Assert.That(Read("running", -1), Is.Null);
+			Assert.That(Read("running", 1, 5), Is.Null);
+			File.WriteAllText(path, "{");
+			Assert.That(GvActivity.ReadStartup(path, now), Is.Null);
+		}
+		finally { File.Delete(path); }
+	}
+
+	[Test]
 	public void ReportsOnlyObservedTurnsAndLatestKnownOutcomes()
 	{
 		var now = DateTimeOffset.UtcNow;
@@ -84,7 +112,7 @@ public class GvActivityTests
 			var metrics = folder.CreateSubdirectory("live-metrics");
 			foreach (var age in new[] { -1, 0, 6 })
 				File.WriteAllText(Path.Combine(metrics.FullName, $"{age}.json"),
-					global::System.Text.Json.JsonSerializer.Serialize(new { turns = new[] { new { timestamp = now.AddMinutes(-age) } } }));
+					global::System.Text.Json.JsonSerializer.Serialize(new { turns = new[] { new { timestamp = now.AddMinutes(-age), toolCalls = 4 } } }));
 			string Entry(string target, string result, int age) =>
 				global::System.Text.Json.JsonSerializer.Serialize(new { target, result, timestamp = now.AddMinutes(-age), task = "private" });
 			File.WriteAllLines(Path.Combine(folder.FullName, "inter-agent-calls.jsonl"),
@@ -92,6 +120,8 @@ public class GvActivityTests
 				Entry("other", "ok", 1), Entry("doc-agent", "private", 0), "{"]);
 			var activity = GvActivity.Read(folder.FullName, ["doc-agent"], now);
 			Assert.That(activity.RecentSessions, Is.EqualTo(1));
+			Assert.That(activity.RecentTurns, Is.EqualTo(1));
+			Assert.That(activity.RecentTools, Is.EqualTo(4));
 			Assert.That(activity.Results, Is.EqualTo(new[] { new GvActivity.Outcome("doc-agent", "ok", 120) }));
 		}
 		finally { folder.Delete(true); }

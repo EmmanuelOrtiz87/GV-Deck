@@ -166,11 +166,34 @@ final class LivePanel {
         if(sessions==1)return t("1 sesión · 5 min","1 session · 5 min","1 sessão · 5 min");
         return sessions+t(" sesiones · 5 min"," sessions · 5 min"," sessões · 5 min");
     }
+    private String startup(JSONObject activity){
+        JSONObject boot=activity==null?null:activity.optJSONObject("boot");
+        if(boot==null)return t("Inicio del stack sin datos","No startup data","Inicialização sem dados");
+        String state;
+        switch(boot.optString("status")){
+            case "running": state=t("En curso","Running","Em andamento"); break;
+            case "failed": state=t("Falló","Failed","Falhou"); break;
+            case "done": state=t("Finalizado","Finished","Finalizado"); break;
+            default: state=t("Sin actualización","Stale","Desatualizado");
+        }
+        int seconds=boot.optInt("ageSeconds");
+        String age=seconds<60?seconds+" s":seconds<3600?seconds/60+" min":seconds<86400?seconds/3600+" h":seconds/86400+" d";
+        return t("Inicio del stack","Stack startup","Inicialização do stack")+" · "+state+" · "+age+
+            "\n"+t("Paso","Step","Etapa")+" "+boot.optInt("step")+"/"+boot.optInt("total")+
+            "   ·   "+t("Fallos","Failures","Falhas")+" "+boot.optInt("failures")+
+            "\n"+t("Tareas de fondo lanzadas","Background tasks launched","Tarefas em segundo plano iniciadas")+
+            " "+boot.optInt("launched")+"/"+boot.optInt("lazyTotal");
+    }
     private String summary(){
-        StringBuilder message=new StringBuilder(sessions());
+        JSONObject activity=data==null?null:data.optJSONObject("activity");
+        StringBuilder message=new StringBuilder(startup(activity)).append("\n\n").append(sessions());
+        if(activity!=null && !activity.isNull("recentTurns"))
+            message.append("\n").append(t("Turnos","Turns","Turnos")).append(" ").append(activity.optInt("recentTurns"))
+                .append("   ·   ").append(t("Llamadas a herramientas","Tool calls","Chamadas de ferramentas"))
+                .append(" ").append(activity.optLong("recentTools"));
         JSONArray entries=data==null?null:data.optJSONArray("agents");
-        if(entries==null)return message.toString();
-        JSONObject activity=data.optJSONObject("activity");
+        if(entries==null || entries.length()==0)return message.toString();
+        message.append("\n\n").append(entries.length()).append(t(" agentes configurados"," configured agents"," agentes configurados"));
         JSONArray results=activity==null?null:activity.optJSONArray("results");
         message.append("\n\n").append(t("Última delegación · 30 días","Latest delegation · 30 days","Última delegação · 30 dias"));
         java.util.HashSet<String> seen=new java.util.HashSet<>();
@@ -191,7 +214,7 @@ final class LivePanel {
         return message.toString();
     }
     private void agents(){
-        prompt=activityDialog=app.dialog().setTitle(t("Actividad del stack","Stack activity","Atividade do stack"))
+        prompt=activityDialog=app.dialog().setTitle(t("Astra · Operaciones","Astra · Operations","Astra · Operações"))
             .setMessage(summary()).setNegativeButton(t("Cerrar","Close","Fechar"),null).show();
         activityDialog.setOnDismissListener(d->activityDialog=null);
     }
@@ -280,14 +303,10 @@ final class LivePanel {
                 String verb=verb(tool);
                 card(tool.optString("name"),state(tool.optBoolean("online"))+(verb.isEmpty()?"":" · "+verb+" ›"),verb.isEmpty()?null:tool);
             }
-            JSONArray configured=data.optJSONArray("agents");
-            if(configured!=null && configured.length()>0){
-                card(configured.length()+t(" agentes configurados"," configured agents"," agentes configurados"),sessions()+" ›",null);
-                View item=grid.getChildAt(index-1);
-                item.setOnClickListener(v->agents());
-                item.setFocusable(true);
-            }
-            if(index==0)card("Stack",t("Sin servicios","No services","Sem serviços"),null);
+            card(t("Astra · Operaciones","Astra · Operations","Astra · Operações"),sessions()+" ›",null);
+            View item=grid.getChildAt(index-1);
+            item.setOnClickListener(v->agents());
+            item.setFocusable(true);
         }
         while(grid.getChildCount()>index)grid.removeViewAt(grid.getChildCount()-1);
     }

@@ -47,22 +47,26 @@ internal sealed partial class Desktop
         BackColor = editor.DefaultBackgroundColor = Canvas;
         var bar = new TableLayoutPanel {
             Dock = DockStyle.Top, Height = 66, BackColor = Canvas, Padding = new Padding(15, 9, 11, 9),
-            ColumnCount = 5, RowCount = 2
+            ColumnCount = 6, RowCount = 2
         };
-        bar.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 112));
+        bar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         bar.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        for (int i = 0; i < 3; i++) bar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        for (int i = 0; i < 4; i++) bar.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
         bar.RowStyles.Add(new RowStyle(SizeType.Percent, 52));
         bar.RowStyles.Add(new RowStyle(SizeType.Percent, 48));
-        var brand = Line("GV Deck", 16, Color.White);
+        var brand = Line("GV Deck", 15, Color.White);
+        brand.AutoSize = true;
+        brand.Margin = new Padding(4, 0, 20, 0);
         var help = ActionButton("Ayuda");
         bar.Controls.Add(brand, 0, 0);
         bar.Controls.Add(presence, 1, 0);
         bar.Controls.Add(status, 1, 1);
         bar.Controls.Add(usb, 2, 0);
         bar.Controls.Add(pair, 3, 0);
-        bar.Controls.Add(help, 4, 0);
-        foreach (var item in new Control[] { brand, usb, pair, help }) bar.SetRowSpan(item, 2);
+        bar.Controls.Add(phone, 4, 0);
+        bar.Controls.Add(help, 5, 0);
+        phone.Click += async (_, _) => await ShowPhone();
+        foreach (var item in new Control[] { brand, usb, pair, phone, help }) bar.SetRowSpan(item, 2);
         Controls.Add(editor);
         Controls.Add(bar);
         pair.Enabled = false;
@@ -185,6 +189,53 @@ internal sealed partial class Desktop
         };
         dialog.ShowDialog(this);
         await RefreshStatus();
+    }
+
+    readonly Button phone = ActionButton("Pantalla");
+
+    async Task ShowPhone()
+    {
+        if (api.BaseAddress is null || closing) return;
+        try {
+            var data = await api.GetFromJsonAsync<JsonElement>("api/gv-phone");
+            if (IsDisposed || closing) return;
+            if (!data.GetProperty("connected").GetBoolean()) {
+                MessageBox.Show(this, "En Android, activá «Controles desde la PC» y abrí el panel por Wi-Fi. Mantenelo visible y usá un solo teléfono a la vez.", "GV Deck · Pantalla");
+                return;
+            }
+            var id = data.GetProperty("id").GetGuid();
+            string Percent(string name, string fallback) =>
+                data.TryGetProperty(name, out var val) && val.ValueKind == JsonValueKind.Number
+                    ? $"{val.GetInt32()}%" : fallback;
+            var charging = data.TryGetProperty("isCharging", out var power) && power.GetBoolean() ? " · Cargando" : "";
+            var orientation = data.GetProperty("orientation").GetString() == "portrait" ? "Vertical" : "Horizontal";
+            var menu = new ContextMenuStrip { BackColor = Surface, ForeColor = Color.White,
+                ShowImageMargin = false, Font = new Font("Segoe UI", 11), RenderMode = ToolStripRenderMode.System };
+            menu.BackColor = SystemColors.Menu;
+            menu.ForeColor = SystemColors.MenuText;
+            menu.Closed += (_, _) => BeginInvoke(() => menu.Dispose());
+            menu.Items.Add($"Batería {Percent("batteryLevelPercent", "—")}{charging} · {orientation}").Enabled = false;
+            menu.Items.Add($"Brillo de la app · {Percent("screenBrightnessPercent", "Sistema")}").Enabled = false;
+            void Option(string label, string value) => menu.Items.Add(label, null, async (_, _) => {
+                try {
+                    using var response = await api.PostAsync($"api/gv-phone/{id}/{value}", null);
+                    response.EnsureSuccessStatusCode();
+                } catch (Exception e) when (e is HttpRequestException or OperationCanceledException or ObjectDisposedException) {
+                    if (!IsDisposed) MessageBox.Show(this, "No se pudo enviar el cambio. Revisá la conexión.", "GV Deck");
+                }
+            });
+            foreach (var level in new[] { "25", "50", "75", "100" }) Option($"Brillo al {level}%", level);
+            menu.Items.Add(new ToolStripSeparator());
+            Option("Giro automático", "automatic");
+            Option("Vertical", "portrait");
+            Option("Horizontal", "landscape");
+            menu.Items.Add(new ToolStripSeparator());
+            Option("Vibración breve", "vibrate");
+            menu.Show(phone, 0, phone.Height);
+        } catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException
+            or InvalidOperationException or KeyNotFoundException or FormatException) {
+            if (!IsDisposed) MessageBox.Show(this, "No se pudo consultar el teléfono.", "GV Deck");
+        }
     }
 
     void ShowHelp()

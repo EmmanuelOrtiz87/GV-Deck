@@ -28,7 +28,7 @@ export class PhoneLink {
         if (port !== this.port || typeof message.data !== 'string' || message.data.length > 512) return;
         let state;
         try { state = JSON.parse(message.data); } catch { return; }
-        if (state?.platform === 'Android' && typeof state.charging === 'boolean') report(state);
+        if (state?.platform === 'Android' && typeof state.charging === 'boolean') report({ ...state, model: 'GV Deck' });
       };
       this.refresh();
     });

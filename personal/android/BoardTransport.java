@@ -60,7 +60,7 @@ final class BoardTransport {
                 || !app.getSystemService(PowerManager.class).isInteractive()) throw new IOException();
             request.put("id",id).put("action",action);
         }
-        HttpsURLConnection c=open(control?"/api/gv-live/control":"/api/gv-live",request,0,false);
+        HttpsURLConnection c=open(control?"/api/gv-live/control":"/api/gv-live",request,epoch,false);
         try(BufferedReader in=new BufferedReader(new InputStreamReader(c.getInputStream(),StandardCharsets.UTF_8))) {
             StringBuilder body=new StringBuilder();
             char[] buf=new char[2048];

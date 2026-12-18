@@ -1,13 +1,13 @@
 {
-  "name": "Macro Deck",
-  "short_name": "Macro Deck",
+  "name": "GV Deck",
+  "short_name": "GV Deck",
   "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#121212",
-  "background_color": "#121212",
+  "theme_color": "#10141c",
+  "background_color": "#10141c",
   "icons": [
     {
       "src": "icons/icon-192.png",

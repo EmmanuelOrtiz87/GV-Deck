@@ -288,3 +288,15 @@ html[lang|="hi"] {
     0 32px 64px -20px rgba(0, 0, 0, 0.18);
   --color-scrim: rgba(0, 0, 0, 0.4);
 }
+
+/* GV Deck: preserve user accent, light theme and authored widget colors. */
+:root:not(.light) {
+  --color-bg-primary: #10141c;
+  --color-bg-secondary: #161d28;
+  --color-bg-tertiary: #1b2330;
+  --color-bg-elevated: #232e3d;
+  --color-border: #314052;
+  --color-border-light: #43546b;
+  --color-text-secondary: #b4bfd0;
+  --color-text-muted: #93a3b9;
+}

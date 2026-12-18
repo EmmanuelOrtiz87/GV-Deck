@@ -84,9 +84,9 @@ public class GvActivityTests
 			var metrics = folder.CreateSubdirectory("live-metrics");
 			foreach (var age in new[] { -1, 0, 6 })
 				File.WriteAllText(Path.Combine(metrics.FullName, $"{age}.json"),
-					System.Text.Json.JsonSerializer.Serialize(new { turns = new[] { new { timestamp = now.AddMinutes(-age) } } }));
+					global::System.Text.Json.JsonSerializer.Serialize(new { turns = new[] { new { timestamp = now.AddMinutes(-age) } } }));
 			string Entry(string target, string result, int age) =>
-				System.Text.Json.JsonSerializer.Serialize(new { target, result, timestamp = now.AddMinutes(-age), task = "private" });
+				global::System.Text.Json.JsonSerializer.Serialize(new { target, result, timestamp = now.AddMinutes(-age), task = "private" });
 			File.WriteAllLines(Path.Combine(folder.FullName, "inter-agent-calls.jsonl"),
 				[Entry("doc-agent", "ok", 2), Entry("doc-agent", "fail", 3), Entry("doc-agent", "fail", -1),
 				Entry("other", "ok", 1), Entry("doc-agent", "private", 0), "{"]);

@@ -129,6 +129,37 @@ async function validate() {
       });
       console.log('Panel nativo de laboratorio HTTP',result);
       assert.equal(result,200);
+      stage = 'estado y controles de laboratorio';
+      function live(path:string,body:object) {
+        return new Promise<{code:number,data:any}>((resolve,reject)=>{
+          const req=request(origin+'/api/gv-live'+path,{
+            ca:readFileSync(join(profile,'keys/public-tls.ca.crt.pem')),
+            method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.value}
+          },res=>{
+            let data='';
+            res.setEncoding('utf8').on('data',chunk=>{data+=chunk;});
+            res.on('error',reject);
+            res.on('end',()=>{
+              try {resolve({code:res.statusCode||0,data:res.statusCode===200?JSON.parse(data):null});}
+              catch(e){reject(e);}
+            });
+          });
+          req.on('error',reject);
+          req.setTimeout(8000,()=>req.destroy(new Error('Timeout')));
+          req.end(JSON.stringify(body));
+        });
+      }
+      const initial=await live('',{});
+      console.log('Indicadores HTTPS',initial.code);
+      assert.equal(initial.code,200);
+      await sleep(1100);
+      const {data}=await live('',{});
+      for(const key of ['cpu','ram']) assert(Number.isInteger(data[key]) && data[key]>=0 && data[key]<=100,key);
+      assert.deepEqual(data.tools.map((item:any)=>item.id).sort(),['agenda','command','music']);
+      assert(Array.isArray(data.agents));
+      assert.equal((await live('/control',{id:'unknown',action:'start'})).code,400);
+      assert.equal((await live('/control',{id:'agenda',action:'delete'})).code,400);
+      console.log('CPU, RAM, servicios, agentes y rechazo de controles desconocidos OK');
       stage = 'reutilización';
       const status = await page.evaluate(async (token:string)=>(await fetch('/api/auth/device-enrollment/redeem',
         {method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})})).status,code);

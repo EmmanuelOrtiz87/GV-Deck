@@ -1,0 +1,200 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Net.NetworkInformation;
+using System.Security.Principal;
+using System.Runtime.InteropServices;
+using MacroDeckHost.Application.Auth;
+using MacroDeckHost.Application.HostLocking;
+using MacroDeckHost.Application.MusicPlayer;
+using MacroDeckHost.Auth;
+using MacroDeckHost.Integrations.Keyboard.Native;
+using MacroDeckHost.Integrations.System.Volume;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace MacroDeckHost.Api.Controllers;
+
+[ApiController]
+[Route("api/gv-live")]
+[Authorize(Policy = AuthPolicies.ClientAccess)]
+[ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+public sealed class GvLiveController(IHostLockState host, IVolumeService volume, IMusicPlayerStateCache music) : ControllerBase
+{
+	public sealed record Command(string Id, string Action);
+
+	private IActionResult? Denied()
+	{
+		if (!Request.IsHttps || !Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+			|| !Guid.TryParse(User.FindFirst(AuthDefaults.DeviceClaim)?.Value, out var id) || id == Guid.Empty)
+			return Forbid();
+		return host.IsLocked ? StatusCode(423) : null;
+	}
+
+	[HttpPost]
+	public async Task<IActionResult> Read(CancellationToken ct)
+	{
+		if (Denied() is { } failure) return failure;
+		var ports = GvTool.Ports();
+		var tools = await Task.WhenAll(GvTool.List.Select(tool => tool.Inspect(ports, ct)));
+		float? level = null;
+		bool? muted = null;
+		if (volume.IsSupported)
+		{
+			try
+			{
+				level = await volume.GetVolumeAsync(AudioTarget.DefaultOutput, ct);
+				muted = await volume.GetMuteAsync(AudioTarget.DefaultOutput, ct);
+			}
+			catch (COMException) { /* Audio device was disconnected. */ }
+		}
+		var player = music.GetAll().Where(p => p.IsConnected && !p.IsUnavailable)
+			.OrderByDescending(p => p.IsPlaying).FirstOrDefault();
+		string? media = player is null ? null : player.IsPlaying ? "▶" : "Ⅱ";
+		if (player?.TrackName is { Length: > 0 and <= 70 } track && !track.Any(char.IsControl)
+			&& track.IndexOfAny(['/', '\\', ':']) < 0) media += " " + track;
+		var app = OperatingSystem.IsWindows() ? new WindowsKeyboardInputProvider().GetForegroundProcessName() : null;
+		var (cpu, ram, battery) = GvStats.Sample();
+		return Denied() ?? Ok(new {
+			cpu, ram, battery, muted, media, app, tools, agents = GvTool.Agents(),
+			volume = level is null ? (int?)null : Math.Clamp((int)MathF.Round(level.Value * 100), 0, 100)
+		});
+	}
+
+	private static readonly SemaphoreSlim Gate = new(1, 1);
+	private static long _next;
+
+	[HttpPost("control")]
+	public async Task<IActionResult> Control(Command request, CancellationToken ct)
+	{
+		if (Denied() is { } failure) return failure;
+		var tool = GvTool.List.SingleOrDefault(t => t.Id == request.Id);
+		if (tool is null || request.Action is not ("start" or "open")) return BadRequest();
+		if (!await Gate.WaitAsync(0, ct)) return StatusCode(429);
+		try
+		{
+			if (Environment.TickCount64 < _next) return StatusCode(429);
+			var current = await tool.Inspect(GvTool.Ports(), ct);
+			if (current.Action != request.Action) return Conflict();
+			if (Denied() is { } blocked) return blocked;
+			ct.ThrowIfCancellationRequested();
+			_next = Environment.TickCount64 + 4000;
+			using var launched = Process.Start(tool.Launch(current));
+			return Ok(new { success = launched != null || current.Action == "open" });
+		}
+		catch (Win32Exception) { return StatusCode(503); }
+		finally { Gate.Release(); }
+	}
+}
+
+// Only fixed local applications. A foreign listener must neither open nor trigger a second launch.
+internal sealed class GvTool(string id, string name, int port, string title, string? script)
+{
+	internal static string[] Agents()
+	{
+		try
+		{
+			return Directory.EnumerateFiles(@"C:\Workspace_local\gentle-vanguard\.opencode\agents", "*.md")
+				.Select(Path.GetFileNameWithoutExtension).OfType<string>()
+				.Where(name => name.Length is > 0 and <= 60 && name.All(c => c is >= 'a' and <= 'z' or >= '0' and <= '9' or '_' or '-'))
+				.Order(StringComparer.Ordinal).Take(40).ToArray();
+		}
+		catch (IOException) { return []; }
+		catch (UnauthorizedAccessException) { return []; }
+	}
+
+	internal static readonly GvTool[] List = [
+		new("command", "Command Center", 8090, "GentleVanguard — Command Center", null),
+		new("agenda", "GV Agenda", 4196, "GV Agenda — GentleVanguard", "server/server.mjs"),
+		new("music", "Gentle Music", 1420, "Gentle Music · GentleVanguard", "node_modules/vite/bin/vite.js")
+	];
+	internal string Id => id;
+	internal sealed record State(string Id, string Name, bool Online, string Action);
+	private static readonly HttpClient Client = new(new SocketsHttpHandler {
+		AllowAutoRedirect = false, UseProxy = false, UseCookies = false
+	}) { Timeout = TimeSpan.FromMilliseconds(850), MaxResponseContentBufferSize = 512 * 1024 };
+	private string Url => $"http://127.0.0.1:{port}/";
+	private string DirectoryPath => Path.Combine(@"C:\Workspace_local\gentle-vanguard\apps", "gv-" + id);
+	private static readonly string Node = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "nodejs", "node.exe");
+
+	internal static HashSet<int> Ports() => IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners()
+		.Select(endpoint => endpoint.Port).ToHashSet();
+
+	internal async Task<State> Inspect(HashSet<int> ports, CancellationToken ct)
+	{
+		if (!ports.Contains(port))
+		{
+			if (OperatingSystem.IsWindows() && script != null && File.Exists(Node) && File.Exists(Path.Combine(DirectoryPath, script)))
+			{
+				using var account = WindowsIdentity.GetCurrent();
+				if (!new WindowsPrincipal(account).IsInRole(WindowsBuiltInRole.Administrator))
+					return new(id, name, false, "start");
+			}
+			return new(id, name, false, "none");
+		}
+		try
+		{
+			using var response = await Client.GetAsync(Url, ct);
+			if (response.IsSuccessStatusCode && (await response.Content.ReadAsStringAsync(ct)).Contains("<title>" + title + "</title>", StringComparison.Ordinal))
+				return new(id, name, true, OperatingSystem.IsWindows() ? "open" : "none");
+		}
+		catch (HttpRequestException) { /* not a reachable HTTP app */ }
+		catch (OperationCanceledException) when (!ct.IsCancellationRequested) { /* slow or unknown listener */ }
+		return new(id, name, false, "none");
+	}
+
+	internal ProcessStartInfo Launch(State state)
+	{
+		if (state.Id != id) throw new InvalidOperationException();
+		if (state.Online && state.Action == "open") return new(Url) { UseShellExecute = true };
+		if (script == null || state.Online || state.Action != "start") throw new InvalidOperationException();
+		var info = new ProcessStartInfo(Node) {
+			WorkingDirectory = DirectoryPath, UseShellExecute = false, CreateNoWindow = true,
+			WindowStyle = ProcessWindowStyle.Hidden
+		};
+		// Do not pass host authentication keys, node overrides or desktop launch credentials.
+		info.Environment.Clear();
+		foreach (var key in new[] { "SystemRoot", "TEMP", "TMP", "USERPROFILE", "LOCALAPPDATA", "APPDATA", "ProgramData" })
+			info.Environment[key] = Environment.GetEnvironmentVariable(key);
+		info.Environment["PATH"] = Path.GetDirectoryName(Node) + ";" + Environment.SystemDirectory;
+		info.ArgumentList.Add(script);
+		if (id == "music")
+			foreach (var arg in new[] { "--host", "127.0.0.1", "--port", "1420", "--strictPort" }) info.ArgumentList.Add(arg);
+		return info;
+	}
+}
+
+internal static class GvStats
+{
+	private static readonly object Sync = new();
+	private static ulong _lastIdle, _lastTotal;
+	private static int? _usage;
+
+	internal static (int? Cpu, int? Ram, int? Battery) Sample()
+	{
+		if (!OperatingSystem.IsWindows()) return default;
+		lock (Sync)
+		{
+			if (GetSystemTimes(out var idle, out var kernel, out var user))
+			{
+				var total = kernel + user;
+				if (_lastTotal > 0 && total > _lastTotal && idle >= _lastIdle)
+					_usage = Math.Clamp((int)Math.Round(100 - 100d * (idle - _lastIdle) / (total - _lastTotal)), 0, 100);
+				_lastIdle = idle;
+				_lastTotal = total;
+			}
+			var memory = new Memory { Length = 64 };
+			int? ram = GlobalMemoryStatusEx(ref memory) ? memory.Load : null;
+			int? battery = GetSystemPowerStatus(out var power) && power.Percent <= 100 && (power.Flag & 128) == 0 ? power.Percent : null;
+			return (_usage, ram, battery);
+		}
+	}
+
+	[StructLayout(LayoutKind.Sequential, Size = 64)]
+	private struct Memory { public int Length, Load; }
+	[StructLayout(LayoutKind.Sequential, Size = 12)]
+	private struct Power { public byte Ac, Flag, Percent; }
+
+	[DllImport("kernel32.dll")] private static extern bool GetSystemTimes(out ulong idle, out ulong kernel, out ulong user);
+	[DllImport("kernel32.dll")] private static extern bool GlobalMemoryStatusEx(ref Memory status);
+	[DllImport("kernel32.dll")] private static extern bool GetSystemPowerStatus(out Power status);
+}

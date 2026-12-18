@@ -104,6 +104,7 @@ final class LivePanel {
     }
     private void select(int target){
         page=target;
+        focus=-1;
         for(int i=0;i<tabs.length;i++){
             tabs[i].setBackground(fill(i==page?app.accent:0));
             tabs[i].setTextColor(i==page? (android.graphics.Color.luminance(app.accent)>.42?0xff081326:0xffffffff):app.ink);
@@ -155,6 +156,13 @@ final class LivePanel {
     private String pct(String key){return data.isNull(key)?"—":data.optInt(key)+"%";}
     private String value(String key){return data.isNull(key)?"—":data.optString(key);}
     private int index;
+    private int focus=-1;
+    private void agents(JSONArray entries) {
+        String[] list=new String[entries.length()];
+        for(int i=0;i<list.length;i++) list[i]=entries.optString(i);
+        prompt=app.dialog().setTitle(t("Agentes configurados","Configured agents","Agentes configurados"))
+            .setItems(list,null).setNegativeButton(t("Cerrar","Close","Fechar"),null).show();
+    }
     private void card(String title,String detail,JSONObject tool){
         LinearLayout box=(LinearLayout)grid.getChildAt(index);
         if(box==null){
@@ -175,7 +183,12 @@ final class LivePanel {
             lp.setMargins(gap,gap,gap,gap);
             grid.addView(box,lp);
         }
-        index++;
+        int slot=index++;
+        if(page==0 && data!=null) {
+            boolean selected=slot==focus;
+            box.setVisibility(focus<0 || selected?View.VISIBLE:View.GONE);
+            ((TextView)box.getChildAt(1)).setTextSize(selected?28:19);
+        }
         ((TextView)box.getChildAt(0)).setText(title);
         ((TextView)box.getChildAt(1)).setText(detail);
         if(tool!=null){
@@ -183,6 +196,11 @@ final class LivePanel {
             box.setEnabled(!busy);
             box.setFocusable(true);
         }else{
+            if(page==0 && data!=null) {
+                box.setOnClickListener(v->{ focus=focus==slot?-1:slot; draw(); });
+                box.setFocusable(true);
+                return;
+            }
             box.setOnClickListener(null);
             box.setClickable(false);
             box.setFocusable(false);
@@ -194,8 +212,10 @@ final class LivePanel {
         return ts==0?"—":java.text.DateFormat.getDateTimeInstance(3,3).format(new Date(ts));
     }
     private void draw(){
-        String next=page+"-"+(data!=null);
+        if(data==null)focus=-1;
+        String next=page+"-"+(data!=null)+"-"+focus;
         if(!shape.equals(next)){grid.removeAllViews();shape=next;}
+        grid.setColumnCount(focus>=0?1:app.getResources().getConfiguration().screenWidthDp>=600?3:2);
         index=0;
         if(page==2){
             ConnectivityManager cm=app.getSystemService(ConnectivityManager.class);
@@ -227,6 +247,13 @@ final class LivePanel {
                 if(tool==null)continue;
                 String verb=verb(tool);
                 card(tool.optString("name"),state(tool.optBoolean("online"))+(verb.isEmpty()?"":" · "+verb+" ›"),verb.isEmpty()?null:tool);
+            }
+            JSONArray configured=data.optJSONArray("agents");
+            if(configured!=null && configured.length()>0){
+                card(t("Agentes","Agents","Agentes"),configured.length()+t(" configurados ›"," configured ›"," configurados ›"),null);
+                View item=grid.getChildAt(index-1);
+                item.setOnClickListener(v->agents(configured));
+                item.setFocusable(true);
             }
             if(index==0)card("Stack",t("Sin servicios","No services","Sem serviços"),null);
         }

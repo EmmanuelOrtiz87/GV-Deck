@@ -791,9 +791,43 @@ final class NativeBoard extends LinearLayout {
         strip.addView(cards);
         strip.setHorizontalScrollBarEnabled(false);
         form.addView(strip,-1,dp(58));
-        String[] titles={ "Pulso", "Aqua", choices[0][2], choices[0][3], t("Anterior","Previous","Anterior") };
-        for(int i=0;i<(styles.contains("lastTheme")?5:4);i++) {
-            BoardDesign preset=i<4 ? BoardDesign.preset(i) :
+        java.util.function.Consumer<BoardDesign> select=preset->{
+            selection[0]=preset.theme;
+            selection[1]=preset.columns==0?0:preset.columns-2;
+            selection[2]=preset.motion;
+            for(int j=0;j<options.length;j++) options[j].setSelection(selection[j]);
+            update.run();
+        };
+        Button fetch=control(t("Traer de Windows","Load from Windows","Carregar do Windows"));
+        fetch.setTextColor(app.ink);
+        fetch.setOnClickListener(v->{
+            BoardTransport source=transport;
+            AlertDialog current=prompt;
+            if(source==null || current==null) return;
+            fetch.setEnabled(false);
+            new Thread(()->{
+                int code=-1;
+                try { code=source.live(null,null).optInt("design",-1); }
+                catch(java.io.IOException | JSONException unavailable) { code=-2; }
+                final int result=code;
+                app.runOnUiThread(()->{
+                    if(closed || prompt!=current || !current.isShowing() || source!=transport) return;
+                    fetch.setEnabled(true);
+                    BoardDesign shared=BoardDesign.unpack(result,null);
+                    if(shared!=null) select.accept(shared);
+                    String message=result==-2?t("Sin conexión","Offline","Sem conexão"):
+                        shared==null?t("Compartí un diseño desde Windows","Share a design from Windows","Compartilhe um design no Windows"):
+                        t("Vista previa · Guardar para aplicar","Preview · Save to apply","Prévia · Salve para aplicar");
+                    android.widget.Toast.makeText(app,message,android.widget.Toast.LENGTH_SHORT).show();
+                });
+            },"GV-design").start();
+        });
+        form.addView(fetch,-1,dp(48));
+        String[] titles={ t("Desarrollo","Development","Desenvolvimento"),t("Productividad","Productivity","Produtividade"),
+            t("Reuniones","Meetings","Reuniões"),t("Entretenimiento","Entertainment","Entretenimento"),
+            "Pulso", "Aqua", choices[0][2], choices[0][3], t("Anterior","Previous","Anterior") };
+        for(int i=0;i<(styles.contains("lastTheme")?9:8);i++) {
+            BoardDesign preset=i<4 ? BoardDesign.unpack(BoardDesign.PROFILES[i],design) : i<8 ? BoardDesign.preset(i-4) :
                 new BoardDesign(styles.getInt("lastTheme",0),styles.getInt("lastCols",0),styles.getInt("lastMotion",0));
             Button card=control(titles[i]);
             GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{preset.colors[1],preset.colors[0]});
@@ -801,13 +835,7 @@ final class NativeBoard extends LinearLayout {
             bg.setStroke(dp(1),preset.colors[4]);
             card.setTextColor(preset.colors[4]);
             card.setBackground(bg);
-            card.setOnClickListener(v->{
-                selection[0]=preset.theme;
-                selection[1]=preset.columns==0?0:preset.columns-2;
-                selection[2]=preset.motion;
-                for(int j=0;j<options.length;j++) options[j].setSelection(selection[j]);
-                update.run();
-            });
+            card.setOnClickListener(v->select.accept(preset));
             LayoutParams bounds=new LayoutParams(-2,dp(48));
             bounds.setMargins(dp(2),dp(6),dp(3),0);
             card.setMinWidth(dp(76));

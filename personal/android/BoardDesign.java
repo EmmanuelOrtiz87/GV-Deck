@@ -29,6 +29,7 @@ final class BoardDesign {
             ("cpu".equals(metric) || "ram".equals(metric)) && value>=85;
         return warning ? 0xffffb891 : 0xff78f5d7;
     }
+    static final int[] PROFILES={151,40,332,230};
     static BoardDesign preset(int index) {
         switch(index) {
             case 1: return new BoardDesign(1,5,1);

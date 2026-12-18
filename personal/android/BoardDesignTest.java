@@ -3,6 +3,10 @@ package app.gentlevanguard.deck;
 public final class BoardDesignTest {
     static void check(boolean ok) { if (!ok) throw new AssertionError(); }
     public static void main(String[] args) {
+        for(int code:BoardDesign.PROFILES) check(BoardDesign.unpack(code,null).pack()==code);
+        int accepted=0;
+        for(int code=-1;code<=400;code++) if(BoardDesign.unpack(code,null)!=null) accepted++;
+        check(accepted==60);
         BoardDesign auto=new BoardDesign(0,0,0);
         check(auto.count(720)==5 && auto.count(360)==3);
         BoardDesign dense=new BoardDesign(2,6,1);

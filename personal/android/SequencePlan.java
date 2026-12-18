@@ -30,6 +30,40 @@ final class SequencePlan {
         return result;
     }
 
+    enum Trigger {
+        MANUAL(0), SHORT(10), LONG(30), MUTE(60);
+        final int seconds;
+        Trigger(int seconds){this.seconds=seconds;}
+        static Trigger load(String key){
+            for(Trigger trigger:values()) if(trigger.name().equals(key)) return trigger;
+            return MANUAL;
+        }
+    }
+
+    // A trigger can offer a preview, never send a command.
+    interface Watch {
+        boolean active();
+        long now();
+        boolean muted() throws Exception;
+        void tick(int remaining) throws InterruptedException;
+    }
+    static boolean awaitPreview(Watch watch,Trigger trigger) throws Exception {
+        long deadline=watch.now()+1000L*trigger.seconds;
+        boolean audible=false;
+        while(watch.active()){
+            long left=deadline-watch.now();
+            if(left<=0)return trigger!=Trigger.MUTE;
+            if(trigger==Trigger.MUTE){
+                boolean muted=watch.muted();
+                if(!watch.active() || watch.now()>=deadline)return false;
+                if(muted && audible)return true;
+                audible=!muted;
+            }
+            watch.tick((int)((left+999)/1000));
+        }
+        return false;
+    }
+
     interface Host {
         boolean active();
         String available(String id) throws Exception;
@@ -38,12 +72,13 @@ final class SequencePlan {
     }
 
     // Never repeat a write, including when the server response is lost.
-    int run(Host host) throws Exception {
+    int run(Host host) throws Exception {return run(host,false);}
+    int run(Host host,boolean onlyRunning) throws Exception {
         int done=0;
         for(Tool tool:steps){
             if(!host.active()) break;
             String action=host.available(tool.id);
-            if("start".equals(action) && tool!=Tool.COMMAND){
+            if(!onlyRunning && "start".equals(action) && tool!=Tool.COMMAND){
                 if(!host.active() || !host.send(tool.id,"start")) break;
                 for(int i=0;i<8 && host.active();i++){
                     host.waitForStartup();

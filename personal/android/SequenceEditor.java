@@ -6,7 +6,7 @@ import android.widget.*;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-final class SequenceEditor implements SequencePlan.Host {
+final class SequenceEditor implements SequencePlan.Host, SequencePlan.Watch {
     private static final String KEY="stackSequence1";
     private final DeckActivity app;
     private final BoardTransport transport;
@@ -16,12 +16,17 @@ final class SequenceEditor implements SequencePlan.Host {
     private AlertDialog dialog,prompt;
     private volatile boolean closed;
     private Thread worker;
+    private SequencePlan.Trigger trigger;
+    private boolean onlyRunning;
+    private TextView countdown;
 
     SequenceEditor(DeckActivity app,String origin){
         this.app=app;
         transport=new BoardTransport(app,origin,null);
         prefs=app.getSharedPreferences("deck",0);
         plan=new SequencePlan(prefs.getString(KEY,""));
+        trigger=SequencePlan.Trigger.load(prefs.getString(KEY+".trigger","MANUAL"));
+        onlyRunning=prefs.getBoolean(KEY+".running",false);
         body=new LinearLayout(app);
         body.setOrientation(LinearLayout.VERTICAL);
         int p=app.dp(14);
@@ -45,12 +50,12 @@ final class SequenceEditor implements SequencePlan.Host {
         if(prompt!=null)prompt.dismiss();
         dialog.dismiss();
     }
-    private void note(String text){
+    private TextView note(String text){
         TextView v=new TextView(app);
         v.setText(text);
         v.setTextColor(app.ink);
         v.setTextSize(15);
-        body.addView(v);
+        body.addView(v);\n        return v;
     }
     private void button(LinearLayout parent,String text,String description,Runnable click){
         Button v=new Button(app);
@@ -61,7 +66,8 @@ final class SequenceEditor implements SequencePlan.Host {
         v.setMinimumWidth(0);
         v.setMinHeight(app.dp(48));
         v.setContentDescription(description);
-        v.setOnClickListener(view->click.run());
+        v.setFilterTouchesWhenObscured(true);
+        v.setOnClickListener(view->{if(!closed && worker==null)click.run();});
         parent.addView(v,new LinearLayout.LayoutParams(parent==body?-1:app.dp(52),-2));
     }
     private void changed(){
@@ -88,16 +94,79 @@ final class SequenceEditor implements SequencePlan.Host {
         for(SequencePlan.Tool tool:SequencePlan.Tool.values())if(!plan.contains(tool))
             button(body,"＋  "+tool.label,t("Agregar ","Add ","Adicionar ")+tool.label,()->{plan.add(tool);changed();});
         if(plan.size()>0){
-            String preview=t("Vista previa","Preview","Prévia");
-            button(body,preview,preview,this::preview);
+            CheckBox condition=new CheckBox(app.dialog().getContext());
+            condition.setText(t("Solo apps activas · detener si falta una","Running apps only · stop if unavailable","Só apps ativos · parar se faltar um"));
+            condition.setTextColor(app.ink);
+            condition.setMinHeight(app.dp(48));
+            condition.setChecked(onlyRunning);
+            condition.setOnCheckedChangeListener((view,value)->{
+                onlyRunning=value;
+                prefs.edit().putBoolean(KEY+".running",value).apply();
+            });
+            body.addView(condition);
+            String[] choices={t("Manual","Manual","Manual"),"10 s","30 s",
+                t("Al silenciar Windows","When Windows is muted","Ao silenciar o Windows")};
+            String label=t("Vista previa","Preview","Prévia");
+            button(body,label+" · "+choices[trigger.ordinal()]+"  ▾",label+" · "+choices[trigger.ordinal()],()->{
+                prompt=app.dialog().setTitle(label).setSingleChoiceItems(choices,trigger.ordinal(),(d,i)->{
+                    trigger=SequencePlan.Trigger.values()[i];
+                    prefs.edit().putString(KEY+".trigger",trigger.name()).apply();
+                    d.dismiss();
+                    render();
+                }).setNegativeButton(android.R.string.cancel,null).show();
+            });
+            if(trigger!=SequencePlan.Trigger.MANUAL)note(t(
+                "Dejá esta pantalla abierta. Al activarse, revisá y confirmá antes de ejecutar.",
+                "Keep this screen open. Review and confirm before running.",
+                "Mantenha esta tela aberta. Revise e confirme antes de executar."));
+            String action=trigger==SequencePlan.Trigger.MANUAL?label:trigger==SequencePlan.Trigger.MUTE?
+                t("Esperar evento · 60 s","Wait for event · 60 s","Aguardar evento · 60 s"):
+                t("Iniciar temporizador","Start timer","Iniciar temporizador");
+            button(body,action,action,this::arm);
         }
+    }
+    public long now(){return android.os.SystemClock.elapsedRealtime();}
+    public boolean muted() throws Exception {
+        return transport.live(null,null).getBoolean("muted");
+    }
+    public void tick(int remaining) throws InterruptedException {
+        app.runOnUiThread(()->{if(!closed)countdown.setText(remaining+" s");});
+        Thread.sleep(trigger==SequencePlan.Trigger.MUTE?2000:1000);
+    }
+    private void arm(){
+        if(!active() || !app.isResumedForBoard() || worker!=null)return;
+        if(trigger==SequencePlan.Trigger.MANUAL){preview();return;}
+        body.removeAllViews();
+        note(trigger==SequencePlan.Trigger.MUTE?
+            t("Esperando que Windows pase de sonido a silencio…","Waiting for Windows to switch from sound to mute…","Aguardando a mudança de som para silêncio no Windows…"):
+            t("Preparando vista previa…","Preparing preview…","Preparando prévia…"));
+        countdown=note(trigger.seconds+" s");
+        countdown.setTextSize(28);
+        countdown.setTextColor(app.accent);
+        note(t("Cerrá para cancelar.","Close to cancel.","Feche para cancelar."));
+        worker=new Thread(()->{
+            boolean ready;
+            try{ready=SequencePlan.awaitPreview(this,trigger);}
+            catch(Exception unavailable){ready=false;}
+            boolean show=ready;
+            app.runOnUiThread(()->{
+                if(closed || !app.isResumedForBoard())return;
+                worker=null;
+                render();
+                if(show)preview();
+                else prompt=app.dialog().setMessage(t("Evento no detectado o sin conexión.",
+                    "Event not detected or offline.","Evento não detectado ou sem conexão."))
+                    .setPositiveButton(android.R.string.ok,null).show();
+            });
+        },"GV-preview");
+        worker.start();
     }
     private void preview(){
         StringBuilder summary=new StringBuilder();
         for(int i=0;i<plan.size();i++){
             SequencePlan.Tool tool=plan.get(i);
             summary.append(i+1).append("  ").append(tool.label).append("\n")
-                .append(tool==SequencePlan.Tool.COMMAND?t("Abrir si está activo","Open if running","Abrir se ativo"):
+                .append(onlyRunning || tool==SequencePlan.Tool.COMMAND?t("Abrir si está activo","Open if running","Abrir se ativo"):
                     t("Iniciar si hace falta y abrir","Start if needed and open","Iniciar se necessário e abrir")).append("\n\n");
         }
         summary.append(t("Si falla un paso, se detiene. Cerrar cancela los pasos pendientes.",
@@ -105,6 +174,7 @@ final class SequenceEditor implements SequencePlan.Host {
         prompt=app.dialog().setTitle(t("Vista previa · PC","Preview · PC","Prévia · PC"))
             .setMessage(summary).setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(t("Ejecutar en PC","Run on PC","Executar no PC"),(d,i)->start()).show();
+        prompt.getButton(AlertDialog.BUTTON_POSITIVE).setFilterTouchesWhenObscured(true);
     }
     private void start(){
         if(!active() || worker!=null || !app.isResumedForBoard())return;
@@ -112,7 +182,7 @@ final class SequenceEditor implements SequencePlan.Host {
         note(t("Ejecutando… Cerrá para detener.","Running… Close to stop.","Executando… Feche para parar."));
         worker=new Thread(()->{
             int done;
-            try{done=plan.run(this);}
+            try{done=plan.run(this,onlyRunning);}
             catch(Exception e){done=-1;}
             int result=done;
             app.runOnUiThread(()->{

@@ -159,3 +159,13 @@ El ícono Panel identifica la aplicación en ambos equipos. En el editor, el cia
 En Android elegí **Giro del panel** y **Tema de ajustes**. Para atenuar el panel elegí un intervalo y un nivel de brillo. El primer toque recupera la imagen sin pulsar botones. En **Ajustes → Pantalla** del panel podés probar la vibración. Para agregar el widget mantené presionada una zona libre del inicio de Android y buscá GV Deck en Widgets.
 
 Para conservar la conexión al cambiar de app, activá **Conexión en segundo plano**, permití las notificaciones y abrí Wi-Fi de esta PC o USB. Tocá la notificación para volver o **Detener** para cerrar el panel. Para desactivar esta función en futuras conexiones apagá el interruptor. Android puede cerrar la actividad para recuperar recursos.
+
+## GV Deck 1.4 · Diseño y actividad
+
+En Windows abrí **Diseño**, elegí Desarrollo, Productividad, Reuniones o Entretenimiento y ajustá tema, columnas y movimiento. La muestra usa símbolos ilustrativos. **Compartir con Android** deja el último diseño disponible para los teléfonos vinculados a esa PC.
+
+En el panel nativo abrí **Diseño → Traer de Windows**. Revisá la vista previa. **Guardar** aplica el diseño a la regla de aplicación activa o al panel base si no hay regla. **Cancelar** conserva tu configuración. También podés elegir cualquiera de los cuatro perfiles en el teléfono. El ancho limita las columnas y los efectos particulares de cada tecla se conservan. Los perfiles son visuales y no cambian acciones.
+
+En **Ajustes → Conexión → Actualización del widget de PC**, elegí 15, 30 o 60 minutos para consultar la PC por Wi-Fi con batería suficiente. Android puede demorar la lectura. La edad del dato figura junto al valor. Ocultá todas las lecturas para suspender la tarea o elegí **Solo con el panel** para desactivarla.
+
+En **Vivo → Stack → Astra** revisá las tareas de inicio que tengan registros recientes. Un inicio registrado no garantiza que la tarea siga activa. En **Vivo → Multimedia** podés controlar el reproductor conectado. La disponibilidad de carátulas y otros destinos depende del proveedor. Confirmá el cambio de destino antes de transferir la reproducción.

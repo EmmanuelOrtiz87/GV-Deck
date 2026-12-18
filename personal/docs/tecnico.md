@@ -129,3 +129,7 @@ El APK incluye LICENSE, NOTICE y THIRD-PARTY-NOTICES en assets/legal. En Windows
 ## Novedades de 0.6
 
 PanelService es un servicio Android connectedDevice no exportado. El WebView de la actividad conserva el socket. La notificación usa acciones explícitas e inmutables. El servicio termina al liberar el panel o quitar la tarea y no se reinicia solo. Requiere notificaciones habilitadas. Los favoritos externos quedan fuera. Para verificarlo, esperá al menos 25 segundos en Inicio, comprobá la presencia en Windows y pulsá Detener en la notificación. Confirmá la desaparición de la sesión tras el plazo de presencia.
+
+## 1.4
+
+El editor reemplaza de forma local y atómica GVDeck/design.v1 en LocalAppData. El servidor valida 60 combinaciones y expone el entero opcional en POST /api/gv-live. Android solo importa bajo demanda. No se sincronizan credenciales, teclas, acciones ni identificadores. La tarea Android 14001 usa JobScheduler con red Wi-Fi y sin reintentos inmediatos. POST /api/gv-media exige HTTPS, dispositivo autorizado y host desbloqueado. Los destinos se vuelven a consultar al transferir. La vista de Astra limita las tareas a ocho tipos de recibos locales de menos de 24 horas.

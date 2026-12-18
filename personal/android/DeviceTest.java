@@ -2,6 +2,18 @@ package app.gentlevanguard.deck;
 
 public class DeviceTest {
     public static void main(String[] args) {
+        require(DeckDisplay.migrate(true) == 1 && DeckDisplay.migrate(false) == 0);
+        for (boolean panel : new boolean[]{false, true}) {
+            require(!DeckDisplay.stayAwake(0, panel));
+            require(DeckDisplay.stayAwake(1, panel) == panel);
+            require(DeckDisplay.stayAwake(2, panel));
+            require(!DeckDisplay.light(0, panel));
+            require(DeckDisplay.light(1, panel));
+            require(DeckDisplay.light(2, panel) == panel);
+        }
+        require(DeckDisplay.orientation(0) == -1);
+        require(DeckDisplay.orientation(1) == 7);
+        require(DeckDisplay.orientation(2) == 6);
         require(LocalAction.twoColumns(720, 1f));
         require(!LocalAction.twoColumns(720, 1.5f));
         require(!LocalAction.twoColumns(380, 1f));

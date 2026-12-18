@@ -68,7 +68,7 @@ public final class DeckActivity extends Activity {
         }
         String saved = LocalAction.destination(action, uri, wifi, prefs.getString("origin", ""));
         if (!saved.isEmpty()) {
-            launchPrompt = new AlertDialog.Builder(this).setTitle(tr("Abrir panel", "Open deck", "Abrir painel"))
+            launchPrompt = dialog().setTitle(tr("Abrir panel", "Open deck", "Abrir painel"))
                 .setMessage(saved).setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, (dialog, which) -> {
                     if (deck != null) settings();
@@ -78,8 +78,39 @@ public final class DeckActivity extends Activity {
         }
     }
 
-    private static final int BASE = 0xff0b1020, SURFACE = 0xff1a1f2a, CYAN = 0xff06b6d4;
-    private static final int TEXT = 0xffe8eef4, MUTED = 0xffc4cdd8;
+    private static final int CYAN = 0xff06b6d4;
+    private boolean light;
+    private int canvas, surface, muted;
+    int ink, accent;
+    private ScrollView settingsScroll;
+
+    private AlertDialog.Builder dialog() {
+        return light ? new AlertDialog.Builder(this, android.R.style.Theme_Material_Light_Dialog_Alert)
+                     : new AlertDialog.Builder(this);
+    }
+
+    private void applyScreen(boolean inPanel) {
+        String key = inPanel ? "panelRotation" : "homeRotation";
+        int orientation = DeckDisplay.orientation(prefs.getInt(key, 0));
+        if (getRequestedOrientation() != orientation) setRequestedOrientation(orientation);
+        int flag = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+        if (DeckDisplay.stayAwake(prefs.getInt("screenOn", 1), inPanel)) getWindow().addFlags(flag);
+        else getWindow().clearFlags(flag);
+    }
+
+    private void choice(String key, String title, String... options) {
+        int current = prefs.getInt(key, 0);
+        button(title + " · " + options[current], () ->
+            dialog().setTitle(title).setSingleChoiceItems(options, prefs.getInt(key, 0), (d, which) -> {
+                d.dismiss();
+                prefs.edit().putInt(key, which).apply();
+                String draft = address.getText().toString();
+                int y = settingsScroll.getScrollY();
+                settings();
+                address.setText(draft);
+                settingsScroll.post(() -> settingsScroll.scrollTo(0, y));
+            }).setNegativeButton(android.R.string.cancel, null).show());
+    }
     private LinearLayout columns, connection, display, results;
     private TextView status;
     private String wifi;
@@ -89,7 +120,7 @@ public final class DeckActivity extends Activity {
     private android.graphics.drawable.GradientDrawable shape(int color) {
         android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
         bg.setColor(color);
-        bg.setCornerRadius(dp(color == SURFACE ? 24 : 18));
+        bg.setCornerRadius(dp(color == surface ? 24 : 18));
         return bg;
     }
 
@@ -97,7 +128,7 @@ public final class DeckActivity extends Activity {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         if (card) {
-            box.setBackground(shape(SURFACE));
+            box.setBackground(shape(surface));
             box.setPadding(dp(16), dp(14), dp(16), dp(12));
         }
         parent.addView(box, -1, -2);
@@ -108,7 +139,7 @@ public final class DeckActivity extends Activity {
         TextView v = new TextView(this);
         v.setText(caption);
         v.setTextSize(size);
-        v.setTextColor(size >= 18 ? 0xff67e8f9 : MUTED);
+        v.setTextColor(size >= 18 ? accent : muted);
         if (size >= 18) v.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         v.setPadding(0, dp(3), 0, dp(7));
         panel.addView(v);
@@ -120,13 +151,13 @@ public final class DeckActivity extends Activity {
         b.setText(caption);
         b.setTextSize(15);
         b.setAllCaps(false);
-        b.setTextColor(TEXT);
+        b.setTextColor(ink);
         b.setMinWidth(0);
         b.setMinimumWidth(0);
         b.setMinHeight(dp(48));
         b.setPadding(dp(8), dp(6), dp(8), dp(6));
         b.setBackground(new android.graphics.drawable.RippleDrawable(
-            android.content.res.ColorStateList.valueOf(0x44ffffff), shape(0xff252b38), null));
+            android.content.res.ColorStateList.valueOf(0x44ffffff), shape(light ? 0xffe2e8f0 : 0xff252b38), null));
         b.setOnClickListener(v -> action.run());
         boolean row = panel.getOrientation() == LinearLayout.HORIZONTAL;
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(row ? 0 : -1, -2, row ? 1 : 0);
@@ -156,11 +187,11 @@ public final class DeckActivity extends Activity {
         Switch item = new Switch(this);
         item.setText(name);
         item.setTextSize(15);
-        item.setTextColor(TEXT);
+        item.setTextColor(ink);
         item.setMinHeight(dp(48));
         item.setSwitchPadding(dp(12));
         int[][] states = {{android.R.attr.state_checked}, {}};
-        item.setThumbTintList(new android.content.res.ColorStateList(states, new int[]{0xff67e8f9, MUTED}));
+        item.setThumbTintList(new android.content.res.ColorStateList(states, new int[]{accent, light ? 0xffe2e8f0 : muted}));
         item.setTrackTintList(new android.content.res.ColorStateList(states, new int[]{0xff0891b2, 0xff8b95a8}));
         item.setChecked(prefs.getBoolean(key, !"remote".equals(key) && !"autoWifi".equals(key)));
         item.setOnCheckedChangeListener((v, on) -> prefs.edit().putBoolean(key, on).apply());
@@ -169,12 +200,24 @@ public final class DeckActivity extends Activity {
 
     private void settings() {
         stopSearch();
-        getWindow().setStatusBarColor(BASE);
-        getWindow().setNavigationBarColor(BASE);
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
-        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        ScrollView scroll = new ScrollView(this);
-        scroll.setBackgroundColor(BASE);
+        if (!prefs.contains("screenOn")) {
+            int mode = DeckDisplay.migrate(prefs.getBoolean("awake", true));
+            prefs.edit().putInt("screenOn", mode).remove("awake").apply();
+        }
+        int mask = getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+        light = DeckDisplay.light(prefs.getInt("homeTheme", 0),
+            mask == android.content.res.Configuration.UI_MODE_NIGHT_NO);
+        canvas = light ? 0xfff5f7fb : 0xff0b1020;
+        surface = light ? 0xffffffff : 0xff1a1f2a;
+        muted = light ? 0xff475569 : 0xffc4cdd8;
+        ink = light ? 0xff0b1020 : 0xffe8eef4;
+        accent = light ? 0xff155e75 : 0xff67e8f9;
+        getWindow().setStatusBarColor(canvas);
+        getWindow().setNavigationBarColor(canvas);
+        getWindow().getDecorView().setSystemUiVisibility(light
+            ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : View.SYSTEM_UI_FLAG_VISIBLE);
+        ScrollView scroll = settingsScroll = new ScrollView(this);
+        scroll.setBackgroundColor(canvas);
         LinearLayout root = new LinearLayout(this);
         scroll.addView(root);
         root.setPadding(dp(16), dp(12), dp(16), dp(16));
@@ -182,9 +225,10 @@ public final class DeckActivity extends Activity {
         root.setFocusableInTouchMode(true);
         setContentView(scroll);
         releaseDeck();
+        applyScreen(false);
         panel = root;
         TextView title = label("GV Deck", 26);
-        title.setTextColor(TEXT);
+        title.setTextColor(ink);
         android.graphics.drawable.Drawable mark = getApplicationInfo().loadIcon(getPackageManager());
         mark.setBounds(0, 0, dp(36), dp(36));
         title.setCompoundDrawablesRelative(mark, null, null, null);
@@ -201,12 +245,12 @@ public final class DeckActivity extends Activity {
         address = new EditText(this);
         address.setSingleLine(true);
         address.setHint("https://192.168.1.2:8294");
-        address.setHintTextColor(MUTED);
-        address.setTextColor(TEXT);
+        address.setHintTextColor(muted);
+        address.setTextColor(ink);
         address.setTextSize(15);
         address.setMinHeight(dp(48));
         address.setPadding(dp(12), dp(4), dp(12), dp(4));
-        address.setBackground(shape(0xff090c11));
+        address.setBackground(shape(light ? canvas : 0xff090c11));
         address.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
         address.setText(prefs.getString("origin", wifi.isEmpty() ? "127.0.0.1:8293" : wifi));
         address.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_GO);
@@ -226,15 +270,15 @@ public final class DeckActivity extends Activity {
             }
             Runnable open = () -> {
                 prefs.edit().putString("origin", origin).apply();
-                connect(origin, prefs.getBoolean("awake", true));
+                connect(origin);
             };
             if (origin.startsWith("https:")) open.run();
-            else new AlertDialog.Builder(this).setTitle(origin)
+            else dialog().setTitle(origin)
                 .setMessage(tr("HTTP sin cifrar. Usá solo una red de confianza.", "Unencrypted HTTP. Use a trusted network only.", "HTTP sem criptografia. Use apenas uma rede confiável."))
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, (d, i) -> open.run()).show();
         });
-        openPanel.setTextColor(BASE);
+        openPanel.setTextColor(0xff052f36);
         openPanel.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         openPanel.setBackground(new android.graphics.drawable.RippleDrawable(
             android.content.res.ColorStateList.valueOf(0x33000000), shape(CYAN), null));
@@ -262,7 +306,12 @@ public final class DeckActivity extends Activity {
         panel = display;
         label(tr("Pantalla", "Display", "Tela"), 19);
         controls.addTo(panel);
-        toggle("awake", tr("Mantener pantalla encendida", "Keep screen awake", "Manter tela ligada"));
+        choice("screenOn", tr("Pantalla activa", "Keep awake", "Tela ativa"),
+            tr("Nunca", "Never", "Nunca"), tr("Solo panel", "Deck only", "Só painel"), tr("Siempre", "Always", "Sempre"));
+        if (prefs.getInt("screenOn", 1) != 0)
+            label(tr("En pantallas OLED, bajá el brillo y evitá imágenes fijas durante horas.",
+                "On OLED screens, lower brightness and avoid static images for hours.",
+                "Em telas OLED, reduza o brilho e evite imagens fixas por horas."), 13);
         toggle("immersive", tr("Pantalla completa", "Full screen", "Tela cheia"));
         if (!wifi.isEmpty()) {
             toggle("remote", tr("Controles desde la PC", "PC controls", "Controles pelo PC"));
@@ -270,20 +319,26 @@ public final class DeckActivity extends Activity {
                 "On your Wi-Fi only. Shares battery, charging, brightness and orientation. Allows panel brightness, rotation and vibration.",
                 "Só no seu Wi-Fi. Compartilha bateria, carga, brilho e orientação. Permite ajustar o brilho do painel, girar e vibrar."), 13);
         }
+        String[] rotation = {tr("Sistema", "System", "Sistema"), tr("Vertical", "Portrait", "Vertical"),
+            tr("Horizontal", "Landscape", "Horizontal")};
+        choice("homeRotation", tr("Giro de inicio", "Home rotation", "Rotação inicial"), rotation);
+        choice("panelRotation", tr("Giro del panel", "Deck rotation", "Rotação do painel"), rotation);
+        choice("homeTheme", tr("Tema de ajustes", "Settings theme", "Tema dos ajustes"),
+            tr("Oscuro", "Dark", "Escuro"), tr("Claro", "Light", "Claro"), tr("Sistema", "System", "Sistema"));
         panel = root;
         label(tr("Usá Atrás para volver a los ajustes.", "Use Back to return to settings.", "Use Voltar para retornar aos ajustes."), 14)
             .setPadding(dp(4), dp(14), 0, dp(4));
         if (android.os.Build.VERSION.SDK_INT >= 33)
             button(tr("Agregar mosaico de ajustes rápidos", "Add Quick Settings tile", "Adicionar bloco de configurações rápidas"), this::addTile);
         button(tr("Borrar sesión local", "Clear local session", "Limpar sessão local"), () ->
-            new AlertDialog.Builder(this).setTitle(tr("¿Borrar sesión y ajustes?", "Clear session and settings?", "Limpar sessão e ajustes?"))
+            dialog().setTitle(tr("¿Borrar sesión y ajustes?", "Clear session and settings?", "Limpar sessão e ajustes?"))
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, (d, i) -> {
                     CookieManager.getInstance().removeAllCookies(null);
                     WebStorage.getInstance().deleteAllData();
                     prefs.edit().clear().apply();
                     settings();
-                }).show()).setTextColor(0xffee6d75);
+                }).show()).setTextColor(light ? 0xffb91c1c : 0xffee6d75);
         panel = results;
         root.requestFocus();
     }
@@ -362,7 +417,7 @@ public final class DeckActivity extends Activity {
             if (deck != source || waiting || isFinishing() || isDestroyed()) return;
             waiting = true;
             int delay = Connections.delaySeconds(failures++);
-            recovery = new AlertDialog.Builder(this)
+            recovery = dialog()
                 .setTitle(tr("Reconectando", "Reconnecting", "Reconectando"))
                 .setMessage(detail + "\n" + current + "\n" +
                     tr("Próximo intento en ", "Next attempt in ", "Próxima tentativa em ") + delay + " s")
@@ -382,7 +437,7 @@ public final class DeckActivity extends Activity {
 
     private void selectDestination() {
         String[] items = destinations().toArray(new String[0]);
-        new AlertDialog.Builder(this).setTitle(tr("Destinos", "Destinations", "Destinos"))
+        dialog().setTitle(tr("Destinos", "Destinations", "Destinos"))
             .setItems(items, (d,i) -> address.setText(items[i]))
             .setNeutralButton(tr("Guardar HTTPS", "Save HTTPS", "Salvar HTTPS"), (d,i) -> {
                 try {
@@ -436,19 +491,19 @@ public final class DeckActivity extends Activity {
             if (source != deck || isFinishing() || isDestroyed()) return;
             settings();
             openPanel.setText(tr("Reintentar", "Retry", "Tentar novamente"));
-            status.setTextColor(0xfff4bb4f);
+            status.setTextColor(light ? 0xff92400e : 0xfff4bb4f);
             status.setText(detail);
         });
     }
 
-    private void connect(String origin, boolean awake) {
+    private void connect(String origin) {
         stopSearch();
         failures = 0;
         current = origin;
         Uri base = Uri.parse(origin);
         controls.hide();
         deck = new WebView(this);
-        deck.setBackgroundColor(BASE);
+        deck.setBackgroundColor(canvas);
         WebSettings cfg = deck.getSettings();
         cfg.setJavaScriptEnabled(true);
         cfg.setDomStorageEnabled(true);
@@ -497,7 +552,7 @@ public final class DeckActivity extends Activity {
                 else failed(v, tr("Revisá el Wi-Fi, la IP y el puerto de la PC.", "Check Wi-Fi, IP address and port.", "Verifique o Wi-Fi, o IP e a porta do computador."));
             }
         });
-        if (awake) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        applyScreen(true);
         setContentView(deck);
         immersive();
         deck.loadUrl(origin + "/");
@@ -521,7 +576,6 @@ public final class DeckActivity extends Activity {
         if (deck.getParent() instanceof android.view.ViewGroup)
             ((android.view.ViewGroup) deck.getParent()).removeView(deck);
         link.close();
-        setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
         WebView previous = deck;
         deck = null;
         previous.stopLoading();
@@ -603,7 +657,18 @@ public final class DeckActivity extends Activity {
     }
 }
 
-// Independent of the WebView. No battery information or settings are sent to a server.
+// Preserve stored choice indices across upgrades. These preferences belong to the native window.
+final class DeckDisplay {
+    static int migrate(boolean awake) { return awake ? 1 : 0; }
+    static boolean stayAwake(int mode, boolean panel) { return mode == 2 || mode == 1 && panel; }
+    static boolean light(int theme, boolean systemLight) { return theme == 1 || theme == 2 && systemLight; }
+    static int orientation(int choice) {
+        if (choice == 1) return android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT;
+        if (choice == 2) return android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
+        return android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
+    }
+}
+
 final class DeviceControls extends BroadcastReceiver {
     private final DeckActivity activity;
     private final SharedPreferences prefs;
@@ -619,19 +684,19 @@ final class DeviceControls extends BroadcastReceiver {
     void addTo(LinearLayout panel) {
         hide();
         battery = new TextView(activity);
-        battery.setTextColor(0xff67e8f9);
+        battery.setTextColor(activity.accent);
         battery.setTextSize(15);
         panel.addView(battery);
         TextView caption = new TextView(activity);
         caption.setPadding(0, activity.dp(14), 0, 0);
-        caption.setTextColor(0xffe8eef4);
+        caption.setTextColor(activity.ink);
         caption.setTextSize(15);
         panel.addView(caption);
         SeekBar slider = new SeekBar(activity);
         slider.setMax(100);
         slider.setMinimumHeight(activity.dp(48));
         slider.setProgressTintList(android.content.res.ColorStateList.valueOf(0xff8b5cf6));
-        slider.setThumbTintList(android.content.res.ColorStateList.valueOf(0xff67e8f9));
+        slider.setThumbTintList(android.content.res.ColorStateList.valueOf(activity.accent));
         slider.setContentDescription(activity.tr("Brillo de GV Deck", "GV Deck brightness", "Brilho do GV Deck"));
         slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             public void onStartTrackingTouch(SeekBar bar) {}

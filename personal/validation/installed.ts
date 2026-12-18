@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -33,5 +34,12 @@ if (process.argv.includes('--usb')) {
   const manifest = readFileSync(join(import.meta.dirname,'../android/AndroidManifest.xml'),'utf8');
   const version = manifest.match(/android:versionName="([^"]+)"/)?.[1];
   assert(version && result.match(/versionName=([^\s]+)/)?.[1] === version);
-  console.log('Versión Android instalada OK', version);
+  const query = (...args: string[]) => execFileSync(adb, ['-d','shell', ...args],
+    { windowsHide: true, encoding: 'utf8' }).trim();
+  const path = query('pm','path','--user','0','app.gentlevanguard.deck').split(/\r?\n/)[0].replace(/^package:/,'');
+  assert(/^\/data\/app\/[A-Za-z0-9_~=./-]+\/base\.apk$/.test(path), 'Ruta de paquete inesperada');
+  const installed = query('sha256sum', path).split(/\s/)[0];
+  const apk = readFileSync(join(import.meta.dirname, '../android/out/GV-Deck.apk'));
+  assert.equal(installed, createHash('sha256').update(apk).digest('hex'), 'El APK instalado difiere de la compilación local');
+  console.log('Versión e integridad del APK instalado OK', version);
 }

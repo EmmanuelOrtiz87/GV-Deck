@@ -233,7 +233,13 @@ describe('shared-ui-node page layout primitives', () => {
     }));
 
     const footer = getComputedStyle(host.querySelector('[data-node-id="footer"] .config-chrome-stack') as HTMLElement);
-    expect(footer.justifyContent).toBe('flex-end');
+    // Compare computed values in the same browser. Chromium 159 serializes flex-end as flow-end.
+    const reference = document.createElement('div');
+    reference.style.display = 'flex';
+    reference.style.justifyContent = 'flex-end';
+    host.appendChild(reference);
+    expect(footer.justifyContent).toBe(getComputedStyle(reference).justifyContent);
+    reference.remove();
     const plain = host.querySelector('[data-node-id="plain"] .config-chrome-stack') as HTMLElement;
     expect(plain.hasAttribute('data-align')).toBeFalse();
     expect(plain.hasAttribute('data-gap')).toBeFalse();

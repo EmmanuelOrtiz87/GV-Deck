@@ -128,7 +128,7 @@ describe('NetworkSettingsComponent', () => {
 
     expect(fixture.componentInstance.draft()).toBe('9100');
     expect(fixture.componentInstance.activePort()).toBe(8193);
-    expect(fixture.nativeElement.textContent).toContain('Port 9100 takes effect after Macro Deck restarts');
+    expect(fixture.nativeElement.textContent).toContain('Port 9100 takes effect after GV Deck restarts');
   });
 
   it('does not write the setting when the value has not changed', async () => {

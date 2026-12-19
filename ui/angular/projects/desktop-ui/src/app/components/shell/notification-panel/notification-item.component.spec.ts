@@ -142,7 +142,7 @@ describe('NotificationItemComponent', () => {
     );
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.ni-source-name')).toBeNull();
-    expect((fixture.nativeElement.querySelector('.ni-source') as HTMLElement).textContent).toContain('Macro Deck');
+    expect((fixture.nativeElement.querySelector('.ni-source') as HTMLElement).textContent).toContain('GV Deck');
   });
 
   it('renders no action button for the None kind', () => {

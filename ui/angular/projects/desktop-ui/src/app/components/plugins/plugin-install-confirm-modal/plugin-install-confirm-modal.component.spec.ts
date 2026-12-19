@@ -96,7 +96,7 @@ describe('PluginInstallConfirmModalComponent', () => {
       expect(verifiedMarker()).toBeNull();
       expect(text()).toContain('Acme Ltd');
       expect(text()).toContain('unverified claim');
-      expect(text()).toContain('has not been reviewed by the Macro Deck Creator Portal');
+      expect(text()).toContain('has not been reviewed by the GV Deck Creator Portal');
       expect(text()).toContain('trust its developer');
     });
   });
@@ -138,7 +138,7 @@ describe('PluginInstallConfirmModalComponent', () => {
     expect(verifiedMarker()).not.toBeNull();
     expect(text()).toContain('Acme Ltd');
     expect(text()).toContain('signed');
-    expect(text()).toContain('reviewed by the Macro Deck Creator Portal');
+    expect(text()).toContain('reviewed by the GV Deck Creator Portal');
     expect(text()).not.toContain('may execute harmful code');
     // A reviewed plugin is still a program, so the trust reminder stays.
     expect(text()).toContain('publishers you trust');
@@ -295,10 +295,10 @@ describe('PluginInstallConfirmModalComponent', () => {
     expect(text()).not.toContain('modified since it was signed');
   });
 
-  it('says an unrecognised certificate was not issued by Macro Deck', async () => {
+  it('says an unrecognised certificate was not issued by GV Deck', async () => {
     await setup(inspection({ signature: { verification: 'invalid', category: 'untrusted_root' } }));
 
-    expect(text()).toContain('not by a certificate Macro Deck recognises');
+    expect(text()).toContain('not by a certificate GV Deck recognises');
     expect(text()).not.toContain('has been revoked');
   });
 

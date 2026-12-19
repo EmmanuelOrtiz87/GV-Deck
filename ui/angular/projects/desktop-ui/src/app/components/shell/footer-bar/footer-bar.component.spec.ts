@@ -34,13 +34,15 @@ describe('FooterBarComponent', () => {
     expect(openedLinks).toEqual([]);
   });
 
-  it('shows exactly what NavigationService.versionLabel supplies, live', () => {
-    expect(fixture.nativeElement.textContent).toContain('Version 3.0.0');
+  it('shows the GV Deck release and keeps the host version tooltip live', () => {
+    const badge = fixture.nativeElement.querySelector('.footer-version') as HTMLElement;
+    expect(badge.textContent?.trim()).toBe('GV Deck 1.4.0');
+    expect(badge.title).toBe('Version 3.0.0');
 
     versionLabel.set('3.0.1');
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('Version 3.0.1');
-    expect(fixture.nativeElement.textContent).not.toContain('3.0.0');
+    expect(badge.title).toBe('Version 3.0.1');
+    expect(badge.textContent?.trim()).toBe('GV Deck 1.4.0');
   });
 });

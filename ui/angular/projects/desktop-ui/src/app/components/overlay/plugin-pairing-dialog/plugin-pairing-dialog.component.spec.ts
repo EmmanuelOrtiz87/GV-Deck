@@ -98,11 +98,11 @@ describe('PluginPairingDialogComponent', () => {
     expect(text()).toContain('/usr/local/bin/example-tools');
   });
 
-  it('labels the self-reported block as not verified by Macro Deck', async () => {
+  it('labels the self-reported block as not verified by GV Deck', async () => {
     configure(request());
     fixture = await create();
 
-    expect(text()).toContain('Not verified by Macro Deck');
+    expect(text()).toContain('Not verified by GV Deck');
   });
 
   describe('without a replacement', () => {

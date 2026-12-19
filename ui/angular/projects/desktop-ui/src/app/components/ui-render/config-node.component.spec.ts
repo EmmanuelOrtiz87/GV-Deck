@@ -12,7 +12,7 @@ describe('shared-ui-node dispatch, support and degradation', () => {
 
     const placeholders = host.querySelectorAll('.config-node-unsupported');
     expect(placeholders.length).toBe(1);
-    expect(placeholders[0].textContent?.trim()).toBe("This field isn't supported by this version of Macro Deck");
+    expect(placeholders[0].textContent?.trim()).toBe("This field isn't supported by this version of GV Deck");
     expect(placeholders[0].getAttribute('data-unsupported-type')).toBe('quantum-slider');
     expect(placeholders[0].getAttribute('title')).toBe('quantum-slider');
     expect(placeholders[0].textContent).not.toContain('quantum-slider');

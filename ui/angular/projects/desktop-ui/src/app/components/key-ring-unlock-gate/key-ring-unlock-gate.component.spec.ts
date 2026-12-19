@@ -152,7 +152,7 @@ describe('KeyRingUnlockGateComponent', () => {
 
     const element: HTMLElement = fixture.nativeElement;
     expect(element.querySelector('shared-recovery-key-prompt-modal')).toBeNull();
-    expect(element.textContent).toContain('Restarting Macro Deck to finish unlocking');
+    expect(element.textContent).toContain('Restarting GV Deck to finish unlocking');
   });
 
   it('surfaces a KeystoreUnavailable unlock error in a banner instead of the retry state', async () => {
@@ -224,7 +224,7 @@ describe('KeyRingUnlockGateComponent', () => {
 
       const element: HTMLElement = fixture.nativeElement;
       expect(recoveryKeyInput(fixture)).toBeNull();
-      expect(element.textContent).toContain('Macro Deck cannot reach your secret storage');
+      expect(element.textContent).toContain('GV Deck cannot reach your secret storage');
       expect(element.textContent).toContain('Unlock it, then try again');
       expect(button(fixture, 'Try again')).toBeTruthy();
       expect(button(fixture, 'Use recovery key instead')).toBeTruthy();
@@ -237,7 +237,7 @@ describe('KeyRingUnlockGateComponent', () => {
       await tryAgain(fixture);
 
       const element: HTMLElement = fixture.nativeElement;
-      expect(element.textContent).toContain('Restarting Macro Deck to finish unlocking');
+      expect(element.textContent).toContain('Restarting GV Deck to finish unlocking');
       expect(element.textContent).not.toContain('Enter your recovery key');
       expect(stub.unlock).not.toHaveBeenCalled();
     });
@@ -271,7 +271,7 @@ describe('KeyRingUnlockGateComponent', () => {
       answer(retried('Recovered', true));
       await settle(fixture);
 
-      expect(element.textContent).toContain('Restarting Macro Deck to finish unlocking');
+      expect(element.textContent).toContain('Restarting GV Deck to finish unlocking');
     });
 
     it('asks for the recovery key with the real reason once the secret storage answers without the key', async () => {

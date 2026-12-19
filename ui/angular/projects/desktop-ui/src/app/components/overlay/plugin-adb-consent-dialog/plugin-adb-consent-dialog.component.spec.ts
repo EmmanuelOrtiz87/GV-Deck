@@ -106,7 +106,7 @@ describe('PluginAdbConsentDialogComponent', () => {
     expect(settingsOpenSpy).not.toHaveBeenCalled();
   });
 
-  it('offers to download adb right away when Macro Deck cannot find it after allowing', async () => {
+  it('offers to download adb right away when GV Deck cannot find it after allowing', async () => {
     updateAdbSettingsSpy.and.resolveTo({ success: true, error: null, resolvedExecutablePath: null } as UpdateAdbSettingsResponse);
     const downloadSpy = spyOn(TestBed.inject(ApiService), 'downloadAdbPlatformTools')
       .and.resolveTo({ success: true, error: null, resolvedExecutablePath: 'C:/platform-tools/adb.exe' } as DownloadAdbPlatformToolsResponse);
@@ -119,14 +119,14 @@ describe('PluginAdbConsentDialogComponent', () => {
     await render();
 
     expectResolvedLocally();
-    expect(fixture.nativeElement.textContent).toContain('Macro Deck cannot find adb');
+    expect(fixture.nativeElement.textContent).toContain('GV Deck cannot find adb');
 
     button('Download platform-tools').click();
     await settle();
     await render();
 
     expect(downloadSpy).toHaveBeenCalledTimes(1);
-    expect(fixture.nativeElement.textContent).not.toContain('Macro Deck cannot find adb');
+    expect(fixture.nativeElement.textContent).not.toContain('GV Deck cannot find adb');
     expect(settingsOpenSpy).not.toHaveBeenCalled();
   });
 
@@ -144,7 +144,7 @@ describe('PluginAdbConsentDialogComponent', () => {
     await settle();
     await render();
 
-    expect(fixture.nativeElement.textContent).toContain('Macro Deck cannot find adb');
+    expect(fixture.nativeElement.textContent).toContain('GV Deck cannot find adb');
     expect(fixture.nativeElement.textContent).toContain('No connection to dl.google.com');
   });
 

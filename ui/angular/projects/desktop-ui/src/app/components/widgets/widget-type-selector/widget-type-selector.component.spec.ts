@@ -403,7 +403,7 @@ describe('WidgetTypeSelectorComponent', () => {
 
       await chooseSort('By type');
       expect(cardNames()).toEqual(['Gauge', 'Weather', 'Action Button']);
-      expect(headings()).toEqual(['Favorites', 'Macro Deck']);
+      expect(headings()).toEqual(['Favorites', 'GV Deck']);
     });
 
     it('moves a type to the front when it is starred', async () => {
@@ -468,11 +468,11 @@ describe('WidgetTypeSelectorComponent', () => {
         'Uhr', 'Wetter']);
     });
 
-    it('groups widgets that come with Macro Deck apart from plugin widgets when By type is chosen', async () => {
+    it('groups widgets that come with GV Deck apart from plugin widgets when By type is chosen', async () => {
       await createFixture(sortCatalog(english), { favorites: [WidgetType.Weather] });
       await chooseSort('By type');
 
-      expect(headings()).toEqual(['Favorites', 'Macro Deck', 'Plugins']);
+      expect(headings()).toEqual(['Favorites', 'GV Deck', 'Plugins']);
       expect(cardNames()).toEqual(['Weather', 'Action Button', 'Calendar', 'Clock', 'Slider', 'Twitch Chat',
         'Gauge']);
     });
@@ -497,7 +497,7 @@ describe('WidgetTypeSelectorComponent', () => {
       cardNamed('Gauge').querySelector<HTMLButtonElement>('.type-favorite')!.click();
       await settle();
 
-      expect(headings()).toEqual(['Favorites', 'Macro Deck']);
+      expect(headings()).toEqual(['Favorites', 'GV Deck']);
       expect(cardNames()[0]).toBe('Gauge');
       expect(opens.length).toBe(opened);
     });

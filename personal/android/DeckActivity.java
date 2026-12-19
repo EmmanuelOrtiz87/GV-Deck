@@ -167,10 +167,8 @@ public final class DeckActivity extends Activity {
 
     private RippleDrawable illuminated(boolean primary) {
         GradientDrawable bg = shape(light ? 0xffecf1f7 : 0xff211c36);
-        if (primary) {
-            bg.setOrientation(GradientDrawable.Orientation.LEFT_RIGHT);
-            bg.setColors(light ? new int[]{0xff08677e,0xff06546a} : new int[]{0xff67e8f9,0xffc2a6ff});
-        }
+        bg.setCornerRadius(dp(10));
+        if (primary) bg.setColor(0xff7c3aed);
         return new RippleDrawable(ColorStateList.valueOf(
             primary ? (light ? 0x55ffffff : 0x44102240) : (light ? 0x440891b2 : 0x5567e8f9)),bg,null);
     }
@@ -196,7 +194,7 @@ public final class DeckActivity extends Activity {
             tab.setContentDescription(tr("Tema de ajustes","Settings theme","Tema dos ajustes")+" · "+names[i]);
             if (selected==i) {
                 tab.setBackground(illuminated(true));
-                tab.setTextColor(light ? 0xffffffff : 0xff0b1020);
+                tab.setTextColor(0xffffffff);
             }
         }
     }
@@ -409,7 +407,7 @@ public final class DeckActivity extends Activity {
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, (d, i) -> open.run()).show();
         });
-        openPanel.setTextColor(light ? 0xffffffff : 0xff0b1020);
+        openPanel.setTextColor(0xffffffff);
         openPanel.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         openPanel.setBackground(illuminated(true));
         openPanel.setMinHeight(dp(54));

@@ -6,6 +6,7 @@ using Timer = System.Windows.Forms.Timer;
 internal sealed partial class Desktop
 {
     static bool light;
+    static Color Primary => Color.FromArgb(124,58,237);
     static Color Canvas => light ? Color.FromArgb(245,247,251) : Color.FromArgb(11,16,32);
     static Color Surface => light ? Color.FromArgb(255,255,255) : Color.FromArgb(26,31,42);
     static Color Ink => light ? Color.FromArgb(15,23,42) : Color.FromArgb(232,238,244);
@@ -25,8 +26,8 @@ internal sealed partial class Desktop
         status.ForeColor = Muted;
         reconnect.ForeColor = reconnect.Checked ? Cyan : Muted;
         foreach (var button in header.Controls.OfType<DeckButton>()) {
-            button.BackColor = button == pair ? Cyan : Surface;
-            button.ForeColor = button == pair ? Canvas : Ink;
+            button.BackColor = button == pair ? Primary : Surface;
+            button.ForeColor = button == pair ? Color.White : Ink;
         }
         header.Invalidate(true);
     }
@@ -55,11 +56,11 @@ internal sealed partial class Desktop
             g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             var bounds = new Rectangle(2, 2, Width - 4, Height - 4);
             if (bounds.Width <= 0 || bounds.Height <= 0) return;
-            var radius = Math.Min(bounds.Height / 2, LogicalToDeviceUnits(14));
+            var radius = Math.Min(bounds.Height / 2, LogicalToDeviceUnits(10));
             var corners = new Size(radius, radius);
             var hover = Enabled && ClientRectangle.Contains(PointToClient(MousePosition));
             var highlight = light ? ControlPaint.Dark(BackColor, .08f) : ControlPaint.Light(BackColor, .16f);
-            using var fill = new SolidBrush(!Enabled ? Surface : hover && !Capture ? highlight : BackColor);
+            using var fill = new SolidBrush(!Enabled ? Surface : Capture && hover ? ControlPaint.Dark(BackColor, .12f) : hover ? highlight : BackColor);
             g.FillRoundedRectangle(fill, bounds, corners);
             if (Focused && ShowFocusCues) {
                 using var ring = new Pen(ForeColor, 2);
@@ -75,7 +76,7 @@ internal sealed partial class Desktop
         var button = new DeckButton {
             Text = text, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
             Font = new Font("Segoe UI Semibold", 9.5f), Cursor = Cursors.Hand,
-            BackColor = primary ? Cyan : Surface, ForeColor = primary ? Canvas : Ink,
+            BackColor = primary ? Primary : Surface, ForeColor = primary ? Color.White : Ink,
             Padding = new Padding(11, 5, 11, 5), Margin = new Padding(4, 0, 4, 0),
             FlatStyle = FlatStyle.Flat, Anchor = AnchorStyles.None
         };

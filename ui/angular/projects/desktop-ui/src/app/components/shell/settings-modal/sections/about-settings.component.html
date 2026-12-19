@@ -2,15 +2,20 @@
   <p>GV Deck · Windows → Ayuda → Guía de uso · Actualizaciones de GV Deck</p>
   <shared-settings-section
     heading="GV Deck"
-    [description]="'macrodeck.app:Settings.About.BuildDescription' | translate">
+    [description]="'macrodeck.app:Settings.About.BuildDescription' | translate"
+  >
     <shared-settings-row [label]="'macrodeck.app:Settings.About.Version' | translate">
       <span class="about__value">{{ versionLabel() }}</span>
     </shared-settings-row>
     <shared-settings-row [label]="'macrodeck.app:Settings.About.BuildNumber' | translate">
-      <span class="about__value">{{ info()?.buildNumber ?? ('macrodeck.app:Settings.About.DevelopmentBuild' | translate) }}</span>
+      <span class="about__value">{{
+        info()?.buildNumber ?? ('macrodeck.app:Settings.About.DevelopmentBuild' | translate)
+      }}</span>
     </shared-settings-row>
     <shared-settings-row [label]="'macrodeck.app:Settings.About.BuildTime' | translate">
-      <span class="about__value">{{ buildTime() ?? ('macrodeck.app:Settings.About.DevelopmentBuild' | translate) }}</span>
+      <span class="about__value">{{
+        buildTime() ?? ('macrodeck.app:Settings.About.DevelopmentBuild' | translate)
+      }}</span>
     </shared-settings-row>
     <shared-settings-row [label]="'macrodeck.app:Settings.About.Commit' | translate">
       <span class="about__value about__value--mono">{{ info()?.commit ?? '-' }}</span>
@@ -19,7 +24,8 @@
 
   <shared-settings-section
     [heading]="'macrodeck.app:Settings.About.Environment' | translate"
-    [description]="'macrodeck.app:Settings.About.EnvironmentDescription' | translate">
+    [description]="'macrodeck.app:Settings.About.EnvironmentDescription' | translate"
+  >
     <shared-settings-row [label]="'macrodeck.app:Settings.About.DotNetRuntime' | translate">
       <span class="about__value">{{ info()?.runtimeVersion ?? '-' }}</span>
     </shared-settings-row>
@@ -35,7 +41,8 @@
 
   <shared-settings-section
     [heading]="'macrodeck.app:Settings.About.License' | translate"
-    [description]="'macrodeck.app:Settings.About.LicenseDescription' | translate">
+    [description]="'macrodeck.app:Settings.About.LicenseDescription' | translate"
+  >
     <shared-settings-row [label]="'macrodeck.app:Settings.About.License' | translate">
       <button type="button" class="about__link" (click)="openLicense()">
         {{ licenseLabel() ?? ('macrodeck.app:Settings.About.ApacheLicenseLabel' | translate) }}
@@ -44,7 +51,8 @@
     </shared-settings-row>
     <shared-settings-row
       [label]="'macrodeck.app:Settings.About.OpenSourceLicenses' | translate"
-      [description]="'macrodeck.app:Settings.About.OpenSourceLicensesDescription' | translate">
+      [description]="'macrodeck.app:Settings.About.OpenSourceLicensesDescription' | translate"
+    >
       <shared-button variant="secondary" (click)="openNotices()">
         {{ 'macrodeck.app:Settings.About.ViewLicenses' | translate }}
       </shared-button>

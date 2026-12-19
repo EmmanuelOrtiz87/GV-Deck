@@ -1,5 +1,10 @@
 @if (onboarding.visible()) {
-  <shared-modal [heading]="stepHeading()" size="medium" [closeOnOverlay]="false" [showClose]="false">
+  <shared-modal
+    [heading]="stepHeading()"
+    size="medium"
+    [closeOnOverlay]="false"
+    [showClose]="false"
+  >
     @switch (step()) {
       @case ('welcome') {
         <p class="ob-body">{{ appStrings.Onboarding.Welcome.Body | translate }}</p>
@@ -10,27 +15,39 @@
 
         <div class="ob-option">
           <div class="ob-option-text">
-            <span class="ob-option-title">{{ appStrings.Shell.ConnectionPanel.ConfigurationUi | translate }}</span>
-            <span class="ob-option-description">{{ appStrings.Onboarding.Connect.DesktopUiDescription | translate }}</span>
+            <span class="ob-option-title">{{
+              appStrings.Shell.ConnectionPanel.ConfigurationUi | translate
+            }}</span>
+            <span class="ob-option-description">{{
+              appStrings.Onboarding.Connect.DesktopUiDescription | translate
+            }}</span>
           </div>
         </div>
 
         <div class="ob-option">
           <div class="ob-option-text">
-            <span class="ob-option-title">{{ appStrings.Shell.ConnectionPanel.WebClient | translate }}</span>
-            <span class="ob-option-description">{{ appStrings.Onboarding.Connect.WebClientDescription | translate }}</span>
+            <span class="ob-option-title">{{
+              appStrings.Shell.ConnectionPanel.WebClient | translate
+            }}</span>
+            <span class="ob-option-description">{{
+              appStrings.Onboarding.Connect.WebClientDescription | translate
+            }}</span>
           </div>
         </div>
 
         <p>GV Deck · Windows → Vincular teléfono → Android → Escanear QR</p>
 
-        <span class="ob-section-label">{{ appStrings.Shell.ConnectionPanel.Addresses | translate }}</span>
+        <span class="ob-section-label">{{
+          appStrings.Shell.ConnectionPanel.Addresses | translate
+        }}</span>
 
         @if (connectionLoading()) {
           <p class="ob-muted">{{ appStrings.Shell.ConnectionPanel.Loading | translate }}</p>
         } @else if (connection(); as info) {
           @if (info.publicListenerUnavailable) {
-            <p class="ob-muted">{{ appStrings.Shell.ConnectionPanel.PublicListenerUnavailable | translate }}</p>
+            <p class="ob-muted">
+              {{ appStrings.Shell.ConnectionPanel.PublicListenerUnavailable | translate }}
+            </p>
           } @else if (endpoints().length === 0) {
             <p class="ob-muted">{{ appStrings.Shell.ConnectionPanel.NoInterfaces | translate }}</p>
           } @else {
@@ -38,10 +55,18 @@
               <div class="ob-address">
                 <span class="ob-address-url">{{ url(endpoint, 'client') }}</span>
                 <div class="ob-address-actions">
-                  <shared-button variant="secondary" size="compact" (click)="openTarget(endpoint, 'config')">
+                  <shared-button
+                    variant="secondary"
+                    size="compact"
+                    (click)="openTarget(endpoint, 'config')"
+                  >
                     {{ appStrings.Shell.ConnectionPanel.ConfigurationUi | translate }}
                   </shared-button>
-                  <shared-button variant="secondary" size="compact" (click)="openTarget(endpoint, 'client')">
+                  <shared-button
+                    variant="secondary"
+                    size="compact"
+                    (click)="openTarget(endpoint, 'client')"
+                  >
                     {{ appStrings.Shell.ConnectionPanel.WebClient | translate }}
                   </shared-button>
                 </div>
@@ -60,7 +85,9 @@
         <p class="ob-body">{{ appStrings.Onboarding.RecoveryKey.Loss | translate }}</p>
 
         @if (recoveryKeyLoadState() === 'loading') {
-          <shared-loading-state [message]="appStrings.Settings.Backups.RecoveryKeyLoading | translate" />
+          <shared-loading-state
+            [message]="appStrings.Settings.Backups.RecoveryKeyLoading | translate"
+          />
         } @else if (recoveryKeyLoadState() === 'failed') {
           <p class="ob-warning">
             <span class="icon icon-alert-triangle icon-sm" aria-hidden="true"></span>
@@ -79,7 +106,11 @@
             <span class="icon icon-alert-triangle icon-sm" aria-hidden="true"></span>
             <span>{{ appStrings.Onboarding.RecoveryKey.RevealUnavailable | translate }}</span>
           </p>
-          <shared-button variant="secondary" [disabled]="recoveryKeyWorking()" (click)="requestReveal()">
+          <shared-button
+            variant="secondary"
+            [disabled]="recoveryKeyWorking()"
+            (click)="requestReveal()"
+          >
             {{ appStrings.Settings.Backups.ShowRecoveryKeyButton | translate }}
           </shared-button>
         } @else if (recoveryKeyActionFailed() === 'create') {
@@ -87,7 +118,11 @@
             <span class="icon icon-alert-triangle icon-sm" aria-hidden="true"></span>
             <span>{{ appStrings.Onboarding.RecoveryKey.CreateFailed | translate }}</span>
           </p>
-          <shared-button variant="primary" [loading]="recoveryKeyWorking()" (click)="createRecoveryKey()">
+          <shared-button
+            variant="primary"
+            [loading]="recoveryKeyWorking()"
+            (click)="createRecoveryKey()"
+          >
             {{ appStrings.Settings.Backups.CreateRecoveryKeyButton | translate }}
           </shared-button>
         } @else if (recoveryKeyState()?.availability === 'None') {
@@ -95,7 +130,11 @@
             <span class="icon icon-alert-triangle icon-sm" aria-hidden="true"></span>
             <span>{{ appStrings.Settings.Backups.RecoveryKeyNoneWarning | translate }}</span>
           </p>
-          <shared-button variant="primary" [loading]="recoveryKeyWorking()" (click)="createRecoveryKey()">
+          <shared-button
+            variant="primary"
+            [loading]="recoveryKeyWorking()"
+            (click)="createRecoveryKey()"
+          >
             {{ appStrings.Settings.Backups.CreateRecoveryKeyButton | translate }}
           </shared-button>
         } @else if (recoveryKeyState()?.availability === 'Missing') {
@@ -108,10 +147,16 @@
           @if (!recoveryKeyState()?.exportedAt) {
             <p class="ob-warning">
               <span class="icon icon-alert-triangle icon-sm" aria-hidden="true"></span>
-              <span>{{ appStrings.Settings.Backups.RecoveryKeyNeverShownWarning | translate }}</span>
+              <span>{{
+                appStrings.Settings.Backups.RecoveryKeyNeverShownWarning | translate
+              }}</span>
             </p>
           }
-          <shared-button variant="secondary" [disabled]="recoveryKeyWorking()" (click)="requestReveal()">
+          <shared-button
+            variant="secondary"
+            [disabled]="recoveryKeyWorking()"
+            (click)="requestReveal()"
+          >
             {{ appStrings.Settings.Backups.ShowRecoveryKeyButton | translate }}
           </shared-button>
         }
@@ -125,21 +170,26 @@
                 [confirmText]="appStrings.Settings.Backups.ShowKeyButton | translate"
                 [cancelText]="'macrodeck:Common.Cancel' | translate"
                 (confirm)="confirmReveal()"
-                (cancel)="cancelReveal()" />
+                (cancel)="cancelReveal()"
+              />
             }
             @case ('keyModal') {
               <shared-recovery-key-modal
                 [mode]="m.mode"
                 [key]="m.key"
                 [requireAcknowledgement]="true"
-                (acknowledged)="onRecoveryKeyAcknowledged()" />
+                (acknowledged)="onRecoveryKeyAcknowledged()"
+              />
             }
           }
         }
       }
 
       @case ('links') {
-        @for (endpoint of connection()?.publicListenerUnavailable ? [] : endpoints(); track url(endpoint, 'client')) {
+        @for (
+          endpoint of connection()?.publicListenerUnavailable ? [] : endpoints();
+          track url(endpoint, 'client')
+        ) {
           <p class="ob-address-url">{{ url(endpoint, 'client') }}</p>
         } @empty {
           <p class="ob-muted">{{ appStrings.Shell.ConnectionPanel.NoInterfaces | translate }}</p>
@@ -151,7 +201,9 @@
       <span class="ob-progress" role="status">
         {{ stepProgress() }}
         @if (blockedOnCurrentStep() && recoveryKeyLoadState() !== 'loading') {
-          <span class="ob-blocked-reason">{{ appStrings.Onboarding.RecoveryKey.ContinueBlocked | translate }}</span>
+          <span class="ob-blocked-reason">{{
+            appStrings.Onboarding.RecoveryKey.ContinueBlocked | translate
+          }}</span>
         }
       </span>
 

@@ -1,6 +1,21 @@
-import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { AppStrings, ConnectionEndpoint, GetConnectionInfoResponse } from '@macro-deck/runtime';
-import { ApiService, AuthService, ButtonComponent, LocalizationService, ModalComponent, ToastService, TranslatePipe } from '@shared';
+import {
+  ApiService,
+  AuthService,
+  ButtonComponent,
+  LocalizationService,
+  ModalComponent,
+  ToastService,
+  TranslatePipe,
+} from '@shared';
 import { BackupService } from '../../services/backup.service';
 import { ExternalLinkService } from '../../services/external-link.service';
 import { OnboardingService } from '../../services/onboarding.service';
@@ -60,7 +75,8 @@ export class OnboardingWizardComponent {
   // Not keyed off exportedAt: the host stamps that before the key reaches the screen, so it would
   // unlock the moment the key modal is dismissed without the user having stored anything.
   protected readonly recoveryKeySatisfied = computed(
-    () => this.recoveryKeySatisfiedAtEntry() || this.recoveryKeyAcknowledged());
+    () => this.recoveryKeySatisfiedAtEntry() || this.recoveryKeyAcknowledged(),
+  );
 
   private readonly canLeaveRecoveryKeyStep = computed(() => {
     if (this.recoveryKeySatisfied() || this.recoveryKeyActionFailed() !== 'none') {
@@ -73,7 +89,8 @@ export class OnboardingWizardComponent {
   });
 
   private readonly canLeaveCurrentStep = computed(
-    () => this.step() !== 'recovery-key' || this.canLeaveRecoveryKeyStep());
+    () => this.step() !== 'recovery-key' || this.canLeaveRecoveryKeyStep(),
+  );
 
   protected readonly blockedOnCurrentStep = computed(() => !this.canLeaveCurrentStep());
 
@@ -88,20 +105,29 @@ export class OnboardingWizardComponent {
 
   // The host lists an http and an https entry per address, so group by scheme. Order within a group
   // is the host's: only the user knows which of a VPN's or several NICs' addresses their phone reaches.
-  protected readonly endpoints = computed<ConnectionEndpoint[]>(
-    () => [...this.connection()?.endpoints ?? []].sort((a, b) => Number(a.ssl) - Number(b.ssl)));
+  protected readonly endpoints = computed<ConnectionEndpoint[]>(() =>
+    [...(this.connection()?.endpoints ?? [])].sort((a, b) => Number(a.ssl) - Number(b.ssl)),
+  );
 
   protected readonly stepHeading = computed(() => {
     switch (this.step()) {
-      case 'welcome': return this.localization.translateKey(AppStrings.Onboarding.Welcome.Title);
-      case 'connect': return this.localization.translateKey(AppStrings.Onboarding.Connect.Title);
-      case 'recovery-key': return this.localization.translateKey(AppStrings.Onboarding.RecoveryKey.Title);
-      case 'links': return this.localization.translateKey(AppStrings.Shell.ConnectionPanel.Addresses);
+      case 'welcome':
+        return this.localization.translateKey(AppStrings.Onboarding.Welcome.Title);
+      case 'connect':
+        return this.localization.translateKey(AppStrings.Onboarding.Connect.Title);
+      case 'recovery-key':
+        return this.localization.translateKey(AppStrings.Onboarding.RecoveryKey.Title);
+      case 'links':
+        return this.localization.translateKey(AppStrings.Shell.ConnectionPanel.Addresses);
     }
   });
 
-  protected readonly stepProgress = computed(() => this.localization.translateKey(
-    AppStrings.Onboarding.StepProgress, { current: this.stepNumber(), total: this.stepCount }));
+  protected readonly stepProgress = computed(() =>
+    this.localization.translateKey(AppStrings.Onboarding.StepProgress, {
+      current: this.stepNumber(),
+      total: this.stepCount,
+    }),
+  );
 
   constructor() {
     effect(() => {
@@ -156,7 +182,6 @@ export class OnboardingWizardComponent {
   protected openTarget(endpoint: ConnectionEndpoint, target: 'config' | 'client'): void {
     this.externalLinks.open(this.url(endpoint, target));
   }
-
 
   protected retryLoadRecoveryKey(): void {
     void this.loadRecoveryKey();

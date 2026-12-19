@@ -3,7 +3,8 @@
   [isOpen]="isOpen()"
   [heading]="appStrings.Shell.ConnectionPanel.Title | translate"
   [closeLabel]="appStrings.Shell.ConnectionPanel.Close | translate"
-  (closed)="closed.emit()">
+  (closed)="closed.emit()"
+>
   <div class="cp-body">
     @if (loading()) {
       <div class="cp-placeholder">{{ appStrings.Shell.ConnectionPanel.Loading | translate }}</div>
@@ -20,7 +21,9 @@
           @if (info.identityFingerprint; as fingerprint) {
             <span class="cp-fingerprint">{{ fingerprint }}</span>
           } @else {
-            <span class="cp-value cp-muted">{{ appStrings.Shell.ConnectionPanel.IdentityUnavailable | translate }}</span>
+            <span class="cp-value cp-muted">{{
+              appStrings.Shell.ConnectionPanel.IdentityUnavailable | translate
+            }}</span>
           }
         </div>
 
@@ -35,31 +38,42 @@
             <div class="cp-interfaces">
               @for (group of addressGroups(); track group.address) {
                 @for (endpoint of group.endpoints; track key(endpoint)) {
-                  <div class="cp-interface-group" [class.cp-interface-group-open]="expanded() === key(endpoint)">
+                  <div
+                    class="cp-interface-group"
+                    [class.cp-interface-group-open]="expanded() === key(endpoint)"
+                  >
                     <button
                       type="button"
                       class="cp-interface"
                       [attr.aria-expanded]="expanded() === key(endpoint)"
-                      (click)="toggle(endpoint)">
+                      (click)="toggle(endpoint)"
+                    >
                       <span
                         class="icon icon-sm cp-interface-lock"
                         role="img"
                         [class.icon-lock]="endpoint.ssl"
                         [class.icon-unlock]="!endpoint.ssl"
                         [class.cp-interface-lock-off]="!endpoint.ssl"
-                        [attr.aria-label]="sslLabelKey(endpoint) | translate"></span>
+                        [attr.aria-label]="sslLabelKey(endpoint) | translate"
+                      ></span>
                       <span class="cp-interface-url">{{ key(endpoint) }}</span>
-                      <span class="icon icon-chevron-right rtl-mirror icon-xs cp-interface-chevron"></span>
+                      <span
+                        class="icon icon-chevron-right rtl-mirror icon-xs cp-interface-chevron"
+                      ></span>
                     </button>
 
                     @if (expanded() === key(endpoint)) {
                       <div class="cp-targets">
                         <button type="button" class="cp-target" (click)="open(endpoint, 'config')">
-                          <span class="cp-target-name">{{ appStrings.Shell.ConnectionPanel.ConfigurationUi | translate }}</span>
+                          <span class="cp-target-name">{{
+                            appStrings.Shell.ConnectionPanel.ConfigurationUi | translate
+                          }}</span>
                           <span class="icon icon-arrow-right rtl-mirror icon-xs"></span>
                         </button>
                         <button type="button" class="cp-target" (click)="open(endpoint, 'client')">
-                          <span class="cp-target-name">{{ appStrings.Shell.ConnectionPanel.WebClient | translate }}</span>
+                          <span class="cp-target-name">{{
+                            appStrings.Shell.ConnectionPanel.WebClient | translate
+                          }}</span>
                           <span class="icon icon-arrow-right rtl-mirror icon-xs"></span>
                         </button>
                       </div>
@@ -69,7 +83,9 @@
               }
             </div>
           } @else {
-            <span class="cp-value cp-muted">{{ appStrings.Shell.ConnectionPanel.NoInterfaces | translate }}</span>
+            <span class="cp-value cp-muted">{{
+              appStrings.Shell.ConnectionPanel.NoInterfaces | translate
+            }}</span>
           }
         </div>
 
@@ -80,7 +96,9 @@
         }
       }
     } @else {
-      <div class="cp-placeholder">{{ appStrings.Shell.ConnectionPanel.Unavailable | translate }}</div>
+      <div class="cp-placeholder">
+        {{ appStrings.Shell.ConnectionPanel.Unavailable | translate }}
+      </div>
     }
   </div>
 </shared-side-panel>

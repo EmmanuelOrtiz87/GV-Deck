@@ -90,9 +90,9 @@ programar las 20:00 con confirmación. Revisá almacenamiento, retención y clav
 Configuración antes de activarlo. Para restaurar, elegí la copia desde Configuración, verificá la
 fecha y guardá los cambios pendientes antes de confirmar.
 
-La X deja GV Deck en la bandeja de Windows. Doble clic en su icono para volver. Ayuda → Salir de GV Deck desconecta el teléfono. Si ya
-vinculaste el equipo, abrí GV Deck en Android y tocá **Abrir panel** para usar la última dirección
-guardada.
+La X deja GV Deck en la bandeja de Windows. Doble clic en su icono para volver. Ayuda → Salir de GV
+Deck desconecta el teléfono. Si ya vinculaste el equipo, abrí GV Deck en Android y tocá **Abrir
+panel** para usar la última dirección guardada.
 
 ## Diseño y controles de 0.8
 

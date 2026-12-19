@@ -11,7 +11,13 @@ import {
 } from '@angular/core';
 
 import { AppStrings, ConnectionEndpoint, GetConnectionInfoResponse } from '@macro-deck/runtime';
-import { ApiService, LocalizationService, SidePanelComponent, TranslatePipe, LocalizationKey } from '@shared';
+import {
+  ApiService,
+  LocalizationService,
+  SidePanelComponent,
+  TranslatePipe,
+  LocalizationKey,
+} from '@shared';
 import { ExternalLinkService } from '../../../services/external-link.service';
 
 interface AddressGroup {
@@ -56,7 +62,9 @@ export class ConnectionPanelComponent {
     return groups;
   });
 
-  protected readonly anySsl = computed(() => (this.info()?.endpoints ?? []).some((endpoint) => endpoint.ssl));
+  protected readonly anySsl = computed(() =>
+    (this.info()?.endpoints ?? []).some((endpoint) => endpoint.ssl),
+  );
 
   constructor() {
     effect(() => {
@@ -92,7 +100,8 @@ export class ConnectionPanelComponent {
   }
 
   protected sslLabelKey(endpoint: ConnectionEndpoint): LocalizationKey {
-    return endpoint.ssl ? AppStrings.Shell.ConnectionPanel.EncryptedConnection
+    return endpoint.ssl
+      ? AppStrings.Shell.ConnectionPanel.EncryptedConnection
       : AppStrings.Shell.ConnectionPanel.UnencryptedConnection;
   }
 

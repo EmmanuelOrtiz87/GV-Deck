@@ -1,6 +1,5 @@
 <div class="account-settings">
   <shared-settings-section heading="Macro Deck Store">
-
     @if (connect.loadError(); as error) {
       <shared-error-banner [message]="error" [dismissible]="false" />
     }
@@ -15,16 +14,21 @@
               <shared-error-banner [message]="failure" [dismissible]="false" />
             }
             <shared-button variant="primary" [loading]="signInBusy()" (click)="signIn()">
-              {{ (signInFailureMessage()
-                    ? 'macrodeck.app:Settings.Account.SignInAgain'
-                    : 'macrodeck.app:Settings.Account.SignIn') | translate }}
+              {{
+                (signInFailureMessage()
+                  ? 'macrodeck.app:Settings.Account.SignInAgain'
+                  : 'macrodeck.app:Settings.Account.SignIn'
+                ) | translate
+              }}
             </shared-button>
           </div>
         }
 
         @case ('signingIn') {
           <div class="account-settings__panel">
-            <shared-loading-state [message]="'macrodeck.app:Settings.Account.SigningInMessage' | translate" />
+            <shared-loading-state
+              [message]="'macrodeck.app:Settings.Account.SigningInMessage' | translate"
+            />
 
             @if (prompt(); as pending) {
               <div class="account-settings__code-block">
@@ -38,12 +42,22 @@
                   </shared-button>
                 </div>
                 <p class="account-settings__hint">
-                  {{ 'macrodeck.app:Settings.Account.DeviceCodeHint' | translate: { url: pending.verificationUri } }}
+                  {{
+                    'macrodeck.app:Settings.Account.DeviceCodeHint'
+                      | translate: { url: pending.verificationUri }
+                  }}
                 </p>
-                <a [href]="pending.verificationUriComplete" target="_blank" rel="noopener noreferrer">{{ pending.verificationUri }}</a>
+                <a
+                  [href]="pending.verificationUriComplete"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >{{ pending.verificationUri }}</a
+                >
                 @if (remaining(); as left) {
                   <p class="account-settings__hint">
-                    {{ 'macrodeck.app:Settings.Account.ExpiresIn' | translate: { remaining: left } }}
+                    {{
+                      'macrodeck.app:Settings.Account.ExpiresIn' | translate: { remaining: left }
+                    }}
                   </p>
                 }
               </div>
@@ -66,14 +80,18 @@
                 class="account-settings__avatar"
                 size="lg"
                 [src]="connect.avatarUrl()"
-                [name]="account()?.displayName ?? ''" />
+                [name]="account()?.displayName ?? ''"
+              />
               <div class="account-settings__profile-info">
                 <span class="account-settings__name">{{ account()?.displayName }}</span>
                 <span class="account-settings__status">{{ connect.statusLabel() }}</span>
                 @if (offlineSince(); as since) {
                   <span class="account-settings__offline">
                     <span class="icon icon-alert-triangle icon-xs" aria-hidden="true"></span>
-                    {{ 'macrodeck.app:Settings.Account.OfflineSince' | translate: { since: dateTimeLabel(since) } }}
+                    {{
+                      'macrodeck.app:Settings.Account.OfflineSince'
+                        | translate: { since: dateTimeLabel(since) }
+                    }}
                   </span>
                 }
               </div>
@@ -120,5 +138,6 @@
     [cancelText]="'macrodeck:Common.Cancel' | translate"
     [danger]="true"
     (confirm)="confirmSignOut()"
-    (cancel)="cancelSignOutConfirm()" />
+    (cancel)="cancelSignOutConfirm()"
+  />
 }

@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Output, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  EventEmitter,
+  Output,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { Router } from '@angular/router';
 
@@ -12,10 +21,18 @@ import { IconPackService } from '../../../services/icon-pack.service';
 import { NotificationCenterService } from '../../../services/notification-center.service';
 import { PluginAdbConsentService } from '../../../services/plugin-adb-consent.service';
 import { PluginCompanionConsentService } from '../../../services/plugin-companion-consent.service';
-import { RestartNoticeService, SettingsModalService, UpdateModalService, UpdateService } from '../../../services';
+import {
+  RestartNoticeService,
+  SettingsModalService,
+  UpdateModalService,
+  UpdateService,
+} from '../../../services';
 import { BACKUP_CANCEL_KEY_PREFIX } from '../../../util/backup-progress-display';
-import { NotificationActionEvent, NotificationItemComponent, requiresAttention } from './notification-item.component';
-
+import {
+  NotificationActionEvent,
+  NotificationItemComponent,
+  requiresAttention,
+} from './notification-item.component';
 
 @Component({
   selector: 'app-notification-panel',
@@ -53,12 +70,19 @@ export class NotificationPanelComponent {
 
   protected readonly notifications = this.notificationCenter.notifications;
   protected readonly attention = computed(() => this.notifications().filter(requiresAttention));
-  protected readonly earlier = computed(() => this.notifications().filter(n => !requiresAttention(n)));
-  protected readonly showSections = computed(() => this.attention().length > 0 && this.earlier().length > 0);
+  protected readonly earlier = computed(() =>
+    this.notifications().filter((n) => !requiresAttention(n)),
+  );
+  protected readonly showSections = computed(
+    () => this.attention().length > 0 && this.earlier().length > 0,
+  );
   protected readonly menuOpen = signal(false);
 
   protected isPending(notification: UserNotification): boolean {
-    return this.adbConsent.allowing() === notification.id || this.companionConsent.allowing() === notification.id;
+    return (
+      this.adbConsent.allowing() === notification.id ||
+      this.companionConsent.allowing() === notification.id
+    );
   }
 
   onClearAll(): void {
@@ -101,7 +125,9 @@ export class NotificationPanelComponent {
         this.settingsModal.open('about');
         break;
       case 'OpenExtensionStore':
-        void this.router.navigate(action.target === 'installed' ? ['/store', 'installed'] : ['/store']);
+        void this.router.navigate(
+          action.target === 'installed' ? ['/store', 'installed'] : ['/store'],
+        );
         break;
       case 'RestartApplication':
         void this.restartApplication();
@@ -141,13 +167,13 @@ export class NotificationPanelComponent {
   }
 
   private async allowPluginsToUseAdb(notificationId: string): Promise<void> {
-    if (!await this.adbConsent.allow(notificationId)) {
+    if (!(await this.adbConsent.allow(notificationId))) {
       this.closed.emit();
     }
   }
 
   private async allowPluginsToUseCompanionDevices(notificationId: string): Promise<void> {
-    if (!await this.companionConsent.allow(notificationId)) {
+    if (!(await this.companionConsent.allow(notificationId))) {
       this.closed.emit();
     }
   }
@@ -171,7 +197,9 @@ export class NotificationPanelComponent {
     } else if (notification.kind === 'Update' && notification.cancelKey) {
       void this.updateService.cancelDownload();
     } else if (notification.cancelKey?.startsWith(BACKUP_CANCEL_KEY_PREFIX)) {
-      void this.backups.cancelOperation(notification.cancelKey.slice(BACKUP_CANCEL_KEY_PREFIX.length));
+      void this.backups.cancelOperation(
+        notification.cancelKey.slice(BACKUP_CANCEL_KEY_PREFIX.length),
+      );
     }
   }
 }

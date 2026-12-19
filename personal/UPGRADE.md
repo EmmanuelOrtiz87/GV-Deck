@@ -1,7 +1,7 @@
 # Actualización de GV Deck en Windows
 
-El instalador 1.5.0 trabaja con el usuario actual de Windows x64. Requiere Microsoft Edge WebView2.
-Admite una instalación nueva o el paso desde la edición 1.4.0 en la ruta personal original. La
+El instalador 1.6.0 trabaja con el usuario actual de Windows x64. Requiere Microsoft Edge WebView2.
+Admite una instalación nueva o el paso desde la edición 1.5.0 en la ruta personal original. La
 carpeta sigue llamándose v0.2 para mantener la ubicación del ejecutable y su regla de red.
 
 ## Antes de actualizar
@@ -14,7 +14,7 @@ carpeta sigue llamándose v0.2 para mantener la ubicación del ejecutable y su r
    lo siguiente y compará el valor con SHA256SUMS.txt.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\GV-Deck-1.5.0-Windows-x64.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\GV-Deck-1.6.0-Windows-x64.exe
 ```
 
 ## Actualizar
@@ -29,18 +29,18 @@ podría perderse, el instalador se detiene. Conservá esas carpetas y revisá su
 cualquier intervención. La instalación nueva crea accesos directos. La actualización mantiene los
 que ya existían.
 
-## Volver a 1.4.0
+## Volver a 1.5.0
 
 Guardá los cambios, cerrá GV Deck y abrí PowerShell en la carpeta del instalador. Ejecutá el
 siguiente comando y confirmá que querés volver.
 
 ```powershell
-& .\GV-Deck-1.5.0-Windows-x64.exe /RESTORE
+& .\GV-Deck-1.6.0-Windows-x64.exe /RESTORE
 ```
 
-La recuperación requiere la copia anterior creada al actualizar. Conserva 1.5.0 en otra carpeta. No
+La recuperación requiere la copia anterior creada al actualizar. Conserva 1.6.0 en otra carpeta. No
 borra las preferencias de Android ni revierte cambios de formato en la base de datos. Si hiciste
-cambios incompatibles, revisá el respaldo de datos antes de abrir una versión anterior. El APK 1.5
+cambios incompatibles, revisá el respaldo de datos antes de abrir una versión anterior. El APK 1.6
 puede requerir el panel clásico al conectarse a un servidor anterior.
 
 ## Interrupciones
@@ -50,19 +50,19 @@ En **%LOCALAPPDATA%\GV Deck** las siguientes carpetas cumplen funciones distinta
 | Carpeta      | Contenido                                            |
 | ------------ | ---------------------------------------------------- |
 | v0.2         | Instalación activa                                   |
-| previous-140 | Instalación original completa tras actualizar        |
-| staging-150  | Archivos preparados si se interrumpió la instalación |
-| reverted-150 | Versión 1.5 conservada tras volver a 1.4             |
+| previous-150 | Instalación original completa tras actualizar        |
+| staging-160  | Archivos preparados si se interrumpió la instalación |
+| reverted-160 | Versión 1.6 conservada tras volver a 1.5             |
 
 Si falla el segundo cambio de nombre el instalador intenta restaurar la carpeta activa de inmediato.
-Ante un corte de energía con v0.2 ausente y previous-140 presente, usá /RESTORE. Si queda una
+Ante un corte de energía con v0.2 ausente y previous-150 presente, usá /RESTORE. Si queda una
 carpeta incompleta, cerrá los programas y preservá todas las copias mientras revisás qué versión
 contiene cada una. Evitá mezclar archivos de distintas versiones.
 
 ## Compilar y validar
 
 Desde la raíz del repositorio, prepará una salida limpia siguiendo personal/HOST.md. La versión de
-archivo de GVDeck.exe debe ser 1.5.0.0. El directorio de salida del instalador debe existir y estar
+archivo de GVDeck.exe debe ser 1.6.0.0. El directorio de salida del instalador debe existir y estar
 fuera de la carpeta de distribución. Usá rutas absolutas para $out y $setup. La marca Panel-080.ico
 se conserva por compatibilidad con los accesos anteriores.
 

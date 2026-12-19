@@ -372,8 +372,7 @@ public final class DeckActivity extends Activity {
         layoutCards();
         panel = connection;
         destinationHeader(label(tr("Conexión  ‹  ›", "Connection  ‹  ›", "Conexão  ‹  ›"), 19));
-        int wifiId = getResources().getIdentifier("wifi_origin", "string", getPackageName());
-        wifi = wifiId == 0 ? "" : getString(wifiId);
+        wifi = PcSession.origin(this);
         address = new EditText(this);
         address.setSingleLine(true);
         address.setHint("https://192.168.1.2:8294");
@@ -430,19 +429,29 @@ public final class DeckActivity extends Activity {
         status.setPadding(0, dp(12), 0, 0);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         results = group(connection, false);
+        button(tr("Escanear QR","Scan QR","Ler QR"), () -> qr.scan(wifi, () -> {
+            address.setText(wifi);
+            pairing=true;
+            try { openPanel.performClick(); } finally { pairing=false; }
+        }));
+        if(PcSession.linked(this)){
+            label(tr("PC vinculada · ","Paired PC · ","PC vinculado · ")+wifi,13);
+            button(tr("Olvidar PC","Forget PC","Esquecer PC"),()->dialog().setTitle(wifi)
+                .setMessage(tr("¿Quitar el vínculo local?","Remove this local pairing?","Remover o vínculo local?"))
+                .setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,(d,i)->{
+                    PcSession.forget(this);
+                    prefs.edit().remove("origin").putBoolean("autoWifi",false).apply();
+                    settings();
+                }).show());
+        }
         if (!wifi.isEmpty()) {
             panel = group(connection, false);
             panel.setOrientation(LinearLayout.HORIZONTAL);
-            button(tr("Encender PC","Wake PC","Ligar PC"), () -> Wake.confirm(this, wifi));
-            button(tr("Escanear QR","Scan QR","Ler QR"), () -> qr.scan(wifi, () -> {
-                address.setText(wifi);
-                pairing=true;
-                try { openPanel.performClick(); } finally { pairing=false; }
-            }));
+            if(!PcSession.linked(this)) button(tr("Encender PC","Wake PC","Ligar PC"), () -> Wake.confirm(this, wifi));
             panel = connection;
             button(tr("Panel nativo · Wi-Fi","Native panel · Wi-Fi","Painel nativo · Wi-Fi"),()->connect(wifi,true));
             label(tr("Deslizá para cambiar de carpeta. Mantené pulsada una tecla para editarla.","Swipe to switch folders. Hold a key to edit it.","Deslize para trocar de pasta. Segure uma tecla para editar."),13);
-            toggle("nativeStart",tr("Usar panel nativo al abrir Wi-Fi","Use native board when opening Wi-Fi","Usar painel nativo ao abrir Wi-Fi"));
+            if(!PcSession.linked(this)) toggle("nativeStart",tr("Usar panel nativo al abrir Wi-Fi","Use native board when opening Wi-Fi","Usar painel nativo ao abrir Wi-Fi"));
             button(tr("Diagnóstico","Diagnostics","Diagnóstico"),()->openLive(1));
             android.appwidget.AppWidgetManager widgets=android.appwidget.AppWidgetManager.getInstance(this);
             if(widgets.isRequestPinAppWidgetSupported())
@@ -454,7 +463,7 @@ public final class DeckActivity extends Activity {
             label(tr("Solo por Wi-Fi, con datos visibles y batería suficiente. Android puede demorar la lectura.",
                 "Only on Wi-Fi with visible readings and enough battery. Android can delay updates.",
                 "Somente por Wi-Fi com dados visíveis e bateria suficiente. O Android pode atrasar a leitura."),13);
-            button(tr("Acciones rápidas","Quick actions","Ações rápidas"), quick::menu);
+            if(!PcSession.linked(this)) button(tr("Acciones rápidas","Quick actions","Ações rápidas"), quick::menu);
         }
         if (!wifi.isEmpty()) toggle("autoWifi", tr("Abrir Wi-Fi al iniciar", "Open Wi-Fi on launch", "Abrir Wi-Fi ao iniciar"));
         toggle("retry", tr("Reintentar al abrir", "Retry on startup", "Tentar ao abrir"));
@@ -664,7 +673,33 @@ public final class DeckActivity extends Activity {
 
     private void connect(String origin) { connect(origin,false); }
 
+    private boolean linking;
+    void linkPc(QrData data) {
+        if(linking || !isResumedForBoard())return;
+        linking=true;
+        status.setText(tr("Verificando PC…","Verifying PC…","Verificando PC…"));
+        new Thread(()->{
+            boolean ok=false;
+            try { PcSession.enroll(getApplicationContext(),data); ok=true; }
+            catch(java.io.IOException | org.json.JSONException | RuntimeException failure) { /* Keep existing pairing. */ }
+            boolean success=ok;
+            runOnUiThread(()->{
+                linking=false;
+                if(isFinishing() || isDestroyed())return;
+                if(!success){
+                    Toast.makeText(this,tr("Revisá la IP del teléfono en Windows, la red y el QR.",
+                        "Check phone IP in Windows, network and QR.","Confira IP do celular no Windows, rede e QR."),Toast.LENGTH_LONG).show();
+                    status.setText(tr("No se pudo vincular","Pairing failed","Falha ao vincular"));
+                    return;
+                }
+                prefs.edit().putString("origin",data.wifi).apply();
+                settings();
+                if(isResumedForBoard())connect(data.wifi,true);
+            });
+        },"DeckPair").start();
+    }
     void showClassic() {
+        if(PcSession.linked(this)){ settings(); return; }
         releaseDeck();
         connect(wifi,false);
     }
@@ -676,7 +711,7 @@ public final class DeckActivity extends Activity {
         Uri base = Uri.parse(origin);
         controls.hide();
         deckSurface=new FrameLayout(this);
-        if(nativeMode && origin.equals(wifi) && !wifi.isEmpty()) {
+        if((nativeMode || PcSession.linked(this)) && origin.equals(wifi) && !wifi.isEmpty()) {
             nativeBoard=new NativeBoard(this,wifi,light);
             deckSurface.addView(nativeBoard);
         } else {

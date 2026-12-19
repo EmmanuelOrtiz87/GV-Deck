@@ -69,6 +69,9 @@ internal sealed partial class Desktop : Form
             WorkingDirectory = dir, UseShellExecute = false, CreateNoWindow = true
         };
         start.Environment["MACRODECK_LOOPBACK_SECRET"] = Convert.ToHexStringLower(secret);
+        start.Environment.Remove("GVDECK_HOST_PORT");
+        start.Environment["MACRO_DECK_PORT"] = "8293";
+        start.Environment["MACRO_DECK_HTTPS_PORT"] = "8294";
         start.Environment.Remove("GVDECK_WIFI_IP");
         start.Environment.Remove("GVDECK_PHONE_IP");
         var wifi = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"GVDeck","wifi.json");
@@ -85,7 +88,10 @@ internal sealed partial class Desktop : Form
         using var probe = new HttpClient(new HttpClientHandler { UseProxy = false, AllowAutoRedirect = false })
             { Timeout = TimeSpan.FromSeconds(2) };
         Uri? origin = null;
-        for (int i=0; i<120 && !closing; i++) {
+        var elapsed = Stopwatch.StartNew();
+        bool rejected = false;
+        while (elapsed.Elapsed < TimeSpan.FromMinutes(2) && !closing) {
+            status.Text = $"Esperando al servidor local · {(int)elapsed.Elapsed.TotalSeconds} s";
             await Task.Delay(250);
             if (host.HasExited) throw new IOException("GVDeckHost terminó. Revisá los registros de GVDeck.");
             try {
@@ -95,14 +101,14 @@ internal sealed partial class Desktop : Form
                 using var check = await probe.PostAsJsonAsync(new Uri(candidate,"api/auth/loopback-proof"),new {nonce});
                 if (!check.IsSuccessStatusCode) continue;
                 var reply = await check.Content.ReadFromJsonAsync<JsonElement>();
-                if (reply.GetProperty("proof").GetString() != Mac("macro-deck-loopback-proof:"+nonce)) continue;
+                if (reply.GetProperty("proof").GetString() != Mac("macro-deck-loopback-proof:"+nonce)) { rejected = true; continue; }
                 origin = candidate;
                 break;
             } catch (Exception e) when (e is IOException or HttpRequestException or TaskCanceledException) {
                 status.Text = "Esperando al servidor local…";
             }
         }
-        if (origin == null) throw new IOException("No se pudo verificar la identidad del servidor.");
+        if (origin == null) throw new IOException(rejected ? "La identidad del servidor no coincide." : "El servidor local tardó más de dos minutos. Revisá los registros de GV Deck.");
         api.BaseAddress = origin;
         api.DefaultRequestHeaders.Add("X-MacroDeck-Loopback-Secret", Convert.ToHexStringLower(secret));
         var profile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"GVDeck","Editor");

@@ -1,4 +1,11 @@
-# GV Deck 1.5.0 · Referencia técnica
+# GV Deck 1.6.0 · Referencia técnica
+
+## Versión 1.6
+
+El QR GVD2 incluye el origen HTTPS privado, vencimiento, código de un solo uso y huella SHA-256 del
+certificado DER. El cliente nativo comprueba el certificado y el nombre del servidor. Guarda la
+sesión en preferencias privadas de Android separadas de WebView. Para validar el flujo con un
+servidor aislado, ejecutá `node personal/validation/qr-lab.ts` desde el repositorio.
 
 ## Versión 1.3
 

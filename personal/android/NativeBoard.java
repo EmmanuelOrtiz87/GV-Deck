@@ -284,7 +284,7 @@ final class NativeBoard extends LinearLayout {
         clearIndicators();
         removeAllViews();
         TextView text = new TextView(app);
-        text.setText(transport==null ? message : message+"\n\n"+t("Para renovar la sesión, abrí Clásico.","To renew your session, open Classic.","Para renovar a sessão, abra Clássico."));
+        text.setText(transport==null ? message : PcSession.linked(app) ? message+"\n"+t("Revisá la red o volvé a escanear el QR.","Check network or rescan QR.","Confira a rede ou leia o QR novamente.") : message+"\n\n"+t("Para renovar la sesión, abrí Clásico.","To renew your session, open Classic.","Para renovar a sessão, abra Clássico."));
         text.setTextSize(16);
         text.setTextColor(design.colors[4]);
         text.setGravity(Gravity.CENTER);
@@ -293,7 +293,7 @@ final class NativeBoard extends LinearLayout {
         addView(classic,-1,dp(56));
     }
     private Button classic() {
-        Button button=control(t("Clásico","Classic","Clássico"));
+        Button button=control(PcSession.linked(app)?t("Ajustes","Settings","Ajustes"):t("Clásico","Classic","Clássico"));
         button.setOnClickListener(v->{if(!sending && !closed) app.showClassic();});
         return button;
     }

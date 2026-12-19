@@ -4,7 +4,7 @@ CRCCheck force
 !include "MUI2.nsh"
 !include "x64.nsh"
 !include "FileFunc.nsh"
-Name "GV Deck 1.5.0"
+Name "GV Deck 1.6.0"
 OutFile "${OUTPUT}"
 !ifndef FIXTURE
     !define ROOT "$LOCALAPPDATA\GV Deck"
@@ -17,16 +17,16 @@ OutFile "${OUTPUT}"
     !define MENU "${FIXTURE}\menu"
     !define DESK "${FIXTURE}\desktop"
 !endif
-!define PREVIOUS "${ROOT}\previous-140"
-!define STAGE "${ROOT}\staging-150"
-!define SAVED "${ROOT}\reverted-150"
-!define V14 0x00010004
+!define PREVIOUS "${ROOT}\previous-150"
+!define STAGE "${ROOT}\staging-160"
+!define SAVED "${ROOT}\reverted-160"
 !define V15 0x00010005
+!define V16 0x00010006
 SetCompressor zlib
 SetOverwrite off
 Icon "gv.ico"
 !define MUI_ICON "gv.ico"
-!define MUI_WELCOMEPAGE_TEXT "Cerrá GV Deck antes de continuar. Windows x64 requiere Microsoft Edge WebView2. Al actualizar desde 1.4.0 se conserva la carpeta anterior para volver atrás. Los perfiles, las claves y la vinculación se guardan aparte. Para recuperar la versión anterior ejecutá este instalador con /RESTORE."
+!define MUI_WELCOMEPAGE_TEXT "Cerrá GV Deck antes de continuar. Windows x64 requiere Microsoft Edge WebView2. Al actualizar desde 1.5.0 se conserva la carpeta anterior para volver atrás. Los perfiles, las claves y la vinculación se guardan aparte. Para recuperar la versión anterior ejecutá este instalador con /RESTORE."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "${PAYLOAD}\host\LICENSE"
 !insertmacro MUI_PAGE_INSTFILES
@@ -121,10 +121,10 @@ accepted:
 locked:
     ; Let the host finish its graceful shutdown before checking the files.
     StrCmp $2 0 +2
-    Sleep 1500
+    Sleep 1600
     Return
 unsupported:
-    MessageBox MB_ICONSTOP "Parámetro desconocido. Usá /RESTORE para recuperar 1.4.0." /SD IDOK
+    MessageBox MB_ICONSTOP "Parámetro desconocido. Usá /RESTORE para recuperar 1.5.0." /SD IDOK
     Abort
 occupied:
     MessageBox MB_ICONSTOP "Cerrá GV Deck y cualquier otro instalador antes de continuar." /SD IDOK
@@ -144,9 +144,9 @@ Section "GV Deck"
     IfFileExists "${MENU}\GV Deck.lnk" invalid
     Goto extract
 upgrade:
-    !insertmacro Check "$INSTDIR" ${V14}
+    !insertmacro Check "$INSTDIR" ${V15}
     StrCpy $Moving 1
-    MessageBox MB_YESNO|MB_DEFBUTTON2 "¿Actualizar GV Deck 1.4.0 a 1.5.0? La versión anterior quedará en $Archive." /SD IDYES IDNO cancel
+    MessageBox MB_YESNO|MB_DEFBUTTON2 "¿Actualizar GV Deck 1.5.0 a 1.6.0? La versión anterior quedará en $Archive." /SD IDYES IDNO cancel
 extract:
     System::Call 'kernel32::CreateDirectoryW(w "$Source", p 0) i.r0'
     StrCmp $0 0 invalid
@@ -155,20 +155,22 @@ extract:
     File /r /x "*.pdb" /x "MacroDeckHost.exe" "${PAYLOAD}\*.*"
     SetOutPath "$Source"
     File /oname=Panel-072.ico "gv.ico"
+    IfFileExists "$Source\Panel-080.ico" +2
+    File /oname=Panel-080.ico "gv.ico"
     IfErrors invalid
     SetOutPath "${ROOT}"
-    !insertmacro Check "$Source" ${V15}
+    !insertmacro Check "$Source" ${V16}
     IfFileExists "$Source\Panel-080.ico" swap invalid
 recovery:
     StrCpy $Source "${PREVIOUS}"
     StrCpy $Archive "${SAVED}"
-    !insertmacro Check "$Source" ${V14}
+    !insertmacro Check "$Source" ${V15}
     IfFileExists "$INSTDIR" 0 confirm
     IfFileExists "$Archive" invalid
-    !insertmacro Check "$INSTDIR" ${V15}
+    !insertmacro Check "$INSTDIR" ${V16}
     StrCpy $Moving 1
 confirm:
-    MessageBox MB_YESNO|MB_DEFBUTTON2 "¿Volver a GV Deck 1.4.0? Se conservarán los perfiles y la carpeta de la versión 1.5." /SD IDYES IDNO cancel
+    MessageBox MB_YESNO|MB_DEFBUTTON2 "¿Volver a GV Deck 1.5.0? Se conservarán los perfiles y la carpeta de la versión 1.6." /SD IDYES IDNO cancel
 swap:
     ClearErrors
     StrCmp $Moving 1 0 commit

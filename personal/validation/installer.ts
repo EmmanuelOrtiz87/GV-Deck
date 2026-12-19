@@ -59,13 +59,13 @@ function fixture(path: string, version: string) {
 }
 const payload = join(root, 'payload'),
   old = join(root, 'old');
-fixture(payload, '1.5.0.0');
-fixture(old, '1.4.0.0');
+fixture(payload, '1.6.0.0');
+fixture(old, '1.5.0.0');
 const scenario = (name: string, fail = false) => {
   const dir = join(root, name);
   const active = join(dir, 'test/v0.2');
-  const previous = join(dir, 'test/previous-140');
-  const saved = join(dir, 'test/reverted-150');
+  const previous = join(dir, 'test/previous-150');
+  const saved = join(dir, 'test/reverted-160');
   const exe = join(dir, 'test-gv-installer.exe');
   mkdirSync(join(dir, 'menu'), { recursive: true });
   mkdirSync(join(dir, 'desktop'));
@@ -95,7 +95,7 @@ const update = scenario('upgrade');
 cpSync(old, update.active, { recursive: true });
 data(join(update.active, 'extra.txt'));
 update.run(false, '/RESTOR');
-assert.equal(version(update.active), '1.4.0.0');
+assert.equal(version(update.active), '1.5.0.0');
 // Use a shared read handle on the dummy host to exercise the in-use check.
 const busy = spawnSync(
   'powershell.exe',
@@ -117,24 +117,24 @@ const busy = spawnSync(
 );
 assert.ifError(busy.error);
 assert.equal(busy.status, 2);
-assert.equal(version(update.active), '1.4.0.0');
-update.run(true);
 assert.equal(version(update.active), '1.5.0.0');
-assert.equal(version(update.previous), '1.4.0.0');
+update.run(true);
+assert.equal(version(update.active), '1.6.0.0');
+assert.equal(version(update.previous), '1.5.0.0');
 assert(existsSync(join(update.previous, 'extra.txt')));
 update.run(false);
 update.run(true, '/RESTORE');
-assert.equal(version(update.saved), '1.5.0.0');
-assert.equal(version(update.active), '1.4.0.0');
+assert.equal(version(update.saved), '1.6.0.0');
+assert.equal(version(update.active), '1.5.0.0');
 assert(existsSync(join(update.active, 'extra.txt')));
 update.run(false, '/RESTORE');
 const broken = scenario('interrupted', true);
 cpSync(old, broken.active, { recursive: true });
 broken.run(false);
-assert.equal(version(broken.active), '1.4.0.0');
+assert.equal(version(broken.active), '1.5.0.0');
 const clean = scenario('clean');
 clean.run(true);
-assert.equal(version(clean.active), '1.5.0.0');
+assert.equal(version(clean.active), '1.6.0.0');
 assert(existsSync(join(clean.dir, 'desktop', 'GV Deck.lnk')));
 assert(existsSync(join(clean.dir, 'menu', 'GV Deck.lnk')));
 clean.run(false);
@@ -146,7 +146,7 @@ const recover = scenario('missing-active');
 cpSync(old, recover.active, { recursive: true });
 renameSync(recover.active, recover.previous);
 recover.run(true, '/RESTORE');
-assert.equal(version(recover.active), '1.4.0.0');
+assert.equal(version(recover.active), '1.5.0.0');
 console.log(
   'NSIS OK: instalación, actualización, reversión, interrupción, ruta desconocida y recuperación. Fixtures:',
   root,

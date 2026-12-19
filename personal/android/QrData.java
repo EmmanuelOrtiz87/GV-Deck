@@ -7,8 +7,9 @@ import com.google.zxing.qrcode.QRCodeReader;
 final class QrData {
     final String wifi;
     final long until;
-    private final String digits;
-    private QrData(String wifi, long until, String digits) {
+    final String digits, pin;
+    private QrData(String wifi, long until, String digits,String pin) {
+        this.pin=pin;
         this.wifi = wifi;
         this.until = until;
         this.digits = digits;
@@ -18,6 +19,13 @@ final class QrData {
         return new QRCodeReader().decode(new BinaryBitmap(new HybridBinarizer(src))).getText();
     }
     static QrData parse(String raw, String wifi, long now) {
+        if(raw!=null && raw.length()<=160 && raw.startsWith("GVD2|")){
+            String[] v=raw.split("\\|",-1);
+            if(v.length!=5 || !v[1].startsWith("https://") || !v[1].endsWith(":8294")
+                || v[1].startsWith("https://127.") || !v[4].matches("[A-Za-z0-9+/]{43}="))return null;
+            QrData checked=parse("GVD1|"+v[1]+"|"+v[2]+"|"+v[3],v[1],now);
+            return checked==null?null:new QrData(v[1],checked.until,checked.digits,v[4]);
+        }
         if (raw == null || raw.length() > 100 || wifi == null || !wifi.startsWith("https://")) return null;
         try { if (!wifi.equals(Endpoint.origin(wifi))) return null; }
         catch (IllegalArgumentException invalid) { return null; }
@@ -26,7 +34,7 @@ final class QrData {
                 || !parts[2].matches("[0-9]{10}") || !parts[3].matches("[0-9]{6}")) return null;
         long end = Long.parseLong(parts[2]) * 1000L;
         if (end <= now || end > now + 960000L) return null;
-        return new QrData(wifi, end, parts[3]);
+        return new QrData(wifi, end, parts[3],null);
     }
     // Only after consent. Feed the same input as typing. Never put the code in a URL or local storage.
     String script() {

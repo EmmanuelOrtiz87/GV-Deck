@@ -35,13 +35,14 @@ el APK, verifica su firma y lo deja en `out/GV-Deck.apk`.
 
 Guardá una copia privada y cifrada de `signing/` para firmar actualizaciones. Contiene la clave
 personal y su contraseña en archivos separados, excluidos de Git. Sin la misma firma Android exige
-desinstalar para cambiar de clave. El paquete general usa el panel clásico por USB o una dirección
-HTTPS de confianza.
+desinstalar para cambiar de clave. El paquete general permite vincular por QR desde la versión 1.6.
+Consultá la [guía de uso](../docs/uso.md).
 
-Para habilitar el panel nativo, QR y Vivo, usá `node build.ts --personal` en la PC previamente
+Para incluir ajustes propios de fábrica, usá `node build.ts --personal` en la PC previamente
 configurada con Wi-Fi y certificado local. El resultado `out/GV-Deck-personal.apk` puede incluir la
 dirección local, la MAC, el certificado público y accesos de esa PC. Guardalo en privado. Si
-actualizás una versión personalizada con el APK general, volverás al panel clásico.
+actualizás una versión personalizada con el APK general, volvé a vincular por QR si perdés los
+ajustes de fábrica.
 
 ## Alcance
 

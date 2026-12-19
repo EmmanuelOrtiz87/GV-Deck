@@ -1,10 +1,17 @@
-# GV Deck 1.5
+# GV Deck 1.6
 
-Usá el panel clásico por USB con ADB o una conexión HTTPS de confianza. La compilación de
-distribución omite la red, los certificados y los accesos personales del equipo de compilación. Para
-usar QR, Vivo y el panel nativo por Wi-Fi, configurá tu PC y compilá localmente con
-`node personal/android/build.ts --personal`. Conservá tu clave de firma para futuras
-actualizaciones.
+## Vinculación por Wi-Fi
+
+1. Conectá la PC y el teléfono a la misma red Wi-Fi privada.
+2. En Windows, abrí **Vincular teléfono → Configurar Wi-Fi**. Elegí la IPv4 de la PC e ingresá la
+   IPv4 del teléfono que querés autorizar. Guardá, cerrá GV Deck y volvé a abrirlo.
+3. Abrí **Vincular teléfono**. En el APK general tocá **Escanear QR** y confirmá la dirección que
+   muestra tu PC. Se abre el panel nativo. Si el código venció, generá otro.
+4. Si cambia una IP, repetí la configuración. Revisá que la red permita la comunicación entre
+   dispositivos y que Windows permita GV Deck en la red privada por TCP 8294.
+
+El APK general no incluye datos de tu PC. Podés usar el panel clásico por USB con ADB. **Reconectar
+USB** se habilita después de conectar el teléfono por cable y solo durante esa sesión.
 
 [Guía de uso](docs/uso.md) · [Alcance funcional](docs/funcional.md) ·
 [Referencia técnica](docs/tecnico.md)

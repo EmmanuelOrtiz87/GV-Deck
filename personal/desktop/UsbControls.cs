@@ -1,7 +1,23 @@
 internal sealed partial class Desktop
 {
-    readonly CheckBox reconnect = new() {
-        Text = "Reconectar", AutoSize = true, ForeColor = Muted, Cursor = Cursors.Hand,
+    // Windows uses a dark system color for disabled checkbox captions even on a dark toolbar.
+    sealed class UsbCheckBox : CheckBox
+    {
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            if (Enabled || SystemInformation.HighContrast) { base.OnPaint(e); return; }
+            e.Graphics.Clear(BackColor);
+            var state = Checked ? System.Windows.Forms.VisualStyles.CheckBoxState.CheckedDisabled
+                                : System.Windows.Forms.VisualStyles.CheckBoxState.UncheckedDisabled;
+            var size = CheckBoxRenderer.GetGlyphSize(e.Graphics, state);
+            CheckBoxRenderer.DrawCheckBox(e.Graphics, new Point(0,(Height-size.Height)/2),state);
+            int left = size.Width + LogicalToDeviceUnits(3);
+            TextRenderer.DrawText(e.Graphics,Text,Font,new Rectangle(left,0,Width-left,Height),
+                Muted,TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+        }
+    }
+    readonly UsbCheckBox reconnect = new() {
+        Text = "Reconectar USB", AccessibleName = "Reconectar USB", AutoSize = true, ForeColor = Muted, Cursor = Cursors.Hand,
         Enabled = false, Anchor = AnchorStyles.None, Margin = Padding.Empty
     };
     string? authorizedSerial;

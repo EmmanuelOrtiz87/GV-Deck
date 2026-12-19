@@ -10,7 +10,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.*;
 import javax.net.ssl.HttpsURLConnection;
 
-/** Stream metadata from the bundled LAN origin. Only subscriptions can reconnect. */
+/** Stream metadata from the paired LAN origin. Only subscriptions can reconnect. */
 final class BoardTransport {
     interface Listener {
         void catalog(String folder, JSONArray entries);
@@ -46,7 +46,7 @@ final class BoardTransport {
     // no activity, listener, subscription, refresh-token flow or command input.
     static JSONObject snapshot(android.content.Context app,android.net.Network network) throws IOException, JSONException {
         if(network==null) throw new IOException();
-        BoardTransport client=new BoardTransport(app,app.getString(R.string.wifi_origin),null,network);
+        BoardTransport client=new BoardTransport(app,PcSession.origin(app),null,network);
         try { return client.live(null); }
         finally { client.close(); }
     }
@@ -92,9 +92,12 @@ final class BoardTransport {
 
     static final class LoginRequired extends IOException {}
     private HttpsURLConnection open(String path,JSONObject body,int n,boolean watch) throws IOException {
-        if(!origin.equals(app.getString(R.string.wifi_origin)) || !origin.startsWith("https://")
+        if(!origin.equals(PcSession.origin(app)) || !origin.startsWith("https://")
                 || !origin.equals(Endpoint.origin(origin))) throw new LoginRequired();
         URL url=new URL(origin+path);
+        HttpsURLConnection c;
+        if(PcSession.linked(app)) c=PcSession.request(app,origin,url,network);
+        else {
         String cookies=CookieManager.getInstance().getCookie(origin+"/");
         String prefix="md_access_"+url.getPort()+"=";
         String token=null;
@@ -103,7 +106,9 @@ final class BoardTransport {
             if(cookie.startsWith(prefix)) token=cookie.substring(prefix.length());
         }
         if(token==null || token.isEmpty()) throw new LoginRequired();
-        HttpsURLConnection c=(HttpsURLConnection)(network==null ? url.openConnection() : network.openConnection(url));
+        c=(HttpsURLConnection)(network==null ? url.openConnection() : network.openConnection(url));
+        c.setRequestProperty("Authorization","Bearer "+token);
+        }
         if(watch) stream=c;
         try {
             c.setConnectTimeout(4500);
@@ -111,7 +116,6 @@ final class BoardTransport {
             c.setUseCaches(false);
             c.setInstanceFollowRedirects(false);
             c.setRequestMethod("POST");
-            c.setRequestProperty("Authorization","Bearer "+token);
             c.setRequestProperty("Content-Type","application/json");
             c.setRequestProperty("Accept-Encoding","identity");
             c.setDoOutput(true);

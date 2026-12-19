@@ -137,7 +137,7 @@ final class LivePanel {
                 result=transport.live(null);
                 message="Wi-Fi  ·  HTTPS   "+(SystemClock.elapsedRealtime()-start)+" ms";
             }catch(BoardTransport.LoginRequired e){
-                message=t("Abrí Clásico para renovar tu sesión","Open Classic to renew your session","Abra Clássico para renovar sua sessão");
+                message=PcSession.linked(app)?t("Volvé a escanear el QR","Scan QR again","Leia o QR novamente"):t("Abrí Clásico para renovar tu sesión","Open Classic to renew your session","Abra Clássico para renovar sua sessão");
             }catch(IOException|JSONException|RuntimeException e){
                 message=t("Sin respuesta de la PC · Reintentando","PC unavailable · Retrying","PC indisponível · Tentando novamente");
             }

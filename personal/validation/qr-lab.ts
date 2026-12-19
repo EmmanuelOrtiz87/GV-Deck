@@ -57,7 +57,7 @@ const cp = [dir, zxing].join(';');
 const javaArgs = ['-cp', cp, 'app.gentlevanguard.deck.LabDecode'];
 async function validate() {
   const file = join(dir, 'gv-deck-host.port');
-  for (let i = 0; i < 120 && !existsSync(file) && host.exitCode === null; i++) await sleep(250);
+  for (let i = 0; i < 480 && !existsSync(file) && host.exitCode === null; i++) await sleep(250);
   assert(existsSync(file) && existsSync(join(profile, 'database.db')));
   const port = Number(readFileSync(file, 'utf8'));
   const listeners = run('netstat.exe', ['-ano', '-p', 'tcp'])
@@ -115,7 +115,7 @@ async function validate() {
   writeFileSync(join(dir, 'PairQr.cs'), source.replace(':8294|', ':8394|'));
   writeFileSync(
     join(dir, 'Program.cs'),
-    'Console.OpenStandardOutput().Write(PairQr.Render("127.0.0.1",Console.ReadLine()!,DateTimeOffset.Parse(Console.ReadLine()!)));',
+    'var code=Console.ReadLine()!; var expiry=DateTimeOffset.Parse(Console.ReadLine()!); Console.OpenStandardOutput().Write(args.Length==0 ? PairQr.Render("127.0.0.1",code,expiry) : PairQr.Render("192.168.1.9",code,expiry,Convert.FromBase64String(Console.ReadLine()!)));',
   );
   writeFileSync(
     join(dir, 'Lab.csproj'),
@@ -144,6 +144,8 @@ async function validate() {
     '-d',
     dir,
     join(here, 'LabDecode.java'),
+    join(here, 'NativePairLab.java'),
+    join(android, 'PinnedPc.java'),
     join(android, 'QrData.java'),
     join(android, 'Endpoint.java'),
   ]);
@@ -316,6 +318,19 @@ async function validate() {
     } finally {
       await browser.close();
     }
+    stage = 'vinculación TLS nativa';
+    const fresh = await api('auth/pairing-code', {});
+    const nativePng = run(
+      dotnet,
+      ['bin-lab/Lab.dll', 'native'],
+      fresh.code + '\n' + fresh.expiresAt + '\n' + leaf.raw.toString('base64') + '\n',
+    );
+    run(
+      'java',
+      ['-Djava.awt.headless=true', '-cp', cp, 'app.gentlevanguard.deck.NativePairLab'],
+      nativePng,
+    );
+    console.log('GVD2 verificado. Certificado, canje, renovación y rechazo de reutilización.');
   }
 }
 try {

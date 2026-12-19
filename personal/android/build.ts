@@ -155,6 +155,8 @@ run(
   'QuickActions.java',
   'PairQr.java',
   'QrData.java',
+  'PinnedPc.java',
+  'PcSession.java',
   'Wake.java',
   'WakePacket.java',
   'PanelService.java',

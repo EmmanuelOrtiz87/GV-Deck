@@ -25,7 +25,6 @@ final class PairQr {
 
     void scan(String origin, Runnable start) {
         pause();
-        if (origin == null || !origin.startsWith("https://")) { fallback(); return; }
         wifi = origin;
         open = start;
         if (app.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
@@ -98,9 +97,10 @@ final class PairQr {
                     if (data == null) { fallback(); return; }
                     dialog = new AlertDialog.Builder(app)
                         .setTitle(app.tr("Vincular teléfono", "Pair phone", "Vincular telefone"))
-                        .setMessage(trusted).setNegativeButton(android.R.string.cancel,null)
+                        .setMessage(data.wifi).setNegativeButton(android.R.string.cancel,null)
                         .setPositiveButton(android.R.string.ok,(d, which) -> {
                             if (data.until <= System.currentTimeMillis()) { fallback(); return; }
+                            if(data.pin!=null){app.linkPc(data);return;}
                             pending = data;
                             open.run();
                         }).show();

@@ -1,4 +1,9 @@
-# GV Deck 1.5.0 · Alcance funcional
+# GV Deck 1.6.0 · Alcance funcional
+
+## Versión 1.6
+
+El APK general admite un equipo vinculado por QR sin recompilar. Al olvidar la PC se borra la sesión
+del teléfono. Para retirar el acceso desde la PC, revocá el dispositivo en el editor.
 
 ## Versión 1.3
 

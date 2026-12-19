@@ -21,7 +21,7 @@ public final class DeckWidget extends AppWidgetProvider {
         bind(context, view, R.id.panel, "open");
         bind(context, view, R.id.wifi, "wifi");
         bind(context, view, R.id.usb, "usb");
-        if (context.getString(R.string.wifi_origin).isEmpty()) view.setViewVisibility(R.id.wifi, View.GONE);
+        if (PcSession.origin(context).isEmpty()) view.setViewVisibility(R.id.wifi, View.GONE);
         manager.updateAppWidget(ids, view);
     }
 

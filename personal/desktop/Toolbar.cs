@@ -253,10 +253,10 @@ internal sealed partial class Desktop
     {
         var wifi = wifiAddress is not null && IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners()
             .Any(p => p.Port == 8294 && p.Address.ToString() == wifiAddress);
-        using var dialog = Dialog("Vinculación", 475, wifi ? 553 : 345);
+        using var dialog = Dialog("Vinculación", 475, wifi ? 615 : 407);
         using var qr = new PictureBox { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom };
-        var stack = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 6, ColumnCount = 1 };
-        foreach (int height in new[] { 42, 72, wifi ? 208 : 0, 88, 46, 49 })
+        var stack = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 7, ColumnCount = 1 };
+        foreach (int height in new[] { 42, 72, wifi ? 208 : 0, 88, 46, 55, 49 })
             stack.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
         var code = Line("···", 32, Cyan);
         code.BackColor = Surface;
@@ -268,11 +268,14 @@ internal sealed partial class Desktop
         dialog.CancelButton = close;
         stack.Controls.Add(Line("Vincular teléfono", 17, Ink));
         stack.Controls.Add(Line(wifi
-            ? "En GV Deck para Android, tocá Escanear QR para vincular por Wi-Fi. También podés ingresar el código a mano por Wi-Fi o USB."
-            : "En GV Deck para Android, elegí USB e ingresá el código. Para usar el QR, activá Wi-Fi.", 10, Muted));
+            ? "En GV Deck para Android, tocá Escanear QR para vincular por Wi-Fi. Compará la dirección con la que muestra el teléfono."
+            : "En GV Deck para Android, elegí USB e ingresá el código. Para usar el QR, configurá Wi-Fi y reiniciá GV Deck.", 10, Muted));
         stack.Controls.Add(qr);
         stack.Controls.Add(code);
         stack.Controls.Add(remaining);
+        var setup = ActionButton("Configurar Wi-Fi");
+        setup.Click += (_,_) => ConfigureWifi(dialog);
+        stack.Controls.Add(setup);
         stack.Controls.Add(close);
         dialog.Controls.Add(stack);
         using var clock = new Timer { Interval = 500 };
@@ -285,7 +288,10 @@ internal sealed partial class Desktop
                 var expires = data.GetProperty("expiresAt").GetDateTimeOffset();
                 code.Text = digits.Insert(3, "  ");
                 if (wifi) {
-                    using var stream = new MemoryStream(PairQr.Render(wifiAddress!, digits, expires));
+                    var pem = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                        "GVDeck","keys","public-tls.crt.pem");
+                    using var cert = System.Security.Cryptography.X509Certificates.X509Certificate2.CreateFromPem(File.ReadAllText(pem));
+                    using var stream = new MemoryStream(PairQr.Render(wifiAddress!, digits, expires, cert.RawData));
                     using var bitmap = new Bitmap(stream);
                     qr.Image = new Bitmap(bitmap);
                 }
@@ -298,13 +304,13 @@ internal sealed partial class Desktop
                         qr.Image = null;
                         code.Text = "···";
                         remaining.Text = "Código vencido. Cerrá y volvé a vincular.";
-                    } else remaining.Text = $"Vence en {seconds:0} s";
+                    } else remaining.Text = (wifi ? wifiAddress + "  ·  " : "") + $"Vence en {seconds:0} s";
                 }
                 clock.Tick += (_, _) => UpdateClock();
                 clock.Start();
                 UpdateClock();
             } catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException
-                or JsonException or FormatException or KeyNotFoundException or InvalidOperationException or InvalidDataException) {
+                or JsonException or FormatException or KeyNotFoundException or InvalidOperationException or InvalidDataException or System.Security.Cryptography.CryptographicException or UnauthorizedAccessException) {
                 if (!dialog.IsDisposed) remaining.Text = "No hay código disponible. Revisá el servidor.";
             }
         };

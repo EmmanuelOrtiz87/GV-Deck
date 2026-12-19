@@ -12,9 +12,11 @@
     <ApplicationIcon>gv.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../android/res/font/gv_poppins_bold.ttf" LogicalName="GV.ttf" />
     <EmbeddedResource Include="../android/res/drawable/gv_brand.png" LogicalName="GV.png" />
     <EmbeddedResource Include="gv.ico" LogicalName="Panel.ico" />
     <Compile Remove="tests/**/*.cs" />
+    <None Include="../Poppins-OFL.txt" Link="Poppins-OFL.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Update="QRCoder-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="QRCoder" Version="1.9.0" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />

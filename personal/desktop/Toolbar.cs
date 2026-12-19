@@ -6,11 +6,11 @@ using Timer = System.Windows.Forms.Timer;
 internal sealed partial class Desktop
 {
     static bool light;
-    static Color Canvas => light ? Color.FromArgb(252,253,255) : Color.FromArgb(11,16,32);
-    static Color Surface => light ? Color.FromArgb(228,237,246) : Color.FromArgb(26,35,52);
-    static Color Ink => light ? Color.FromArgb(16,29,55) : Color.FromArgb(232,238,244);
-    static Color Cyan => light ? Color.FromArgb(8,103,126) : Color.FromArgb(103,232,249);
-    static Color Muted => light ? Color.FromArgb(80,97,122) : Color.FromArgb(168,183,206);
+    static Color Canvas => light ? Color.FromArgb(245,247,251) : Color.FromArgb(11,16,32);
+    static Color Surface => light ? Color.FromArgb(255,255,255) : Color.FromArgb(26,31,42);
+    static Color Ink => light ? Color.FromArgb(15,23,42) : Color.FromArgb(232,238,244);
+    static Color Cyan => light ? Color.FromArgb(21,94,117) : Color.FromArgb(6,182,212);
+    static Color Muted => light ? Color.FromArgb(51,65,85) : Color.FromArgb(196,205,216);
     static Color Alert => light ? Color.DarkRed : Color.LightSalmon;
     readonly TableLayoutPanel header = new();
     readonly Label wordmark = Line("GV Deck", 15, Ink);
@@ -114,21 +114,33 @@ internal sealed partial class Desktop
         brand.AccessibleName = "GentleVanguard · GV Deck";
         brand.Cursor = Cursors.Hand;
         brand.TabStop = true;
-        brand.Width = 225;
+        brand.Width = 238;
         brand.Dock = DockStyle.None;
         brand.Height = 54;
         brand.Anchor = AnchorStyles.Left;
         using var picture = typeof(Desktop).Assembly.GetManifestResourceStream("GV.png")!;
         using var source = Image.FromStream(picture);
         var star = new Bitmap(source, 96, 96);
-        brand.Disposed += (_,_) => star.Dispose();
+        // Keep the private GDI+ font alive for the lifetime of this control.
+        using var resource = typeof(Desktop).Assembly.GetManifestResourceStream("GV.ttf")!;
+        var fontData = GC.AllocateArray<byte>(checked((int)resource.Length), pinned: true);
+        resource.ReadExactly(fontData);
+        var fonts = new System.Drawing.Text.PrivateFontCollection();
+        fonts.AddMemoryFont(System.Runtime.InteropServices.Marshal.UnsafeAddrOfPinnedArrayElement(fontData, 0), fontData.Length);
+        var family = fonts.Families.Single();
+        brand.Disposed += (_,_) => {
+            star.Dispose();
+            family.Dispose();
+            fonts.Dispose();
+            GC.KeepAlive(fontData);
+        };
         brand.Paint += (_, e) => {
             var g = e.Graphics;
-            var side = LogicalToDeviceUnits(34);
+            var side = LogicalToDeviceUnits(32);
             g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
             g.DrawImage(star, 0, (brand.Height - side) / 2, side, side);
-            float x = LogicalToDeviceUnits(41);
-            using var face = new Font("Segoe UI", 14, FontStyle.Bold);
+            float x = LogicalToDeviceUnits(42);
+            using var face = new Font(family, 12.75f, FontStyle.Bold);
             using var context = new Font("Segoe UI Semibold", 9);
             using var ink = new SolidBrush(Ink);
             using var muted = new SolidBrush(Muted);
@@ -137,8 +149,12 @@ internal sealed partial class Desktop
             g.DrawString("Gentle", face, ink, x, y, format);
             var split = x + g.MeasureString("Gentle", face, PointF.Empty, format).Width;
             using var gradient = new System.Drawing.Drawing2D.LinearGradientBrush(
-                new PointF(split,0),new PointF(split+LogicalToDeviceUnits(90),0),
-                light ? Color.FromArgb(103,67,198) : Color.FromArgb(174,150,255), Cyan);
+                new PointF(split,0),new PointF(split+g.MeasureString("Vanguard", face, PointF.Empty, format).Width,0),
+                Color.FromArgb(110,77,235), Color.FromArgb(6,182,212));
+            gradient.InterpolationColors = new System.Drawing.Drawing2D.ColorBlend {
+                Colors = [Color.FromArgb(110,77,235), Color.FromArgb(123,99,232), Color.FromArgb(6,182,212)],
+                Positions = [0f, 0.52f, 1f]
+            };
             g.DrawString("Vanguard", face, gradient, split, y, format);
             g.DrawString(light ? "GV Deck   /   Luz" : "GV Deck   /   Estudio", context, muted, x, y + face.GetHeight(g), format);
         };

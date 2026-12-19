@@ -35,22 +35,22 @@ final class NativeBoard extends LinearLayout {
 
     static void brand(DeckActivity app, TextView title, boolean light) {
         title.setText("GentleVanguard");
-        title.setTextSize(19);
-        title.setTextColor(light ? 0xff10182a : 0xffeef2f7);
+        title.setTextSize(17);
+        title.setTextColor(light ? 0xff0f172a : 0xffe8eef4);
         int icon = app.getResources().getIdentifier("gv_brand","drawable",app.getPackageName());
         Drawable logo = icon == 0 ? app.getApplicationInfo().loadIcon(app.getPackageManager()) : app.getDrawable(icon);
         logo.setBounds(0,0,app.dp(32),app.dp(32));
         title.setCompoundDrawablesRelative(logo,null,null,null);
         title.setCompoundDrawablePadding(app.dp(8));
         title.setGravity(Gravity.CENTER_VERTICAL);
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        title.setLetterSpacing(-0.02f);
+        title.setTypeface(app.getResources().getFont(R.font.gv_poppins_bold));
+        title.setLetterSpacing(0f);
         float x = title.getPaint().measureText("Gentle");
         float end = title.getPaint().measureText("GentleVanguard");
         int ink = title.getCurrentTextColor();
         title.getPaint().setShader(new LinearGradient(x-1,0,end,0,
-            new int[]{ink, ink, light ? 0xff6e4deb : 0xffae96ff, light ? 0xff087f96 : 0xff67e8f9},
-            new float[]{0f,.005f,.02f,1f},Shader.TileMode.CLAMP));
+            new int[]{ink, ink, 0xff6e4deb, 0xff7b63e8, 0xff06b6d4},
+            new float[]{0f,.005f,.02f,.52f,1f},Shader.TileMode.CLAMP));
     }
 
     NativeBoard(DeckActivity owner, String wifi, boolean bright) {

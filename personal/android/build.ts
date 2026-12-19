@@ -230,6 +230,7 @@ run(
 const legal = join(tmp, 'assets', 'legal');
 mkdirSync(legal, { recursive: true });
 qrLicense(legal);
+copyFileSync('../Poppins-OFL.txt', join(legal, 'Poppins-OFL.txt'));
 for (const file of ['LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES']) {
   copyFileSync(resolve('../..', file), join(legal, file));
 }

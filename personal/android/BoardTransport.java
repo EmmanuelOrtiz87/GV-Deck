@@ -47,7 +47,7 @@ final class BoardTransport {
     static JSONObject snapshot(android.content.Context app,android.net.Network network) throws IOException, JSONException {
         if(network==null) throw new IOException();
         BoardTransport client=new BoardTransport(app,app.getString(R.string.wifi_origin),null,network);
-        try { return client.live(null,null); }
+        try { return client.live(null); }
         finally { client.close(); }
     }
 
@@ -67,15 +67,15 @@ final class BoardTransport {
     private boolean active(int n) { return !closed && epoch==n; }
 
     // Only the paired LAN endpoint can receive these calls. Never retry a command.
-    JSONObject live(String id,String action) throws IOException, JSONException {
-        boolean control=id!=null;
+    JSONObject live(String action) throws IOException, JSONException {
+        boolean control=action!=null;
         JSONObject request=new JSONObject();
         if(control) {
             if(app.getSystemService(KeyguardManager.class).isKeyguardLocked()
                 || !app.getSystemService(PowerManager.class).isInteractive()) throw new IOException();
-            request.put("id",id).put("action",action);
+            request.put("id","media").put("action",action);
         }
-        HttpsURLConnection c=open(!control?"/api/gv-live":"media".equals(id)?"/api/gv-media":"/api/gv-live/control",request,epoch,false);
+        HttpsURLConnection c=open(!control?"/api/gv-live":"/api/gv-media",request,epoch,false);
         try(BufferedReader in=new BufferedReader(new InputStreamReader(c.getInputStream(),StandardCharsets.UTF_8))) {
             StringBuilder body=new StringBuilder();
             char[] buf=new char[2048];

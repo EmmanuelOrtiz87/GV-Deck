@@ -1,171 +1,322 @@
-# GV Deck 1.3.0 · Guía de uso
+# GV Deck 1.5.0 · Guía de uso
+
+## Distribución 1.5
+
+El APK general permite usar el panel clásico por USB con ADB. El panel nativo, Vivo y el QR por
+Wi-Fi requieren una compilación personal con el certificado de tu PC. Consultá la guía de
+compilación antes de cambiar de edición.
 
 ## Versión 1.3
 
-**Vivo → Stack → Astra · Operaciones.** Consultá el último arranque registrado, las sesiones recientes, el uso de herramientas y los resultados de delegaciones. Si un arranque deja de informar durante dos minutos, aparece desactualizado.
+**Ajustes → Agregar widget de PC.** Aceptá la ubicación en Android, elegí Mostrar y tocá el widget
+para abrir Vivo. El contador indica la antigüedad de la última lectura de CPU y RAM. Ocultar vuelve
+a proteger los datos.
 
-**Ajustes → Agregar widget de PC.** Aceptá la ubicación en Android, elegí Mostrar y tocá el widget para abrir Vivo. El contador indica la antigüedad de la última lectura de CPU y RAM. Ocultar vuelve a proteger los datos.
+**Diseño → Diseño por aplicación.** Elegí tema, columnas y movimiento antes de entrar. Revisá el
+proceso sugerido o escribí un nombre como chrome.exe. Tocá Vincular. Cuando otra app ocupe el primer
+plano se recupera el diseño general, salvo que tenga su propia regla. Para quitar una regla, tocá su
+nombre y confirmá. Guardar bajo una regla activa modifica solo ese diseño. Para cambiar de carpeta
+usá [Activación automática](contexto.md).
 
-**Ajustes → Secuencia del stack.** Agregá una app, elegí Manual, 10 o 30 segundos o el evento de silenciar Windows. El evento espera hasta un minuto el cambio de audible a silencio. Mantené la pantalla abierta. Solo apps activas impide iniciar servicios detenidos. Revisá la vista previa antes de confirmar.
-
-**Diseño → Diseño por aplicación.** Elegí tema, columnas y movimiento antes de entrar. Revisá el proceso sugerido o escribí un nombre como chrome.exe. Tocá Vincular. Cuando otra app ocupe el primer plano se recupera el diseño general, salvo que tenga su propia regla. Para quitar una regla, tocá su nombre y confirmá. Guardar bajo una regla activa modifica solo ese diseño. Para cambiar de carpeta usá [Activación automática](contexto.md).
-
-**Mantené pulsada una tecla.** Probá los bordes, las insignias, el ancho y la animación Ascenso en la muestra. Cancelar conserva el diseño previo.
+**Mantené pulsada una tecla.** Probá los bordes, las insignias, el ancho y la animación Ascenso en
+la muestra. Cancelar conserva el diseño previo.
 
 ## Versión 1.2
 
-**Teclas con datos de la PC.** En Panel nativo · Wi-Fi, mantené pulsada una tecla. En Indicador elegí CPU, RAM, batería de la PC o volumen. Confirmá para ver el valor sobre el botón. Elegí Ninguno para quitarlo. El color naranja avisa cuando CPU o RAM alcanzan el 85 % o cuando la batería baja al 20 %. Un guion significa que falta la lectura.
+**Teclas con datos de la PC.** En Panel nativo · Wi-Fi, mantené pulsada una tecla. En Indicador
+elegí CPU, RAM, batería de la PC o volumen. Confirmá para ver el valor sobre el botón. Elegí Ninguno
+para quitarlo. El color naranja avisa cuando CPU o RAM alcanzan el 85 % o cuando la batería baja al
+20 %. Un guion significa que falta la lectura.
 
-**Probá un diseño.** Tocá Diseño y elegí Pulso, Aqua, Ocaso o Luz. Ajustá las columnas o el movimiento y revisá la muestra antes de guardar. Cancelar conserva tu diseño. Después de guardar un cambio, Anterior permite recuperar el conjunto previo. El orden y las opciones de cada tecla se conservan.
-
-**Prepará una secuencia.** Abrí Ajustes → Secuencia del stack y agregá hasta tres herramientas. Usá ↑ para subir un paso y × para quitarlo. El teléfono guarda los cambios al editar. Vista previa muestra el plan sin contactar a Windows. Solo Ejecutar en PC envía las solicitudes. Cerrar cancela los pasos pendientes. Si falla un paso, revisá la PC antes de repetir.
-
-**Consultá actividad.** En Vivo → Stack, tocá la tarjeta de agentes para ver resultados recientes. Una sesión reciente puede haber terminado. El registro no permite determinar qué tarea está en curso.
+**Probá un diseño.** Tocá Diseño y elegí Pulso, Aqua, Ocaso o Luz. Ajustá las columnas o el
+movimiento y revisá la muestra antes de guardar. Cancelar conserva tu diseño. Después de guardar un
+cambio, Anterior permite recuperar el conjunto previo. El orden y las opciones de cada tecla se
+conservan.
 
 ## Versión 1.1
 
-**Ordená sin ejecutar.** En **Panel nativo · Wi-Fi**, entrá en **Diseño → Ordenar**. Arrastrá una tecla sobre otra o tocá las dos para intercambiarlas. Guardá o cancelá. Fuera del modo de orden, mantené pulsada una tecla para cambiar su ancho, degradado, opacidad o animación.
+**Ordená sin ejecutar.** En **Panel nativo · Wi-Fi**, entrá en **Diseño → Ordenar**. Arrastrá una
+tecla sobre otra o tocá las dos para intercambiarlas. Guardá o cancelá. Fuera del modo de orden,
+mantené pulsada una tecla para cambiar su ancho, degradado, opacidad o animación.
 
-**Consultá tu PC.** Entrá en **Vivo** y tocá un indicador para ampliarlo. Volvé a tocarlo para recuperar el conjunto. Un guion indica que no hay lectura disponible. En **Stack**, elegí un servicio disponible y confirmá la operación en la PC desde el teléfono. La lista de agentes muestra los configurados en el stack, sin informar si están ejecutando tareas.
+**Consultá tu PC.** Entrá en **Vivo** y tocá un indicador para ampliarlo. Volvé a tocarlo para
+recuperar el conjunto. Un guion indica que no hay lectura disponible.
 
-**Revisá la conexión.** Abrí **Diagnóstico**. El tiempo en milisegundos incluye la consulta HTTPS completa al servidor. USB indica si responde el puerto local del túnel. Wake-on-LAN registra el resultado del envío, sin garantizar que la computadora haya despertado. NFC es experimental. El teléfono muestra el estado del adaptador y la fecha de la última lectura compatible. No necesitás activarlo para usar el panel.
+**Revisá la conexión.** Abrí **Diagnóstico**. El tiempo en milisegundos incluye la consulta HTTPS
+completa al servidor. USB indica si responde el puerto local del túnel. Wake-on-LAN registra el
+resultado del envío, sin garantizar que la computadora haya despertado. NFC es experimental. El
+teléfono muestra el estado del adaptador y la fecha de la última lectura compatible. No necesitás
+activarlo para usar el panel.
 
-**Actualizá desde Windows.** Abrí **Ayuda → Actualizaciones de GV Deck**. Usá GitHub CLI con una cuenta autorizada al repositorio privado. Podés activar la búsqueda al iniciar. Guardá tus cambios antes de confirmar una instalación. Para Android, conectá por USB un solo teléfono autorizado. Consultá [Actualización y recuperación](actualizacion.md).
+**Actualizá desde Windows.** Abrí **Ayuda → Actualizaciones de GV Deck**. Usá GitHub CLI con una
+cuenta autorizada al repositorio privado. Podés activar la búsqueda al iniciar. Guardá tus cambios
+antes de confirmar una instalación. Para Android, conectá por USB un solo teléfono autorizado.
+Consultá [Actualización y recuperación](actualizacion.md).
 
 ## Versión 1.0
 
-En **Conexión**, elegí **Panel nativo · Wi-Fi**. Deslizá hacia la izquierda para ir a la carpeta siguiente y hacia la derecha para volver. Abrí **Diseño** y probá Pulso, Aqua, Ocaso o Luz. Elegí columnas automáticas o de 3 a 6 según el ancho y previsualizá la animación.
+En **Conexión**, elegí **Panel nativo · Wi-Fi**. Deslizá hacia la izquierda para ir a la carpeta
+siguiente y hacia la derecha para volver. Abrí **Diseño** y probá Pulso, Aqua, Ocaso o Luz. Elegí
+columnas automáticas o de 3 a 6 según el ancho y previsualizá la animación.
 
-Mantené pulsado un acceso verificado para habilitar **Un toque sin confirmar**. El rayo indica ejecución directa. Para volver a pedir confirmación, desmarcá esa opción. Si Windows cambia la acción, el acceso pierde la autorización directa. Ante una respuesta incierta, verificá la PC antes de repetir. Si la sesión venció, abrí **Clásico** y volvé a entrar.
+Mantené pulsado un acceso verificado para habilitar **Un toque sin confirmar**. El rayo indica
+ejecución directa. Para volver a pedir confirmación, desmarcá esa opción. Si Windows cambia la
+acción, el acceso pierde la autorización directa. Ante una respuesta incierta, verificá la PC antes
+de repetir. Si la sesión venció, abrí **Clásico** y volvé a entrar.
 
 ## Novedades de 0.9
 
-**Panel nativo en el Samsung.** Desde el tablero, usá Atrás. En Conexión, desplazate hasta **Panel nativo · Wi-Fi**. Tocá el nombre de la carpeta para cambiarla. Mantené pulsada una tecla para elegir su tamaño, fondo y onda de color. Aceptá para guardar o restablecé el estilo de esa tecla. Un toque corto solicita confirmación para ejecutar en la PC. Elegí **Clásico** para recuperar los gestos, las teclas de pulsación larga y el control de volumen del panel habitual.
+**Panel nativo en el Samsung.** Desde el tablero, usá Atrás. En Conexión, desplazate hasta **Panel
+nativo · Wi-Fi**. Tocá el nombre de la carpeta para cambiarla. Mantené pulsada una tecla para elegir
+su tamaño, fondo y onda de color. Aceptá para guardar o restablecé el estilo de esa tecla. Un toque
+corto solicita confirmación para ejecutar en la PC. Elegí **Clásico** para recuperar los gestos, las
+teclas de pulsación larga y el control de volumen del panel habitual.
 
-**Widgets.** Mantené pulsada una zona libre del inicio de Android y elegí Widgets → GV Deck. Para 1 × 1 seleccioná una acción. Para 2 × 1 elegí primero la izquierda y después la derecha. Solo se ofrecen las seis acciones verificadas de un toque. El widget 2 × 3 existente conserva sus accesos.
+**Widgets.** Mantené pulsada una zona libre del inicio de Android y elegí Widgets → GV Deck. Para 1
+× 1 seleccioná una acción. Para 2 × 1 elegí primero la izquierda y después la derecha. Solo se
+ofrecen las seis acciones verificadas de un toque. El widget 2 × 3 existente conserva sus accesos.
 
-**Windows.** Abrí Ayuda → Activación automática para configurar cambios de carpeta o perfil según el programa activo. En Ayuda → Estado, copias e historial podés consultar la sesión, actualizar los datos o reconectar por USB si está disponible. Si no hay un horario, el botón Copia diaria permite programar las 20:00 con confirmación. Revisá almacenamiento, retención y clave de recuperación en Configuración antes de activarlo. Para restaurar, elegí la copia desde Configuración, verificá la fecha y guardá los cambios pendientes antes de confirmar.
+**Windows.** Abrí Ayuda → Activación automática para configurar cambios de carpeta o perfil según el
+programa activo. En Ayuda → Estado, copias e historial podés consultar la sesión, actualizar los
+datos o reconectar por USB si está disponible. Si no hay un horario, el botón Copia diaria permite
+programar las 20:00 con confirmación. Revisá almacenamiento, retención y clave de recuperación en
+Configuración antes de activarlo. Para restaurar, elegí la copia desde Configuración, verificá la
+fecha y guardá los cambios pendientes antes de confirmar.
 
-Abrí **GV Deck** en Windows y dejalo abierto mientras usás el teléfono. Podés minimizarlo. Si ya vinculaste el equipo, abrí GV Deck en Android y tocá **Abrir panel** para usar la última dirección guardada.
+Abrí **GV Deck** en Windows y dejalo abierto mientras usás el teléfono. Podés minimizarlo. Si ya
+vinculaste el equipo, abrí GV Deck en Android y tocá **Abrir panel** para usar la última dirección
+guardada.
 
 ## Diseño y controles de 0.8
 
-- **Windows.** Junto al perfil elegí Estudio, Luz o el tema del sistema. En modo edición, desplegá Carpetas y elegí la fila y la columna en el inspector. También podés seleccionar con Ctrl + clic. Revisá el ícono y el tamaño antes de copiar o editar. El clic habitual en edición sigue abriendo el editor del botón.
-- **Android.** Desde el tablero, usá Atrás para ver los ajustes nativos. Pulso, Luz y Sistema cambian estos ajustes y los widgets del inicio. En el tablero, el engranaje abre los ajustes del panel. En Pantalla elegí el modo oscuro para Pulso o el claro para Luz. La preferencia del panel es independiente de la portada y puede seguir a la PC.
-- **Volumen de la PC.** Abrí los ajustes del tablero con la sesión conectada. Si hay una salida disponible, el deslizador muestra su volumen. Al soltarlo se envía el porcentaje elegido. No modifica el micrófono ni el silencio. Ante un error, volvé a abrir los ajustes para consultar el valor actual.
-- **Actualización.** Si aparece la interfaz anterior en el teléfono, volvé a conectar por Wi-Fi para renovar la caché. Conservá la sesión. El instalador de Windows es para una instalación nueva y evita sobrescribir el programa existente.
+- **Windows.** Junto al perfil elegí Estudio, Luz o el tema del sistema. En modo edición, desplegá
+  Carpetas y elegí la fila y la columna en el inspector. También podés seleccionar con Ctrl + clic.
+  Revisá el ícono y el tamaño antes de copiar o editar. El clic habitual en edición sigue abriendo
+  el editor del botón.
+- **Android.** Desde el tablero, usá Atrás para ver los ajustes nativos. Pulso, Luz y Sistema
+  cambian estos ajustes y los widgets del inicio. En el tablero, el engranaje abre los ajustes del
+  panel. En Pantalla elegí el modo oscuro para Pulso o el claro para Luz. La preferencia del panel
+  es independiente de la portada y puede seguir a la PC.
+- **Volumen de la PC.** Abrí los ajustes del tablero con la sesión conectada. Si hay una salida
+  disponible, el deslizador muestra su volumen. Al soltarlo se envía el porcentaje elegido. No
+  modifica el micrófono ni el silencio. Ante un error, volvé a abrir los ajustes para consultar el
+  valor actual.
+- **Actualización.** Si aparece la interfaz anterior en el teléfono, volvé a conectar por Wi-Fi para
+  renovar la caché. Conservá la sesión. El instalador de Windows es para una instalación nueva y
+  evita sobrescribir el programa existente.
 
 ## Efectos al pulsar
 
-En el panel, tocá el engranaje y bajá hasta **Pantalla → Efecto al pulsar**. Elegí **Prisma** para un destello multicolor, **Onda** para un anillo, **Halo** para iluminar el borde o **No** para apagarlo. **Probar** muestra el efecto sin ejecutar una macro. La vibración se ajusta por separado. Cada conexión guarda su elección. El modo de movimiento reducido del sistema desactiva la animación.
+En el panel, tocá el engranaje y bajá hasta **Pantalla → Efecto al pulsar**. Elegí **Prisma** para
+un destello multicolor, **Onda** para un anillo, **Halo** para iluminar el borde o **No** para
+apagarlo. **Probar** muestra el efecto sin ejecutar una macro. La vibración se ajusta por separado.
+Cada conexión guarda su elección. El modo de movimiento reducido del sistema desactiva la animación.
 
 ## Acciones rápidas y widget
 
-En el Samsung, el widget de la segunda página controla aplicaciones de Windows. Para colocarlo desde el lanzador de Samsung, poné el teléfono en vertical.
+En el Samsung, el widget de la segunda página controla aplicaciones de Windows. Para colocarlo desde
+el lanzador de Samsung, poné el teléfono en vertical.
 
-| Fila | Izquierda | Centro | Derecha |
-| --- | --- | --- | --- |
-| Superior | 1 · WhatsApp | 2 · Codex | 3 · OpenCode |
-| Inferior | 4 · YouTube | 5 · Chrome | 6 · Explorer |
+| Fila     | Izquierda    | Centro     | Derecha      |
+| -------- | ------------ | ---------- | ------------ |
+| Superior | 1 · WhatsApp | 2 · Codex  | 3 · OpenCode |
+| Inferior | 4 · YouTube  | 5 · Chrome | 6 · Explorer |
 
-Con el teléfono desbloqueado, tocá cualquiera de los seis íconos originales. GV Deck muestra brevemente el nombre y envía la acción por Wi-Fi. La aceptación de la solicitud no garantiza que la aplicación haya terminado de abrirse. Si no hay respuesta, comprobá Windows antes de repetir. Si el lanzador abre el panel en vez del acceso, abrí GV Deck una vez y volvé al inicio para actualizar las teclas.
+Con el teléfono desbloqueado, tocá cualquiera de los seis íconos originales. GV Deck muestra
+brevemente el nombre y envía la acción por Wi-Fi. La aceptación de la solicitud no garantiza que la
+aplicación haya terminado de abrirse. Si no hay respuesta, comprobá Windows antes de repetir. Si el
+lanzador abre el panel en vez del acceso, abrí GV Deck una vez y volvé al inicio para actualizar las
+teclas.
 
-Si editás el botón en Windows, incluso su aspecto, se invalida la firma de esa configuración. Reasignalo para usarlo con confirmación o regenerá el APK personal tras revisar el cambio.
+Si editás el botón en Windows, incluso su aspecto, se invalida la firma de esa configuración.
+Reasignalo para usarlo con confirmación o regenerá el APK personal tras revisar el cambio.
 
 ### Cambiar una asignación
 
 1. En ajustes de Android de GV Deck, tocá **Acciones rápidas** y elegí una de las seis posiciones.
-2. Tocá **Asignar botón o script**. La app abre la conexión Wi-Fi de esta PC. Elegí la carpeta, la fila y la columna contando desde 1, o un script sin parámetros. Poné un nombre breve y aceptá.
-3. Volvé con Atrás y elegí **Acciones rápidas → Agregar widget al inicio**. Si el lanzador lo requiere, buscá **GV Deck · 2 × 3** en Widgets. Todas las copias comparten los seis accesos.
-4. Las asignaciones manuales requieren confirmación. Tocá la tecla reasignada. Revisá el nombre y la ubicación antes de pulsar **Ejecutar**. Si cambiaste la macro en Windows, revisá también qué hace. **Quitar del widget** borra la asignación local.
+2. Tocá **Asignar botón o script**. La app abre la conexión Wi-Fi de esta PC. Elegí la carpeta, la
+   fila y la columna contando desde 1, o un script sin parámetros. Poné un nombre breve y aceptá.
+3. Volvé con Atrás y elegí **Acciones rápidas → Agregar widget al inicio**. Si el lanzador lo
+   requiere, buscá **GV Deck · 2 × 3** en Widgets. Todas las copias comparten los seis accesos.
+4. Las asignaciones manuales requieren confirmación. Tocá la tecla reasignada. Revisá el nombre y la
+   ubicación antes de pulsar **Ejecutar**. Si cambiaste la macro en Windows, revisá también qué
+   hace. **Quitar del widget** borra la asignación local.
 
-Para Tasker o MacroDroid, elegí **Copiar enlace** en la posición y configurá una acción de abrir URI o enviar intent con acción `android.intent.action.VIEW`, paquete `app.gentlevanguard.deck` y datos `gvdeck://action/1` a `gvdeck://action/6`. El enlace sigue la posición si la reasignás. Android puede exigir abrir la app desde una notificación. También admite etiquetas NDEF con estas URI. El teléfono debe estar desbloqueado. Siempre se pide confirmación. Si no llega respuesta, verificá el resultado en Windows antes de repetir.
+Para Tasker o MacroDroid, elegí **Copiar enlace** en la posición y configurá una acción de abrir URI
+o enviar intent con acción `android.intent.action.VIEW`, paquete `app.gentlevanguard.deck` y datos
+`gvdeck://action/1` a `gvdeck://action/6`. El enlace sigue la posición si la reasignás. Android
+puede exigir abrir la app desde una notificación. También admite etiquetas NDEF con estas URI. El
+teléfono debe estar desbloqueado. Siempre se pide confirmación. Si no llega respuesta, verificá el
+resultado en Windows antes de repetir.
 
 ## Encender la PC
 
-En la misma red Wi-Fi, tocá **Encender PC → Enviar**. Esperá el arranque y abrí **Wi-Fi**. La señal enviada solo confirma el envío. La placa, el firmware, el estado de energía y la red deben admitir la activación. En redes inalámbricas se requiere Wake on Wireless LAN. La PC también debe iniciar GV Deck.
+En la misma red Wi-Fi, tocá **Encender PC → Enviar**. Esperá el arranque y abrí **Wi-Fi**. La señal
+enviada solo confirma el envío. La placa, el firmware, el estado de energía y la red deben admitir
+la activación. En redes inalámbricas se requiere Wake on Wireless LAN. La PC también debe iniciar GV
+Deck.
 
 ## Primera conexión por Wi-Fi
 
-Para usar la cámara, pulsá **Vincular teléfono** en Windows. En la pantalla inicial de GV Deck en Android tocá **Escanear QR**, autorizá la cámara, apuntá al código temporal y confirmá la dirección. Usá únicamente el QR de tu propia pantalla. Si ya ves tus botones, conservá la sesión. El QR de diagnóstico solo verifica la cámara.
+Para usar la cámara, pulsá **Vincular teléfono** en Windows. En la pantalla inicial de GV Deck en
+Android tocá **Escanear QR**, autorizá la cámara, apuntá al código temporal y confirmá la dirección.
+Usá únicamente el QR de tu propia pantalla. Si ya ves tus botones, conservá la sesión. El QR de
+diagnóstico solo verifica la cámara.
 
 ### Alternativa manual
 
-1. Conectá el teléfono y la PC a la misma red de confianza. En la barra superior de Windows, buscá la dirección de Wi-Fi con el puerto 8294.
-2. En Android, tocá **Wi-Fi**. Si el botón no aparece, escribí la dirección de la barra con el prefijo **https://** y tocá **Abrir panel**.
-3. Si aparece la pantalla de ingreso, pulsá **Vincular teléfono** en Windows. Escribí los seis dígitos en **Pairing code** y tocá **Sign in** en el teléfono.
-4. Esperá a que aparezcan tus botones. En Windows, verificá que la barra indique un dispositivo conectado. El estado puede tardar unos segundos en actualizarse.
+1. Conectá el teléfono y la PC a la misma red de confianza. En la barra superior de Windows, buscá
+   la dirección de Wi-Fi con el puerto 8294.
+2. En Android, tocá **Wi-Fi**. Si el botón no aparece, escribí la dirección de la barra con el
+   prefijo **https://** y tocá **Abrir panel**.
+3. Si aparece la pantalla de ingreso, pulsá **Vincular teléfono** en Windows. Escribí los seis
+   dígitos en **Pairing code** y tocá **Sign in** en el teléfono.
+4. Esperá a que aparezcan tus botones. En Windows, verificá que la barra indique un dispositivo
+   conectado. El estado puede tardar unos segundos en actualizarse.
 
-El código sirve una sola vez. El contador muestra cuánto tiempo queda. Si vence, cerrá el cuadro y volvé a pulsar **Vincular teléfono**. No compartas el código ni capturas donde se vea.
+El código sirve una sola vez. El contador muestra cuánto tiempo queda. Si vence, cerrá el cuadro y
+volvé a pulsar **Vincular teléfono**. No compartas el código ni capturas donde se vea.
 
 ## Conexión por cable
 
-1. Usá un cable de datos. Desbloqueá el teléfono y activá la depuración USB en las opciones de desarrollador. Autorizá únicamente tu PC.
+1. Usá un cable de datos. Desbloqueá el teléfono y activá la depuración USB en las opciones de
+   desarrollador. Autorizá únicamente tu PC.
 2. En Windows, pulsá **Conectar USB**. Esperá el aviso **Túnel USB creado**.
-3. En Android, tocá **USB**. Confirmá el aviso de HTTP solo si la dirección es **http://127.0.0.1:8293** y el cable está conectado a tu PC.
-4. Si te pide un código, generá uno nuevo con **Vincular teléfono**. USB y Wi-Fi guardan sesiones distintas.
+3. En Android, tocá **USB**. Confirmá el aviso de HTTP solo si la dirección es
+   **http://127.0.0.1:8293** y el cable está conectado a tu PC.
+4. Si te pide un código, generá uno nuevo con **Vincular teléfono**. USB y Wi-Fi guardan sesiones
+   distintas.
 
-Una vez conectado, marcá **Reconectar** debajo de **Conectar USB** para recuperar el túnel si se corta. Solo funciona con ese teléfono durante esta sesión de Windows. Desmarcar la casilla pausa los intentos y conserva la conexión. Al reiniciar GV Deck, volvé a conectar manualmente. Podés desactivar la depuración USB cuando dejes de usar este modo.
+Una vez conectado, marcá **Reconectar** debajo de **Conectar USB** para recuperar el túnel si se
+corta. Solo funciona con ese teléfono durante esta sesión de Windows. Desmarcar la casilla pausa los
+intentos y conserva la conexión. Al reiniciar GV Deck, volvé a conectar manualmente. Podés
+desactivar la depuración USB cuando dejes de usar este modo.
 
 ## Reconectar y cambiar de destino
 
-- Si se interrumpe la conexión, dejá abierto el panel. Al volver el servidor, Android intenta recuperar la sesión. Esperá a que vuelvan los botones antes de pulsar. Si caducó la sesión, usá el código de vinculación.
-- **Reintentar al abrir** cubre las fallas de red al cargar la página inicial. **Ajustes** cancela el intento. Una vez cargado el cliente, su propia reconexión funciona de forma independiente.
-- Para ir directo al panel de la PC configurada al abrir la app desde el lanzador, activá **Abrir Wi-Fi al iniciar**. Con **Atrás** volvés a los ajustes.
-- Para elegir otro destino, deslizá horizontalmente sobre el título **Conexión**. Revisá la dirección y pulsá **Abrir panel**. Para guardar una dirección, escribí una URL HTTPS privada con puerto, tocá **Conexión** y elegí **Guardar HTTPS**. Se conservan las seis más recientes además de Wi-Fi y USB. Solo usá servidores de confianza.
-- Al cambiar entre USB y Wi-Fi, Windows puede contar las dos sesiones durante 15 segundos más el tiempo de actualización de la barra. Si cambió la IP autorizada, la reconexión no modifica el firewall ni acepta otro certificado.
+- Si se interrumpe la conexión, dejá abierto el panel. Al volver el servidor, Android intenta
+  recuperar la sesión. Esperá a que vuelvan los botones antes de pulsar. Si caducó la sesión, usá el
+  código de vinculación.
+- **Reintentar al abrir** cubre las fallas de red al cargar la página inicial. **Ajustes** cancela
+  el intento. Una vez cargado el cliente, su propia reconexión funciona de forma independiente.
+- Para ir directo al panel de la PC configurada al abrir la app desde el lanzador, activá **Abrir
+  Wi-Fi al iniciar**. Con **Atrás** volvés a los ajustes.
+- Para elegir otro destino, deslizá horizontalmente sobre el título **Conexión**. Revisá la
+  dirección y pulsá **Abrir panel**. Para guardar una dirección, escribí una URL HTTPS privada con
+  puerto, tocá **Conexión** y elegí **Guardar HTTPS**. Se conservan las seis más recientes además de
+  Wi-Fi y USB. Solo usá servidores de confianza.
+- Al cambiar entre USB y Wi-Fi, Windows puede contar las dos sesiones durante 15 segundos más el
+  tiempo de actualización de la barra. Si cambió la IP autorizada, la reconexión no modifica el
+  firewall ni acepta otro certificado.
 
 ## Usar y editar el panel
 
-- Para probar la navegación sin ejecutar acciones, deslizá el dedo sobre una franja libre arriba o abajo de los botones. Hacia la izquierda avanzás a la carpeta siguiente del mismo nivel y hacia la derecha volvés. Hacia arriba avanzás al siguiente perfil y hacia abajo volvés al anterior. También podés cambiar de perfil con dos dedos en horizontal. Evitá los botones. Si hay un único perfil, aparece un aviso. Podés desactivar ambos gestos en **Ajustes → Pantalla → Gestos de navegación** dentro del panel de cada conexión.
-- Antes de probar un atajo de teclado, poné en primer plano la aplicación correcta en Windows. Las pulsaciones pueden modificar lo que estés editando.
-- Para cambiar una acción, abrí el perfil en el editor de Windows, elegí la carpeta y el botón, revisá su acción y guardá los cambios. Comprobá el resultado en el teléfono.
-- Para volver a la configuración de Android, usá **Atrás**. Si las barras están ocultas, deslizá desde el borde de la pantalla para mostrarlas.
+- Para probar la navegación sin ejecutar acciones, deslizá el dedo sobre una franja libre arriba o
+  abajo de los botones. Hacia la izquierda avanzás a la carpeta siguiente del mismo nivel y hacia la
+  derecha volvés. Hacia arriba avanzás al siguiente perfil y hacia abajo volvés al anterior. También
+  podés cambiar de perfil con dos dedos en horizontal. Evitá los botones. Si hay un único perfil,
+  aparece un aviso. Podés desactivar ambos gestos en **Ajustes → Pantalla → Gestos de navegación**
+  dentro del panel de cada conexión.
+- Antes de probar un atajo de teclado, poné en primer plano la aplicación correcta en Windows. Las
+  pulsaciones pueden modificar lo que estés editando.
+- Para cambiar una acción, abrí el perfil en el editor de Windows, elegí la carpeta y el botón,
+  revisá su acción y guardá los cambios. Comprobá el resultado en el teléfono.
+- Para volver a la configuración de Android, usá **Atrás**. Si las barras están ocultas, deslizá
+  desde el borde de la pantalla para mostrarlas.
 
 ## Pantalla y accesos rápidos
 
-**Brillo de GV Deck** afecta solo a esta aplicación. Llevá el deslizador al extremo izquierdo para volver al brillo del sistema. **Mantener pantalla encendida** evita que la pantalla se apague mientras el panel está abierto. Desactivá **Pantalla completa** si preferís ver las barras de Android. Volvé a abrir el panel para aplicar estas opciones.
+**Brillo de GV Deck** afecta solo a esta aplicación. Llevá el deslizador al extremo izquierdo para
+volver al brillo del sistema. **Mantener pantalla encendida** evita que la pantalla se apague
+mientras el panel está abierto. Desactivá **Pantalla completa** si preferís ver las barras de
+Android. Volvé a abrir el panel para aplicar estas opciones.
 
-En Android 13 o posterior, tocá **Agregar mosaico de ajustes rápidos** y confirmá en el sistema. También podés agregar **GV Deck** desde la edición de ajustes rápidos de Android. Para usar la última conexión, mantené presionado el icono de la app, elegí **Abrir panel** y confirmá la dirección.
+En Android 13 o posterior, tocá **Agregar mosaico de ajustes rápidos** y confirmá en el sistema.
+También podés agregar **GV Deck** desde la edición de ajustes rápidos de Android. Para usar la
+última conexión, mantené presionado el icono de la app, elegí **Abrir panel** y confirmá la
+dirección.
 
-Los accesos directos del icono incluyen **Wi-Fi**, **USB**, **Abrir panel** y **Ajustes**. Las etiquetas NFC pueden usar gvdeck://wifi, gvdeck://usb, gvdeck://open o gvdeck://settings. Los enlaces de conexión piden confirmación y no ejecutan acciones.
+Los accesos directos del icono incluyen **Wi-Fi**, **USB**, **Abrir panel** y **Ajustes**. Las
+etiquetas NFC pueden usar gvdeck://wifi, gvdeck://usb, gvdeck://open o gvdeck://settings. Los
+enlaces de conexión piden confirmación y no ejecutan acciones.
 
 ## Controles desde la PC
 
-Activá **Controles desde la PC** en Android y abrí el panel por la conexión Wi-Fi configurada. Dejá GV Deck visible y el teléfono desbloqueado. En Windows, pulsá **Pantalla** para consultar batería, carga, orientación y brillo de la ventana, ajustar ese brillo, cambiar la orientación y solicitar una vibración breve. Para dejar de compartir esos datos y recibir órdenes, desmarcá la opción. El panel funciona sin activarla. Si después de actualizar Windows no detecta el teléfono en **Pantalla**, usá Atrás en Android y volvé a abrir **Wi-Fi**.
+Activá **Controles desde la PC** en Android y abrí el panel por la conexión Wi-Fi configurada. Dejá
+GV Deck visible y el teléfono desbloqueado. En Windows, pulsá **Pantalla** para consultar batería,
+carga, orientación y brillo de la ventana, ajustar ese brillo, cambiar la orientación y solicitar
+una vibración breve. Para dejar de compartir esos datos y recibir órdenes, desmarcá la opción. El
+panel funciona sin activarla. Si después de actualizar Windows no detecta el teléfono en
+**Pantalla**, usá Atrás en Android y volvé a abrir **Wi-Fi**.
 
 ## Si algo falla
 
-**La PC dice “Servidor activo · Sin dispositivos”.** El servidor está listo. Abrí el panel en el teléfono y completá la vinculación si se solicita. Si el texto de la barra aparece cortado, mantené el puntero sobre él.
+**La PC dice “Servidor activo · Sin dispositivos”.** El servidor está listo. Abrí el panel en el
+teléfono y completá la vinculación si se solicita. Si el texto de la barra aparece cortado, mantené
+el puntero sobre él.
 
-**No puedo vincular.** Esperá a que termine el inicio de Windows. Si el botón sigue inactivo o no hay código disponible, revisá el mensaje de la barra y reiniciá GV Deck en la PC. Esto interrumpe las conexiones activas.
+**No puedo vincular.** Esperá a que termine el inicio de Windows. Si el botón sigue inactivo o no
+hay código disponible, revisá el mensaje de la barra y reiniciá GV Deck en la PC. Esto interrumpe
+las conexiones activas.
 
-**Wi-Fi inactivo o búsqueda sin resultados.** Compará la IP de la PC con la que figura en Android. Si Windows muestra una dirección válida, probá ingresarla manualmente con HTTPS y el puerto 8294. La búsqueda depende de que la red permita detectar equipos. Si cambió la IP del teléfono o de la PC, usá USB hasta actualizar la configuración de red.
+**Wi-Fi inactivo o búsqueda sin resultados.** Compará la IP de la PC con la que figura en Android.
+Si Windows muestra una dirección válida, probá ingresarla manualmente con HTTPS y el puerto 8294. La
+búsqueda depende de que la red permita detectar equipos. Si cambió la IP del teléfono o de la PC,
+usá USB hasta actualizar la configuración de red.
 
-**El certificado no se puede verificar.** No ignores el aviso. Revisá que sea la IP correcta y que el APK corresponda a esa instalación. Cambiar la IP de la PC puede exigir renovar el certificado y actualizar el APK. No desactives el firewall.
+**El certificado no se puede verificar.** No ignores el aviso. Revisá que sea la IP correcta y que
+el APK corresponda a esa instalación. Cambiar la IP de la PC puede exigir renovar el certificado y
+actualizar el APK. No desactives el firewall.
 
-**USB no conecta.** “Puerto USB disponible” indica que la PC está preparada. Revisá el cable, la autorización de depuración y que haya un solo teléfono conectado por USB. Si Windows menciona ANDROID_HOME, revisá la instalación del SDK y de ADB en la PC. Repetí **Conectar USB** y tocá **Reintentar** en Android.
+**USB no conecta.** “Puerto USB disponible” indica que la PC está preparada. Revisá el cable, la
+autorización de depuración y que haya un solo teléfono conectado por USB. Si Windows menciona
+ANDROID_HOME, revisá la instalación del SDK y de ADB en la PC. Repetí **Conectar USB** y tocá
+**Reintentar** en Android.
 
-**El panel aparece, pero un botón no responde.** Comprobá qué perfil está asignado a esa conexión, la aplicación que tiene el foco y la ruta del programa. Si falla una integración, revisá sus credenciales dentro de GV Deck.
+**El panel aparece, pero un botón no responde.** Comprobá qué perfil está asignado a esa conexión,
+la aplicación que tiene el foco y la ruta del programa. Si falla una integración, revisá sus
+credenciales dentro de GV Deck.
 
-**Necesito volver a vincular desde cero.** Usá **Borrar sesión local** y confirmá solo si querés quitar las sesiones y preferencias de GV Deck de ese teléfono. Tendrás que volver a vincular cada conexión. Tus perfiles en Windows se conservan.
+**Necesito volver a vincular desde cero.** Usá **Borrar sesión local** y confirmá solo si querés
+quitar las sesiones y preferencias de GV Deck de ese teléfono. Tendrás que volver a vincular cada
+conexión. Tus perfiles en Windows se conservan.
 
 ## Aspecto y accesos de la versión 0.5
 
-El ícono Panel identifica la aplicación en ambos equipos. En el editor, el cian señala la acción principal y el violeta destaca los controles secundarios. Las preferencias personalizadas y los iconos del perfil se conservan. El mosaico de ajustes rápidos abre la configuración del teléfono. Para volver al panel, tocá **Wi-Fi** o **USB** según la conexión que estés usando.
+El ícono Panel identifica la aplicación en ambos equipos. En el editor, el cian señala la acción
+principal y el violeta destaca los controles secundarios. Las preferencias personalizadas y los
+iconos del perfil se conservan. El mosaico de ajustes rápidos abre la configuración del teléfono.
+Para volver al panel, tocá **Wi-Fi** o **USB** según la conexión que estés usando.
 
 ## Novedades de 0.6
 
-En Android elegí **Giro del panel** y **Tema de ajustes**. Para atenuar el panel elegí un intervalo y un nivel de brillo. El primer toque recupera la imagen sin pulsar botones. En **Ajustes → Pantalla** del panel podés probar la vibración. Para agregar el widget mantené presionada una zona libre del inicio de Android y buscá GV Deck en Widgets.
+En Android elegí **Giro del panel** y **Tema de ajustes**. Para atenuar el panel elegí un intervalo
+y un nivel de brillo. El primer toque recupera la imagen sin pulsar botones. En **Ajustes →
+Pantalla** del panel podés probar la vibración. Para agregar el widget mantené presionada una zona
+libre del inicio de Android y buscá GV Deck en Widgets.
 
-Para conservar la conexión al cambiar de app, activá **Conexión en segundo plano**, permití las notificaciones y abrí Wi-Fi de esta PC o USB. Tocá la notificación para volver o **Detener** para cerrar el panel. Para desactivar esta función en futuras conexiones apagá el interruptor. Android puede cerrar la actividad para recuperar recursos.
+Para conservar la conexión al cambiar de app, activá **Conexión en segundo plano**, permití las
+notificaciones y abrí Wi-Fi de esta PC o USB. Tocá la notificación para volver o **Detener** para
+cerrar el panel. Para desactivar esta función en futuras conexiones apagá el interruptor. Android
+puede cerrar la actividad para recuperar recursos.
 
 ## GV Deck 1.4 · Diseño y actividad
 
-En Windows abrí **Diseño**, elegí Desarrollo, Productividad, Reuniones o Entretenimiento y ajustá tema, columnas y movimiento. La muestra usa símbolos ilustrativos. **Compartir con Android** deja el último diseño disponible para los teléfonos vinculados a esa PC.
+En Windows abrí **Diseño**, elegí Desarrollo, Productividad, Reuniones o Entretenimiento y ajustá
+tema, columnas y movimiento. La muestra usa símbolos ilustrativos. **Compartir con Android** deja el
+último diseño disponible para los teléfonos vinculados a esa PC.
 
-En el panel nativo abrí **Diseño → Traer de Windows**. Revisá la vista previa. **Guardar** aplica el diseño a la regla de aplicación activa o al panel base si no hay regla. **Cancelar** conserva tu configuración. También podés elegir cualquiera de los cuatro perfiles en el teléfono. El ancho limita las columnas y los efectos particulares de cada tecla se conservan. Los perfiles son visuales y no cambian acciones.
+En el panel nativo abrí **Diseño → Traer de Windows**. Revisá la vista previa. **Guardar** aplica el
+diseño a la regla de aplicación activa o al panel base si no hay regla. **Cancelar** conserva tu
+configuración. También podés elegir cualquiera de los cuatro perfiles en el teléfono. El ancho
+limita las columnas y los efectos particulares de cada tecla se conservan. Los perfiles son visuales
+y no cambian acciones.
 
-En **Ajustes → Conexión → Actualización del widget de PC**, elegí 15, 30 o 60 minutos para consultar la PC por Wi-Fi con batería suficiente. Android puede demorar la lectura. La edad del dato figura junto al valor. Ocultá todas las lecturas para suspender la tarea o elegí **Solo con el panel** para desactivarla.
+En **Ajustes → Conexión → Actualización del widget de PC**, elegí 15, 30 o 60 minutos para consultar
+la PC por Wi-Fi con batería suficiente. Android puede demorar la lectura. La edad del dato figura
+junto al valor. Ocultá todas las lecturas para suspender la tarea o elegí **Solo con el panel** para
+desactivarla.
 
-En **Vivo → Stack → Astra** revisá las tareas de inicio que tengan registros recientes. Un inicio registrado no garantiza que la tarea siga activa. En **Vivo → Multimedia** podés controlar el reproductor conectado. La disponibilidad de carátulas y otros destinos depende del proveedor. Confirmá el cambio de destino antes de transferir la reproducción.
+En **Vivo → Multimedia** podés controlar el reproductor conectado. La disponibilidad de carátulas y
+otros destinos depende del proveedor. Confirmá el cambio de destino antes de transferir la
+reproducción.

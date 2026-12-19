@@ -8,7 +8,7 @@
     <Nullable>enable</Nullable>
     <AssemblyName>GVDeck</AssemblyName>
     <Product>GV Deck</Product>
-    <Version>1.4.0</Version>
+    <Version>1.5.0</Version>
     <ApplicationIcon>gv.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>

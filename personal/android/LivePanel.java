@@ -26,7 +26,7 @@ final class LivePanel {
     private final ExecutorService commands=Executors.newSingleThreadExecutor();
     private final int surface, muted;
     private final LinearLayout root;
-    private final Button[] tabs=new Button[3];
+    private final Button[] tabs=new Button[2];
     private final GridLayout grid;
     private final TextView status;
     private AlertDialog dialog, prompt;
@@ -46,7 +46,7 @@ final class LivePanel {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(14),dp(10),dp(14),0);
         LinearLayout nav=new LinearLayout(app);
-        String[] titles={t("En vivo","Live","Ao vivo"),"Stack",t("Diagnóstico","Diagnostics","Diagnóstico")};
+        String[] titles={t("En vivo","Live","Ao vivo"),t("Diagnóstico","Diagnostics","Diagnóstico")};
         for(int i=0;i<tabs.length;i++){
             int target=i;
             Button b=tabs[i]=new Button(app);
@@ -134,7 +134,7 @@ final class LivePanel {
             String message;
             JSONObject result=null;
             try {
-                result=transport.live(null,null);
+                result=transport.live(null);
                 message="Wi-Fi  ·  HTTPS   "+(SystemClock.elapsedRealtime()-start)+" ms";
             }catch(BoardTransport.LoginRequired e){
                 message=t("Abrí Clásico para renovar tu sesión","Open Classic to renew your session","Abra Clássico para renovar sua sessão");
@@ -148,7 +148,6 @@ final class LivePanel {
                 if(closed)return;
                 status.setText(label);
                 data=frame;
-                if(activityDialog!=null)activityDialog.setMessage(summary());
                 draw();
                 main.postDelayed(this::refresh,frame==null?5000:3000);
             });
@@ -158,87 +157,7 @@ final class LivePanel {
     private String value(String key){return data.isNull(key)?"—":data.optString(key);}
     private int index;
     private int focus=-1;
-    private AlertDialog activityDialog;
-    private String sessions(){
-        JSONObject activity=data==null?null:data.optJSONObject("activity");
-        if(activity==null || activity.isNull("recentSessions"))return t("Sin datos","No data","Sem dados");
-        int sessions=activity.optInt("recentSessions");
-        if(sessions==1)return t("1 sesión · 5 min","1 session · 5 min","1 sessão · 5 min");
-        return sessions+t(" sesiones · 5 min"," sessions · 5 min"," sessões · 5 min");
-    }
-    private String startup(JSONObject activity){
-        JSONObject boot=activity==null?null:activity.optJSONObject("boot");
-        if(boot==null)return t("Inicio del stack sin datos","No startup data","Inicialização sem dados");
-        String state;
-        switch(boot.optString("status")){
-            case "running": state=t("En curso","Running","Em andamento"); break;
-            case "failed": state=t("Falló","Failed","Falhou"); break;
-            case "done": state=t("Finalizado","Finished","Finalizado"); break;
-            default: state=t("Sin actualización","Stale","Desatualizado");
-        }
-        int seconds=boot.optInt("ageSeconds");
-        String age=seconds<60?seconds+" s":seconds<3600?seconds/60+" min":seconds<86400?seconds/3600+" h":seconds/86400+" d";
-        return t("Inicio del stack","Stack startup","Inicialização do stack")+" · "+state+" · "+age+
-            "\n"+t("Paso","Step","Etapa")+" "+boot.optInt("step")+"/"+boot.optInt("total")+
-            "   ·   "+t("Fallos","Failures","Falhas")+" "+boot.optInt("failures")+
-            "\n"+t("Tareas de fondo lanzadas","Background tasks launched","Tarefas em segundo plano iniciadas")+
-            " "+boot.optInt("launched")+"/"+boot.optInt("lazyTotal");
-    }
-    private String summary(){
-        JSONObject activity=data==null?null:data.optJSONObject("activity");
-        StringBuilder message=new StringBuilder(startup(activity)).append("\n\n").append(sessions());
-        if(activity!=null && !activity.isNull("recentTurns"))
-            message.append("\n").append(t("Turnos","Turns","Turnos")).append(" ").append(activity.optInt("recentTurns"))
-                .append("   ·   ").append(t("Llamadas a herramientas","Tool calls","Chamadas de ferramentas"))
-                .append(" ").append(activity.optLong("recentTools"));
-        JSONArray jobs=activity==null?null:activity.optJSONArray("tasks");
-        if(jobs!=null && jobs.length()>0){
-            message.append("\n\n").append(t("Últimos registros · 24 h","Latest records · 24 h","Últimos registros · 24 h"));
-            for(int i=0;i<jobs.length();i++){
-                JSONObject job=jobs.optJSONObject(i);
-                if(job==null)continue;
-                String state;
-                switch(job.optString("status")){
-                    case "ok": state="✓";break;
-                    case "failed": state=t("Fallo","Failed","Falha");break;
-                    case "timeout": state=t("Tiempo agotado","Timeout","Tempo esgotado");break;
-                    case "running": state=t("Iniciada","Started","Iniciada");break;
-                    default: state=t("Sin cierre","No completion","Sem conclusão");
-                }
-                int age=job.optInt("ageSeconds");
-                message.append("\n").append(state).append("  ").append(job.optString("name"))
-                    .append(" · ").append(age<60?age+" s":age<3600?age/60+" min":age/3600+" h");
-                if(!job.isNull("durationMs"))message.append("  (").append(job.optLong("durationMs")).append(" ms)");
-            }
-        }
-        JSONArray entries=data==null?null:data.optJSONArray("agents");
-        if(entries==null || entries.length()==0)return message.toString();
-        message.append("\n\n").append(entries.length()).append(t(" agentes configurados"," configured agents"," agentes configurados"));
-        JSONArray results=activity==null?null:activity.optJSONArray("results");
-        message.append("\n\n").append(t("Última delegación · 30 días","Latest delegation · 30 days","Última delegação · 30 dias"));
-        java.util.HashSet<String> seen=new java.util.HashSet<>();
-        if(results!=null)for(int i=0;i<results.length();i++){
-            JSONObject event=results.optJSONObject(i);
-            if(event==null)continue;
-            String name=event.optString("name");
-            int age=event.optInt("ageSeconds");
-            String elapsed=age<60?age+" s":age<3600?age/60+" min":age<86400?age/3600+" h":age/86400+" d";
-            message.append("\n").append(name).append(" · ").append("ok".equals(event.optString("result"))?"OK":t("Error","Failed","Erro")).append(" · ").append(elapsed);
-            seen.add(name);
-        }
-        if(seen.isEmpty())message.append("  —");
-        if(seen.size()<entries.length()){
-            message.append("\n\n").append(t("Sin registro reciente","No recent record","Sem registro recente"));
-            for(int i=0;i<entries.length();i++)if(!seen.contains(entries.optString(i)))message.append("\n").append(entries.optString(i));
-        }
-        return message.toString();
-    }
-    private void agents(){
-        prompt=activityDialog=app.dialog().setTitle(t("Astra · Operaciones","Astra · Operations","Astra · Operações"))
-            .setMessage(summary()).setNegativeButton(t("Cerrar","Close","Fechar"),null).show();
-        activityDialog.setOnDismissListener(d->activityDialog=null);
-    }
-    private void card(String title,String detail,JSONObject tool){
+    private void card(String title,String detail){
         LinearLayout box=(LinearLayout)grid.getChildAt(index);
         if(box==null){
             box=new LinearLayout(app);
@@ -266,20 +185,14 @@ final class LivePanel {
         }
         ((TextView)box.getChildAt(0)).setText(title);
         ((TextView)box.getChildAt(1)).setText(detail);
-        if(tool!=null){
-            box.setOnClickListener(v->confirm(tool));
-            box.setEnabled(!busy);
+        if(page==0 && data!=null) {
+            box.setOnClickListener(v->{ focus=focus==slot?-1:slot; draw(); });
             box.setFocusable(true);
-        }else{
-            if(page==0 && data!=null) {
-                box.setOnClickListener(v->{ focus=focus==slot?-1:slot; draw(); });
-                box.setFocusable(true);
-                return;
-            }
-            box.setOnClickListener(null);
-            box.setClickable(false);
-            box.setFocusable(false);
+            return;
         }
+        box.setOnClickListener(null);
+        box.setClickable(false);
+        box.setFocusable(false);
     }
     private String state(boolean ok){return ok?t("Activo","Active","Ativo"):t("Inactivo","Inactive","Inativo");}
     private String when(String key){
@@ -292,44 +205,32 @@ final class LivePanel {
         if(!shape.equals(next)){grid.removeAllViews();shape=next;}
         grid.setColumnCount(focus>=0?1:app.getResources().getConfiguration().screenWidthDp>=600?3:2);
         index=0;
-        if(page==2){
+        if(page==1){
             ConnectivityManager cm=app.getSystemService(ConnectivityManager.class);
             Network n=cm.getActiveNetwork();
             NetworkCapabilities caps=n==null?null:cm.getNetworkCapabilities(n);
             boolean wifi=caps!=null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
-            card("Wi-Fi",state(wifi),null);
-            card("USB · HTTP 8293",state(usb),null);
-            card("GV Deck · HTTPS",state(data!=null),null);
+            card("Wi-Fi",state(wifi));
+            card("USB · HTTP 8293",state(usb));
+            card("GV Deck · HTTPS",state(data!=null));
             card("Wake-on-LAN",!prefs.contains("wakeAt")?
                 (app.getString(R.string.wake_mac).isEmpty()?t("Sin configurar","Not configured","Não configurado"):t("Configurado","Configured","Configurado")):
-                (prefs.getBoolean("wakeSent",false)?t("Enviado","Sent","Enviado"):t("Falló","Failed","Falhou"))+" · "+when("wakeAt"),null);
+                (prefs.getBoolean("wakeSent",false)?t("Enviado","Sent","Enviado"):t("Falló","Failed","Falhou"))+" · "+when("wakeAt"));
             NfcAdapter nfc=NfcAdapter.getDefaultAdapter(app);
-            card("NFC · Experimental",nfc==null?t("No disponible","Unavailable","Indisponível"):state(nfc.isEnabled()),null);
-            card(t("Última lectura NFC","Last NFC read","Última leitura NFC"),when("ndefAt"),null);
+            card("NFC · Experimental",nfc==null?t("No disponible","Unavailable","Indisponível"):state(nfc.isEnabled()));
+            card(t("Última lectura NFC","Last NFC read","Última leitura NFC"),when("ndefAt"));
         } else if(data==null){
-            card("GV Deck",t("Esperando datos","Waiting for data","Aguardando dados"),null);
+            card("GV Deck",t("Esperando datos","Waiting for data","Aguardando dados"));
         } else if(page==0){
-            card("CPU",pct("cpu"),null);
-            card("RAM",pct("ram"),null);
-            card(t("Batería PC","PC battery","Bateria PC"),pct("battery"),null);
-            card(t("Volumen","Volume","Volume"),data.optBoolean("muted")?t("Silencio","Muted","Mudo"):pct("volume"),null);
-            card(t("Multimedia","Media","Mídia"),value("media")+" ›",null);
+            card("CPU",pct("cpu"));
+            card("RAM",pct("ram"));
+            card(t("Batería PC","PC battery","Bateria PC"),pct("battery"));
+            card(t("Volumen","Volume","Volume"),data.optBoolean("muted")?t("Silencio","Muted","Mudo"):pct("volume"));
+            card(t("Multimedia","Media","Mídia"),value("media")+" ›");
             View musicCard=grid.getChildAt(index-1);
             musicCard.setOnClickListener(v->media());
             musicCard.setFocusable(true);
-            card(t("En primer plano","Foreground","Em primeiro plano"),value("app"),null);
-        } else {
-            JSONArray tools=data.optJSONArray("tools");
-            if(tools!=null)for(int i=0;i<tools.length();i++){
-                JSONObject tool=tools.optJSONObject(i);
-                if(tool==null)continue;
-                String verb=verb(tool);
-                card(tool.optString("name"),state(tool.optBoolean("online"))+(verb.isEmpty()?"":" · "+verb+" ›"),verb.isEmpty()?null:tool);
-            }
-            card(t("Astra · Operaciones","Astra · Operations","Astra · Operações"),sessions()+" ›",null);
-            View item=grid.getChildAt(index-1);
-            item.setOnClickListener(v->agents());
-            item.setFocusable(true);
+            card(t("En primer plano","Foreground","Em primeiro plano"),value("app"));
         }
         while(grid.getChildCount()>index)grid.removeViewAt(grid.getChildCount()-1);
     }
@@ -339,7 +240,7 @@ final class LivePanel {
         Toast.makeText(app,t("Consultando reproductor…","Loading player…","Consultando player…"),Toast.LENGTH_SHORT).show();
         commands.execute(()->{
             JSONObject info=null;
-            try{info=transport.live("media","info");}
+            try{info=transport.live("info");}
             catch(IOException|JSONException|RuntimeException e){/* Show a read failure, without replaying. */}
             JSONObject result=info;
             main.post(()->{
@@ -379,7 +280,7 @@ final class LivePanel {
                 }catch(IllegalArgumentException ignored){/* Optional thumbnail. */}
                 prompt=builder.setItems(labels.toArray(new String[0]),(d,i)->{
                     java.util.Map<String,String> fields=new java.util.HashMap<>();
-                    fields.put("id","media");fields.put("action",actions.get(i));fields.put("name",labels.get(i));
+                    fields.put("action",actions.get(i));fields.put("name",labels.get(i));
                     JSONObject command=new JSONObject(fields);
                     confirm(command);
                 }).setNegativeButton(android.R.string.cancel,null).show();
@@ -387,20 +288,12 @@ final class LivePanel {
             });
         });
     }
-    private String verb(JSONObject tool){
-        if("media".equals(tool.optString("id")))return t("Confirmar","Confirm","Confirmar");
-        switch(tool.optString("action")){
-            case "start":return t("Iniciar","Start","Iniciar");
-            case "open":return t("Abrir","Open","Abrir");
-            default:return "";
-        }
-    }
     private void confirm(JSONObject tool){
         if(busy || closed || data==null || !app.isResumedForBoard())return;
-        prompt=app.dialog().setTitle(verb(tool)+" · "+tool.optString("name"))
+        prompt=app.dialog().setTitle(t("Confirmar","Confirm","Confirmar")+" · "+tool.optString("name"))
             .setMessage(t("Se ejecutará en tu PC.","This runs on your PC.","Será executado no PC."))
             .setNegativeButton(android.R.string.cancel,null)
-            .setPositiveButton(verb(tool),(d,i)->run(tool)).show();
+            .setPositiveButton(t("Confirmar","Confirm","Confirmar"),(d,i)->run(tool)).show();
         prompt.getButton(AlertDialog.BUTTON_POSITIVE).setFilterTouchesWhenObscured(true);
     }
     private void run(JSONObject tool){
@@ -409,7 +302,7 @@ final class LivePanel {
         draw();
         commands.execute(()->{
             boolean accepted=false;
-            try{accepted=transport.live(tool.optString("id"),tool.optString("action")).optBoolean("success");}
+            try{accepted=transport.live(tool.optString("action")).optBoolean("success");}
             catch(IOException|JSONException|RuntimeException e){/* Ambiguous outcome. Never retry. */}
             boolean ok=accepted;
             main.post(()->{

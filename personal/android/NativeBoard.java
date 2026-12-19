@@ -183,7 +183,7 @@ final class NativeBoard extends LinearLayout {
         BoardTransport source=transport;
         if(source!=null) new Thread(()->{
             try {
-                String current=BoardDesign.process(source.live(null,null).optString("app",""));
+                String current=BoardDesign.process(source.live(null).optString("app",""));
                 app.runOnUiThread(()->{
                     if(dialog.isShowing() && entry.length()==0 && !current.isEmpty())entry.setText(current);
                 });
@@ -207,7 +207,7 @@ final class NativeBoard extends LinearLayout {
             java.util.concurrent.ExecutorService worker=sampler;
             worker.execute(()->{
                 JSONObject value=null;
-                try { value=source.live(null,null); }
+                try { value=source.live(null); }
                 catch(java.io.IOException | JSONException unavailable) { /* Clear stale readings below. */ }
                 JSONObject snapshot=value;
                 app.runOnUiThread(()->{
@@ -807,7 +807,7 @@ final class NativeBoard extends LinearLayout {
             fetch.setEnabled(false);
             new Thread(()->{
                 int code=-1;
-                try { code=source.live(null,null).optInt("design",-1); }
+                try { code=source.live(null).optInt("design",-1); }
                 catch(java.io.IOException | JSONException unavailable) { code=-2; }
                 final int result=code;
                 app.runOnUiThread(()->{

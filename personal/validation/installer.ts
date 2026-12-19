@@ -1,91 +1,153 @@
 // Windows only. Exercise the actual NSIS logic against tiny dummy files; never open GV Deck.
-import {execFileSync,spawnSync} from 'node:child_process';
-import {randomUUID} from 'node:crypto';
-import {mkdtempSync,mkdirSync,readFileSync,writeFileSync,existsSync,renameSync,cpSync} from 'node:fs';
-import {join,resolve,dirname} from 'node:path';
-import {tmpdir} from 'node:os';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import {
+  mkdtempSync,
+  mkdirSync,
+  readFileSync,
+  writeFileSync,
+  existsSync,
+  renameSync,
+  cpSync,
+} from 'node:fs';
+import { join, resolve, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
 import assert from 'node:assert/strict';
 
-const nsis = join(process.env['ProgramFiles(x86)']!, 'NSIS','makensis.exe');
-const source = resolve(import.meta.dirname,'../desktop/Installer.nsi');
-const root = mkdtempSync(join(tmpdir(),'gvdeck test-'));
-const make = (...args:string[]) => execFileSync(nsis,['/V2','/INPUTCHARSET','UTF8',...args],{windowsHide:true,stdio:'inherit'});
-const data = (path:string,value='dummy') => {
-  mkdirSync(dirname(path),{recursive:true});
-  writeFileSync(path,value,{flag:'wx'});
+const nsis = join(process.env['ProgramFiles(x86)']!, 'NSIS', 'makensis.exe');
+const source = resolve(import.meta.dirname, '../desktop/Installer.nsi');
+const root = mkdtempSync(join(tmpdir(), 'gvdeck test-'));
+const make = (...args: string[]) =>
+  execFileSync(nsis, ['/V2', '/INPUTCHARSET', 'UTF8', ...args], {
+    windowsHide: true,
+    stdio: 'inherit',
+  });
+const data = (path: string, value = 'dummy') => {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, value, { flag: 'wx' });
 };
-function fixture(path:string,version:string){
-  for(const file of ['GVDeck.dll','host/LICENSE','host/GVDeckHost.exe','host/runtime/dotnet.exe',
-      'host/.macro-deck-packaged','host/wwwroot/index.html','host/wwwroot/admin/index.html','docs/uso.md','Panel-080.ico'])
-    data(join(path,file),version);
-  const stub=join(root,version+'.nsi');
-  data(stub, ['Unicode True','RequestExecutionLevel user','OutFile "' + join(path,'GVDeck.exe')+'"',
-    'VIProductVersion '+version,'VIAddVersionKey ProductName "GV Deck"','VIAddVersionKey FileVersion "'+version+'"',
-    'VIAddVersionKey FileDescription "Fixture"','VIAddVersionKey LegalCopyright "Fixture"','Section','SectionEnd'].join('\n'));
+function fixture(path: string, version: string) {
+  for (const file of [
+    'GVDeck.dll',
+    'host/LICENSE',
+    'host/GVDeckHost.exe',
+    'host/runtime/dotnet.exe',
+    'host/.macro-deck-packaged',
+    'host/wwwroot/index.html',
+    'host/wwwroot/admin/index.html',
+    'docs/uso.md',
+    'Panel-080.ico',
+  ])
+    data(join(path, file), version);
+  const stub = join(root, version + '.nsi');
+  data(
+    stub,
+    [
+      'Unicode True',
+      'RequestExecutionLevel user',
+      'OutFile "' + join(path, 'GVDeck.exe') + '"',
+      'VIProductVersion ' + version,
+      'VIAddVersionKey ProductName "GV Deck"',
+      'VIAddVersionKey FileVersion "' + version + '"',
+      'VIAddVersionKey FileDescription "Fixture"',
+      'VIAddVersionKey LegalCopyright "Fixture"',
+      'Section',
+      'SectionEnd',
+    ].join('\n'),
+  );
   make(stub);
 }
-const payload=join(root,'payload'),old=join(root,'old');
-fixture(payload,'1.4.0.0');
-fixture(old,'1.3.0.0');
-const scenario=(name:string,fail=false)=>{
-  const dir=join(root,name);
-  const active=join(dir,'test/v0.2');
-  const previous=join(dir,'test/previous-130');
-  const saved=join(dir,'test/reverted-140');
-  const exe=join(dir,'test-gv-installer.exe');
-  mkdirSync(join(dir,'menu'),{recursive:true});
-  mkdirSync(join(dir,'desktop'));
-  data(join(dir,'test/private.json'),'unchanged');
-  make('/DFIXTURE='+dir,'/DFIXTURE_ID='+randomUUID(),'/DOUTPUT='+exe,'/DPAYLOAD='+payload,...(fail?['/DFIXTURE_FAIL']:[]),source);
-  const run=(success:boolean,...args:string[])=>{
-    const r=spawnSync(exe,['/S',...args],{windowsHide:true,timeout:30000});
+const payload = join(root, 'payload'),
+  old = join(root, 'old');
+fixture(payload, '1.5.0.0');
+fixture(old, '1.4.0.0');
+const scenario = (name: string, fail = false) => {
+  const dir = join(root, name);
+  const active = join(dir, 'test/v0.2');
+  const previous = join(dir, 'test/previous-140');
+  const saved = join(dir, 'test/reverted-150');
+  const exe = join(dir, 'test-gv-installer.exe');
+  mkdirSync(join(dir, 'menu'), { recursive: true });
+  mkdirSync(join(dir, 'desktop'));
+  data(join(dir, 'test/private.json'), 'unchanged');
+  make(
+    '/DFIXTURE=' + dir,
+    '/DFIXTURE_ID=' + randomUUID(),
+    '/DOUTPUT=' + exe,
+    '/DPAYLOAD=' + payload,
+    ...(fail ? ['/DFIXTURE_FAIL'] : []),
+    source,
+  );
+  const run = (success: boolean, ...args: string[]) => {
+    const r = spawnSync(exe, ['/S', ...args], { windowsHide: true, timeout: 30000 });
     assert.ifError(r.error);
-    assert.equal(r.status===0,success,name+' '+args.join(' ')+' status '+r.status+' at '+dir);
-    assert.equal(readFileSync(join(dir,'test/private.json'),'utf8'),'unchanged');
+    assert.equal(
+      r.status === 0,
+      success,
+      name + ' ' + args.join(' ') + ' status ' + r.status + ' at ' + dir,
+    );
+    assert.equal(readFileSync(join(dir, 'test/private.json'), 'utf8'), 'unchanged');
   };
-  return {dir,active,previous,saved,run};
+  return { dir, active, previous, saved, run };
 };
-const version=(dir:string)=>readFileSync(join(dir,'GVDeck.dll'),'utf8');
-const update=scenario('upgrade');
-cpSync(old,update.active,{recursive:true});
-data(join(update.active,'extra.txt'));
-update.run(false,'/RESTOR');
-assert.equal(version(update.active),'1.3.0.0');
+const version = (dir: string) => readFileSync(join(dir, 'GVDeck.dll'), 'utf8');
+const update = scenario('upgrade');
+cpSync(old, update.active, { recursive: true });
+data(join(update.active, 'extra.txt'));
+update.run(false, '/RESTOR');
+assert.equal(version(update.active), '1.4.0.0');
 // Use a shared read handle on the dummy host to exercise the in-use check.
-const busy = spawnSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',
-  '$f=[System.IO.File]::OpenRead($env:FIXTURE_HOST); try { & $env:FIXTURE_EXE /S | Out-Null; exit $LASTEXITCODE } finally { $f.Dispose() }'],
-  {windowsHide:true,timeout:30000,env:{...process.env,FIXTURE_EXE:join(update.dir,'test-gv-installer.exe'),
-    FIXTURE_HOST:join(update.active,'host/GVDeckHost.exe')}});
+const busy = spawnSync(
+  'powershell.exe',
+  [
+    '-NoProfile',
+    '-NonInteractive',
+    '-Command',
+    '$f=[System.IO.File]::OpenRead($env:FIXTURE_HOST); try { & $env:FIXTURE_EXE /S | Out-Null; exit $LASTEXITCODE } finally { $f.Dispose() }',
+  ],
+  {
+    windowsHide: true,
+    timeout: 30000,
+    env: {
+      ...process.env,
+      FIXTURE_EXE: join(update.dir, 'test-gv-installer.exe'),
+      FIXTURE_HOST: join(update.active, 'host/GVDeckHost.exe'),
+    },
+  },
+);
 assert.ifError(busy.error);
-assert.equal(busy.status,2);
-assert.equal(version(update.active),'1.3.0.0');
+assert.equal(busy.status, 2);
+assert.equal(version(update.active), '1.4.0.0');
 update.run(true);
-assert.equal(version(update.active),'1.4.0.0');
-assert.equal(version(update.previous),'1.3.0.0');
-assert(existsSync(join(update.previous,'extra.txt')));
+assert.equal(version(update.active), '1.5.0.0');
+assert.equal(version(update.previous), '1.4.0.0');
+assert(existsSync(join(update.previous, 'extra.txt')));
 update.run(false);
-update.run(true,'/RESTORE');
-assert.equal(version(update.saved),'1.4.0.0');
-assert.equal(version(update.active),'1.3.0.0');
-assert(existsSync(join(update.active,'extra.txt')));
-update.run(false,'/RESTORE');
-const broken=scenario('interrupted',true);
-cpSync(old,broken.active,{recursive:true});
+update.run(true, '/RESTORE');
+assert.equal(version(update.saved), '1.5.0.0');
+assert.equal(version(update.active), '1.4.0.0');
+assert(existsSync(join(update.active, 'extra.txt')));
+update.run(false, '/RESTORE');
+const broken = scenario('interrupted', true);
+cpSync(old, broken.active, { recursive: true });
 broken.run(false);
-assert.equal(version(broken.active),'1.3.0.0');
-const clean=scenario('clean');
+assert.equal(version(broken.active), '1.4.0.0');
+const clean = scenario('clean');
 clean.run(true);
-assert.equal(version(clean.active),'1.4.0.0');
-assert(existsSync(join(clean.dir,'desktop','GV Deck.lnk')));
-assert(existsSync(join(clean.dir,'menu','GV Deck.lnk')));
+assert.equal(version(clean.active), '1.5.0.0');
+assert(existsSync(join(clean.dir, 'desktop', 'GV Deck.lnk')));
+assert(existsSync(join(clean.dir, 'menu', 'GV Deck.lnk')));
 clean.run(false);
-const unknown=scenario('foreign');
-data(join(unknown.active,'unknown.txt'));
+const unknown = scenario('foreign');
+data(join(unknown.active, 'unknown.txt'));
 unknown.run(false);
-assert(existsSync(join(unknown.active,'unknown.txt')));
-const recover=scenario('missing-active');
-cpSync(old,recover.active,{recursive:true});
-renameSync(recover.active,recover.previous);
-recover.run(true,'/RESTORE');
-assert.equal(version(recover.active),'1.3.0.0');
-console.log('NSIS OK: instalación, actualización, reversión, interrupción, ruta desconocida y recuperación. Fixtures:',root);
+assert(existsSync(join(unknown.active, 'unknown.txt')));
+const recover = scenario('missing-active');
+cpSync(old, recover.active, { recursive: true });
+renameSync(recover.active, recover.previous);
+recover.run(true, '/RESTORE');
+assert.equal(version(recover.active), '1.4.0.0');
+console.log(
+  'NSIS OK: instalación, actualización, reversión, interrupción, ruta desconocida y recuperación. Fixtures:',
+  root,
+);

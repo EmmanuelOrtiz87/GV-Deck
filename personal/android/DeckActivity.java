@@ -386,6 +386,10 @@ public final class DeckActivity extends Activity {
         address.setOnEditorActionListener((v, id, event) ->
             id == android.view.inputmethod.EditorInfo.IME_ACTION_GO && openPanel.performClick());
         panel.addView(address);
+        if (!wifi.isEmpty()) {
+            panel = group(connection, false);
+            panel.setOrientation(LinearLayout.HORIZONTAL);
+        }
         openPanel = button(tr("Abrir panel", "Open deck", "Abrir painel"), () -> {
             String origin;
             try { origin = Endpoint.origin(address.getText().toString()); }
@@ -399,7 +403,7 @@ public final class DeckActivity extends Activity {
             }
             Runnable open = () -> {
                 prefs.edit().putString("origin", origin).apply();
-                connect(origin,origin.equals(wifi) && prefs.getBoolean("nativeStart",false) && !pairing);
+                connect(origin,origin.equals(wifi) && prefs.getBoolean("nativeStart",true) && !pairing);
             };
             if (origin.startsWith("https:")) open.run();
             else dialog().setTitle(origin)
@@ -411,6 +415,13 @@ public final class DeckActivity extends Activity {
         openPanel.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         openPanel.setBackground(illuminated(true));
         openPanel.setMinHeight(dp(54));
+        if (!wifi.isEmpty()) {
+            button(tr("Diseño del panel · Wi-Fi","Board design · Wi-Fi","Design do painel · Wi-Fi"),()->{
+                connect(wifi,true);
+                nativeBoard.openDesignWhenReady();
+            });
+            panel = connection;
+        }
         panel = group(connection, false);
         panel.setOrientation(LinearLayout.HORIZONTAL);
         if (!wifi.isEmpty()) button("Wi-Fi", () -> {

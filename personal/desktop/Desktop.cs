@@ -13,7 +13,23 @@ internal sealed partial class Desktop : Form
         { Timeout = TimeSpan.FromSeconds(3) };
     readonly byte[] secret = RandomNumberGenerator.GetBytes(32);
     Process? host;
-    bool closing;
+    bool closing, exitRequested;
+    void ExitDeck()
+    {
+        if (closing) return;
+        exitRequested = true;
+        Close();
+    }
+
+    void RestoreEditor()
+    {
+        if (closing) return;
+        Show();
+        if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
+        var target = OwnedForms.FirstOrDefault(f => f.Visible) ?? this;
+        target.BringToFront();
+        target.Activate();
+    }
     string Mac(string text) => Convert.ToHexStringLower(HMACSHA256.HashData(secret, Encoding.UTF8.GetBytes(text)));
     static string Nonce() => Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
 
@@ -34,6 +50,12 @@ internal sealed partial class Desktop : Form
         MinimumSize = new Size(960,540);
         StartPosition = FormStartPosition.CenterScreen;
         BuildToolbar(activate);
+        var menu = new ContextMenuStrip();
+        menu.Items.Add("Abrir GV Deck", null, (_,_) => RestoreEditor());
+        menu.Items.Add("Salir de GV Deck", null, (_,_) => ExitDeck());
+        var tray = new NotifyIcon { Icon = Icon, Text = "GV Deck", ContextMenuStrip = menu, Visible = true };
+        tray.DoubleClick += (_,_) => RestoreEditor();
+        FormClosed += (_,_) => { tray.Dispose(); menu.Dispose(); };
         Shown += async (_,_) => {
             try { await StartEditor(); if (!closing && !IsDisposed) CheckUpdatesOnStartup(); }
             catch (Exception e) {
@@ -46,8 +68,14 @@ internal sealed partial class Desktop : Form
             }
         };
         FormClosing += async (_,e) => {
+            if (!closing && !exitRequested && e.CloseReason == CloseReason.UserClosing && host is { HasExited:false }) {
+                e.Cancel = true;
+                Hide();
+                tray.ShowBalloonTip(3000, "GV Deck sigue activo", "Doble clic para volver. Para desconectar, elegí Salir de GV Deck.", ToolTipIcon.Info);
+                return;
+            }
             if (closing || host is not { HasExited:false }) return;
-            if (api.BaseAddress == null) { e.Cancel = true; status.Text = "Esperá a que termine el inicio."; return; }
+            if (api.BaseAddress == null) { exitRequested = false; RestoreEditor(); e.Cancel = true; status.Text = "Esperá a que termine el inicio."; return; }
             e.Cancel = true;
             closing = true;
             PauseUsb();
@@ -117,7 +145,25 @@ internal sealed partial class Desktop : Form
         editor.CoreWebView2.NavigationStarting += (_,e) => {
             if (!origin.IsBaseOf(new Uri(e.Uri))) e.Cancel = true;
         };
-        editor.CoreWebView2.NewWindowRequested += (_,e) => e.Handled = true;
+        editor.CoreWebView2.NewWindowRequested += (_,e) => {
+            e.Handled = true;
+            if (editor.Source is not { } page || !origin.IsBaseOf(page) ||
+                !page.AbsolutePath.StartsWith("/admin/", StringComparison.Ordinal)) return;
+            if (!Uri.TryCreate(e.Uri, UriKind.Absolute, out var link) || link.Scheme != Uri.UriSchemeHttps ||
+                !link.IsDefaultPort || link.UserInfo.Length != 0 || link.HostNameType != UriHostNameType.Dns) {
+                status.Text = "El enlace requiere una dirección HTTPS válida.";
+                return;
+            }
+            bool store = link.IdnHost is "auth.macro-deck.app" or "store.macro-deck.app" or "creators.macro-deck.app"
+                || (link.IdnHost == "macro-deck.app" && link.AbsolutePath is "/imprint" or "/privacy/platform");
+            if (!store && (!e.IsUserInitiated || MessageBox.Show(this,
+                $"¿Abrir {link.IdnHost} en el navegador?", "Enlace externo", MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes)) return;
+            try { using var browser = Process.Start(new ProcessStartInfo(link.AbsoluteUri) { UseShellExecute = true }); }
+            catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException) {
+                MessageBox.Show(this,"No se pudo abrir el navegador. Revisá el navegador predeterminado de Windows.","GV Deck");
+            }
+        };
         // The editor owns theme selection. Only accept a theme change from its local document.
         editor.CoreWebView2.WebMessageReceived += (_, message) => {
             if (!Uri.TryCreate(message.Source, UriKind.Absolute, out var source) ||

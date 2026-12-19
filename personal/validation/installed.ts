@@ -87,7 +87,7 @@ if (process.argv.includes('--usb')) {
     .replace(/^package:/, '');
   assert(/^\/data\/app\/[A-Za-z0-9_~=./-]+\/base\.apk$/.test(path), 'Ruta de paquete inesperada');
   const installed = query('sha256sum', path).split(/\s/)[0];
-  const apk = readFileSync(join(import.meta.dirname, '../android/out/GV-Deck.apk'));
+  const apk = readFileSync(join(import.meta.dirname, process.argv.includes('--personal') ? '../android/out/GV-Deck-personal.apk' : '../android/out/GV-Deck.apk'));
   assert.equal(
     installed,
     createHash('sha256').update(apk).digest('hex'),

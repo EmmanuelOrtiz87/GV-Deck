@@ -13,9 +13,7 @@
           {{ appStrings.Shell.ConnectionPanel.PublicListenerUnavailable | translate }}
         </div>
       } @else {
-        @if (isOpen()) {
-          <app-connect-qr [info]="info" />
-        }
+        <p>GV Deck · Windows → Vincular teléfono → Android → Escanear QR</p>
 
         <div class="cp-section cp-identity">
           <span class="cp-label">{{ appStrings.Shell.ConnectionPanel.Identity | translate }}</span>

@@ -58,7 +58,7 @@ internal sealed partial class Desktop
                 string temp=Path.Combine(dir,Path.GetRandomFileName());
                 File.WriteAllText(temp, JsonSerializer.Serialize(new {pc=enable ? pc : "", phone=enable ? mobile : ""}));
                 File.Move(temp,path,true);
-                MessageBox.Show(dialog,"Cerrá y volvé a abrir GV Deck para aplicar el cambio. Después elegí Vincular teléfono.","GV Deck");
+                MessageBox.Show(dialog,"Elegí Ayuda → Salir de GV Deck y volvé a abrirlo para aplicar el cambio. Después elegí Vincular teléfono.","GV Deck");
                 dialog.Close();
                 owner.Close();
             } catch(Exception e) when(e is IOException or UnauthorizedAccessException){

@@ -3,7 +3,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConnectionEndpoint, GetConnectionInfoResponse } from '@macro-deck/runtime';
 import { ApiService } from '@shared';
 import { ConnectionPanelComponent } from './connection-panel.component';
-import { ConnectQrComponent } from '../connect-qr/connect-qr.component';
 import { EMPTY } from 'rxjs';
 
 @Component({
@@ -196,10 +195,11 @@ describe('ConnectionPanelComponent', () => {
     expect(element.textContent).toContain('not reachable on the network');
   });
 
-  it('still renders the QR code and address list when the public listener is healthy', async () => {
+  it('shows local pairing instructions and address list when the public listener is healthy', async () => {
     const element = await renderPanel();
 
-    expect(element.querySelector('img[alt="Connect QR code"]')).not.toBeNull();
+    expect(element.querySelector('app-connect-qr')).toBeNull();
+    expect(element.textContent).toContain('Vincular teléfono');
     expect(element.textContent).toContain('http://192.168.1.10:8193');
   });
 
@@ -251,104 +251,14 @@ describe('ConnectionPanelComponent', () => {
     expect(openSpy).toHaveBeenCalledWith('https://192.168.1.10:8194', '_blank', 'noopener,noreferrer');
   });
 
-  it('puts the code minted on open into the connect payload and shows it grouped', async () => {
-    const buildConnectUrl = spyOn(
-      ConnectQrComponent.prototype as unknown as { buildConnectUrl: (...args: unknown[]) => string },
-      'buildConnectUrl'
-    ).and.callThrough();
-    const rotationsBefore = api.rotatePairingCode.calls.count();
-
-    const element = await renderPanel();
-
-    expect(api.rotatePairingCode.calls.count()).toBe(rotationsBefore + 1);
-    expect(buildConnectUrl.calls.mostRecent().args[1]).toBe('482915');
-    expect(element.querySelector('.cq-pairing-code')?.textContent?.trim()).toBe('482 915');
-    expect(element.textContent).toContain('Expires in');
+  it('leaves QR creation to GV Deck when opened repeatedly', async () => {
+    await renderPanel();
+    await renderPanel();
+    expect(api.rotatePairingCode).not.toHaveBeenCalled();
+    expect(api.getPairingCode).not.toHaveBeenCalled();
   });
 
-  it('replaces the code on every open', async () => {
-    const panel = TestBed.createComponent(ConnectionPanelComponent);
-    panel.detectChanges();
-    await panel.whenStable();
-    const before = api.rotatePairingCode.calls.count();
-
-    for (const open of [true, false, true]) {
-      panel.componentRef.setInput('isOpen', open);
-      await settle(panel);
-    }
-
-    expect(api.rotatePairingCode.calls.count()).toBe(before + 2);
-  });
-
-  it('keeps a single poller when the panel is reopened before the first load finished', async () => {
-    const started = spyOn(window, 'setInterval').and.callThrough();
-    const stopped = spyOn(window, 'clearInterval').and.callThrough();
-    const panel = TestBed.createComponent(ConnectionPanelComponent);
-
-    for (const open of [true, false, true]) {
-      panel.componentRef.setInput('isOpen', open);
-      panel.detectChanges();
-    }
-    await settle(panel);
-
-    expect(started.calls.count() - stopped.calls.count()).toBe(1);
-    panel.destroy();
-  });
-
-  it('stops asking the host for the pairing code once it is closed', async () => {
-    jasmine.clock().install();
-    try {
-      const panel = TestBed.createComponent(ConnectionPanelComponent);
-      panel.componentRef.setInput('isOpen', true);
-      panel.detectChanges();
-      await settle(panel);
-      panel.componentRef.setInput('isOpen', false);
-      await settle(panel);
-      const polls = api.getPairingCode.calls.count();
-
-      jasmine.clock().tick(30_000);
-      await settle(panel);
-
-      expect(api.getPairingCode.calls.count()).toBe(polls);
-    } finally {
-      jasmine.clock().uninstall();
-    }
-  });
-
-  it('hides the code and keeps an empty token when the host refuses to hand one out', async () => {
-    api.rotatePairingCode.and.rejectWith(new Error('403'));
-    const buildConnectUrl = spyOn(
-      ConnectQrComponent.prototype as unknown as { buildConnectUrl: (...args: unknown[]) => string },
-      'buildConnectUrl'
-    ).and.callThrough();
-
-    const element = await renderPanel();
-
-    expect(element.querySelector('.cq-pairing-code')).toBeNull();
-    expect(element.querySelector('img[alt="Connect QR code"]')).not.toBeNull();
-    expect(buildConnectUrl.calls.mostRecent().args[1]).toBe('');
-  });
-
-  it('shows the new code once the host replaced it', async () => {
-    jasmine.clock().install();
-    try {
-      const panel = TestBed.createComponent(ConnectionPanelComponent);
-      panel.componentRef.setInput('isOpen', true);
-      panel.detectChanges();
-      await settle(panel);
-      api.getPairingCode.and.resolveTo({ ...pairingCode, code: '107233' });
-
-      jasmine.clock().tick(5_000);
-      await settle(panel);
-
-      const text = (panel.nativeElement as HTMLElement).querySelector('.cq-pairing-code')?.textContent?.trim();
-      expect(text).toBe('107 233');
-    } finally {
-      jasmine.clock().uninstall();
-    }
-  });
-
-  it('shows the host identity fingerprint next to the pairing code', async () => {
+  it('shows the host identity fingerprint', async () => {
     const element = await renderPanel({ identityFingerprint: '3208 E004 6ED3 EE6B 4E75 1027' });
 
     expect(element.querySelector('.cp-identity .cp-fingerprint')?.textContent?.trim())

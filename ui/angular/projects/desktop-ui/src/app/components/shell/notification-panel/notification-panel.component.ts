@@ -9,15 +9,13 @@ import { DropdownMenuComponent } from '../../overlay/dropdown-menu/dropdown-menu
 import { TooltipDirective } from '../../overlay/tooltip/tooltip.directive';
 import { BackupService } from '../../../services/backup.service';
 import { IconPackService } from '../../../services/icon-pack.service';
-import { ExternalLinkService } from '../../../services/external-link.service';
 import { NotificationCenterService } from '../../../services/notification-center.service';
 import { PluginAdbConsentService } from '../../../services/plugin-adb-consent.service';
 import { PluginCompanionConsentService } from '../../../services/plugin-companion-consent.service';
-import { DOWNLOAD_PAGE_URL, RestartNoticeService, SettingsModalService, UpdateModalService, UpdateService } from '../../../services';
+import { RestartNoticeService, SettingsModalService, UpdateModalService, UpdateService } from '../../../services';
 import { BACKUP_CANCEL_KEY_PREFIX } from '../../../util/backup-progress-display';
 import { NotificationActionEvent, NotificationItemComponent, requiresAttention } from './notification-item.component';
 
-const TROUBLESHOOTING_GUIDE_URL = 'https://docs.macro-deck.app/guide/troubleshooting/';
 
 @Component({
   selector: 'app-notification-panel',
@@ -48,7 +46,6 @@ export class NotificationPanelComponent {
   private readonly restartNotice = inject(RestartNoticeService);
   private readonly adbConsent = inject(PluginAdbConsentService);
   private readonly companionConsent = inject(PluginCompanionConsentService);
-  private readonly externalLinks = inject(ExternalLinkService);
 
   readonly isOpen = input(false);
 
@@ -125,12 +122,10 @@ export class NotificationPanelComponent {
         void this.allowPluginsToUseCompanionDevices(notification.id);
         return;
       case 'OpenDownloadPage':
-        this.externalLinks.open(DOWNLOAD_PAGE_URL);
+        this.settingsModal.open('about');
         break;
       case 'OpenTroubleshootingGuide':
-        this.externalLinks.open(
-          action.target ? `${TROUBLESHOOTING_GUIDE_URL}#${encodeURIComponent(action.target)}` : TROUBLESHOOTING_GUIDE_URL,
-        );
+        this.settingsModal.open('about');
         break;
       case 'None':
         break;

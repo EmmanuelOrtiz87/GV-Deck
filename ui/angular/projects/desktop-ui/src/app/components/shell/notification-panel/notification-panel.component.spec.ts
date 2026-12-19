@@ -389,23 +389,13 @@ describe('NotificationPanelComponent', () => {
     expect(closedSpy).toHaveBeenCalled();
   });
 
-  it('opens the download page in the browser for a damaged installation', () => {
-    fireAction(notification(), { kind: 'OpenDownloadPage' });
-
-    expect(openExternalSpy).toHaveBeenCalledOnceWith('https://macro-deck.app/download');
-    expect(navigateSpy).not.toHaveBeenCalled();
-  });
-
-  it('opens the troubleshooting guide at the section the notification names', () => {
-    fireAction(notification(), {
-      kind: 'OpenTroubleshootingGuide',
-      target: 'macro-deck-was-not-updated-completely',
+  for (const kind of ['OpenDownloadPage', 'OpenTroubleshootingGuide'] as const) {
+    it('routes ' + kind + ' to GV Deck help', () => {
+      fireAction(notification(), { kind });
+      expect(settingsOpenSpy).toHaveBeenCalledWith('about');
+      expect(openExternalSpy).not.toHaveBeenCalled();
     });
-
-    expect(openExternalSpy).toHaveBeenCalledOnceWith(
-      'https://docs.macro-deck.app/guide/troubleshooting/#macro-deck-was-not-updated-completely',
-    );
-  });
+  }
 
   it('sends OpenLogs to the Developer page Logs tab, not a standalone route', () => {
     fireAction(notification(), { kind: 'OpenLogs' });

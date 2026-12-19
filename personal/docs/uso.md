@@ -1,10 +1,10 @@
-# GV Deck 1.6.0 · Guía de uso
+# GV Deck 1.8.0 · Guía de uso
 
 ## Vinculación por Wi-Fi
 
 1. Conectá la PC y el teléfono a la misma red Wi-Fi privada.
 2. En Windows, abrí **Vincular teléfono → Configurar Wi-Fi**. Elegí la IPv4 de la PC e ingresá la
-   IPv4 del teléfono que querés autorizar. Guardá, cerrá GV Deck y volvé a abrirlo.
+   IPv4 del teléfono que querés autorizar. Guardá, elegí Ayuda → Salir de GV Deck y volvé a abrirlo.
 3. Abrí **Vincular teléfono**. En el APK general tocá **Escanear QR** y confirmá la dirección que
    muestra tu PC. Se abre el panel nativo. Si el código venció, generá otro.
 4. Si cambia una IP, repetí la configuración. Revisá que la red permita la comunicación entre
@@ -90,7 +90,7 @@ programar las 20:00 con confirmación. Revisá almacenamiento, retención y clav
 Configuración antes de activarlo. Para restaurar, elegí la copia desde Configuración, verificá la
 fecha y guardá los cambios pendientes antes de confirmar.
 
-Abrí **GV Deck** en Windows y dejalo abierto mientras usás el teléfono. Podés minimizarlo. Si ya
+La X deja GV Deck en la bandeja de Windows. Doble clic en su icono para volver. Ayuda → Salir de GV Deck desconecta el teléfono. Si ya
 vinculaste el equipo, abrí GV Deck en Android y tocá **Abrir panel** para usar la última dirección
 guardada.
 
@@ -313,7 +313,7 @@ En Windows abrí **Diseño**, elegí Desarrollo, Productividad, Reuniones o Entr
 tema, columnas y movimiento. La muestra usa símbolos ilustrativos. **Compartir con Android** deja el
 último diseño disponible para los teléfonos vinculados a esa PC.
 
-En el panel nativo abrí **Diseño → Traer de Windows**. Revisá la vista previa. **Guardar** aplica el
+En el panel nativo abrí **Diseño → Traer de Windows**. Revisá la vista previa. **Aplicar** aplica el
 diseño a la regla de aplicación activa o al panel base si no hay regla. **Cancelar** conserva tu
 configuración. También podés elegir cualquiera de los cuatro perfiles en el teléfono. El ancho
 limita las columnas y los efectos particulares de cada tecla se conservan. Los perfiles son visuales

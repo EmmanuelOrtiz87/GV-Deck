@@ -72,6 +72,12 @@ final class NativeBoard extends LinearLayout {
             new int[]{design.colors[1],design.colors[0]}));
     }
 
+    private boolean pendingDesign;
+    void openDesignWhenReady() {
+        if(catalog==null) pendingDesign=true;
+        else designDialog();
+    }
+
     void start() {
         if (closed || transport!=null) return;
         status(t("Conectando…","Connecting…","Conectando…"));
@@ -87,6 +93,10 @@ final class NativeBoard extends LinearLayout {
                 NativeBoard.this.catalog=entries;
                 dismissPrompt();
                 redraw();
+                if(pendingDesign && catalog!=null) {
+                    pendingDesign=false;
+                    designDialog();
+                }
             }
             public void offline(String message) {
                 if(!active()) return;
@@ -388,8 +398,13 @@ final class NativeBoard extends LinearLayout {
         LinearLayout bar=new LinearLayout(app);
         TextView mark=new TextView(app);
         brand(app,mark,light);
-        if(getResources().getConfiguration().screenWidthDp < 490) mark.setText("");
-        if(draftOrder==null || getResources().getConfiguration().screenWidthDp>=680) bar.addView(mark,-2,-1);
+        if(draftOrder==null && getResources().getConfiguration().screenWidthDp < 680) {
+            mark.setText("GentleVanguard  ·  GV Deck");
+            mark.setTextSize(14);
+            mark.setGravity(Gravity.CENTER);
+            addView(mark,-1,dp(36));
+        }
+        if(getResources().getConfiguration().screenWidthDp>=680) bar.addView(mark,-2,-1);
         if (draftOrder==null && getResources().getConfiguration().screenWidthDp >= 680) {
             TextView context = new TextView(app);
             context.setText("GV Deck");
@@ -805,6 +820,7 @@ final class NativeBoard extends LinearLayout {
             AlertDialog current=prompt;
             if(source==null || current==null) return;
             fetch.setEnabled(false);
+            current.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(false);
             new Thread(()->{
                 int code=-1;
                 try { code=source.live(null).optInt("design",-1); }
@@ -813,11 +829,16 @@ final class NativeBoard extends LinearLayout {
                 app.runOnUiThread(()->{
                     if(closed || prompt!=current || !current.isShowing() || source!=transport) return;
                     fetch.setEnabled(true);
+                    current.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(true);
                     BoardDesign shared=BoardDesign.unpack(result,null);
-                    if(shared!=null) select.accept(shared);
+                    if(shared!=null) {
+                        select.accept(shared);
+                        current.setTitle(t("Diseño de Windows","Windows design","Design do Windows"));
+                        current.getButton(AlertDialog.BUTTON_POSITIVE).setText(t("Aplicar","Apply","Aplicar"));
+                    }
                     String message=result==-2?t("Sin conexión","Offline","Sem conexão"):
                         shared==null?t("Compartí un diseño desde Windows","Share a design from Windows","Compartilhe um design no Windows"):
-                        t("Vista previa · Guardar para aplicar","Preview · Save to apply","Prévia · Salve para aplicar");
+                        t("Tocá Aplicar para aceptar","Tap Apply to accept","Toque em Aplicar para aceitar");
                     android.widget.Toast.makeText(app,message,android.widget.Toast.LENGTH_SHORT).show();
                 });
             },"GV-design").start();

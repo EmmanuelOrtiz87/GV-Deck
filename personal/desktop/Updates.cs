@@ -179,7 +179,7 @@ internal sealed partial class Desktop
                     var start = new ProcessStartInfo(path,"/WAIT") { UseShellExecute = false, WorkingDirectory = dir };
                     using var setup = Process.Start(start) ?? throw new IOException();
                     form.Close();
-                    BeginInvoke(() => Close());
+                    BeginInvoke(() => ExitDeck());
                 } else {
                     error = "Revisá que haya un solo teléfono USB autorizado con GV Deck instalado.";
                     var serial = (await UsbTunnel.RunAdb(["-d","get-serialno"],token)).Trim();

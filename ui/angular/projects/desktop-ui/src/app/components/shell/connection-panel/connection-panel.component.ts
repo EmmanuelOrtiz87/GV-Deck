@@ -13,7 +13,6 @@ import {
 import { AppStrings, ConnectionEndpoint, GetConnectionInfoResponse } from '@macro-deck/runtime';
 import { ApiService, LocalizationService, SidePanelComponent, TranslatePipe, LocalizationKey } from '@shared';
 import { ExternalLinkService } from '../../../services/external-link.service';
-import { ConnectQrComponent } from '../connect-qr/connect-qr.component';
 
 interface AddressGroup {
   address: string;
@@ -23,7 +22,7 @@ interface AddressGroup {
 @Component({
   selector: 'app-connection-panel',
   standalone: true,
-  imports: [SidePanelComponent, TranslatePipe, ConnectQrComponent],
+  imports: [SidePanelComponent, TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './connection-panel.component.html',
   styleUrls: ['./connection-panel.component.scss'],

@@ -1,5 +1,5 @@
 <div class="account-settings">
-  <shared-settings-section [heading]="'macrodeck.app:Settings.Account.Heading' | translate">
+  <shared-settings-section heading="Macro Deck Store">
 
     @if (connect.loadError(); as error) {
       <shared-error-banner [message]="error" [dismissible]="false" />
@@ -40,6 +40,7 @@
                 <p class="account-settings__hint">
                   {{ 'macrodeck.app:Settings.Account.DeviceCodeHint' | translate: { url: pending.verificationUri } }}
                 </p>
+                <a [href]="pending.verificationUriComplete" target="_blank" rel="noopener noreferrer">{{ pending.verificationUri }}</a>
                 @if (remaining(); as left) {
                   <p class="account-settings__hint">
                     {{ 'macrodeck.app:Settings.Account.ExpiresIn' | translate: { remaining: left } }}

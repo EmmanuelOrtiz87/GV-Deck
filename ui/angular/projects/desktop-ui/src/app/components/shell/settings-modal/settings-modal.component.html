@@ -33,8 +33,8 @@
           [src]="connect.avatarUrl()"
           [name]="accountName()" />
         <span class="settings-modal__account-info">
-          <span class="settings-modal__account-name">{{ accountName() }}</span>
-          <span class="settings-modal__account-status">{{ connect.statusLabel() }}</span>
+          <span class="settings-modal__account-name">Macro Deck Store</span>
+          <span class="settings-modal__account-status">{{ connect.session()?.account?.displayName || connect.statusLabel() }}</span>
         </span>
       </button>
       <shared-settings-nav

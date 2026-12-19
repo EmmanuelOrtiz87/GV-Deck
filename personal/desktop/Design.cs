@@ -36,7 +36,7 @@ internal sealed partial class Desktop
         var motion = Choice("Movimiento",238,"Zoom","Deslizar","Sin movimiento");
         int[] presets = [151,40,332,230];
         int[] counts = [0,3,4,5,6];
-        var note = Caption("En Android, abrí Diseño y elegí «Traer de Windows» para probarlo.",306,66);
+        var note = Caption("Android → Diseño del panel · Wi-Fi → Traer de Windows → Aplicar.",306,66);
         note.ForeColor = Muted;
         var share = ActionButton("Compartir con Android",true);
         share.Location = new Point(320,384);
@@ -72,7 +72,7 @@ internal sealed partial class Desktop
                 Directory.CreateDirectory(Path.GetDirectoryName(file)!);
                 File.WriteAllText(file+".tmp",Code().ToString(System.Globalization.CultureInfo.InvariantCulture));
                 File.Move(file+".tmp",file,true);
-                note.Text = "Compartido · En Android, abrí Diseño y tocá «Traer de Windows».";
+                note.Text = "Android → Diseño del panel · Wi-Fi → Traer de Windows → Aplicar.";
                 note.ForeColor = Cyan;
             } catch(Exception e) when (e is IOException or UnauthorizedAccessException) {
                 note.Text = "No se pudo guardar. Revisá los permisos de la carpeta GVDeck.";

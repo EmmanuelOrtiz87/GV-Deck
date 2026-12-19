@@ -85,7 +85,7 @@ describe('AccountSettingsComponent', () => {
 
     const signIn = findButtonByText(fixture.nativeElement, 'Sign in');
     expect(signIn).toBeTruthy();
-    expect(fixture.nativeElement.textContent).toContain('GV Deck account');
+    expect(fixture.nativeElement.textContent).toContain('Macro Deck Store');
     expect(fixture.nativeElement.querySelector('img')).toBeNull();
 
     signIn!.click();

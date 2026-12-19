@@ -184,18 +184,23 @@ internal sealed partial class Desktop
         // Windows may still access a dropdown handle after Closed. Keep it for the form lifetime.
         var helpMenu = new ContextMenuStrip();
         helpMenu.Items.Add("Actualizaciones de GV Deck", null, (_,_) => ShowUpdates());
+        helpMenu.Items.Add("Guía visual", null, (_,_) => {
+            try {
+                var path = Path.Combine(AppContext.BaseDirectory, "docs", "guia.html");
+                if (!File.Exists(path)) { ShowHelp(); return; }
+                using var browser = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
+            } catch (System.ComponentModel.Win32Exception) { ShowHelp(); }
+        });
         helpMenu.Items.Add("Guía de uso", null, (_,_) => ShowHelp());
         helpMenu.Items.Add("Activación automática", null, (_,_) => ShowHelp("contexto"));
         helpMenu.Items.Add("Estado, copias e historial", null, (_,_) => ShowHealth());
+        helpMenu.Items.Add("Salir de GV Deck", null, (_,_) => ExitDeck());
         help.Click += (_, _) => helpMenu.Show(help, 0, help.Height);
         FormClosed += (_, _) => helpMenu.Dispose();
         diagnostics.Tick += async (_, _) => await RefreshStatus();
         activation.Tick += (_, _) => {
             if (!activate.WaitOne(0)) return;
-            if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
-            var target = OwnedForms.FirstOrDefault(f => f.Visible) ?? this;
-            target.BringToFront();
-            target.Activate();
+            RestoreEditor();
         };
         activation.Start();
         FormClosed += (_, _) => {

@@ -323,16 +323,16 @@ describe('OnboardingWizardComponent', () => {
     expect(externalLinks.open).toHaveBeenCalledWith('https://macro-deck.local:8192/admin');
   });
 
-  it('offers the native app through the connect QR code with a fresh pairing code', async () => {
+  it('directs phone pairing to GV Deck', async () => {
     await create(true);
     authState.set('authenticated');
     connectionState.set('connected');
     const connect = await openConnectStep();
 
     expect(connect.textContent).not.toContain('Coming soon');
-    expect(connect.querySelector('img[alt="Connect QR code"]')).not.toBeNull();
-    expect(connect.textContent).toContain('482 915');
-    expect(api.rotatePairingCode).toHaveBeenCalledTimes(1);
+    expect(connect.querySelector('app-connect-qr')).toBeNull();
+    expect(connect.textContent).toContain('Vincular teléfono');
+    expect(api.rotatePairingCode).not.toHaveBeenCalled();
   });
 
   it('shows no QR code when the host is not reachable on the network', async () => {

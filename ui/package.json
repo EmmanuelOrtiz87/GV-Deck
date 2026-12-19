@@ -28,6 +28,12 @@
     },
     "jasmine": {
       "glob": "14.0.6"
+    },
+    "karma": {
+      "glob": "file:glob-compat"
+    },
+    "rimraf": {
+      "glob": "file:glob-compat"
     }
   }
 }

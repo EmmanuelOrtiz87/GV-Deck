@@ -1,0 +1,9 @@
+{
+  "name": "@gv-deck/glob-compat",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.ts",
+  "dependencies": {
+    "glob": "14.0.6"
+  }
+}

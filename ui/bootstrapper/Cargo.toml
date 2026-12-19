@@ -82,3 +82,7 @@ windows = { version = "0.61", features = [
 strip = true
 lto = true
 codegen-units = 1
+
+# Backport gtk-rs-core #1343 for GTK 3, which requires glib 0.18.
+[patch.crates-io]
+glib = { path = "backports/glib" }

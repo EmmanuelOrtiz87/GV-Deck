@@ -47,7 +47,7 @@ internal sealed record DeckRelease(Version Version, DeckRelease.Asset WindowsSet
             RedirectStandardOutput = true, RedirectStandardError = true, WorkingDirectory = Path.GetDirectoryName(gh)! };
         start.Environment["GH_PROMPT_DISABLED"] = "1";
         start.Environment["GH_NO_UPDATE_NOTIFIER"] = "1";
-        const string repo = "repos/EmmanuelOrtiz87/GV-Deck/releases/";
+        const string repo = "repositories/1502588411/releases/";
         foreach (var arg in new[]{"api","--hostname","github.com",
             repo + (asset == null ? "latest" : $"assets/{asset.Id}"), "-H",
             asset == null ? "Accept: application/vnd.github+json" : "Accept: application/octet-stream"})

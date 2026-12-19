@@ -4,29 +4,29 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <LinearLayout android:id="@+id/key1" style="@style/QuickKey">
             <ImageView android:id="@+id/icon1" style="@style/QuickIcon" android:src="@drawable/quick0"/>
-            <TextView android:id="@+id/a1" style="@style/QuickCaption" android:text="WhatsApp"/>
+            <TextView android:id="@+id/a1" style="@style/QuickCaption" android:text="#1"/>
         </LinearLayout>
         <LinearLayout android:id="@+id/key2" style="@style/QuickKey">
             <ImageView android:id="@+id/icon2" style="@style/QuickIcon" android:src="@drawable/quick1"/>
-            <TextView android:id="@+id/a2" style="@style/QuickCaption" android:text="Codex"/>
+            <TextView android:id="@+id/a2" style="@style/QuickCaption" android:text="#2"/>
         </LinearLayout>
         <LinearLayout android:id="@+id/key3" style="@style/QuickKey">
             <ImageView android:id="@+id/icon3" style="@style/QuickIcon" android:src="@drawable/quick2"/>
-            <TextView android:id="@+id/a3" style="@style/QuickCaption" android:text="OpenCode"/>
+            <TextView android:id="@+id/a3" style="@style/QuickCaption" android:text="#3"/>
         </LinearLayout>
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
         <LinearLayout android:id="@+id/key4" style="@style/QuickKey">
             <ImageView android:id="@+id/icon4" style="@style/QuickIcon" android:src="@drawable/quick3"/>
-            <TextView android:id="@+id/a4" style="@style/QuickCaption" android:text="YouTube"/>
+            <TextView android:id="@+id/a4" style="@style/QuickCaption" android:text="#4"/>
         </LinearLayout>
         <LinearLayout android:id="@+id/key5" style="@style/QuickKey">
             <ImageView android:id="@+id/icon5" style="@style/QuickIcon" android:src="@drawable/quick4"/>
-            <TextView android:id="@+id/a5" style="@style/QuickCaption" android:text="Chrome"/>
+            <TextView android:id="@+id/a5" style="@style/QuickCaption" android:text="#5"/>
         </LinearLayout>
         <LinearLayout android:id="@+id/key6" style="@style/QuickKey">
             <ImageView android:id="@+id/icon6" style="@style/QuickIcon" android:src="@drawable/quick5"/>
-            <TextView android:id="@+id/a6" style="@style/QuickCaption" android:text="Explorer"/>
+            <TextView android:id="@+id/a6" style="@style/QuickCaption" android:text="#6"/>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

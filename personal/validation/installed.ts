@@ -60,10 +60,20 @@ for (const endpoint of [8293, port]) {
   );
 }
 console.log('Acceso anónimo rechazado en ambos puertos');
-for (const file of ['uso', 'tecnico', 'funcional', 'comparativa', 'contexto']) {
+const distribution = process.argv.includes('--distribution');
+for (const file of distribution
+  ? ['uso', 'contexto']
+  : ['uso', 'tecnico', 'funcional', 'comparativa', 'contexto']) {
   assert.equal(
     readFileSync(join(app, 'docs', file + '.md'), 'utf8'),
-    readFileSync(join(import.meta.dirname, '../docs', file + '.md'), 'utf8'),
+    readFileSync(
+      join(
+        import.meta.dirname,
+        distribution && file === 'uso' ? '../distribution' : '../docs',
+        file + '.md',
+      ),
+      'utf8',
+    ),
   );
 }
 console.log('Documentación instalada OK');

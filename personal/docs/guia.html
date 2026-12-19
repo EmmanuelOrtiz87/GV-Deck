@@ -77,6 +77,43 @@
         display: block;
       }
     }
+    .preview {
+      max-width: 32rem;
+      margin: auto;
+      padding: 1.3rem;
+      border-radius: 1.5rem;
+      background: #1a1f2a;
+      color: #eef4ff;
+    }
+    .preview strong {
+      font-size: 1.15em;
+    }
+    .preview div strong {
+      float: right;
+    }
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4em;
+      margin-top: 1em;
+    }
+    .keys span {
+      text-align: center;
+      padding: 1em;
+      background: #672946;
+      color: #ffb292;
+      border-radius: 0.6em;
+    }
+    .load {
+      text-align: center;
+      padding: 0.8em;
+    }
+    .actions {
+      text-align: right;
+      margin-top: 1em;
+      color: #80edff;
+      text-transform: uppercase;
+    }
   </style>
   <header>GentleVanguard &nbsp; / &nbsp; GV Deck 1.8</header>
   <h1>Tu panel en el teléfono</h1>
@@ -120,10 +157,18 @@
     <b>Aplicar</b> para aceptar o <b>Cancelar</b> para conservar el aspecto anterior.
   </p>
   <figure>
-    <img
-      src="android.png"
-      alt="Vista previa real de Android. Traer de Windows aparece debajo de los perfiles y Aplicar abajo a la derecha."
-    />
+    <div
+      class="preview"
+      role="img"
+      aria-label="Ejemplo de la vista previa de Android con tres columnas y el botón Aplicar"
+    >
+      <strong>Diseño de Windows</strong>
+      <div class="keys"><span>▶</span><span>Ⅱ</span><span>■</span></div>
+      <div class="load">Traer de Windows</div>
+      <div>Tema <strong>Ocaso</strong></div>
+      <div>Columnas <strong>3</strong></div>
+      <div class="actions">Cancelar &nbsp; &nbsp; Aplicar</div>
+    </div>
     <figcaption>
       El ejemplo muestra Ocaso y tres columnas. Deslizá los perfiles hacia el costado y el
       formulario hacia arriba para ver más opciones.

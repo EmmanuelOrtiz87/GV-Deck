@@ -17,6 +17,13 @@ final class DeckSurface extends Drawable {
     private boolean down;
     private int finish;
     private boolean fit;
+    private float zoom=1,panX=.5f,panY=.5f;
+    DeckSurface crop(int z,int x,int y){
+        zoom=Math.max(100,Math.min(260,z))/100f;
+        panX=Math.max(0,Math.min(100,x))/100f;
+        panY=Math.max(0,Math.min(100,y))/100f;
+        return this;
+    }
     private View tile;
     private View grid;
     DeckSurface finish(int mode){finish=mode;return this;}
@@ -24,9 +31,9 @@ final class DeckSurface extends Drawable {
     // One center crop in grid coordinates. Each moving face clips the shared bitmap locally.
     private void project(boolean contain){
         float sx=(float)grid.getWidth()/image.getWidth(),sy=(float)grid.getHeight()/image.getHeight();
-        float scale=contain?Math.min(sx,sy):Math.max(sx,sy);
-        float x=(grid.getWidth()-image.getWidth()*scale)*.5f;
-        float y=(grid.getHeight()-image.getHeight()*scale)*.5f;
+        float scale=(contain?Math.min(sx,sy):Math.max(sx,sy))*zoom;
+        float x=(grid.getWidth()-image.getWidth()*scale)*panX;
+        float y=(grid.getHeight()-image.getHeight()*scale)*panY;
         for(View v=tile;v!=grid && v!=null;v=v.getParent() instanceof View?(View)v.getParent():null){
             x-=v.getLeft();y-=v.getTop();
         }

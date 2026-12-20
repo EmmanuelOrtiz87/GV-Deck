@@ -8,19 +8,23 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Android · 6 (`AndroidManifest.xml`, `BoardDesign.java`, …)
-- Aplicación de escritorio · 2 (`GVDeck.csproj`, `GvBoardController.cs`)
+- Android · 7 (`AndroidManifest.xml`, `BoardTransport.java`, …)
+- Aplicación de escritorio · 5 (`GVDeck.csproj`, `GvStudioController.cs`, …)
 - Documentación · 3 (`README.md`, `uso.md`, …)
-- Interfaz y recursos · 1 (`guia.html`)
+- Interfaz y recursos · 2 (`guia.html`, `studio.html`)
 - Otros componentes · 2 (`Installer.nsi`, `package.ts`)
+- Pruebas · 1 (`studio.test.ts`)
+- Escenario de prueba · `Estudio visual conserva la herencia y exporta solo estilos`
+- Declaración afectada · `Startup`
 
-Árbol de referencia · f6bd1f8141a75f40
+Árbol de referencia · f3baf170faba90bb
 
 ## Temas del manual
 
 - `Ayuda`
 - `Beta 2.0`
 - `Documentación y código`
+- `Estudio visual · beta.4`
 - `Instalación`
 - `Novedades de 1.9.1`
 - `Primeros pasos`
@@ -81,7 +85,7 @@ Son escenarios declarados. El resultado se comprueba al ejecutar las pruebas.
 - `Delete opens a confirmation naming the number of selected widgets`
 - `Delete then confirm issues ONE batch delete request listing all ids, not N requests`
 
-Se muestran 15 de 6661 entradas.
+Se muestran 15 de 6662 entradas.
 
 ## Documentos relacionados
 

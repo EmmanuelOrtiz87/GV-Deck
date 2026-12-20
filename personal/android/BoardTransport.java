@@ -109,6 +109,18 @@ final class BoardTransport {
         });
     }
 
+    JSONObject exchange(JSONObject message) throws Exception {
+        HttpsURLConnection c=open("/api/gv-studio",message,epoch,false);
+        try(InputStream input=c.getInputStream(); ByteArrayOutputStream buffer=new ByteArrayOutputStream()){
+            byte[] bytes=new byte[16384];
+            for(int n;(n=input.read(bytes))!=-1;){
+                if(buffer.size()+n>12582912)throw new IOException();
+                buffer.write(bytes,0,n);
+            }
+            return new JSONObject(buffer.toString("UTF-8"));
+        }finally{c.disconnect();}
+    }
+
     static final class LoginRequired extends IOException {}
     private HttpsURLConnection open(String path,JSONObject body,int n,boolean watch) throws IOException {
         if(!PcSession.linked(app))throw new LoginRequired();

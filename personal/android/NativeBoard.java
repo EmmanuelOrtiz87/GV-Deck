@@ -12,6 +12,7 @@ import java.util.*;
 
 /** Origin-bound native board. No action is queued or retried across connections. */
 final class NativeBoard extends LinearLayout {
+    final Studio studio;
     private final DeckActivity app;
     private final SharedPreferences styles;
     private final String origin;
@@ -56,6 +57,7 @@ final class NativeBoard extends LinearLayout {
     NativeBoard(DeckActivity owner, String wifi, boolean bright) {
         super(owner);
         app=owner;
+        studio=new Studio(app,this);
         styles=app.getSharedPreferences("boardStyles",0);
         origin=wifi;
         defaultLight=bright;
@@ -70,7 +72,9 @@ final class NativeBoard extends LinearLayout {
     private void background() {
         Drawable gradient=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
             new int[]{design.colors[1],design.colors[0]});
-        Bitmap photo=app.photos.get(DeckPhotos.BOARD,b->{if(!closed)background();});
+        String back=studio.resolve(folder,null).optString("back","");
+        if(back.startsWith("#")){setBackgroundColor(Studio.color(back,design.colors[0]));return;}
+        Bitmap photo=back.isEmpty()?app.photos.get(DeckPhotos.BOARD,b->{if(!closed)background();}):studio.photo(back);
         setBackground(photo==null?gradient:new DeckSurface(gradient,photo,0,0,0,dp(1)));
     }
     void refreshPhoto(){background();redraw();}
@@ -310,6 +314,7 @@ final class NativeBoard extends LinearLayout {
     }
     void close() {
         closed=true;
+        studio.close();
         stop();
     }
     private void status(String message) {
@@ -486,9 +491,43 @@ final class NativeBoard extends LinearLayout {
         bar.addView(live,chip);
         Button customize=control(t("Diseño","Design","Design")+" ▾");
         customize.setContentDescription(t("Diseño","Design","Design"));
-        customize.setOnClickListener(v->designDialog());
+        customize.setOnClickListener(v->openStudio());
         bar.addView(customize,-2,-1);
         bar.addView(settingsButton(),-2,-1);
+    }
+
+    void applyStudio(boolean title){
+        styles.edit().putBoolean("title",title).apply();
+        refreshPhoto();
+    }
+    private void openStudio(){
+        if(catalog==null||sending)return;
+        try{
+            JSONArray list=new JSONArray();
+            Map<Integer,String> icons=new HashMap<>();
+            int budget=1700000;
+            for(int i=0;i<catalog.length();i++){
+                JSONObject e=catalog.getJSONObject(i);
+                String key=e.getString("key");
+                String[] parts=key.split("/");
+                if(parts.length!=3||!names.containsKey(parts[1]))continue;
+                JSONObject art=e.optJSONObject("artwork");
+                String title=art==null?"":art.optString("Title","");
+                if(title.isEmpty())title=e.optString("window","");
+                if(title.isEmpty())title=e.getString("label");
+                JSONObject item=new JSONObject().put("key",key).put("name",title).put("group",names.get(parts[1]))
+                    .put("x",e.optInt("x")).put("y",e.optInt("y")).put("cols",e.optInt("columns",5)).put("rows",e.optInt("rows",3));
+                int id=getResources().getIdentifier("board_"+parts[2].replace("-","").toLowerCase(Locale.ROOT),"drawable",app.getPackageName());
+                Bitmap dynamic=art==null?null:transport.icon(art.optString("Icon",""));
+                if((dynamic!=null||id!=0)&&budget>0){
+                    String img=dynamic!=null?Studio.encode(dynamic,true):icons.computeIfAbsent(id,n->Studio.encode(Studio.logo(app.getDrawable(n),false),true));
+                    budget-=img.length();if(budget>=0)item.put("icon",img);
+                }
+                list.put(item);
+            }
+            studio.open(list,folder,styles.getBoolean("title",false),styles.getBoolean("fit",true),
+                styles.getBoolean("depth",true)?styles.getInt("finish",1)+1:0,this::designDialog);
+        }catch(JSONException bad){Toast.makeText(app,"Diseño no disponible",Toast.LENGTH_SHORT).show();}
     }
 
     private Bitmap mosaic;
@@ -536,7 +575,9 @@ final class NativeBoard extends LinearLayout {
                 mirrored=false;break;
             }
         }
-        mosaic=app.photos.get(DeckPhotos.MOSAIC,b->{if(!closed)redraw();});
+        background();
+        String surface=studio.resolve(folder,null).optString("face","");
+        mosaic=surface.isEmpty()?app.photos.get(DeckPhotos.MOSAIC,b->{if(!closed)redraw();}):studio.photo(surface);
         ScrollView scroll=new ScrollView(app);
         scroll.setFillViewport(true);
         addView(scroll,-1,-1);
@@ -566,7 +607,7 @@ final class NativeBoard extends LinearLayout {
             View blank=new View(app);
             cell.addView(blank,-1,-1);
             cell.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-            if(mosaic!=null)style(cell,"");
+            if(mosaic!=null||surface.startsWith("#"))style(cell,"");
             else{
                 GradientDrawable outline=new GradientDrawable();
                 outline.setCornerRadius(dp(14));
@@ -734,14 +775,19 @@ final class NativeBoard extends LinearLayout {
             styles.getInt("edge:"+key,0),styles.getInt("mark:"+key,0));
     }
     private void decorate(FrameLayout cell,String key,int value,int gradient,int opacity,int edge,int mark) {
-        boolean shared=mosaic!=null && !"preview".equals(cell.getTag());
+        boolean preview="preview".equals(cell.getTag());
+        JSONObject look=preview?new JSONObject():studio.resolve(folder,key);
+        String faceValue=look.optString("face","");
+        boolean individual=!preview&&studio.own(key);
+        boolean shared=!individual&&mosaic!=null && !"preview".equals(cell.getTag());
         int gap=shared?dp(2):dp(new int[]{4,9,2}[value%3]);
         cell.setPadding(gap,gap,gap,gap);
         View tile=cell.getChildAt(0);
         int color=new int[]{design.colors[2],0xff115569,0xff5b309d,0xff90385b}[value/3%4];
         GradientDrawable shape=new GradientDrawable();
 
-        if(gradient>0) {
+        if(faceValue.startsWith("#"))shape.setColor(Studio.color(faceValue,color));
+        else if(gradient>0) {
             shape.setOrientation(GradientDrawable.Orientation.TL_BR);
             shape.setColors(new int[]{color,new int[]{0,0xff096a7a,0xff58209a,0xff963c48}[gradient]});
         } else if(value/3%4==0) {
@@ -771,17 +817,27 @@ final class NativeBoard extends LinearLayout {
         if(tile instanceof Button && design.theme==3 && opacity>=2)
             ((Button)tile).setShadowLayer(dp(3),0,0,Color.BLACK);
         int effect=value/12;
-        boolean depth=styles.getBoolean("depth",true);
+        int finish=look.optInt("finish",styles.getBoolean("depth",true)?styles.getInt("finish",1)+1:0);
+        boolean depth=finish>0;
+        int accent=Studio.color(look.optString("rgb",""),design.colors[4]);
+        if(tile instanceof ImageButton){
+            ImageButton icon=(ImageButton)tile;
+            icon.setImageAlpha(Math.max(51,Math.min(255,look.optInt("alpha",100)*255/100)));
+            if(!preview&&look.optBoolean("relief")&&icon.getDrawable()!=null)
+                icon.setImageBitmap(Studio.logo(icon.getDrawable(),true));
+        }else if(tile instanceof Button && look.optBoolean("relief")){
+            ((Button)tile).setShadowLayer(dp(2),0,dp(3),Color.BLACK);
+        }
         int radius=shared?dp(11):dp(new int[]{17,6,32,17}[edge]);
         java.util.function.Consumer<Bitmap> apply=photo->{
-            DeckSurface face=new DeckSurface(shape,photo,radius,design.colors[4],depth?dp(7):0,getResources().getDisplayMetrics().density)
-                .finish(styles.getInt("finish",1));
-            if(shared)face.mosaic(tile,matrix,styles.getBoolean("fit",true));
+            DeckSurface face=new DeckSurface(shape,photo,radius,accent,depth?dp(7):0,getResources().getDisplayMetrics().density)
+                .finish(finish-1).crop(look.optInt("zoom",100),look.optInt("x",50),look.optInt("y",50));
+            if(shared)face.mosaic(tile,matrix,look.optBoolean("fit",styles.getBoolean("fit",true)));
             Drawable surface=depth || photo!=null ? face:shape;
-            tile.setBackground(effect==2 || design.motion==2 || !android.animation.ValueAnimator.areAnimatorsEnabled() ? surface :
-                new RippleDrawable(ColorStateList.valueOf(effect==0 ? 0x9067e8f9 : 0x99ff89dc),surface,null));
+            tile.setBackground(!look.optBoolean("pulse",true)||effect==2 || design.motion==2 || !android.animation.ValueAnimator.areAnimatorsEnabled() ? surface :
+                new RippleDrawable(ColorStateList.valueOf(look.has("rgb")?(accent&0xffffff)|0x90000000:effect==0 ? 0x9067e8f9 : 0x99ff89dc),surface,null));
         };
-        apply.accept(shared?mosaic:app.photos.get(key,apply));
+        apply.accept(shared?mosaic:!faceValue.isEmpty()?studio.photo(faceValue):app.photos.get(key,apply));
         if(shared && tile instanceof Button)((Button)tile).setShadowLayer(dp(3),0,dp(1),Color.BLACK);
         tile.setStateListAnimator(null);
         if(depth){
@@ -797,6 +853,13 @@ final class NativeBoard extends LinearLayout {
 
         int pad=dp(tile instanceof ImageButton ? (shared?20:15) : 10);
         tile.setPadding(pad,pad,pad,pad+(depth?dp(5):0));
+        if(tile instanceof ImageButton && look.has("size")){
+            float size=Math.max(45,Math.min(125,look.optInt("size",100)))/100f;
+            tile.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{
+                int inset=Math.max(dp(3),Math.round((Math.min(r-l,b-t)*(1-size)+2*pad*size)/2));
+                if(v.getPaddingLeft()!=inset)v.setPadding(inset,inset,inset,inset+(depth?dp(5):0));
+            });
+        }
     }
 
     private DeckSurface keycap(GradientDrawable face,int radius,int accent,int depth) {

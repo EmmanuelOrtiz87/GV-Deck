@@ -1277,7 +1277,7 @@ public class Startup
 				context.Connection.RemoteIpAddress is { } peer && !System.Net.IPAddress.IsLoopback(peer) &&
 				(!HttpMethods.IsPost(context.Request.Method) || context.Request.Path.Value is not
 					("/api/auth/device-enrollment/redeem" or "/api/auth/refresh" or "/api/auth/logout" or
-					"/api/gv-phone/panel" or "/api/gv-board" or "/api/gv-live" or "/api/gv-media" or "/api/actions/widget")))
+					"/api/gv-phone/panel" or "/api/gv-board" or "/api/gv-studio" or "/api/gv-live" or "/api/gv-media" or "/api/actions/widget")))
 			{
 				context.Response.StatusCode = StatusCodes.Status404NotFound;
 				return;

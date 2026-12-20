@@ -128,6 +128,7 @@ run(
   'SmallWidget.java',
   'WidgetSlots.java',
   'NativeBoard.java',
+  'Studio.java',
   'DeckSurface.java',
   'DeckPhotos.java',
   'BoardTransport.java',
@@ -214,6 +215,7 @@ run(
 const legal = join(tmp, 'assets', 'legal');
 mkdirSync(legal, { recursive: true });
 qrLicense(legal);
+copyFileSync('../design/studio.html', join(tmp, 'assets', 'studio.html'));
 copyFileSync('../Poppins-OFL.txt', join(legal, 'Poppins-OFL.txt'));
 for (const file of ['LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES']) {
   copyFileSync(resolve('../..', file), join(legal, file));

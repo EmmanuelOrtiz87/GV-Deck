@@ -8,10 +8,11 @@
     <Nullable>enable</Nullable>
     <AssemblyName>GVDeck</AssemblyName>
     <Product>GV Deck</Product>
-    <Version>2.0.0-beta.3</Version>
+    <Version>2.0.0-beta.4</Version>
     <ApplicationIcon>gv.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../design/studio.html" LogicalName="studio.html" />
     <EmbeddedResource Include="../android/res/font/gv_poppins_bold.ttf" LogicalName="GV.ttf" />
     <EmbeddedResource Include="../android/res/drawable/gv_brand.png" LogicalName="GV.png" />
     <EmbeddedResource Include="gv.ico" LogicalName="Panel.ico" />

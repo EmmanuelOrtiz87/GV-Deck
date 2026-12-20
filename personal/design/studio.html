@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data: blob:"
+  />
+  <title>GV Deck · Estudio visual</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #0b0c16;
+      color: #eef2fc;
+      font:
+        14px system-ui,
+        sans-serif;
+      color-scheme: dark;
+    }
+    header,
+    footer,
+    nav,
+    label,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    header,
+    footer {
+      padding: 10px 16px;
+      background: #16182a;
+      flex-wrap: wrap;
+    }
+    h1 {
+      font-size: 18px;
+      margin: 0 auto 0 0;
+      letter-spacing: -0.4px;
+    }
+    h1 b {
+      color: #8eeaff;
+    }
+    button,
+    select,
+    .file,
+    input {
+      font: inherit;
+      accent-color: #8c70ff;
+    }
+    button,
+    select,
+    .file {
+      border: 1px solid #404361;
+      border-radius: 9px;
+      color: inherit;
+      background: #242740;
+      min-height: 38px;
+      padding: 7px 11px;
+      cursor: pointer;
+    }
+    button:hover,
+    .file:hover {
+      border-color: #8eeaff;
+    }
+    button:active {
+      transform: translateY(1px);
+    }
+    button[aria-pressed='true'] {
+      color: #88efff;
+      border-color: #64cfeb;
+      background: #143040;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    .primary {
+      background: #6741dc;
+      border-color: #8362ff;
+      font-weight: 650;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(290px, 34%);
+      flex: 1;
+      min-height: 0;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+    }
+    aside,
+    section {
+      padding: 16px;
+      overflow: auto;
+    }
+    aside {
+      background: #121423;
+      border-left: 1px solid #2e3248;
+    }
+    section {
+      display: flex;
+      flex-direction: column;
+      justify-content: safe center;
+      gap: 12px;
+    }
+    nav,
+    .row {
+      flex-wrap: wrap;
+    }
+    #board,
+    #shot {
+      width: 100%;
+      border-radius: 12px;
+      background: #070811;
+    }
+    #shot {
+      object-fit: contain;
+      max-height: 60vh;
+    }
+    #board {
+      display: grid;
+      padding: 6px;
+      gap: 5px;
+      min-height: 0;
+      aspect-ratio: 2.35;
+      contain: size;
+      background-size: cover;
+      background-position: center;
+      flex-shrink: 0;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .key {
+      position: relative;
+      min-height: 0;
+      padding: 0;
+      min-width: 0;
+      border-radius: 9px;
+      background-color: #30294e;
+      box-shadow:
+        inset 0 2px #ffffff36,
+        inset 0 -4px #060914aa;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+    }
+    .key img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      object-fit: contain;
+    }
+    .key.active {
+      outline: 2px solid #a0f5ff;
+      outline-offset: 1px;
+    }
+    label {
+      justify-content: space-between;
+      min-height: 38px;
+    }
+    input[type='range'] {
+      min-width: 40px;
+      width: 43%;
+    }
+    input[type='color'] {
+      width: 48px;
+      height: 38px;
+      border: none;
+      background: none;
+    }
+    select {
+      max-width: 100%;
+    }
+    aside select {
+      width: 100%;
+    }
+    h2 {
+      font-size: 14px;
+      margin: 16px 0 8px;
+      color: #94eaff;
+    }
+    p,
+    small {
+      color: #b3b9d3;
+      line-height: 1.45;
+      margin: 6px 0;
+    }
+    #note {
+      flex: 1;
+      min-width: 100px;
+      color: #bfe9f9;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid #33374c;
+      margin: 14px 0;
+    }
+    @media (max-height: 500px) {
+      header,
+      footer {
+        padding: 4px 10px;
+      }
+      section,
+      aside {
+        padding: 8px;
+      }
+      section {
+        justify-content: flex-start;
+        gap: 6px;
+      }
+      button,
+      select,
+      .file {
+        min-height: 32px;
+        padding: 5px 8px;
+      }
+      body {
+        font-size: 12px;
+      }
+      h1 {
+        font-size: 15px;
+      }
+      h2 {
+        margin: 8px 0;
+      }
+      #hint {
+        display: none;
+      }
+      #board {
+        max-height: calc(100vh - 135px);
+      }
+    }
+    @media (max-width: 620px) {
+      body {
+        height: auto;
+      }
+      main {
+        display: block;
+      }
+      footer {
+        position: sticky;
+        bottom: 0;
+      }
+      section {
+        padding: 10px;
+      }
+      aside {
+        overflow: visible;
+      }
+      header {
+        gap: 5px;
+      }
+      #board {
+        min-height: 144px;
+      }
+    }
+  </style>
+  <header>
+    <h1><b>GV</b> Deck · Estudio visual</h1>
+    <select id="device" aria-label="Dispositivo" hidden></select
+    ><button id="library">Biblioteca</button><button id="classic">Diseño clásico</button>
+  </header>
+  <main>
+    <section>
+      <nav>
+        <select id="folder" aria-label="Botonera"></select
+        ><button id="toggle">Ver captura</button>
+      </nav>
+      <div id="board"></div>
+      <img id="shot" hidden alt="Captura real enviada desde Android" />
+      <small id="hint"
+        >Simulación · Tocá una tecla para personalizarla. Ningún botón ejecuta acciones.</small
+      >
+    </section>
+    <aside>
+      <label>Mostrar título GentleVanguard <input id="title" type="checkbox" /></label>
+      <h2>Aplicar a</h2>
+      <select id="scope">
+        <option value="all">Todas las botoneras</option>
+        <option value="folder">Esta botonera</option>
+        <option value="key">Botón seleccionado</option>
+      </select>
+      <p id="target"></p>
+      <div id="surfaces"></div>
+      <h2>Iconos y logos</h2>
+      <label>Relieve 3D<input type="checkbox" id="relief" /></label>
+      <div id="icons"></div>
+      <h2>Acabado y pulsación</h2>
+      <select id="finish">
+        <option>Plano</option>
+        <option>Clásico</option>
+        <option>Cristal</option>
+        <option>Aluminio mate</option>
+        <option>Retroiluminado</option>
+      </select>
+      <label>Luz RGB<input type="color" id="rgb" value="#70eaff" /></label
+      ><label>Destello al tocar<input type="checkbox" id="pulse" /></label>
+      <h2>Encuadre del mosaico</h2>
+      <label>Foto completa<input type="checkbox" id="fit" /></label>
+      <div id="crop"></div>
+      <hr />
+      <button id="reset">Restablecer este alcance</button>
+      <p>
+        Los ajustes de una tecla tienen prioridad sobre su botonera. La botonera tiene prioridad
+        sobre el diseño general.
+      </p>
+    </aside>
+  </main>
+  <footer>
+    <span id="note" role="status"></span><button id="pull">Traer de Windows</button
+    ><button id="push">Enviar captura y diseño</button
+    ><button id="apply" class="primary">Aplicar</button>
+  </footer>
+  <dialog id="lib">
+    <h2>Biblioteca de diseños</h2>
+    <p>Los archivos .gvstyle incluyen los fondos del Estudio. No incluyen acciones ni capturas.</p>
+    <div class="row">
+      <button id="import">Abrir diseño</button><button id="export">Guardar como…</button
+      ><button id="close">Volver</button>
+    </div>
+  </dialog>
+  <script>
+    'use strict';
+    const $ = (id) => document.getElementById(id),
+      mobile = !!window.GVStudio;
+    function send(op, fields = {}) {
+      let msg = { op, ...fields };
+      if (mobile) GVStudio.post(JSON.stringify(msg));
+      else window.chrome.webview.postMessage(msg);
+    }
+    let model = { v: 1 },
+      entries = [],
+      folder = '',
+      key = '',
+      capture = '',
+      dirty = false;
+    const defaults = {
+      size: 100,
+      alpha: 100,
+      zoom: 100,
+      x: 50,
+      y: 50,
+      relief: false,
+      fit: true,
+      pulse: true,
+      rgb: '#70eaff',
+      finish: 2,
+    };
+    const image = (s) =>
+      typeof s === 'string' &&
+      s.startsWith('data:image/jpeg;base64,') &&
+      /^[a-zA-Z0-9+/]+=*$/.test(s.slice(23));
+    const color = (s) => typeof s === 'string' && /^#[\da-f]{6}$/i.test(s);
+    function validate(data) {
+      if (!data || data.v !== 1 || JSON.stringify(data).length > 8000000) throw Error();
+      const result = { v: 1, title: data.title === true };
+      for (let [id, obj] of Object.entries(data)) {
+        if (!/^(all|[a-f0-9-]{36}|b\/[a-f0-9-]{36}\/[a-f0-9-]{36})$/i.test(id)) continue;
+        let s = (result[id] = {});
+        for (let [k, v] of Object.entries(obj)) {
+          if (['back', 'face'].includes(k) && (image(v) || color(v))) s[k] = v;
+          if (k === 'rgb' && color(v)) s[k] = v;
+          if (
+            Object.hasOwn(defaults, k) &&
+            typeof defaults[k] === 'boolean' &&
+            typeof v === 'boolean'
+          )
+            s[k] = v;
+          if (
+            ['size', 'alpha', 'zoom', 'x', 'y', 'finish'].includes(k) &&
+            Number.isInteger(v) &&
+            v >= 0 &&
+            v <= 300
+          )
+            s[k] = v;
+        }
+      }
+      return result;
+    }
+    const scope = () =>
+      $('scope').value === 'all' ? 'all' : $('scope').value === 'folder' ? folder : key;
+    const style = (id) => ({
+      ...defaults,
+      ...model.all,
+      ...(id === 'all' ? {} : model[folder]),
+      ...model[id],
+    });
+    function change(k, v) {
+      let id = scope();
+      if (!id) return;
+      let s = (model[id] ??= {});
+      if (v == null) delete s[k];
+      else s[k] = v;
+      dirty = true;
+      render();
+    }
+    function notify(t) {
+      $('note').textContent = t;
+    }
+    function render() {
+      const items = entries.filter((e) => e.folder === folder),
+        f = style(folder),
+        b = $('board'),
+        cols = items[0]?.cols || 5,
+        rows = items[0]?.rows || 3;
+      b.replaceChildren();
+      b.style.background = color(f.back)
+        ? f.back
+        : image(f.back)
+          ? 'center / cover url(' + f.back + ')'
+          : '#0c0d1c';
+      b.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))';
+      b.style.gridTemplateRows = 'repeat(' + rows + ',minmax(0,1fr))';
+      const images = new Map();
+      for (let i = 0; i < cols * rows; i++) {
+        let x = i % cols,
+          y = Math.floor(i / cols),
+          e = items.find((t) => t.x === x && t.y === y),
+          s = e ? style(e.key) : f;
+        let k = document.createElement('button');
+        k.className = 'key' + (e && e.key === scope() ? ' active' : '');
+        k.disabled = !e;
+        k.style.gridArea = y + 1 + ' / ' + (x + 1);
+        k.title = e?.name || 'Libre';
+        k.setAttribute('aria-label', k.title);
+        if (e)
+          k.onclick = () => {
+            key = e.key;
+            $('scope').value = 'key';
+            render();
+          };
+        if (color(s.face)) k.style.backgroundColor = s.face;
+        if (image(s.face)) {
+          const src = s.face;
+          if (!images.has(src)) {
+            const bitmap = new Image();
+            bitmap.src = src;
+            images.set(src, bitmap);
+          }
+          const photo = images.get(src);
+          photo.addEventListener(
+            'load',
+            () => {
+              if (!k.isConnected) return;
+              const own = e && model[e.key]?.face;
+              const w = own ? k.clientWidth : b.clientWidth,
+                h = own ? k.clientHeight : b.clientHeight;
+              const bounds = b.getBoundingClientRect(),
+                cell = k.getBoundingClientRect();
+              const project = (fit) => {
+                const ratio =
+                  (fit ? Math.min : Math.max)(w / photo.width, h / photo.height) *
+                  (own ? 1 : s.zoom / 100);
+                const pw = photo.width * ratio,
+                  ph = photo.height * ratio;
+                const left = own ? (w - pw) / 2 : ((w - pw) * s.x) / 100 + bounds.left - cell.left;
+                const top = own ? (h - ph) / 2 : ((h - ph) * s.y) / 100 + bounds.top - cell.top;
+                return (
+                  'url(' +
+                  src +
+                  ') ' +
+                  left +
+                  'px ' +
+                  top +
+                  'px / ' +
+                  pw +
+                  'px ' +
+                  ph +
+                  'px no-repeat'
+                );
+              };
+              k.style.background =
+                'linear-gradient(#06091846,#06091846),' +
+                (!own && s.fit ? project(true) + ',linear-gradient(#050712be,#050712be),' : '') +
+                project(false);
+            },
+            { once: true },
+          );
+        }
+        if (s.finish === 0) k.style.boxShadow = 'none';
+        if (s.finish === 4) k.style.borderColor = s.rgb;
+        if (e) {
+          let logo = document.createElement(e.icon ? 'img' : 'span');
+          if (e.icon && /^data:image\/png;base64,[a-z0-9+/=]+$/i.test(e.icon)) logo.src = e.icon;
+          else logo.textContent = e.name;
+          logo.style.opacity = s.alpha / 100;
+          logo.style.transform = 'scale(' + s.size / 135 + ')';
+          logo.style.filter = s.relief
+            ? 'drop-shadow(0 3px 1px #000c) drop-shadow(0 -1px #fff7)'
+            : '';
+          k.append(logo);
+        }
+        b.append(k);
+      }
+      const id = scope(),
+        s = style(id);
+      $('title').checked = !!model.title;
+      $('target').textContent =
+        id === 'all'
+          ? 'Diseño general'
+          : id === folder
+            ? $('folder').selectedOptions[0]?.textContent
+            : items.find((e) => e.key === key)?.name;
+      for (let k of Object.keys(defaults)) {
+        if (typeof defaults[k] === 'boolean') $(k).checked = s[k];
+        else if (k === 'finish') $(k).selectedIndex = s[k];
+        else $(k).value = s[k];
+        if ($(k + 'Out')) $(k + 'Out').textContent = s[k] + '%';
+      }
+      for (let k of ['back', 'face']) {
+        $(k + 'Box').hidden = k === 'back' && id === key;
+        $(k).value = color(s[k]) ? s[k] : '#000000';
+        $(k + 'Label').textContent =
+          k === 'back'
+            ? 'Detrás de las teclas'
+            : id === key
+              ? 'Fondo de esta tecla'
+              : 'Teclas · mosaico o color';
+      }
+    }
+    for (let k of ['back', 'face']) {
+      let box = document.createElement('div');
+      box.id = k + 'Box';
+      box.innerHTML =
+        '<h2 id="' +
+        k +
+        'Label"></h2><div class="row"><button>Negro</button><input type="color" aria-label="Color ' +
+        k +
+        '" id="' +
+        k +
+        '"><label class="file">Foto<input type="file" accept="image/*" hidden></label><button>Heredar</button></div>';
+      $('surfaces').append(box);
+      box.querySelector('button').onclick = () => change(k, '#000000');
+      box.lastElementChild.lastElementChild.onclick = () => change(k, null);
+      $(k).onchange = (e) => change(k, e.target.value);
+      box.querySelector('[type=file]').onchange = async (ev) => {
+        try {
+          const file = ev.target.files[0];
+          if (!file) return;
+          if (file.size > 24000000) throw Error();
+          let img = await createImageBitmap(file),
+            c = document.createElement('canvas'),
+            scale = Math.min(1, (scope() === key ? 480 : 1800) / Math.max(img.width, img.height));
+          c.width = Math.max(1, img.width * scale);
+          c.height = Math.max(1, img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          img.close();
+          let photo = c.toDataURL('image/jpeg', 0.87);
+          if (
+            JSON.stringify(model).length - (model[scope()]?.[k]?.length || 0) + photo.length >
+            7900000
+          )
+            throw Error();
+          change(k, photo);
+        } catch {
+          notify('Imagen demasiado grande o formato no compatible.');
+        } finally {
+          ev.target.value = '';
+        }
+      };
+    }
+    for (let [id, name, min, max] of [
+      ['size', 'Tamaño', 45, 125],
+      ['alpha', 'Opacidad', 20, 100],
+      ['zoom', 'Zoom', 100, 260],
+      ['x', 'Horizontal', 0, 100],
+      ['y', 'Vertical', 0, 100],
+    ]) {
+      let l = document.createElement('label');
+      l.innerHTML =
+        name +
+        ' <input type="range" id="' +
+        id +
+        '" min="' +
+        min +
+        '" max="' +
+        max +
+        '"><output id="' +
+        id +
+        'Out"></output>';
+      $(min > 0 && min < 100 ? 'icons' : 'crop').append(l);
+      $(id).oninput = () => change(id, +$(id).value);
+    }
+    for (let id of ['fit', 'relief', 'pulse', 'finish', 'rgb'])
+      $(id).onchange = () =>
+        change(
+          id,
+          id === 'finish' ? $(id).selectedIndex : id === 'rgb' ? $(id).value : $(id).checked,
+        );
+    $('title').onchange = () => {
+      model.title = $('title').checked;
+      dirty = true;
+    };
+    $('reset').onclick = () => {
+      delete model[scope()];
+      dirty = true;
+      render();
+    };
+    $('scope').onchange = render;
+    $('folder').onchange = () => {
+      folder = $('folder').value;
+      key = entries.find((e) => e.folder === folder)?.key || '';
+      $('scope').value = 'folder';
+      simulation();
+      render();
+    };
+    function simulation() {
+      $('shot').hidden = true;
+      $('board').hidden = false;
+      $('toggle').textContent = 'Ver captura';
+      $('hint').textContent =
+        'Simulación · Tocá una tecla para editarla. Las imágenes anteriores al Estudio se ven en la captura.';
+    }
+    $('toggle').onclick = () => {
+      if (!$('shot').hidden) return simulation();
+      $('shot').hidden = false;
+      $('board').hidden = true;
+      $('toggle').textContent = 'Simular';
+      $('hint').textContent =
+        'Captura real al abrir el Estudio en Android. Aplicá y volvé a enviar para actualizarla.';
+    };
+    $('library').onclick = () => $('lib').showModal();
+    $('close').onclick = () => $('lib').close();
+    for (let op of ['export', 'import'])
+      $(op).onclick = () => {
+        $('lib').close();
+        send(op, { data: model });
+      };
+    $('device').onchange = () => send('device', { index: $('device').selectedIndex });
+    $('classic').onclick = () => send('classic');
+    $('pull').onclick = () => send('pull');
+    $('push').onclick = () => {
+      if (dirty) return notify('Aplicá y volvé a abrir para enviar una captura actualizada.');
+      send('push');
+    };
+    $('apply').onclick = () => send(mobile ? 'apply' : 'publish', { data: validate(model) });
+    function receive(m) {
+      try {
+        if (m.error) return notify(m.error);
+        if (m.done)
+          return notify(
+            m.done === 'publish'
+              ? 'Listo. En Android elegí Traer de Windows y Aplicar.'
+              : m.done === 'push'
+                ? 'Enviado a la PC vinculada.'
+                : 'Diseño guardado.',
+          );
+        if (m.imported) {
+          model = validate(m.imported);
+          dirty = true;
+          simulation();
+          render();
+          notify('Revisá el diseño y aplicá los cambios.');
+          return;
+        }
+        let p = m.packet;
+        model = validate(p.styles || { v: 1 });
+        entries = (p.layout || []).filter(
+          (e) =>
+            typeof e.key === 'string' &&
+            /^b\/[a-f0-9-]{36}\/[a-f0-9-]{36}$/i.test(e.key) &&
+            e.cols > 0 &&
+            e.rows > 0 &&
+            e.cols * e.rows <= 256,
+        );
+        for (let e of entries) e.folder = e.key.split('/')[1];
+        let folders = new Map(entries.map((e) => [e.folder, e.group]));
+        $('folder').replaceChildren(...Array.from(folders, ([id, n]) => new Option(n, id)));
+        folder = folders.has(p.folder) ? p.folder : entries[0]?.folder || '';
+        $('folder').value = folder;
+        key = entries.find((e) => e.folder === folder)?.key || '';
+        $('scope').options[1].disabled = $('scope').options[2].disabled = !folder;
+        $('scope').value = 'all';
+        $('device').hidden = !m.devices?.length;
+        if (m.devices) {
+          $('device').replaceChildren(...m.devices.map((n) => new Option('Móvil · ' + n)));
+          $('device').selectedIndex = m.device;
+        }
+        capture = image(p.shot) ? p.shot : '';
+        $('toggle').hidden = !capture;
+        if (capture) $('shot').src = capture;
+        $('push').hidden = $('pull').hidden = !mobile;
+        $('apply').textContent = mobile ? 'Aplicar' : 'Publicar al móvil';
+        dirty = false;
+        simulation();
+        render();
+        notify(
+          !folder
+            ? 'En Android abrí Estudio visual → Enviar captura y diseño. Volvé a abrir esta ventana.'
+            : mobile
+              ? 'Cambios locales hasta que elijas enviar.'
+              : 'La PC usa la última captura recibida.',
+        );
+      } catch {
+        notify('El diseño no es válido o supera el límite de 8 MB.');
+      }
+    }
+    window.addEventListener('resize', () => {
+      if (entries.length) render();
+    });
+    if (!mobile) window.chrome.webview.addEventListener('message', (e) => receive(e.data));
+    send('ready');
+  </script>
+</html>

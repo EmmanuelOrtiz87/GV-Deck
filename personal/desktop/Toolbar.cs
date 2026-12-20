@@ -171,7 +171,8 @@ internal sealed partial class Desktop
         bar.Controls.Add(pair, 3, 0);
         bar.Controls.Add(phone, 4, 0);
         var design = ActionButton("Diseño");
-        design.Click += (_, _) => ShowDesign();
+        design.Click += async (_, _) => await Studio();
+        tips.SetToolTip(design,"Estudio visual");
         bar.Controls.Add(design, 5, 0);
         bar.SetRowSpan(design, 2);
         bar.Controls.Add(help, 6, 0);
@@ -186,6 +187,7 @@ internal sealed partial class Desktop
         helpMenu.Items.Add("Vincular por QR USB", null, async (_,_) => {
             if (pair.Enabled) await ShowCode(true);
         });
+        helpMenu.Items.Add("Diseño clásico", null, (_,_) => ShowDesign());
         helpMenu.Items.Add("Actualizaciones de GV Deck", null, (_,_) => ShowUpdates());
         helpMenu.Items.Add("Guía visual", null, (_,_) => {
             try {

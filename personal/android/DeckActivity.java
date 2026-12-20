@@ -38,6 +38,10 @@ public final class DeckActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
+        if(request>=841&&request<=843){
+            if(nativeBoard!=null)nativeBoard.studio.result(request,result==RESULT_OK&&data!=null?data.getData():null);
+            return;
+        }
         if(request!=DeckPhotos.PICK)return;
         String key=picking;
         picking=null;

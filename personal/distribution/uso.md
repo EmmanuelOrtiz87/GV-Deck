@@ -2,17 +2,37 @@
 
 ## Beta 2.0
 
-En Android, tocá **Diseño**. **Vista Windows** conserva la matriz y los espacios libres de cada
-carpeta con el servidor beta.3. Editá las acciones y posiciones en el editor de Windows.
-**Personalizada** recupera el orden y los anchos del teléfono. **Ordenar** y guardar el nuevo orden
-activa esa vista. Mantené pulsado un botón para cambiar su aspecto. **Mostrar título** controla la
-marca del tablero. La pantalla de ajustes conserva la marca.
+## Estudio visual · beta.4
 
-En **Mosaico**, elegí una foto local para repartirla entre las teclas. **Foto completa** centra la
-imagen y oscurece los laterales. **Llenar** recorta la imagen para cubrir la matriz. Las casillas
-libres son decorativas. Al quitar el mosaico vuelven las imágenes individuales. El fondo del panel
-queda detrás de las teclas. Los acabados 3D incluyen cristal, aluminio mate y retroiluminación.
-Guardá la vista antes de elegir una foto.
+En Android abrí el tablero y tocá **Diseño ▾**. La primera opción del panel derecho es **Mostrar
+título GentleVanguard**. Marcala y tocá **Aplicar**. La marca de Ajustes es independiente. Para
+cambiar de Vista Windows a Personalizada, abrí **Diseño clásico**.
+
+1. Elegí **Todas las botoneras** o seleccioná una carpeta y **Esta botonera**. Tocá una tecla en la
+   simulación para editarla sola. La prioridad es tecla, carpeta y por último general.
+2. **Detrás de las teclas** controla los espacios y la cabecera. **Teclas** reparte una foto entre
+   las posiciones o colorea sus caras. Usá **Negro**, el selector de color o **Foto**. Para una sola
+   tecla también podés elegir una imagen o un color. **Heredar** elimina ese fondo del alcance
+   elegido. **Restablecer este alcance** quita sus demás ajustes del Estudio. Al quitar todas las
+   capas vuelven los fondos clásicos. Los huecos no ejecutan acciones.
+3. **Relieve 3D** usa la silueta de cada logo. Ajustá tamaño y opacidad, el acabado, la luz RGB y el
+   destello. Para el mosaico ajustá foto completa, zoom y desplazamiento. Tocá **Aplicar**.
+4. En Android volvé a abrir **Diseño → Enviar captura y diseño**. Viajan el tablero visible, los
+   nombres e iconos disponibles y los estilos del Estudio a la PC vinculada por Wi-Fi o USB.
+   **Diseño** en Windows muestra el último envío. Si ya estaba abierto, cerralo y volvé a abrirlo.
+   Elegí el móvil. **Ver captura** muestra el último tablero fotografiado, no una transmisión en
+   vivo. La simulación aproxima el resultado con la matriz de Windows. Los ajustes clásicos locales,
+   los indicadores y el orden personalizado se ven en la captura.
+5. En la PC elegí **Publicar al móvil**. En Android tocá **Traer de Windows → Aplicar**. Los cambios
+   no se envían solos. **Biblioteca → Guardar como** crea un archivo `.gvstyle` de hasta 8 MB con
+   imágenes y estilos del Estudio. Guardalo antes de reemplazar un diseño. **Abrir diseño** recupera
+   ese archivo. Los ajustes de tecla y carpeta se asocian a sus identificadores. La biblioteca no
+   copia acciones ni capturas. Mantené privados los archivos. La PC guarda el último intercambio por
+   dispositivo en `%LOCALAPPDATA%\GVDeck\Studio`.
+
+El Store se administra en Windows. Lucide y Tabler son paquetes locales de iconos. Usá **Explorar
+extensiones en línea** para abrir el catálogo opcional o **Solo recursos locales** para volver. El
+relieve de los logos no requiere descargar paquetes.
 
 El visor portátil abre perfiles JSON en modo de lectura con .NET 10. Extraé el ZIP y ejecutá
 `dotnet GVDeck.Viewer.dll` en esa carpeta. Elegí **Abrir perfil** y seleccioná una carpeta del

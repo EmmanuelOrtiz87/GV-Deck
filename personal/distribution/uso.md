@@ -1,6 +1,32 @@
 # GV Deck · Guía de uso
 
-## Versión 2.0.0
+## Novedades de GV Deck 2.1
+
+Abrí **Diseño → GV Store** en Windows o en el tablero de Android. Elegí uno de los seis temas y un
+acabado para los iconos. **Probar en el panel** modifica la simulación del alcance seleccionado.
+Confirmá con **Aplicar** en Android o **Publicar al móvil** en Windows. Las excepciones por tecla y
+carpeta siguen teniendo prioridad.
+
+- **Biblioteca** guarda tus combinaciones en archivos privados `.gvstyle`. Pueden incluir fotos y
+  asociaciones de aplicaciones. Guardá una copia antes de probar otro diseño.
+- **Relieve**, **Neón** y **Pulso** usan los logos actuales. Ajustá el halo RGB y la animación al
+  tocar desde **Iconos y logos**. El ajuste de movimiento reducido del panel desactiva la animación.
+- En **Perfiles por app**, escribí el proceso de Windows, por ejemplo `code.exe`, elegí una botonera
+  y tocá **Asociar → Volver**. Aplicá o publicá. El móvil consulta la aplicación activa
+  aproximadamente cada cinco segundos y recupera la botonera anterior al salir. Tocá la asociación
+  para quitarla. No se ejecutan acciones al cambiar de perfil.
+- Para empezar, en Android usá **Enviar captura y diseño** una vez y abrí **Diseño** en Windows. En
+  Android elegí **Sincronizar → Activar**. Con el tablero en primer plano, las siguientes
+  publicaciones de Windows se reciben por Wi-Fi o USB cada cuatro segundos aproximadamente. Al
+  aplicar en Android se envían los estilos, fotos del diseño, perfiles, nombres, distribución e
+  iconos a la PC vinculada. La captura requiere un envío manual. Para detenerlo tocá **Auto · Sí →
+  Desactivar**.
+- Editá desde un equipo por vez. Si hay cambios locales abiertos, guardalos antes de cambiar de
+  dispositivo. Sin conexión, aplicá nuevamente al recuperar el vínculo. Las autorizaciones de
+  ejecución se mantienen en el teléfono.
+
+El catálogo visual de GV Store viene incluido y funciona sin conexión externa. El administrador de
+extensiones, Lucide, Tabler y el catálogo externo opcional siguen en Windows.
 
 ## Ejecución con un toque
 
@@ -35,16 +61,16 @@ cambiar de Vista Windows a Personalizada, abrí **Diseño clásico**.
    Elegí el móvil. **Ver captura** muestra el último tablero fotografiado, no una transmisión en
    vivo. La simulación aproxima el resultado con la matriz de Windows. Los ajustes clásicos locales,
    los indicadores y el orden personalizado se ven en la captura.
-5. En la PC elegí **Publicar al móvil**. En Android tocá **Traer de Windows → Aplicar**. Los cambios
-   no se envían solos. **Biblioteca → Guardar como** crea un archivo `.gvstyle` de hasta 8 MB con
-   imágenes y estilos del Estudio. Guardalo antes de reemplazar un diseño. **Abrir diseño** recupera
-   ese archivo. Los ajustes de tecla y carpeta se asocian a sus identificadores. La biblioteca no
-   copia acciones ni capturas. Mantené privados los archivos. La PC guarda el último intercambio por
-   dispositivo en `%LOCALAPPDATA%\GVDeck\Studio`.
+5. En la PC elegí **Publicar al móvil**. En Android tocá **Traer de Windows → Aplicar**. La
+   recepción automática es opcional. **Biblioteca → Guardar como** crea un archivo `.gvstyle` de
+   hasta 8 MB con imágenes y estilos del Estudio. Guardalo antes de reemplazar un diseño. **Abrir
+   diseño** recupera ese archivo. Los ajustes de tecla y carpeta se asocian a sus identificadores.
+   La biblioteca no copia acciones ni capturas. Mantené privados los archivos. La PC guarda el
+   último intercambio por dispositivo en `%LOCALAPPDATA%\GVDeck\Studio`.
 
-El Store se administra en Windows. Lucide y Tabler son paquetes locales de iconos. Usá **Explorar
-extensiones en línea** para abrir el catálogo opcional o **Solo recursos locales** para volver. El
-relieve de los logos no requiere descargar paquetes.
+El catálogo de extensiones se administra en Windows. Lucide y Tabler son paquetes locales de iconos.
+Usá **Explorar extensiones en línea** para abrir el catálogo opcional o **Solo recursos locales**
+para volver. El relieve de los logos no requiere descargar paquetes.
 
 El visor portátil abre perfiles JSON en modo de lectura con .NET 10. Extraé el ZIP y ejecutá
 `dotnet GVDeck.Viewer.dll` en esa carpeta. Elegí **Abrir perfil** y seleccioná una carpeta del

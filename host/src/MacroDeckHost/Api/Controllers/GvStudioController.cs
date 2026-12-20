@@ -26,6 +26,16 @@ public sealed class GvStudioController(IHostLockState host) : ControllerBase
         if (!data.TryGetProperty("push", out var packet))
         {
             var file = path + ".out";
+            if (data.TryGetProperty("since", out var since) && since.ValueKind == JsonValueKind.String)
+            {
+                // Timestamp is only a cache validator. The authenticated device determines the path.
+                if (!System.IO.File.Exists(file)) return Ok(new { revision = "0" });
+                var revision = System.IO.File.GetLastWriteTimeUtc(file).Ticks.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                if (since.GetString() is "" || since.GetString() == revision) return Ok(new { revision });
+                using var content = JsonDocument.Parse(await System.IO.File.ReadAllBytesAsync(file, ct));
+                if (host.IsLocked) return StatusCode(423);
+                return Ok(new { revision, styles = content.RootElement.Clone() });
+            }
             if (!System.IO.File.Exists(file)) return NotFound();
             return PhysicalFile(file, "application/json");
         }

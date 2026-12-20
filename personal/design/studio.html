@@ -262,11 +262,200 @@
         min-height: 144px;
       }
     }
+    #market {
+      width: min(940px, 97vw);
+      max-width: 97vw;
+      max-height: 96dvh;
+      background: #101421;
+      color: #edf5ff;
+      border: 1px solid #40485f;
+      padding: clamp(12px, 2vw, 26px);
+      border-radius: 18px;
+    }
+    #market::backdrop {
+      background: #070a12;
+    }
+    #market h2 {
+      font-size: 24px;
+      color: white;
+      margin: 0;
+      letter-spacing: -0.7px;
+    }
+    #market .row {
+      justify-content: space-between;
+    }
+    #market h3 {
+      margin: 16px 0 8px;
+    }
+    #packs,
+    #looks {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    #market button {
+      text-align: left;
+    }
+    #packs button {
+      padding: 8px;
+      background: #1b2132;
+      display: grid;
+      gap: 7px;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    #packs button:hover,
+    #looks button:hover,
+    #market button:focus-visible {
+      border-color: #82eaff;
+    }
+    #packs button[aria-pressed='true'],
+    #looks button[aria-pressed='true'] {
+      outline: 2px solid #82eaff;
+    }
+    .swatch {
+      display: flex;
+      gap: 5%;
+      padding: 9% 6%;
+      border-radius: 9px;
+      background: radial-gradient(
+        ellipse at 55% 0%,
+        color-mix(in srgb, var(--ink) 22%, var(--back)),
+        var(--back)
+      );
+    }
+    .swatch svg {
+      width: 30%;
+      padding: 6%;
+      border-radius: 20%;
+      background: linear-gradient(#ffffff17, transparent), var(--face);
+      color: var(--ink);
+      box-shadow:
+        inset 0 1px 1px #ffffff5c,
+        0 4px 0 #020512ad,
+        0 8px 10px #0006,
+        inset 0 -1px 2px var(--ink);
+    }
+    .swatch path {
+      filter: drop-shadow(0 1px 1px #000b) drop-shadow(0 0 3px currentColor);
+    }
+    #looks button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #looks i {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 12px currentColor;
+    }
+    #profiles {
+      width: min(480px, 94vw);
+      color: white;
+    }
+    #process {
+      background: #0b101e;
+      color: white;
+      border: 1px solid #526078;
+      border-radius: 8px;
+      padding: 10px;
+      width: 100%;
+    }
+    #bindings button {
+      margin: 4px;
+    }
+    #syncDialog,
+    #profiles,
+    #lib {
+      background: #121726;
+      border: 1px solid #48516d;
+      border-radius: 15px;
+      color: white;
+      max-width: min(94vw, 510px);
+    }
+    #syncDialog h2,
+    #profiles h2,
+    #lib h2 {
+      margin-top: 0;
+    }
+    #destination {
+      width: 100%;
+      margin: 10px 0;
+    }
+    #syncDialog .row,
+    #lib .row,
+    #profiles .row {
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    @media (max-height: 640px) {
+      #market {
+        padding: 10px 16px;
+      }
+      #market h3 {
+        margin: 5px 0;
+      }
+      .swatch {
+        padding: 3px 12%;
+      }
+      .swatch svg {
+        width: clamp(32px, 11vh, 54px);
+        height: clamp(32px, 11vh, 54px);
+        padding: 6px;
+      }
+      .swatch {
+        justify-content: center;
+      }
+      #packs button {
+        padding: 4px 6px;
+        gap: 3px;
+        font-size: 13px;
+      }
+      #packs,
+      #looks {
+        gap: 6px;
+      }
+      #market .row:last-child {
+        margin-top: 7px !important;
+      }
+      #market p {
+        margin: 0;
+        position: absolute;
+        left: 140px;
+        top: 18px;
+      }
+      #market h2 {
+        font-size: 19px;
+      }
+    }
+    @media (max-width: 620px) {
+      #market p {
+        position: static;
+      }
+    }
+    @media (max-width: 620px) {
+      #packs,
+      #looks {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      header {
+        flex-wrap: wrap;
+      }
+      header h1 {
+        font-size: 14px;
+      }
+      #market h2 {
+        font-size: 19px;
+      }
+    }
   </style>
   <header>
     <h1><b>GV</b> Deck · Estudio visual</h1>
     <select id="device" aria-label="Dispositivo" hidden></select
-    ><button id="library">Biblioteca</button><button id="classic">Diseño clásico</button>
+    ><button id="store" class="primary">GV Store</button><button id="library">Biblioteca</button
+    ><button id="classic">Diseño clásico</button>
   </header>
   <main>
     <section>
@@ -282,6 +471,9 @@
     </section>
     <aside>
       <label>Mostrar título GentleVanguard <input id="title" type="checkbox" /></label>
+      <div class="row">
+        <button id="smart">Perfiles por app</button><button id="sync" hidden>Sincronizar</button>
+      </div>
       <h2>Aplicar a</h2>
       <select id="scope">
         <option value="all">Todas las botoneras</option>
@@ -292,6 +484,8 @@
       <div id="surfaces"></div>
       <h2>Iconos y logos</h2>
       <label>Relieve 3D<input type="checkbox" id="relief" /></label>
+      <label>Halo de color<input id="glow" type="checkbox" /></label>
+      <label>Animar al tocar<input id="bounce" type="checkbox" /></label>
       <div id="icons"></div>
       <h2>Acabado y pulsación</h2>
       <select id="finish">
@@ -327,6 +521,50 @@
       ><button id="close">Volver</button>
     </div>
   </dialog>
+  <dialog id="market">
+    <div class="row">
+      <h2>GV Store</h2>
+      <button id="cancelStore">Cancelar</button>
+    </div>
+    <p>Catálogo local · Incluido en GV Deck</p>
+    <h3>Temas</h3>
+    <div id="packs"></div>
+    <h3>Acabados para tus iconos</h3>
+    <div id="looks"></div>
+    <div class="row" style="margin-top: 14px">
+      <span id="choice" role="status"></span
+      ><button id="tryStyle" class="primary" disabled>Probar en el panel</button>
+    </div>
+  </dialog>
+  <dialog id="profiles">
+    <h2>Perfiles por aplicación</h2>
+    <p>
+      Al activar la aplicación en Windows se abre la botonera elegida. Al salir se recupera la
+      anterior.
+    </p>
+    <label for="process">Proceso de Windows</label
+    ><input id="process" maxlength="84" placeholder="Ej. code.exe" autocomplete="off" />
+    <select aria-label="Botonera asociada" id="destination"></select>
+    <div id="bindings"></div>
+    <p id="ruleNote" role="status"></p>
+    <div class="row">
+      <button id="addRule" class="primary">Asociar</button><button id="endRule">Volver</button>
+    </div>
+  </dialog>
+  <dialog id="syncDialog">
+    <h2>Sincronización automática</h2>
+    <p>
+      Al aplicar, compartís estilos, fotos del diseño, perfiles por aplicación y distribución con la
+      PC vinculada. Las capturas se envían solo a pedido.
+    </p>
+    <p>
+      Con el tablero abierto se aplicarán las nuevas publicaciones de Windows. Guardá una copia en
+      Biblioteca antes de activar.
+    </p>
+    <div class="row">
+      <button id="toggleSync" class="primary">Activar</button><button id="endSync">Cancelar</button>
+    </div>
+  </dialog>
   <script>
     'use strict';
     const $ = (id) => document.getElementById(id),
@@ -348,6 +586,8 @@
       zoom: 100,
       x: 50,
       y: 50,
+      glow: false,
+      bounce: false,
       relief: false,
       fit: true,
       pulse: true,
@@ -362,6 +602,18 @@
     function validate(data) {
       if (!data || data.v !== 1 || JSON.stringify(data).length > 8000000) throw Error();
       const result = { v: 1, title: data.title === true };
+      if (Array.isArray(data.profiles))
+        result.profiles = data.profiles
+          .slice(0, 32)
+          .filter(
+            (r) =>
+              r &&
+              typeof r.app === 'string' &&
+              /^[\p{L}\p{N}_][\p{L}\p{N} ._+-]{0,79}$/u.test(r.app) &&
+              typeof r.folder === 'string' &&
+              /^[a-f0-9-]{36}$/i.test(r.folder),
+          )
+          .map((r) => ({ app: r.app, folder: r.folder }));
       for (let [id, obj] of Object.entries(data)) {
         if (!/^(all|[a-f0-9-]{36}|b\/[a-f0-9-]{36}\/[a-f0-9-]{36})$/i.test(id)) continue;
         let s = (result[id] = {});
@@ -496,6 +748,14 @@
           logo.style.filter = s.relief
             ? 'drop-shadow(0 3px 1px #000c) drop-shadow(0 -1px #fff7)'
             : '';
+          if (s.glow)
+            logo.style.filter =
+              (s.relief ? logo.style.filter + ' ' : '') + 'drop-shadow(0 0 6px ' + s.rgb + ')';
+          if (s.bounce)
+            k.onpointerdown = () => {
+              if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+                logo.animate([{ scale: 1 }, { scale: 0.82 }, { scale: 1 }], { duration: 260 });
+            };
           k.append(logo);
         }
         b.append(k);
@@ -589,7 +849,7 @@
       $(min > 0 && min < 100 ? 'icons' : 'crop').append(l);
       $(id).oninput = () => change(id, +$(id).value);
     }
-    for (let id of ['fit', 'relief', 'pulse', 'finish', 'rgb'])
+    for (let id of ['glow', 'bounce', 'fit', 'relief', 'pulse', 'finish', 'rgb'])
       $(id).onchange = () =>
         change(
           id,
@@ -627,6 +887,140 @@
       $('hint').textContent =
         'Captura real al abrir el Estudio en Android. Aplicá y volvé a enviar para actualizarla.';
     };
+    const themes = [
+      ['Boreal', '#061622', '#103349', '#64f2ef', 2],
+      ['Cobre', '#20120f', '#542f23', '#ffb86d', 3],
+      ['Órbita', '#100f28', '#302556', '#c5a1ff', 4],
+      ['Arrecife', '#061f1d', '#104239', '#65f7aa', 4],
+      ['Carmín', '#200812', '#56132a', '#ff7590', 2],
+      ['Grafito', '#080b10', '#252d36', '#d5e4f7', 3],
+    ];
+    const paths = [
+      'M5 12h2m3-6v12m4-16v20m4-15v10m4-6v2',
+      'M7 4l13 8-13 8z',
+      'M4 8l8-5 8 5-8 5zm0 5 8 5 8-5M4 17l8 5 8-5',
+    ];
+    let picked = {},
+      auto = false;
+    const options = (id, items) =>
+      items.forEach(([name, html, values]) => {
+        const btn = document.createElement('button');
+        btn.innerHTML = html;
+        btn.append(name);
+        btn.setAttribute('aria-label', name);
+        btn.onclick = () => {
+          for (const other of $(id).children)
+            other.setAttribute('aria-pressed', String(other === btn));
+          picked[id] = values;
+          $('choice').textContent = Array.from(
+            $('market').querySelectorAll('[aria-pressed=true]'),
+            (b) => b.textContent,
+          ).join(' + ');
+          $('tryStyle').disabled = false;
+        };
+        $(id).append(btn);
+      });
+    options(
+      'packs',
+      themes.map(([name, back, face, rgb, finish]) => [
+        name,
+        '<span class="swatch" style="--ink:' +
+          rgb +
+          ';--back:' +
+          back +
+          ';--face:' +
+          face +
+          '">' +
+          paths
+            .map(
+              (d) =>
+                '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="' +
+                d +
+                '"/></svg>',
+            )
+            .join('') +
+          '</span>',
+        { back, face, rgb, finish },
+      ]),
+    );
+    options('looks', [
+      ['Relieve', '<i style="color:#d7def6"></i>', { relief: true, glow: false, bounce: false }],
+      ['Neón', '<i style="color:#6bfaf2"></i>', { relief: true, glow: true, bounce: true }],
+      ['Pulso', '<i style="color:#e6abff"></i>', { relief: false, glow: false, bounce: true }],
+    ]);
+    $('store').onclick = () => {
+      picked = {};
+      $('tryStyle').disabled = true;
+      $('choice').textContent = 'Elegí un tema o un acabado';
+      for (const el of $('market').querySelectorAll('[aria-pressed]'))
+        el.removeAttribute('aria-pressed');
+      $('market').showModal();
+    };
+    $('cancelStore').onclick = () => $('market').close();
+    $('tryStyle').onclick = () => {
+      const id = scope();
+      if (!id) return;
+      Object.assign((model[id] ??= {}), picked.packs, picked.looks);
+      if (id === key) delete model[id].back;
+      dirty = true;
+      $('market').close();
+      simulation();
+      render();
+      notify('Vista previa. Confirmá con ' + $('apply').textContent + '.');
+    };
+    function listProfiles() {
+      $('bindings').replaceChildren();
+      for (const rule of model.profiles || []) {
+        const btn = document.createElement('button');
+        btn.textContent =
+          rule.app +
+          ' → ' +
+          (entries.find((e) => e.folder === rule.folder)?.group || 'No disponible') +
+          ' ×';
+        btn.onclick = () => {
+          model.profiles = model.profiles.filter((r) => r !== rule);
+          dirty = true;
+          listProfiles();
+        };
+        $('bindings').append(btn);
+      }
+    }
+    $('smart').onclick = () => {
+      $('destination').replaceChildren(
+        ...Array.from($('folder').options, (o) => new Option(o.text, o.value)),
+      );
+      $('destination').value = folder;
+      $('ruleNote').textContent = '';
+      listProfiles();
+      $('profiles').showModal();
+    };
+    $('addRule').onclick = () => {
+      const app = $('process')
+        .value.trim()
+        .toLowerCase()
+        .replace(/\.exe$/, '');
+      const rule = { app, folder: $('destination').value };
+      const rest = (model.profiles || []).filter((r) => r.app !== app);
+      if (!validate({ v: 1, profiles: [rule] }).profiles.length || rest.length >= 32) {
+        $('ruleNote').textContent = 'Revisá el nombre, la botonera y el límite de 32 perfiles.';
+        return;
+      }
+      model.profiles = [...rest, rule];
+      dirty = true;
+      listProfiles();
+      $('process').value = '';
+      $('ruleNote').textContent = 'Confirmá con ' + $('apply').textContent + '.';
+    };
+    $('endRule').onclick = () => $('profiles').close();
+    $('sync').onclick = () => {
+      $('toggleSync').textContent = auto ? 'Desactivar' : 'Activar';
+      $('syncDialog').showModal();
+    };
+    $('toggleSync').onclick = () => {
+      send('sync', { enabled: !auto });
+      $('syncDialog').close();
+    };
+    $('endSync').onclick = () => $('syncDialog').close();
     $('library').onclick = () => $('lib').showModal();
     $('close').onclick = () => $('lib').close();
     for (let op of ['export', 'import'])
@@ -644,11 +1038,21 @@
     $('apply').onclick = () => send(mobile ? 'apply' : 'publish', { data: validate(model) });
     function receive(m) {
       try {
+        if (typeof m.auto === 'boolean') {
+          auto = m.auto;
+          $('sync').hidden = !mobile;
+          $('sync').textContent = auto ? 'Auto · Sí' : 'Sincronizar';
+          if (!m.packet)
+            return notify(auto ? 'Sincronización activa.' : 'Sincronización desactivada.');
+        }
+        if (m.refresh && dirty)
+          return notify('Tablero recibido. Guardá tu edición antes de reabrir Diseño.');
         if (m.error) return notify(m.error);
+        if (m.done === 'publish') dirty = false;
         if (m.done)
           return notify(
             m.done === 'publish'
-              ? 'Listo. En Android elegí Traer de Windows y Aplicar.'
+              ? 'Publicado. Si Auto está desactivado, usá Traer de Windows.'
               : m.done === 'push'
                 ? 'Enviado a la PC vinculada.'
                 : 'Diseño guardado.',
@@ -679,7 +1083,7 @@
         key = entries.find((e) => e.folder === folder)?.key || '';
         $('scope').options[1].disabled = $('scope').options[2].disabled = !folder;
         $('scope').value = 'all';
-        $('device').hidden = !m.devices?.length;
+        $('device').hidden = !(m.devices?.length > 1);
         if (m.devices) {
           $('device').replaceChildren(...m.devices.map((n) => new Option('Móvil · ' + n)));
           $('device').selectedIndex = m.device;

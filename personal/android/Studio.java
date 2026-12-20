@@ -33,6 +33,75 @@ final class Studio {
         if(file.getBaseFile().exists())try{model=new JSONObject(new String(file.readFully(),StandardCharsets.UTF_8));}
         catch(Exception bad){Log.w("GVDeck","Invalid visual settings");}
     }
+    boolean hasProfiles(){JSONArray list=model.optJSONArray("profiles");return list!=null && list.length()>0;}
+    String target(String process){
+        JSONArray list=model.optJSONArray("profiles");
+        if(list!=null && !process.isEmpty())for(int i=0;i<Math.min(32,list.length());i++){
+            JSONObject r=list.optJSONObject(i);
+            if(r!=null && process.equals(BoardDesign.process(r.optString("app"))))return r.optString("folder");
+        }
+        return "";
+    }
+
+    private String syncKey(){return "studioAuto:"+PcSession.fingerprint(app);}
+    private SharedPreferences prefs(){return app.getSharedPreferences("boardStyles",0);}
+    private boolean enabled(){return PcSession.linked(app)&&prefs().contains(syncKey());}
+    private void save(JSONObject next)throws IOException{
+        byte[] data=next.toString().getBytes(StandardCharsets.UTF_8);
+        if(data.length>8000000 || next.optInt("v")!=1)throw new IOException();
+        FileOutputStream out=file.startWrite();
+        try{out.write(data);file.finishWrite(out);}catch(IOException bad){file.failWrite(out);throw bad;}
+        model=next;photos.evictAll();
+    }
+    private void schedule(){
+        board.removeCallbacks(poll);
+        if(enabled() && board.channel()!=null)board.postDelayed(poll,4000);
+    }
+    void resume(){schedule();}
+    void pause(){board.removeCallbacks(poll);}
+    private final Runnable poll=()->pollWindows();
+    private void pollWindows(){
+        if(!enabled() || board.channel()==null)return;
+        if(busy || web!=null || !board.canRefresh()){schedule();return;}
+        BoardTransport channel=board.channel();
+        String id=syncKey(),since=prefs().getString(id,"");
+        busy=true;
+        new Thread(()->{
+            JSONObject reply=null;
+            try{reply=channel.exchange(new JSONObject().put("since",since));}
+            catch(Exception offline){Log.d("GVDeck","Studio update deferred");}
+            JSONObject response=reply;
+            app.runOnUiThread(()->{
+                busy=false;
+                try{
+                    if(channel!=board.channel() || !id.equals(syncKey()) || web!=null || !enabled() ||
+                        response==null || !board.canRefresh() || !response.has("revision"))return;
+                    JSONObject next=response.optJSONObject("styles");
+                    if(next!=null){
+                        save(next);
+                        board.applyStudio(next.optBoolean("title"));
+                        android.widget.Toast.makeText(app,"Diseño recibido de Windows",android.widget.Toast.LENGTH_SHORT).show();
+                    }
+                    if(!since.equals(response.optString("revision")))prefs().edit().putString(id,response.optString("revision")).apply();
+                }catch(IOException bad){Log.w("GVDeck","Studio update rejected");}
+                finally{schedule();}
+            });
+        },"GV-Design-poll").start();
+    }
+    private void pushStyles(JSONObject layout){
+        BoardTransport channel=board.channel();
+        busy=true;
+        new Thread(()->{
+            boolean ok=false;
+            try{ok=channel!=null && channel.exchange(new JSONObject().put("push",layout)).optBoolean("saved");}
+            catch(Exception bad){Log.w("GVDeck","Design saved locally only");}
+            boolean sent=ok;
+            app.runOnUiThread(()->{
+                busy=false;schedule();
+                if(!sent)android.widget.Toast.makeText(app,"Guardado solo en el móvil. Volvé a aplicar para enviar.",android.widget.Toast.LENGTH_LONG).show();
+            });
+        },"GV-Design-send").start();
+    }
     JSONObject resolve(String folder,String key){
         JSONObject out=new JSONObject();
         try{
@@ -67,14 +136,25 @@ final class Studio {
         }catch(IllegalArgumentException bad){return null;}
     }
     // Extrude the existing alpha silhouette, including transparent areas in custom logos.
-    static Bitmap logo(Drawable icon,boolean relief){
+    static Bitmap logo(Drawable icon,boolean relief){return logo(icon,relief,0);}
+    static Bitmap logo(Drawable icon,boolean relief,int glow){
         int w=icon.getIntrinsicWidth(),h=icon.getIntrinsicHeight();
         float ratio=w>0&&h>0?(float)w/h:1;
         int width=ratio>1?144:Math.max(1,(int)(144*ratio)),height=ratio>1?Math.max(1,(int)(144/ratio)):144;
         Bitmap face=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888);
         Rect bounds=new Rect(icon.getBounds());
         icon.setBounds(0,0,width,height);icon.draw(new Canvas(face));icon.setBounds(bounds);
-        if(!relief)return face;
+        if(!relief && glow==0)return face;
+        if(glow!=0){
+            Bitmap halo=Bitmap.createBitmap(width+40,height+46,Bitmap.Config.ARGB_8888);
+            Canvas layer=new Canvas(halo);
+            Paint light=new Paint(Paint.ANTI_ALIAS_FLAG);
+            light.setColor(glow);
+            light.setMaskFilter(new BlurMaskFilter(12,BlurMaskFilter.Blur.NORMAL));
+            layer.drawBitmap(face.extractAlpha(),20,18,light);
+            layer.drawBitmap(relief?logo(icon,true):face,relief?14:20,relief?15:18,null);
+            return halo;
+        }
         Bitmap out=Bitmap.createBitmap(width+12,height+18,Bitmap.Config.ARGB_8888);
         Canvas c=new Canvas(out);Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
         Bitmap mask=face.extractAlpha();
@@ -134,24 +214,46 @@ final class Studio {
     }
     void close(){if(dialog!=null)dialog.dismiss();}
     private void handle(String raw,Runnable classic){
-        if(web==null||busy)return;
+        if(web==null)return;
         try{
             JSONObject msg=new JSONObject(raw);
             String op=msg.getString("op");
             switch(op){
-                case "ready":receive(new JSONObject().put("packet",packet).toString());break;
+                case "ready":receive(new JSONObject().put("packet",packet).put("auto",enabled()).toString());break;
+                case "sync":{
+                    if(!msg.optBoolean("enabled")){
+                        prefs().edit().remove(syncKey()).apply();pause();receive("{\"auto\":false}");break;
+                    }
+                    if(busy || !PcSession.linked(app)){error();break;}
+                    String id=syncKey(); BoardTransport channel=board.channel(); WebView source=web;busy=true;
+                    new Thread(()->{
+                        String rev=null;
+                        try{rev=channel.exchange(new JSONObject().put("since","")).getString("revision");}
+                        catch(Exception bad){Log.w("GVDeck","No compatible Studio");}
+                        String value=rev;
+                        app.runOnUiThread(()->{
+                            busy=false;
+                            if(source!=web)return;
+                            if(value==null || channel!=board.channel() || !id.equals(syncKey())){error();return;}
+                            prefs().edit().putString(id,value).apply();schedule();receive("{\"auto\":true}");
+                        });
+                    },"GV-Design-enable").start();break;
+                }
                 case "classic":close();classic.run();break;
                 case "import":pick(OPEN);break;
                 case "export":export=msg.getJSONObject("data").toString();pick(SAVE);break;
                 case "apply":{
                     JSONObject next=msg.getJSONObject("data");
-                    byte[] data=next.toString().getBytes(StandardCharsets.UTF_8);
-                    if(data.length>8000000 || next.optInt("v")!=1)throw new IOException();
-                    FileOutputStream out=file.startWrite();
-                    try{out.write(data);file.finishWrite(out);}catch(IOException bad){file.failWrite(out);throw bad;}
-                    model=next;photos.evictAll();close();board.applyStudio(next.optBoolean("title"));break;
+                    if(busy){error();break;}
+                    save(next);
+                    if(enabled()){
+                        packet.remove("shot");
+                        pushStyles(packet.put("styles",next));
+                    }
+                    close();board.applyStudio(next.optBoolean("title"));break;
                 }
                 case "push":case "pull":{
+                    if(busy){error();break;}
                     boolean push=op.equals("push");
                     BoardTransport channel=board.channel();
                     JSONObject request=new JSONObject();

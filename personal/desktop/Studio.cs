@@ -20,11 +20,22 @@ internal sealed partial class Desktop
             return File.ReadAllText(file);
         }
         void Post(object body)=>web.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(body));
-        void LoadDevice(){
+        using var watch=new System.Windows.Forms.Timer { Interval=2400 };
+        DateTime stamp=default;
+        void LoadDevice(bool refresh=false){
+            stamp=devices.Length==0?default:File.GetLastWriteTimeUtc(devices[device]);
             var incoming=devices.Length==0?"{}":Read(devices[device]);
-            Post(new { packet=JsonSerializer.Deserialize<JsonElement>(incoming),
+            Post(new { refresh,packet=JsonSerializer.Deserialize<JsonElement>(incoming),
                 devices=devices.Select(f=>Path.GetFileName(f)[..8]).ToArray(),device });
         }
+        watch.Tick+=(_,_)=>{
+            if(devices.Length==0 || window.IsDisposed || !File.Exists(devices[device]))return;
+            try {
+                if(File.GetLastWriteTimeUtc(devices[device])!=stamp)LoadDevice(true);
+            }catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or JsonException or InvalidDataException){
+                Post(new {error="No se pudo actualizar el tablero."});
+            }
+        };
         window.Shown+=async (_,_)=>{
             try {
                 await web.EnsureCoreWebView2Async(editor.CoreWebView2?.Environment);
@@ -48,7 +59,7 @@ internal sealed partial class Desktop
                         using var json=JsonDocument.Parse(e.WebMessageAsJson);
                         var msg=json.RootElement;
                         string op=msg.GetProperty("op").GetString()!;
-                        if(op=="ready"){LoadDevice();return;}
+                        if(op=="ready"){LoadDevice();watch.Start();return;}
                         if(op=="classic"){ShowDesign();return;}
                         if(op=="device"){
                             int index=msg.GetProperty("index").GetInt32();
@@ -66,7 +77,7 @@ internal sealed partial class Desktop
                         if(data.ValueKind!=JsonValueKind.Object || data.GetRawText().Length>8500000)throw new InvalidDataException();
                         string file;
                         if(op=="export"){
-                            using var dialog=new SaveFileDialog {Filter="Diseño GV Deck|*.gvstyle",FileName="Panel.gvstyle"};
+                            using var dialog=new SaveFileDialog {Filter="Diseño GV Deck|*.gvstyle",FileName="Panel.gvstyle",InitialDirectory=dir,RestoreDirectory=true};
                             if(dialog.ShowDialog(window)!=DialogResult.OK)return;
                             file=dialog.FileName;
                         }else{

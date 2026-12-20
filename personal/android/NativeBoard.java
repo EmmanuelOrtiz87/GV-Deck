@@ -140,7 +140,7 @@ final class NativeBoard extends LinearLayout {
                     Toast.LENGTH_SHORT).show();
             }
         });
-        transport.start();
+        transport.start();studio.resume();
     }
     private BoardDesign base;
     private String activeRule="";
@@ -154,10 +154,23 @@ final class NativeBoard extends LinearLayout {
     private Set<String> rules() {
         return new TreeSet<>(styles.getStringSet("focusApps",Collections.emptySet()));
     }
+    boolean canRefresh(){
+        return !closed && catalog!=null && !touching && !sending && draftOrder==null && hasWindowFocus()
+            && app.isResumedForBoard() && (prompt==null||!prompt.isShowing());
+    }
+    private String matched="",returnTo="";
     private void focus(JSONObject data) {
         if(data==null || data.isNull("app") || touching || sending || draftOrder!=null
             || !hasWindowFocus() || (prompt!=null && prompt.isShowing())) return;
         String process=BoardDesign.process(data.optString("app"));
+        String dest=studio.target(process);
+        if(!groups.containsKey(dest))dest="";
+        if(!matched.equals(dest)){
+            if(matched.isEmpty())returnTo=folder;
+            matched=dest;
+            String next=dest.isEmpty()?returnTo:dest;
+            if(groups.containsKey(next) && !next.equals(folder)){choose(next);return;}
+        }
         String rule=rules().contains(process)?process:"";
         if(rule.equals(activeRule)) return;
         activeRule=rule;
@@ -303,7 +316,7 @@ final class NativeBoard extends LinearLayout {
         prompt=null;
     }
     void stop() {
-        clearIndicators();
+        studio.pause();clearIndicators();
         session++;
         cancelOrder();
         dismissPrompt();
@@ -391,7 +404,7 @@ final class NativeBoard extends LinearLayout {
     private void choose(String id) {
         if(closed || sending || transport==null || catalog==null || id.equals(folder)) return;
         folder=id;
-        redraw();
+        background();redraw();
         transport.select(id);
     }
 
@@ -467,7 +480,7 @@ final class NativeBoard extends LinearLayout {
         } else addControls(bar);
         addView(bar,-1,dp(48));
         renderGrid();
-        if(draftOrder==null && !rules().isEmpty()) startSampler();
+        if(draftOrder==null && (!rules().isEmpty() || studio.hasProfiles() || !matched.isEmpty())) startSampler();
     }
 
     private void addControls(LinearLayout bar) {
@@ -867,8 +880,8 @@ final class NativeBoard extends LinearLayout {
         if(tile instanceof ImageButton){
             ImageButton icon=(ImageButton)tile;
             icon.setImageAlpha(Math.max(51,Math.min(255,look.optInt("alpha",100)*255/100)));
-            if(!preview&&look.optBoolean("relief")&&icon.getDrawable()!=null)
-                icon.setImageBitmap(Studio.logo(icon.getDrawable(),true));
+            if(!preview && (look.optBoolean("relief")||look.optBoolean("glow")) && icon.getDrawable()!=null)
+                icon.setImageBitmap(Studio.logo(icon.getDrawable(),look.optBoolean("relief"),look.optBoolean("glow")?accent:0));
         }else if(tile instanceof Button && look.optBoolean("relief")){
             ((Button)tile).setShadowLayer(dp(2),0,dp(3),Color.BLACK);
         }
@@ -884,11 +897,18 @@ final class NativeBoard extends LinearLayout {
         apply.accept(shared?mosaic:!faceValue.isEmpty()?studio.photo(faceValue):app.photos.get(key,apply));
         if(shared && tile instanceof Button)((Button)tile).setShadowLayer(dp(3),0,dp(1),Color.BLACK);
         tile.setStateListAnimator(null);
-        if(depth){
+        boolean bounce=look.optBoolean("bounce")&&design.motion!=2&&android.animation.ValueAnimator.areAnimatorsEnabled();
+        if(depth||bounce){
             tile.setOnTouchListener((v,e)->{
                 int type=e.getActionMasked();
                 if(type==MotionEvent.ACTION_DOWN || type==MotionEvent.ACTION_UP || type==MotionEvent.ACTION_CANCEL){
-                    int shift=type==MotionEvent.ACTION_DOWN?dp(6):0;
+                    boolean down=type==MotionEvent.ACTION_DOWN;
+                    if(bounce){
+                        float scale=down?.9f:1f;
+                        v.animate().scaleX(scale).scaleY(scale).setDuration(down?70:240)
+                            .setInterpolator(down?new android.view.animation.DecelerateInterpolator():new android.view.animation.OvershootInterpolator(1.7f)).start();
+                    }
+                    int shift=depth&&down?dp(6):0;
                     v.scrollTo(0,-shift);
                 }
                 return false;

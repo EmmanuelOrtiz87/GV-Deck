@@ -2,6 +2,13 @@ package app.gentlevanguard.deck;
 
 final class RouteQrTest {
     public static void main(String[] args) {
+        javax.net.ssl.SSLHandshakeException reset=new javax.net.ssl.SSLHandshakeException("connection closed");
+        reset.initCause(new java.io.EOFException());
+        javax.net.ssl.SSLHandshakeException rejected=new javax.net.ssl.SSLHandshakeException("identity");
+        rejected.initCause(new java.security.cert.CertificateException());
+        if(Connections.identityFailure(reset) || !Connections.identityFailure(rejected)
+            || !Connections.identityFailure(new javax.net.ssl.SSLPeerUnverifiedException("peer")))
+            throw new AssertionError("transport loss versus certificate rejection");
         String tail=":8294|1900000000|001234|"+"A".repeat(43)+"=";
         String usb="GVUSB|https://127.0.0.1"+tail;
         String wifi="GVD2|https://192.168.1.2"+tail;

@@ -26,7 +26,7 @@ final class LivePanel {
     private final ExecutorService commands=Executors.newSingleThreadExecutor();
     private final int surface, muted;
     private final LinearLayout root;
-    private final Button[] tabs=new Button[2];
+    private final Button[] tabs=new Button[3];
     private final GridLayout grid;
     private final TextView status;
     private AlertDialog dialog, prompt;
@@ -46,7 +46,7 @@ final class LivePanel {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(14),dp(10),dp(14),0);
         LinearLayout nav=new LinearLayout(app);
-        String[] titles={t("En vivo","Live","Ao vivo"),t("Diagnóstico","Diagnostics","Diagnóstico")};
+        String[] titles={t("En vivo","Live","Ao vivo"),t("Diagnóstico","Diagnostics","Diagnóstico"),t("Controles","Controls","Controles")};
         for(int i=0;i<tabs.length;i++){
             int target=i;
             Button b=tabs[i]=new Button(app);
@@ -132,6 +132,7 @@ final class LivePanel {
     }
     private void refresh(){
         if(closed)return;
+        if(!busy)transport.follow(app.boardRoute());
         reads.execute(()->{
             long start=SystemClock.elapsedRealtime();
             String message;
@@ -202,10 +203,75 @@ final class LivePanel {
         long ts=prefs.getLong(key,0);
         return ts==0?"—":java.text.DateFormat.getDateTimeInstance(3,3).format(new Date(ts));
     }
+    private SeekBar volumeBar;
+    private TextView level;
+    private boolean moving;
+    private void controls(){
+        if(grid.getChildCount()==0){
+            LinearLayout panel=new LinearLayout(app);
+            panel.setOrientation(LinearLayout.VERTICAL);
+            panel.setPadding(dp(16),dp(10),dp(16),dp(12));
+            panel.setBackground(fill(surface));
+            level=text(16,app.ink);
+            panel.addView(level);
+            volumeBar=new SeekBar(app);
+            panel.addView(volumeBar,-1,dp(48));
+            String name=t("Volumen PC","PC volume","Volume PC");
+            volumeBar.setContentDescription(name);
+            volumeBar.setFilterTouchesWhenObscured(true);
+            volumeBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+                public void onStartTrackingTouch(SeekBar b){moving=true;}
+                public void onProgressChanged(SeekBar b,int n,boolean user){
+                    if(user)level.setText(name+" · "+n+"%");
+                }
+                public void onStopTrackingTouch(SeekBar b){
+                    moving=false;
+                    if(!closed && data!=null && !busy && b==volumeBar && app.isResumedForBoard()){
+                        run(new JSONObject(java.util.Collections.singletonMap("action","volume:"+b.getProgress())));
+                    }
+                }
+            });
+            TextView title=text(16,app.ink);
+            String light=t("Brillo del panel","Panel brightness","Brilho do painel");
+            panel.addView(title);
+            SeekBar brightness=new SeekBar(app);
+            brightness.setContentDescription(light);
+            brightness.setFilterTouchesWhenObscured(true);
+            panel.addView(brightness,-1,dp(48));
+            brightness.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
+                public void onStartTrackingTouch(SeekBar b){}
+                public void onStopTrackingTouch(SeekBar b){}
+                public void onProgressChanged(SeekBar b,int n,boolean user){
+                    title.setText(light+" · "+(n==0?t("Sistema","System","Sistema"):Math.max(5,n)+"%"));
+                    if(user){
+                        prefs.edit().putInt("brightness",n).apply();
+                        for(Window w:new Window[]{app.getWindow(),dialog.getWindow()}){
+                            WindowManager.LayoutParams params=w.getAttributes();
+                            params.screenBrightness=LocalAction.brightness(n);
+                            w.setAttributes(params);
+                        }
+                    }
+                }
+            });
+            title.setText(light+" · "+t("Sistema","System","Sistema"));
+            brightness.setProgress(prefs.getInt("brightness",0));
+            GridLayout.LayoutParams lp=new GridLayout.LayoutParams(GridLayout.spec(0),GridLayout.spec(0,1f));
+            lp.width=0;
+            grid.addView(panel,lp);
+        }
+        if(!moving){
+            level.setText(t("Volumen PC","PC volume","Volume PC")+" · "+(busy?"…":data==null?"—":pct("volume"))
+                +(data!=null && data.optBoolean("muted")?t(" · Silencio"," · Muted"," · Mudo"):""));
+            volumeBar.setEnabled(!busy && data!=null && !data.isNull("volume"));
+            if(data!=null)volumeBar.setProgress(data.optInt("volume"));
+        }
+    }
     private void draw(){
         if(data==null)focus=-1;
         String next=page+"-"+(data!=null)+"-"+focus;
         if(!shape.equals(next)){grid.removeAllViews();shape=next;}
+        if(page==2){grid.setColumnCount(1);controls();return;}
+        moving=false;
         grid.setColumnCount(focus>=0?1:app.getResources().getConfiguration().screenWidthDp>=600?3:2);
         index=0;
         if(page==1){
@@ -311,6 +377,10 @@ final class LivePanel {
             main.post(()->{
                 if(closed)return;
                 busy=false;
+                if(ok && data!=null && tool.optString("action").startsWith("volume:")){
+                    try{data.put("volume",Integer.parseInt(tool.optString("action").substring(7)));}
+                    catch(JSONException | NumberFormatException ignored){ /* next sample refreshes display */ }
+                }
                 draw();
                 Toast.makeText(app,ok?t("Solicitud aceptada","Request accepted","Solicitação aceita"):
                     t("Sin confirmar. Revisá la PC.","Unconfirmed. Check PC.","Sem confirmação. Verifique o PC."),Toast.LENGTH_LONG).show();

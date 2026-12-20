@@ -472,7 +472,7 @@
     <aside>
       <label>Mostrar título GentleVanguard <input id="title" type="checkbox" /></label>
       <div class="row">
-        <button id="smart">Perfiles por app</button><button id="sync" hidden>Sincronizar</button>
+        <button id="smart">Automatizaciones</button><button id="sync" hidden>Sincronizar</button>
       </div>
       <h2>Aplicar a</h2>
       <select id="scope">
@@ -560,14 +560,28 @@
     </div>
   </dialog>
   <dialog id="profiles">
-    <h2>Perfiles por aplicación</h2>
+    <h2>Automatizaciones por aplicación</h2>
     <p>
       Al activar la aplicación en Windows se abre la botonera elegida. Al salir se recupera la
       anterior.
     </p>
-    <label for="process">Proceso de Windows</label
+    <label for="process">Cuando esté al frente en Windows</label
     ><input id="process" maxlength="84" placeholder="Ej. code.exe" autocomplete="off" />
+    <label for="destination">Mostrar esta botonera</label>
     <select aria-label="Botonera asociada" id="destination"></select>
+    <label for="ruleLight"
+      >Brillo temporal del panel <output id="lightValue">Sin cambios</output></label
+    >
+    <input type="range" id="ruleLight" min="0" max="100" step="5" value="0" />
+    <label for="ruleFeedback">Efecto temporal de pulsación</label>
+    <select id="ruleFeedback">
+      <option>Sin cambios</option>
+      <option>Onda de luz</option>
+      <option>Rebote</option>
+      <option>Onda y rebote</option>
+      <option>Sin efecto</option>
+    </select>
+    <p id="rulePreview" role="status"></p>
     <div id="bindings"></div>
     <p id="ruleNote" role="status"></p>
     <div class="row">
@@ -637,7 +651,16 @@
               typeof r.folder === 'string' &&
               /^[a-f0-9-]{36}$/i.test(r.folder),
           )
-          .map((r) => ({ app: r.app, folder: r.folder }));
+          .map((r) => ({
+            app: r.app,
+            folder: r.folder,
+            ...(Number.isInteger(r.light) && r.light >= 5 && r.light <= 100
+              ? { light: r.light }
+              : {}),
+            ...(Number.isInteger(r.feedback) && r.feedback >= 1 && r.feedback <= 4
+              ? { feedback: r.feedback }
+              : {}),
+          }));
       for (let [id, obj] of Object.entries(data)) {
         if (!/^(all|[a-f0-9-]{36}|b\/[a-f0-9-]{36}\/[a-f0-9-]{36})$/i.test(id)) continue;
         let s = (result[id] = {});
@@ -1090,6 +1113,24 @@
       render();
       notify('Vista previa. Confirmá con ' + $('apply').textContent + '.');
     };
+    function ruleSummary(r) {
+      return (
+        (r.light ? ' · ' + r.light + '%' : '') +
+        (r.feedback ? ' · ' + $('ruleFeedback').options[r.feedback].text : '')
+      );
+    }
+    function previewRule() {
+      const light = +$('ruleLight').value,
+        feedback = $('ruleFeedback').selectedIndex;
+      $('lightValue').textContent = light ? light + '%' : 'Sin cambios';
+      $('rulePreview').textContent =
+        ($('process').value.trim() || 'Aplicación') +
+        ' → ' +
+        ($('destination').selectedOptions[0]?.text || 'Botonera') +
+        ruleSummary({ light, feedback });
+    }
+    for (const id of ['process', 'ruleLight', 'ruleFeedback', 'destination'])
+      $(id).oninput = previewRule;
     function listProfiles() {
       $('bindings').replaceChildren();
       for (const rule of model.profiles || []) {
@@ -1098,6 +1139,7 @@
           rule.app +
           ' → ' +
           (entries.find((e) => e.folder === rule.folder)?.group || 'No disponible') +
+          ruleSummary(rule) +
           ' ×';
         btn.onclick = () => {
           checkpoint();
@@ -1115,6 +1157,7 @@
       $('destination').value = folder;
       $('ruleNote').textContent = '';
       listProfiles();
+      previewRule();
       $('profiles').showModal();
     };
     $('addRule').onclick = () => {
@@ -1123,6 +1166,8 @@
         .toLowerCase()
         .replace(/\.exe$/, '');
       const rule = { app, folder: $('destination').value };
+      if (+$('ruleLight').value) rule.light = +$('ruleLight').value;
+      if ($('ruleFeedback').selectedIndex) rule.feedback = $('ruleFeedback').selectedIndex;
       const rest = (model.profiles || []).filter((r) => r.app !== app);
       if (!validate({ v: 1, profiles: [rule] }).profiles.length || rest.length >= 32) {
         $('ruleNote').textContent = 'Revisá el nombre, la botonera y el límite de 32 perfiles.';
@@ -1133,6 +1178,9 @@
       dirty = true;
       listProfiles();
       $('process').value = '';
+      $('ruleLight').value = '0';
+      $('ruleFeedback').selectedIndex = 0;
+      previewRule();
       $('ruleNote').textContent = 'Confirmá con ' + $('apply').textContent + '.';
     };
     $('endRule').onclick = () => $('profiles').close();

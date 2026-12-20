@@ -1,6 +1,18 @@
 # GV Deck · Guía de uso
 
-## Prueba de GV Deck 2.2
+## Novedades de GV Deck 2.2
+
+- **Reconexión automática.** En Ajustes, activá «Reconectar el tablero» y «Alternar Wi-Fi y USB al
+  perder conexión». La vía elegida se mantiene mientras responda. Para USB hace falta el túnel de
+  Windows. Para Wi-Fi usá una red local de confianza. Ambas vías requieren la misma PC vinculada. Si
+  vence la sesión o cambia el certificado, revisá el vínculo. Los comandos no se reenvían.
+- **Vivo → Controles.** El volumen de la salida predeterminada de Windows cambia al soltar la barra.
+  El brillo solo afecta a GV Deck. Llevá el brillo a cero para seguir el ajuste del sistema.
+- **Diseño → Automatizaciones.** Elegí el proceso, la botonera y, si querés, un brillo y un efecto
+  temporales. Tocá «Asociar», volvé y aplicá o publicá el diseño. Al salir de la aplicación se
+  recuperan los ajustes anteriores. La regla se evalúa con el tablero visible y no ejecuta teclas.
+
+## Panel y conexión
 
 - Para volver a una app abierta, elegí «Iniciar o enfocar». GV Deck busca su ventana en el
   escritorio actual y la restaura si está minimizada. Al abrir una app puede esperar hasta cinco
@@ -47,7 +59,7 @@ carpeta siguen teniendo prioridad.
   asociaciones de aplicaciones. Guardá una copia antes de probar otro diseño.
 - **Relieve**, **Neón** y **Pulso** usan los logos actuales. Ajustá el halo RGB y la animación al
   tocar desde **Iconos y logos**. El ajuste de movimiento reducido del panel desactiva la animación.
-- En **Perfiles por app**, escribí el proceso de Windows, por ejemplo `code.exe`, elegí una botonera
+- En **Automatizaciones**, escribí el proceso de Windows, por ejemplo `code.exe`, elegí una botonera
   y tocá **Asociar → Volver**. Aplicá o publicá. El móvil consulta la aplicación activa
   aproximadamente cada cinco segundos y recupera la botonera anterior al salir. Tocá la asociación
   para quitarla. No se ejecutan acciones al cambiar de perfil.

@@ -8,18 +8,29 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Documentación · 4 (`README.md`, `uso.md`, …)
+- Android · 8 (`AndroidManifest.xml`, `BoardTransport.java`, …)
+- Aplicación de escritorio · 3 (`GVDeck.Viewer.csproj`, `GVDeck.csproj`, …)
+- Documentación · 6 (`README.md`, `UPGRADE.md`, …)
+- Interfaz y recursos · 2 (`guia.html`, `studio.html`)
+- Otros componentes · 3 (`Installer.nsi`, `package.ts`, …)
+- Pruebas · 3 (`GvLiveTests.cs`, `portable.test.ts`, …)
+- Escenario de prueba · `Estudio sin servidor ·`
+- Declaración afectada · `GvLiveTests`
+- Declaración afectada · `initPortable`
+- Declaración afectada · `pickLocal`
+- Declaración afectada · `portable`
+- Declaración afectada · `portableStudio`
 
-Árbol de referencia · d4f9e9bc5a803da6
+Árbol de referencia · 8ca2cefaf9cdb8ba
 
 ## Temas del manual
 
 - `Ayuda`
 - `Documentación y código`
 - `Ejecución con un toque`
-- `En prueba · 2.2`
 - `Instalación`
 - `Licencia y procedencia`
+- `Novedades de la versión 2.2`
 - `Personalizar y sincronizar`
 - `Primeros pasos`
 - `Qué podés hacer`

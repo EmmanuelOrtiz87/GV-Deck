@@ -108,11 +108,14 @@ test('Estudio visual conserva la herencia y exporta solo estilos', async () => {
     assert.equal(await page.isChecked('#glow'), true);
     await page.click('#smart');
     await page.fill('#process', 'Code.EXE');
+    await page.locator('#ruleLight').fill('45');
+    await page.selectOption('#ruleFeedback', { index: 3 });
+    assert.match(await page.innerText('#rulePreview'), /45%.*Onda y rebote/);
     await page.click('#addRule');
     await page.click('#endRule');
     await page.click('#apply');
     const result = await page.evaluate(() => JSON.parse(Reflect.get(window, 'message')).data);
-    assert.deepEqual(result.profiles, [{ app: 'code', folder: b }]);
+    assert.deepEqual(result.profiles, [{ app: 'code', folder: b, light: 45, feedback: 3 }]);
     assert.equal(result[b].bounce, true);
     assert.equal(result[b].face, '#103349');
     assert.equal(result.auto, undefined);

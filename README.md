@@ -10,14 +10,14 @@ Wi-Fi o USB. La conexión es local y funciona sin cuenta ni instalación de Macr
 [Instalación](#instalación) · [Primeros pasos](#primeros-pasos) ·
 [Recorrido visual](#recorrido-visual) · [Guía de uso](personal/docs/uso.md) · [Ayuda](#ayuda)
 
-**Versión estable 2.1.0** · Windows x64 · Android 10 o posterior · [Licencia Apache 2.0](LICENSE)
+**Versión estable 2.2.0** · Windows x64 · Android 10 o posterior · [Licencia Apache 2.0](LICENSE)
 
 ## Qué podés hacer
 
 | Si querés…                               | Empezá por…                                                                                           |
 | ---------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | Trabajar con varias ventanas             | Agregá minimizar, maximizar y cerrar al panel. Antes de cerrar, verificá el título en el teléfono.    |
-| Cambiar de herramientas al abrir una app | En **Diseño → Perfiles por app**, asociá una botonera al programa. Al salir, recuperás la anterior.   |
+| Cambiar de herramientas al abrir una app | En **Diseño → Automatizaciones**, asociá una botonera al programa. Al salir, recuperás la anterior.   |
 | Personalizar el panel                    | Elegí un tema, repartí una foto entre las teclas o combiná colores y logos en relieve.                |
 | Consultar el estado de la PC             | Abrí **Vivo** para ver CPU, memoria y conexión. En Android también podés agregar un widget de inicio. |
 
@@ -32,8 +32,8 @@ archivo de tu plataforma. Para usar la aplicación no necesitás clonar el códi
 | Teléfono | APK para Android 10 o posterior. Para escanear el QR, permití el acceso a la cámara cuando la aplicación lo solicite.        |
 
 Si venís de una edición anterior, revisá las notas de la versión que vas a instalar. La
-[guía de compilación](personal/HOST.md) detalla los requisitos. La versión 2.1 admite
-actualizaciones de Windows desde 1.6.0 hasta 2.0.0. Cerrá GV Deck desde **Ayuda → Salir de GV
+[guía de compilación](personal/HOST.md) detalla los requisitos. La versión 2.2 admite
+actualizaciones de Windows desde 1.6.0 hasta 2.1.0. Cerrá GV Deck desde **Ayuda → Salir de GV
 Deck**. Usá `/RESTORE` con el mismo instalador para recuperar la versión respaldada.
 
 ## Primeros pasos
@@ -74,19 +74,17 @@ YouTube en la segunda. Ocupan la misma posición en ambas pantallas. Abrí cada 
 | [![Pantalla principal de GV Deck con la carpeta Home en Windows](docs/screenshots/home-windows.png)](docs/screenshots/home-windows.png) | [![Tablero Home en Android con una foto distribuida entre las quince teclas](docs/screenshots/home-android.png)](docs/screenshots/home-android.png) |
 | Asigná acciones, elegí el perfil y organizá las carpetas.                                                                               | Tocá un icono para usar la acción. El mosaico y el relieve se aplican en el teléfono.                                                               |
 
-Las capturas corresponden a la beta 2.2 y muestran un perfil personalizado. Una instalación nueva
-empieza con tu propia configuración. La
-[versión estable 2.1](https://github.com/EmmanuelOrtiz87/GV-Deck/releases/tag/v2.1.0) mantiene el
-indicador de acceso directo visible.
+Las capturas muestran un perfil personalizado de la serie 2.2. Una instalación nueva empieza con tu
+propia configuración.
 
 ### Ventanas y escritorios
 
 ![Botonera Escritorios en Android con los controles de ventanas y escritorios](docs/screenshots/board-android.png)
 
 **Win + Tab** abre la vista de tareas. **Alt + Tab** vuelve a la ventana más reciente. Si querés
-recorrer tres o más ventanas en la beta, elegí **Sistema → Ventana siguiente** y **Ventana
-anterior**. El recorrido conserva el orden de las ventanas del escritorio actual. **Cerrar** muestra
-el título y pide confirmación. Las posiciones vacías conservan la matriz configurada en Windows.
+recorrer tres o más ventanas, elegí **Sistema → Ventana siguiente** y **Ventana anterior**. El
+recorrido conserva el orden de las ventanas del escritorio actual. **Cerrar** muestra el título y
+pide confirmación. Las posiciones vacías conservan la matriz configurada en Windows.
 
 ### Windows · Editá una botonera
 
@@ -103,7 +101,19 @@ En ambas plataformas podés previsualizar combinaciones sin modificar las accion
 ejemplos de [Boreal en el Samsung](docs/screenshots/store-android.png) y
 [Órbita en Windows](docs/screenshots/store-windows.png).
 
-## En prueba · 2.2
+## Novedades de la versión 2.2
+
+- **Reconexión automática.** En Ajustes, activá «Reconectar el tablero» y «Alternar Wi-Fi y USB al
+  perder conexión». La vía elegida se mantiene mientras responda. Para USB hace falta el túnel de
+  Windows. Para Wi-Fi usá una red local de confianza. Ambas vías requieren la misma PC vinculada. Si
+  vence la sesión o cambia el certificado, revisá el vínculo. Los comandos no se reenvían.
+- **Vivo → Controles.** El volumen de la salida predeterminada de Windows cambia al soltar la barra.
+  El brillo solo afecta a GV Deck. Llevá el brillo a cero para seguir el ajuste del sistema.
+- **Diseño → Automatizaciones.** Elegí el proceso, la botonera y, si querés, un brillo y un efecto
+  temporales. Tocá «Asociar», volvé y aplicá o publicá el diseño. Al salir de la aplicación se
+  recuperan los ajustes anteriores. La regla se evalúa con el tablero visible y no ejecuta teclas.
+
+### Ventanas y personalización
 
 - Para volver a una app abierta, elegí «Iniciar o enfocar». GV Deck busca su ventana en el
   escritorio actual y la restaura si está minimizada. Al abrir una app puede esperar hasta cinco
@@ -123,7 +133,7 @@ los permisos y la conexión se conservan por separado.
 En **Diseño**, copiá y pegá estilos entre teclas. En Windows también podés arrastrar el estilo. El
 historial permite deshacer y rehacer hasta 16 pasos. Personalizar incluye doce temas. En Android,
 mantené pulsada una tecla para elegir si requiere doble toque. Consultá la
-[guía de la beta](personal/docs/uso.md) antes de cambiar tu perfil.
+[guía de uso](personal/docs/uso.md) antes de cambiar tu perfil.
 
 ## Personalizar y sincronizar
 
@@ -136,7 +146,7 @@ siguen teniendo prioridad.
   asociaciones de aplicaciones. Guardá una copia antes de probar otro diseño.
 - **Relieve**, **Neón** y **Pulso** usan los logos actuales. Ajustá el halo RGB y la animación al
   tocar desde **Iconos y logos**. El ajuste de movimiento reducido del panel desactiva la animación.
-- En **Perfiles por app**, escribí el proceso de Windows, por ejemplo `code.exe`, elegí una botonera
+- En **Automatizaciones**, escribí el proceso de Windows, por ejemplo `code.exe`, elegí una botonera
   y tocá **Asociar → Volver**. Aplicá o publicá. El móvil consulta la aplicación activa
   aproximadamente cada cinco segundos y recupera la botonera anterior al salir. Tocá la asociación
   para quitarla. No se ejecutan acciones al cambiar de perfil.
@@ -165,7 +175,7 @@ En el tablero de Android mantené pulsado **Ajustes** o elegí **Un toque** cuan
 **¿Ejecutar en la PC?**. Revisá la lista de todas las botoneras antes de tocar **Activar**. La
 autorización no ejecuta nada. Tocá la tecla para usarla. El rayo indica acceso directo.
 
-En la beta 2.2 el rayo está oculto de forma predeterminada. Para cambiarlo, mantené pulsado
+En la versión 2.2 el rayo está oculto de forma predeterminada. Para cambiarlo, mantené pulsado
 **Ajustes → Mostrar rayo en teclas autorizadas** y tocá **Listo**. La visibilidad del rayo es
 independiente del permiso. Usá **Revocar** únicamente si querés volver a pedir confirmación.
 
@@ -199,10 +209,12 @@ el archivo, pero no identifica al editor ante Windows.
 
 ## Documentación y código
 
-La distribución 2.1 incluye Windows y Android. El
-[editor experimental de perfiles](personal/portable/README.md) permite reordenar teclas y guardar
-una copia local. El control de escritorio en Linux y macOS y el cliente para iPhone y iPad siguen
-pendientes.
+La distribución 2.2 incluye el servidor para Windows y el cliente para Android. El **Estudio
+portátil** de la release abre perfiles JSON y diseños .gvstyle en un navegador y descarga el diseño
+sin enviar datos a una PC. Abrí el HTML con JavaScript habilitado. Para editar teclas individuales,
+cargá primero tu perfil. El [editor experimental de perfiles](personal/portable/README.md) permite
+reordenar teclas y guardar una copia local. El control de escritorio en Linux y macOS y el cliente
+para iPhone y iPad siguen pendientes.
 
 - [Uso diario y diagnóstico](personal/README.md) ·
   [Pruebas de acciones](personal/validation/README.md)

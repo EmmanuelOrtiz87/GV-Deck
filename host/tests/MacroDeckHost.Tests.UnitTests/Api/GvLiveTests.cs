@@ -15,6 +15,17 @@ public class GvLiveTests
 		public bool IsSupported => true;
 	}
 
+	[TestCase("volume:0", 0)]
+	[TestCase("volume:100", 100)]
+	[TestCase("volume:47", 47)]
+	[TestCase("volume:-1", null)]
+	[TestCase("volume:101", null)]
+	[TestCase("volume:50:extra", null)]
+	[TestCase("volume:5.1", null)]
+	[TestCase("volume:+1", null)]
+	public void AbsoluteVolumeIsBounded(string action, int? expected) =>
+		Assert.That(GvLiveController.VolumeLevel(action.Split(':')), Is.EqualTo(expected));
+
 	[Test]
 	public async Task OnlyPairedHttpsBearerMayReachTheAllowlist()
 	{
@@ -25,7 +36,7 @@ public class GvLiveTests
 		context.Request.Headers.Authorization = "Bearer synthetic";
 		Assert.That(await api.Read(default), Is.TypeOf<ForbidResult>());
 		context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(AuthDefaults.DeviceClaim, Guid.NewGuid().ToString())], "test"));
-		foreach (var invalid in new[] { "start", "exec:bad", "device", "next:key:extra", "device:key" })
+		foreach (var invalid in new[] { "start", "exec:bad", "device", "next:key:extra", "device:key", "volume:101", "volume:-1" })
 			Assert.That(await api.Media(new("media", invalid), null!, null!, default), Is.TypeOf<BadRequestResult>());
 		var locked = new GvLiveController(new Lock(true), null!, null!) { ControllerContext = api.ControllerContext };
 		Assert.That((await locked.Media(new("media", "play:key"), null!, null!, default) as StatusCodeResult)?.StatusCode, Is.EqualTo(423));

@@ -51,6 +51,9 @@ final class BoardTransport {
     }
 
     String route(){return origin;}
+    void follow(String route){
+        if(listener==null && network==null && route!=null) origin=route;
+    }
     void start() { subscribe(null,false); }
     void select(String id) { subscribe(id,true); }
     void close() {
@@ -142,7 +145,7 @@ final class BoardTransport {
             c.setFixedLengthStreamingMode(bytes.length);
             if(!active(n)) throw new InterruptedIOException();
             try(OutputStream out=c.getOutputStream()) {
-                if(!active(n)) throw new InterruptedIOException();
+                if(!active(n) || !route.equals(origin)) throw new InterruptedIOException();
                 out.write(bytes);
             }
             int code=c.getResponseCode();
@@ -156,13 +159,14 @@ final class BoardTransport {
         }
     }
 
-    private void subscribe(String id,boolean manual) {
+    private synchronized void subscribe(String id,boolean manual) {
         if(closed) return;
         int n=++epoch;
         entries=null;
         disconnect();
         reader.execute(()->{
             String current=id;
+            boolean discover=false;
             boolean report=manual;
             while(active(n)) {
                 boolean login=false,certificate=false;
@@ -192,6 +196,7 @@ final class BoardTransport {
                                 }catch(IllegalArgumentException malformed){ /* retain fallback */ }
                             }
                             current=next;
+                            discover=false;
                             report=false;
                             main.post(()->{
                                 if(!active(n)) return;
@@ -205,7 +210,7 @@ final class BoardTransport {
                         }
                     }
                 } catch(LoginRequired e) { login=true; }
-                catch(javax.net.ssl.SSLException invalid){certificate=true;}
+                catch(javax.net.ssl.SSLException invalid){certificate=Connections.identityFailure(invalid);}
                 catch(IOException | JSONException | RuntimeException e) { /* reconnect read-only stream */ }
                 finally {
                     if(stream!=null) stream.disconnect();
@@ -214,18 +219,33 @@ final class BoardTransport {
                 if(!active(n)) return;
                 String message=login ? "Sesión vencida · Volvé a vincular" : certificate ? "Certificado distinto · Revisá la PC" :
                     Connections.USB.equals(origin) ? "USB · Revisá Conectar USB en Windows" : "Wi-Fi · Buscando la PC…";
+                boolean terminal=login || certificate;
                 main.post(()->{
-                    if(!active(n) || offline) return;
+                    if(!active(n) || (offline && !terminal)) return;
                     entries=null;
                     offline=true;
                     listener.offline(message);
                 });
                 if(login || app instanceof WidgetPress || !app.getSharedPreferences("deck",0).getBoolean("retry",true)) return;
-                if(!Connections.USB.equals(origin) && PcSession.linked(app) && active(n)){
-                    String found=Discovery.find(app,origin);
-                    if(found!=null && active(n)) origin=found;
+                if(certificate || !PcSession.linked(app)) return;
+                // Only retry the read subscription. A route never receives a queued button press.
+                boolean auto=app.getSharedPreferences("deck",0).getBoolean("switchRoute",true);
+                String candidate=origin;
+                if(auto && !Connections.USB.equals(origin)){
+                    candidate=Connections.USB;
+                }else if(auto || !Connections.USB.equals(origin)){
+                    String lan=PcSession.origin(app);
+                    String found=discover || !auto || lan.isEmpty() || Connections.USB.equals(lan)
+                        ? Discovery.find(app,lan) : null;
+                    discover=!discover;
+                    if(found!=null) candidate=found;
+                    else if(lan.startsWith("https://")) candidate=lan;
                 }
-                try { Thread.sleep(2200); }
+                if(!active(n)) return;
+                if(!candidate.equals(origin)){
+                    synchronized(this){ if(!active(n)) return; origin=candidate; }
+                }
+                try { Thread.sleep(auto?750:2200); }
                 catch(InterruptedException e) { Thread.currentThread().interrupt(); return; }
             }
         });

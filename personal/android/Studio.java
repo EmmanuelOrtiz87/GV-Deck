@@ -34,13 +34,13 @@ final class Studio {
         catch(Exception bad){Log.w("GVDeck","Invalid visual settings");}
     }
     boolean hasProfiles(){JSONArray list=model.optJSONArray("profiles");return list!=null && list.length()>0;}
-    String target(String process){
+    JSONObject automation(String process){
         JSONArray list=model.optJSONArray("profiles");
         if(list!=null && !process.isEmpty())for(int i=0;i<Math.min(32,list.length());i++){
             JSONObject r=list.optJSONObject(i);
-            if(r!=null && process.equals(BoardDesign.process(r.optString("app"))))return r.optString("folder");
+            if(r!=null && process.equals(BoardDesign.process(r.optString("app"))))return r;
         }
-        return "";
+        return new JSONObject();
     }
 
     private String syncKey(){return "studioAuto:"+PcSession.fingerprint(app);}

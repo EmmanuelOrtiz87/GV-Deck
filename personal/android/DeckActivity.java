@@ -87,6 +87,7 @@ public final class DeckActivity extends Activity {
     }
 
     private LivePanel live;
+    String boardRoute(){return nativeBoard==null?null:nativeBoard.route();}
     void openLive() { openLive(0); }
     private void openLive(int page) {
         if(live!=null) live.close();
@@ -500,7 +501,10 @@ public final class DeckActivity extends Activity {
 
         }
         if (!wifi.isEmpty()) toggle("autoWifi", tr("Abrir Wi-Fi al iniciar", "Open Wi-Fi on launch", "Abrir Wi-Fi ao iniciar"));
-        toggle("retry", tr("Reintentar al abrir", "Retry on startup", "Tentar ao abrir"));
+        Switch retryRoute=toggle("retry",tr("Reconectar el tablero","Reconnect board","Reconectar painel"));
+        Switch automatic=toggle("switchRoute",tr("Alternar Wi-Fi y USB al perder conexión","Switch Wi-Fi and USB on disconnect","Alternar Wi-Fi e USB ao desconectar"));
+        automatic.setEnabled(retryRoute.isChecked());
+        retryRoute.setOnCheckedChangeListener((v,on)->{prefs.edit().putBoolean("retry",on).apply();automatic.setEnabled(on);});
         backgroundOption();
         label(tr("Tocá Conexión para guardar destinos. Deslizá sobre el título para elegir otro.",
             "Tap Connection to save destinations. Swipe the heading to switch.",

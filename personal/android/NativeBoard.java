@@ -113,8 +113,14 @@ final class NativeBoard extends LinearLayout {
         transport=new BoardTransport(app,origin,new BoardTransport.Listener() {
             private boolean active() { return !closed && generation==session; }
             private final int generation=session;
+            private String lastRoute=origin;
             public void catalog(String current,JSONArray entries) {
                 if(!active()) return;
+                if(!lastRoute.equals(route())){
+                    lastRoute=route();
+                    Toast.makeText(app,t("Reconectado por ","Reconnected via ","Reconectado por ")+
+                        (Connections.USB.equals(lastRoute)?"USB":"Wi-Fi"),Toast.LENGTH_SHORT).show();
+                }
                 if(Objects.equals(current,lastHostFolder) && NativeBoard.this.catalog!=null &&
                     NativeBoard.this.catalog.toString().equals(entries.toString())) return;
                 if(!Objects.equals(current,lastHostFolder)) folder=lastHostFolder=current;
@@ -159,12 +165,29 @@ final class NativeBoard extends LinearLayout {
             && app.isResumedForBoard() && (prompt==null||!prompt.isShowing());
     }
     private String matched="",returnTo="";
+    private int temporaryPress,temporaryLight;
+    private float previousLight;
+    private void setTemporaryLight(int value){
+        if(temporaryLight==value)return;
+        android.view.Window w=app.getWindow();
+        android.view.WindowManager.LayoutParams p=w.getAttributes();
+        if(temporaryLight==0)previousLight=p.screenBrightness;
+        else if(p.screenBrightness!=LocalAction.brightness(temporaryLight))previousLight=p.screenBrightness;
+        temporaryLight=value;
+        p.screenBrightness=value==0?previousLight:LocalAction.brightness(value);
+        w.setAttributes(p);
+    }
     private void focus(JSONObject data) {
         if(data==null || data.isNull("app") || touching || sending || draftOrder!=null
             || !hasWindowFocus() || (prompt!=null && prompt.isShowing())) return;
         String process=BoardDesign.process(data.optString("app"));
-        String dest=studio.target(process);
+        JSONObject automation=studio.automation(process);
+        String dest=automation.optString("folder");
         if(!groups.containsKey(dest))dest="";
+        int light=automation.optInt("light"),feedback=automation.optInt("feedback");
+        setTemporaryLight(!dest.isEmpty() && light>=5 && light<=100?light:0);
+        int before=temporaryPress;
+        temporaryPress=!dest.isEmpty() && feedback>=1 && feedback<=4?feedback:0;
         if(!matched.equals(dest)){
             if(matched.isEmpty())returnTo=folder;
             matched=dest;
@@ -172,7 +195,7 @@ final class NativeBoard extends LinearLayout {
             if(groups.containsKey(next) && !next.equals(folder)){choose(next);return;}
         }
         String rule=rules().contains(process)?process:"";
-        if(rule.equals(activeRule)) return;
+        if(rule.equals(activeRule) && before==temporaryPress) return;
         activeRule=rule;
         design=rule.isEmpty()?base:BoardDesign.unpack(styles.getInt("focus:"+rule,-1),base);
         background();
@@ -316,6 +339,7 @@ final class NativeBoard extends LinearLayout {
         prompt=null;
     }
     void stop() {
+        setTemporaryLight(0);temporaryPress=0;
         studio.pause();clearIndicators();
         session++;
         cancelOrder();
@@ -331,6 +355,7 @@ final class NativeBoard extends LinearLayout {
         stop();
     }
     private void status(String message) {
+        setTemporaryLight(0);temporaryPress=0;
         dismissPrompt();
         cancelOrder();
         catalog=null;
@@ -907,7 +932,7 @@ final class NativeBoard extends LinearLayout {
         if(tile instanceof Button && design.theme==3 && opacity>=2)
             ((Button)tile).setShadowLayer(dp(3),0,0,Color.BLACK);
         int effect=value/12;
-        int press=look.optInt("press",0);
+        int press=temporaryPress==0?look.optInt("press",0):temporaryPress;
         boolean motionAllowed=design.motion!=2 && android.animation.ValueAnimator.areAnimatorsEnabled();
         boolean wave=motionAllowed && (press==0 ? look.optBoolean("pulse",true)&&effect!=2 : press==1||press==3);
         boolean travel=motionAllowed && press!=4;

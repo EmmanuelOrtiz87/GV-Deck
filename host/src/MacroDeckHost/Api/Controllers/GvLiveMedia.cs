@@ -3,6 +3,7 @@ using System.Text;
 using MacroDeck.Sdk.MusicPlayer;
 using MacroDeckHost.Application.MusicPlayer;
 using Microsoft.AspNetCore.Mvc;
+using MacroDeckHost.Integrations.System.Volume;
 
 namespace MacroDeckHost.Api.Controllers;
 
@@ -16,6 +17,12 @@ public sealed partial class GvLiveController
 	private static string Label(string? text) =>
 		text is { Length: > 0 and <= 100 } && !text.Any(char.IsControl) ? text : "";
 
+	internal static int? VolumeLevel(string[] args) =>
+		args is ["volume", { Length: > 0 and <= 3 } raw]
+		&& int.TryParse(raw, global::System.Globalization.NumberStyles.None,
+			global::System.Globalization.CultureInfo.InvariantCulture, out var level)
+		&& level is >= 0 and <= 100 ? level : null;
+
 	[HttpPost("/api/gv-media")]
 	public async Task<IActionResult> Media(Command request, [FromServices] IMusicPlayerRegistry registry,
 		[FromServices] IMusicPlayerArtworkService artwork, CancellationToken ct)
@@ -23,11 +30,18 @@ public sealed partial class GvLiveController
 		if (Denied() is { } failure) return failure;
 		if (request.Id != "media" || request.Action is not { Length: > 0 and <= 160 }) return BadRequest();
 		var args = request.Action.Split(':');
-		if (args is not (["info"] or ["play" or "pause" or "next" or "previous", _] or ["device", _, _]))
+		var level = VolumeLevel(args);
+		if (level is null && args is not (["info"] or ["play" or "pause" or "next" or "previous", _] or ["device", _, _]))
 			return BadRequest();
 		if (!await MediaGate.WaitAsync(0, ct)) return StatusCode(429);
 		try
 		{
+			if (level is int percent)
+			{
+				if (!volume.IsSupported) return Conflict();
+				if (Denied() is { } blocked) return blocked;
+				return Ok(new { success = await volume.SetVolumeAsync(AudioTarget.DefaultOutput, percent / 100f, ct) });
+			}
 			var state = music.GetAll().Where(p => p.IsConnected && !p.IsUnavailable)
 				.OrderByDescending(p => p.IsPlaying).FirstOrDefault();
 			if (state?.InstanceId is not { Length: > 0 } id || registry.GetPlayer(id) is not { } player)

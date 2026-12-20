@@ -907,6 +907,10 @@ final class NativeBoard extends LinearLayout {
         if(tile instanceof Button && design.theme==3 && opacity>=2)
             ((Button)tile).setShadowLayer(dp(3),0,0,Color.BLACK);
         int effect=value/12;
+        int press=look.optInt("press",0);
+        boolean motionAllowed=design.motion!=2 && android.animation.ValueAnimator.areAnimatorsEnabled();
+        boolean wave=motionAllowed && (press==0 ? look.optBoolean("pulse",true)&&effect!=2 : press==1||press==3);
+        boolean travel=motionAllowed && press!=4;
         int finish=look.optInt("finish",styles.getBoolean("depth",true)?styles.getInt("finish",1)+1:0);
         boolean depth=finish>0;
         int accent=Studio.color(look.optString("rgb",""),design.colors[4]);
@@ -921,16 +925,16 @@ final class NativeBoard extends LinearLayout {
         int radius=shared?dp(11):dp(new int[]{17,6,32,17}[edge]);
         java.util.function.Consumer<Bitmap> apply=photo->{
             DeckSurface face=new DeckSurface(shape,photo,radius,accent,depth?dp(7):0,getResources().getDisplayMetrics().density)
-                .finish(finish-1).crop(look.optInt("zoom",100),look.optInt("x",50),look.optInt("y",50));
+                .travelEnabled(travel).finish(finish-1).crop(look.optInt("zoom",100),look.optInt("x",50),look.optInt("y",50));
             if(shared)face.mosaic(tile,matrix,look.optBoolean("fit",styles.getBoolean("fit",true)));
             Drawable surface=depth || photo!=null ? face:shape;
-            tile.setBackground(!look.optBoolean("pulse",true)||effect==2 || design.motion==2 || !android.animation.ValueAnimator.areAnimatorsEnabled() ? surface :
+            tile.setBackground(!wave ? surface :
                 new RippleDrawable(ColorStateList.valueOf(look.has("rgb")?(accent&0xffffff)|0x90000000:effect==0 ? 0x9067e8f9 : 0x99ff89dc),surface,null));
         };
         apply.accept(shared?mosaic:!faceValue.isEmpty()?studio.photo(faceValue):app.photos.get(key,apply));
         if(shared && tile instanceof Button)((Button)tile).setShadowLayer(dp(3),0,dp(1),Color.BLACK);
         tile.setStateListAnimator(null);
-        boolean bounce=look.optBoolean("bounce")&&design.motion!=2&&android.animation.ValueAnimator.areAnimatorsEnabled();
+        boolean bounce=motionAllowed && (press==0 ? look.optBoolean("bounce") : press==2||press==3);
         if(depth||bounce){
             tile.setOnTouchListener((v,e)->{
                 int type=e.getActionMasked();
@@ -941,7 +945,7 @@ final class NativeBoard extends LinearLayout {
                         v.animate().scaleX(scale).scaleY(scale).setDuration(down?70:240)
                             .setInterpolator(down?new android.view.animation.DecelerateInterpolator():new android.view.animation.OvershootInterpolator(1.7f)).start();
                     }
-                    int shift=depth&&down?dp(6):0;
+                    int shift=depth&&travel&&down?dp(6):0;
                     v.scrollTo(0,-shift);
                 }
                 return false;

@@ -15,6 +15,8 @@ final class DeckSurface extends Drawable {
     private final Path mask=new Path();
     private Shader metal, sheen, light;
     private boolean down;
+    private boolean travelEnabled=true;
+    DeckSurface travelEnabled(boolean enabled){travelEnabled=enabled;return this;}
     private int finish;
     private boolean fit;
     private float zoom=1,panX=.5f,panY=.5f;
@@ -49,11 +51,11 @@ final class DeckSurface extends Drawable {
         this.unit=unit;
     }
 
-    @Override public boolean isStateful(){return travel>0;}
+    @Override public boolean isStateful(){return travelEnabled&&travel>0;}
     @Override protected boolean onStateChange(int[] states) {
         boolean next=false;
         for(int state:states) if(state==android.R.attr.state_pressed) next=true;
-        if(next==down || travel==0) return false;
+        if(!travelEnabled || next==down || travel==0) return false;
         down=next;
         invalidateSelf();
         return true;

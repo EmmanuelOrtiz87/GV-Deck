@@ -454,7 +454,7 @@
   <header>
     <h1><b>GV</b> Deck · Estudio visual</h1>
     <select id="device" aria-label="Dispositivo" hidden></select
-    ><button id="store" class="primary">GV Store</button><button id="library">Biblioteca</button
+    ><button id="store" class="primary">Personalizar</button><button id="library">Biblioteca</button
     ><button id="classic">Diseño clásico</button>
   </header>
   <main>
@@ -488,6 +488,18 @@
       <div class="row">
         <button id="copyLook">Copiar estilo</button>
         <button id="pasteLook" disabled>Pegar estilo</button>
+      </div>
+      <h2><label for="press">Efecto al pulsar</label></h2>
+      <select id="press">
+        <option>Según el diseño</option>
+        <option>Onda de luz</option>
+        <option>Rebote</option>
+        <option>Onda y rebote</option>
+        <option>Sin efecto</option>
+      </select>
+      <div class="row">
+        <button id="samplePress">Probar efecto</button>
+        <button id="inheritPress">Heredar</button>
       </div>
       <div id="surfaces"></div>
       <h2>Iconos y logos</h2>
@@ -523,7 +535,10 @@
   </footer>
   <dialog id="lib">
     <h2>Biblioteca de diseños</h2>
-    <p>Los archivos .gvstyle incluyen los fondos del Estudio. No incluyen acciones ni capturas.</p>
+    <p>
+      Abrí o guardá un diseño .gvstyle con fondos, temas y efectos. Las acciones, los permisos, la
+      conexión y las capturas quedan fuera del archivo.
+    </p>
     <div class="row">
       <button id="import">Abrir diseño</button><button id="export">Guardar como…</button
       ><button id="close">Volver</button>
@@ -531,10 +546,10 @@
   </dialog>
   <dialog id="market">
     <div class="row">
-      <h2>GV Store</h2>
+      <h2>Temas y acabados</h2>
       <button id="cancelStore">Cancelar</button>
     </div>
-    <p>Catálogo local · Incluido en GV Deck</p>
+    <p>Combiná un tema y un acabado para tus iconos.</p>
     <h3>Temas</h3>
     <div id="packs"></div>
     <h3>Acabados para tus iconos</h3>
@@ -601,6 +616,7 @@
       pulse: true,
       rgb: '#70eaff',
       finish: 2,
+      press: 0,
     };
     const image = (s) =>
       typeof s === 'string' &&
@@ -627,6 +643,7 @@
         let s = (result[id] = {});
         for (let [k, v] of Object.entries(obj)) {
           if (['back', 'face'].includes(k) && (image(v) || color(v))) s[k] = v;
+          if (k === 'press' && Number.isInteger(v) && v >= 0 && v <= 4) s.press = v;
           if (k === 'rgb' && color(v)) s[k] = v;
           if (
             Object.hasOwn(defaults, k) &&
@@ -709,6 +726,28 @@
       dirty = true;
       render();
     }
+    function previewPress(el, s) {
+      if (s.press === 4 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const bounce = s.press ? [2, 3].includes(s.press) : s.bounce;
+      const wave = s.press ? [1, 3].includes(s.press) : s.pulse;
+      if (bounce)
+        el.animate([{ scale: 1 }, { scale: 0.9 }, { scale: 1.03 }, { scale: 1 }], {
+          duration: 310,
+        });
+      if (wave)
+        el.animate(
+          [0, 5, 0].map((size) => ({
+            boxShadow: 'inset 0 0 ' + size * 5 + 'px ' + size + 'px ' + s.rgb,
+          })),
+          { duration: 380 },
+        );
+    }
+    $('samplePress').onclick = () => previewPress($('samplePress'), style(scope()));
+    $('press').onchange = () => {
+      change('press', $('press').selectedIndex);
+      $('samplePress').click();
+    };
+    $('inheritPress').onclick = () => change('press', null);
     function notify(t) {
       $('note').textContent = t;
     }
@@ -827,17 +866,15 @@
           if (s.glow)
             logo.style.filter =
               (s.relief ? logo.style.filter + ' ' : '') + 'drop-shadow(0 0 6px ' + s.rgb + ')';
-          if (s.bounce)
-            k.onpointerdown = () => {
-              if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-                logo.animate([{ scale: 1 }, { scale: 0.82 }, { scale: 1 }], { duration: 260 });
-            };
+          k.onpointerdown = () => previewPress(k, s);
           k.append(logo);
         }
         b.append(k);
       }
       const id = scope(),
         s = style(id);
+      $('inheritPress').disabled = !Object.hasOwn(model[id] || {}, 'press');
+      $('bounce').disabled = $('pulse').disabled = s.press !== 0;
       $('title').checked = !!model.title;
       $('target').textContent =
         id === 'all'
@@ -847,7 +884,7 @@
             : items.find((e) => e.key === key)?.name;
       for (let k of Object.keys(defaults)) {
         if (typeof defaults[k] === 'boolean') $(k).checked = s[k];
-        else if (k === 'finish') $(k).selectedIndex = s[k];
+        else if (k === 'finish' || k === 'press') $(k).selectedIndex = s[k];
         else $(k).value = s[k];
         if ($(k + 'Out')) $(k + 'Out').textContent = s[k] + '%';
       }

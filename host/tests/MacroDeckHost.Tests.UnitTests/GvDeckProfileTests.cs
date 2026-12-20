@@ -19,6 +19,26 @@ namespace MacroDeckHost.Tests.UnitTests;
 public class GvWindowCycleTests
 {
 	[Test]
+	public void SelectsNewWindowBeforeReusingExistingOne()
+	{
+		if (!OperatingSystem.IsWindows()) { Assert.Ignore("Windows only"); return; }
+		Assert.That(WindowsApplicationService.Pick([1, 2, 3], [1, 2], true), Is.EqualTo((nint)3));
+		Assert.That(WindowsApplicationService.Pick([1], [1], false), Is.EqualTo((nint)0));
+		Assert.That(WindowsApplicationService.Pick([2, 1], [1, 2], true), Is.EqualTo((nint)2));
+		Assert.That(WindowsApplicationService.Pick([], [1], true), Is.EqualTo((nint)0));
+	}
+
+	[Test]
+	public void PackagedLaunchTargetsAppInsteadOfExplorer()
+	{
+		if (!OperatingSystem.IsWindows()) { Assert.Ignore("Windows only"); return; }
+		const string argument = @"shell:AppsFolder\Publisher_App!Test";
+		Assert.That(WindowsApplicationService.PackagedId(@"C:\Windows\explorer.exe", argument), Is.EqualTo("Publisher_App!Test"));
+		Assert.That(WindowsApplicationService.PackagedId("explorer.exe", null), Is.Null);
+		Assert.That(WindowsApplicationService.PackagedId("other.exe", argument), Is.Null);
+	}
+
+	[Test]
 	public void RetainsOrderAcrossFocusChangesAndRemovesClosedWindows()
 	{
 		List<nint> order = [];

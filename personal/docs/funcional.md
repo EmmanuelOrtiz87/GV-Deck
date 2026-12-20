@@ -1,6 +1,6 @@
 # GV Deck 2.1 · Alcance funcional
 
-La [guía actual](uso.md) explica GV Store, la biblioteca de diseños, los efectos de iconos, los
+La [guía actual](uso.md) explica Personalizar, la biblioteca de diseños, los efectos de iconos, los
 perfiles por aplicación y la sincronización opcional. Consultá
 [Un toque](../../README.md#ejecución-con-un-toque) para autorizar acciones. Los apartados por
 versión describen el comportamiento histórico.

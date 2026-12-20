@@ -11,7 +11,7 @@ internal abstract partial class ApplicationServiceBase(ILogger logger) : IApplic
 
 	public virtual bool IsSupported => true;
 
-	public async Task LaunchAsync(
+	public virtual async Task LaunchAsync(
 		string path,
 		string? arguments,
 		string? workingDirectory,

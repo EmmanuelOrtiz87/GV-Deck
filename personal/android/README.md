@@ -6,7 +6,7 @@ Cliente nativo para Android 10 o posterior.
 
 ## Panel y conexión
 
-En **Diseño → GV Store** probá temas y efectos. **Biblioteca** permite guardar el diseño. Si activás
+En **Diseño → Personalizar** probá temas y efectos. **Biblioteca** permite guardar el diseño. Si activás
 la [sincronización](../../README.md#compartir-el-diseño-con-la-pc), las imágenes del Estudio se
 comparten con la PC vinculada. Las capturas requieren un envío manual.
 

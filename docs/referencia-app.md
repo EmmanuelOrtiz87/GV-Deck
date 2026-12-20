@@ -8,18 +8,17 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Android · 2 (`AndroidManifest.xml`, `NativeBoard.java`)
-- Aplicación de escritorio · 7 (`GVDeck.Viewer.csproj`, `GVDeck.csproj`, …)
-- Documentación · 7 (`README.md`, `home-android.png`, …)
-- Interfaz y recursos · 3 (`footer-bar.component.html`, `guia.html`, …)
-- Otros componentes · 4 (`.gitignore`, `Installer.nsi`, …)
+- Android · 3 (`AndroidManifest.xml`, `DeckSurface.java`, …)
+- Aplicación de escritorio · 5 (`ApplicationServiceBase.cs`, `GVDeck.csproj`, …)
+- Documentación · 5 (`README.md`, `funcional.md`, …)
+- Interfaz y recursos · 2 (`guia.html`, `studio.html`)
+- Otros componentes · 2 (`Installer.nsi`, `package.ts`)
 - Pruebas · 2 (`GvDeckProfileTests.cs`, `studio.test.ts`)
-- Escenario de prueba · `README presenta la portada y ambas pantallas antes del Estudio`
-- Declaración afectada · `GvDeckProfileTests`
+- Declaración afectada · `GvForeground`
 - Declaración afectada · `GvWindowCycle`
 - Declaración afectada · `GvWindowCycleTests`
 
-Árbol de referencia · 7de35388ff2a721c
+Árbol de referencia · 3568a7b91c852c67
 
 ## Temas del manual
 

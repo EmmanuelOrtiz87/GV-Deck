@@ -2,6 +2,21 @@
 
 ## Prueba de GV Deck 2.2
 
+- Para volver a una app abierta, elegí «Iniciar o enfocar». GV Deck busca su ventana en el
+  escritorio actual y la restaura si está minimizada. Al abrir una app puede esperar hasta cinco
+  segundos. Windows puede bloquear el cambio de foco, por ejemplo si la app tiene permisos elevados.
+  Ocultar el rayo conserva «Un toque». La acción se ejecuta cuando tocás la tecla.
+
+En Diseño, elegí el alcance en «Aplicar a» y buscá «Efecto al pulsar». Elegí onda de luz,
+rebote, ambos o sin efecto. «Según el diseño» conserva los ajustes anteriores. «Probar efecto»
+reproduce la animación sin enviar una orden a Windows. «Heredar» quita la excepción del alcance
+actual. El movimiento reducido tiene prioridad en Android.
+
+«Personalizar» reúne temas y acabados. Para recuperar un diseño de Android, elegí
+«Biblioteca → Abrir diseño», seleccioná el archivo .gvstyle y revisá la vista previa. Tocá
+«Aplicar» en Android o «Publicar al móvil» en Windows. El archivo puede incluir fotos y
+asociaciones por app. Las acciones, los permisos y la conexión se conservan por separado.
+
 - En Windows, asigná **Sistema → Ventana siguiente** y **Ventana anterior**. Cada pulsación avanza o
   retrocede en un orden estable. Se incluyen ventanas visibles con título del escritorio actual,
   incluidas las minimizadas. Se excluyen herramientas flotantes, ventanas ocultas, deshabilitadas y
@@ -21,9 +36,9 @@
   los cambios antes de cambiar de dispositivo. La fecha corresponde al último envío del tablero y no
   garantiza que la conexión siga activa.
 
-## Novedades de GV Deck 2.1
+## Temas y biblioteca
 
-Abrí **Diseño → GV Store** en Windows o en el tablero de Android. Elegí uno de los seis temas y un
+Abrí **Diseño → Personalizar** en Windows o en el tablero de Android. Elegí uno de los doce temas y un
 acabado para los iconos. **Probar en el panel** modifica la simulación del alcance seleccionado.
 Confirmá con **Aplicar** en Android o **Publicar al móvil** en Windows. Las excepciones por tecla y
 carpeta siguen teniendo prioridad.
@@ -46,7 +61,7 @@ carpeta siguen teniendo prioridad.
   dispositivo. Sin conexión, aplicá nuevamente al recuperar el vínculo. Las autorizaciones de
   ejecución se mantienen en el teléfono.
 
-El catálogo visual de GV Store viene incluido y funciona sin conexión externa. El administrador de
+El catálogo de temas viene incluido y funciona sin conexión externa. El administrador de
 extensiones, Lucide, Tabler y el catálogo externo opcional siguen en Windows.
 
 ## Ejecución con un toque

@@ -26,7 +26,8 @@ internal sealed partial class Desktop
             stamp=devices.Length==0?default:File.GetLastWriteTimeUtc(devices[device]);
             var incoming=devices.Length==0?"{}":Read(devices[device]);
             Post(new { refresh,packet=JsonSerializer.Deserialize<JsonElement>(incoming),
-                devices=devices.Select(f=>Path.GetFileName(f)[..8]).ToArray(),device });
+                devices=devices.Select(f=>Path.GetFileName(f)[..8]).ToArray(),device,
+                received=devices.Select(f=>File.GetLastWriteTime(f).ToString("dd/MM HH:mm",System.Globalization.CultureInfo.InvariantCulture)).ToArray() });
         }
         watch.Tick+=(_,_)=>{
             if(devices.Length==0 || window.IsDisposed || !File.Exists(devices[device]))return;

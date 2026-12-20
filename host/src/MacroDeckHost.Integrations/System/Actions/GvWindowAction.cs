@@ -33,6 +33,7 @@ internal sealed class GvWindowAction(string operation, string es, string en, str
     private bool Send()
     {
         if (!OperatingSystem.IsWindows()) return false;
+        if (operation is "next" or "previous") return GvWindowCycle.Move(operation == "previous");
         var target = GetForegroundWindow();
         if (target == 0 || target == GetShellWindow() || !IsWindowVisible(target)) return false;
         var name = new char[256];

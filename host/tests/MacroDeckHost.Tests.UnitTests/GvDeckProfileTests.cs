@@ -16,6 +16,21 @@ using Serilog;
 
 namespace MacroDeckHost.Tests.UnitTests;
 
+public class GvWindowCycleTests
+{
+	[Test]
+	public void RetainsOrderAcrossFocusChangesAndRemovesClosedWindows()
+	{
+		List<nint> order = [];
+		Assert.That(GvWindowCycle.Choose(order, [1, 2, 3], 1, false), Is.EqualTo((nint)2));
+		Assert.That(GvWindowCycle.Choose(order, [2, 1, 3], 2, false), Is.EqualTo((nint)3));
+		Assert.That(GvWindowCycle.Choose(order, [3, 2, 1], 3, false), Is.EqualTo((nint)1));
+		Assert.That(GvWindowCycle.Choose(order, [1, 3, 2], 1, true), Is.EqualTo((nint)3));
+		Assert.That(GvWindowCycle.Choose(order, [3, 1, 4], 3, true), Is.EqualTo((nint)1));
+		Assert.That(GvWindowCycle.Choose(order, [], 3, true), Is.EqualTo((nint)0));
+	}
+}
+
 public class GvDeckProfileTests
 {
 	private JsonElement[] _widgets = [];
@@ -74,6 +89,8 @@ public class GvDeckProfileTests
 				new OpenWebsiteActionDefinition(apps), new LaunchApplicationActionDefinition(apps),
 				new IncreaseVolumeActionDefinition(volume), new DecreaseVolumeActionDefinition(volume),
 				new MuteVolumeActionDefinition(volume),
+				new GvWindowAction("next", "", "", "", () => (windowCommand = "next") != null),
+				new GvWindowAction("previous", "", "", "", () => (windowCommand = "previous") != null),
 				new GvWindowAction("minimize", "", "", "", () => (windowCommand = "minimize") != null),
 				new GvWindowAction("maximize", "", "", "", () => (windowCommand = "maximize") != null),
 				new GvWindowAction("close", "", "", "", () => (windowCommand = "close") != null)
@@ -97,6 +114,8 @@ public class GvDeckProfileTests
 		// Compare private arguments as booleans so failure output never prints launch paths or URLs.
 		switch (action)
 		{
+			case "gv-window-next":
+			case "gv-window-previous":
 			case "gv-window-minimize":
 			case "gv-window-maximize":
 			case "gv-window-close":

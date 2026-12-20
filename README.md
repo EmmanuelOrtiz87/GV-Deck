@@ -64,13 +64,29 @@ se abra en la PC. Para repetir la acción sin el aviso, revisá
 
 ## Recorrido visual
 
-### Android · Controlá la ventana activa
+### La misma botonera en los dos equipos
 
-![Panel nativo de Android con el tema Boreal, tres filas y cinco columnas](docs/screenshots/board-android.png)
+En **Home** hay quince teclas distribuidas en tres filas de cinco. Buscá Chrome en la primera fila o
+YouTube en la segunda. Ocupan la misma posición en ambas pantallas. Abrí cada imagen para ampliarla.
 
-La botonera **Escritorios** reúne los controles de ventanas y escritorios virtuales. El rayo marca
-las teclas que autorizaste para usar con un toque. **Cerrar** te muestra el título de la ventana
-antes de actuar. Las posiciones vacías conservan la matriz configurada en Windows.
+| Windows · Editor principal                                                                                                              | Android · Tablero en el Samsung                                                                                                                     |
+| --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [![Pantalla principal de GV Deck con la carpeta Home en Windows](docs/screenshots/home-windows.png)](docs/screenshots/home-windows.png) | [![Tablero Home en Android con una foto distribuida entre las quince teclas](docs/screenshots/home-android.png)](docs/screenshots/home-android.png) |
+| Asigná acciones, elegí el perfil y organizá las carpetas.                                                                               | Tocá un icono para usar la acción. El mosaico y el relieve se aplican en el teléfono.                                                               |
+
+Las capturas corresponden a la beta 2.2 y muestran un perfil personalizado. Una instalación nueva
+empieza con tu propia configuración. La
+[versión estable 2.1](https://github.com/EmmanuelOrtiz87/GV-Deck/releases/tag/v2.1.0) mantiene el
+indicador de acceso directo visible.
+
+### Ventanas y escritorios
+
+![Botonera Escritorios en Android con los controles de ventanas y escritorios](docs/screenshots/board-android.png)
+
+**Win + Tab** abre la vista de tareas. **Alt + Tab** vuelve a la ventana más reciente. Si querés
+recorrer tres o más ventanas en la beta, elegí **Sistema → Ventana siguiente** y **Ventana
+anterior**. El recorrido conserva el orden de las ventanas del escritorio actual. **Cerrar** muestra
+el título y pide confirmación. Las posiciones vacías conservan la matriz configurada en Windows.
 
 ### Windows · Editá una botonera
 
@@ -83,19 +99,23 @@ está apagada, en Android tocá **Traer de Windows → Aplicar**.
 
 ### GV Store · Combiná un tema con un acabado
 
-| Android                                                                          | Windows                                                                       |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
-| ![Boreal y Neón seleccionados en el Samsung](docs/screenshots/store-android.png) | ![Órbita y Neón seleccionados en Windows](docs/screenshots/store-windows.png) |
+En ambas plataformas podés previsualizar combinaciones sin modificar las acciones. Consultá los
+ejemplos de [Boreal en el Samsung](docs/screenshots/store-android.png) y
+[Órbita en Windows](docs/screenshots/store-windows.png).
 
-En ambas plataformas podés previsualizar combinaciones sin modificar las acciones. Las capturas
-muestran la aplicación en uso con diseños de demostración.
+## En prueba · 2.2
+
+En **Diseño**, copiá y pegá estilos entre teclas. En Windows también podés arrastrar el estilo. El
+historial permite deshacer y rehacer hasta 16 pasos. GV Store suma seis temas para llegar a doce. En
+Android, mantené pulsada una tecla para elegir si requiere doble toque. Consultá la
+[guía de la beta](personal/docs/uso.md) antes de cambiar tu perfil.
 
 ## Personalizar y sincronizar
 
-Abrí **Diseño → GV Store** en Windows o en el tablero de Android. Elegí uno de los seis temas y un
-acabado para los iconos. **Probar en el panel** modifica la simulación del alcance seleccionado.
-Confirmá con **Aplicar** en Android o **Publicar al móvil** en Windows. Las excepciones por tecla y
-carpeta siguen teniendo prioridad.
+Abrí **Diseño → GV Store** en Windows o en el tablero de Android. Elegí un tema y un acabado para
+los iconos. **Probar en el panel** modifica la simulación del alcance seleccionado. Confirmá con
+**Aplicar** en Android o **Publicar al móvil** en Windows. Las excepciones por tecla y carpeta
+siguen teniendo prioridad.
 
 - **Biblioteca** guarda tus combinaciones en archivos privados `.gvstyle`. Pueden incluir fotos y
   asociaciones de aplicaciones. Guardá una copia antes de probar otro diseño.
@@ -130,6 +150,10 @@ En el tablero de Android mantené pulsado **Ajustes** o elegí **Un toque** cuan
 **¿Ejecutar en la PC?**. Revisá la lista de todas las botoneras antes de tocar **Activar**. La
 autorización no ejecuta nada. Tocá la tecla para usarla. El rayo indica acceso directo.
 
+En la beta 2.2 el rayo está oculto de forma predeterminada. Para cambiarlo, mantené pulsado
+**Ajustes → Mostrar rayo en teclas autorizadas** y tocá **Listo**. La visibilidad del rayo es
+independiente del permiso. Usá **Revocar** únicamente si querés volver a pedir confirmación.
+
 - Para elegir una sola tecla, mantenela pulsada y marcá **Un toque sin confirmar**.
 - Para volver a pedir permiso, desmarcá esa tecla o mantené pulsado **Ajustes → Revocar**.
 - El permiso queda en ese teléfono para la PC y las acciones revisadas. Una tecla nueva o modificada
@@ -161,8 +185,9 @@ el archivo, pero no identifica al editor ante Windows.
 ## Documentación y código
 
 La distribución 2.1 incluye Windows y Android. El
-[visor experimental de perfiles](personal/portable/README.md) permite inspeccionar un archivo local.
-El control de escritorio en Linux y macOS y el cliente para iPhone y iPad siguen pendientes.
+[editor experimental de perfiles](personal/portable/README.md) permite reordenar teclas y guardar
+una copia local. El control de escritorio en Linux y macOS y el cliente para iPhone y iPad siguen
+pendientes.
 
 - [Uso diario y diagnóstico](personal/README.md) ·
   [Pruebas de acciones](personal/validation/README.md)
@@ -170,7 +195,6 @@ El control de escritorio en Linux y macOS y el cliente para iPhone y iPad siguen
 - [Funciones disponibles](personal/docs/funcional.md) y
   [referencia técnica](personal/docs/tecnico.md)
 - [Compilar Windows](personal/HOST.md) y [compilar Android](personal/android/README.md)
-- [Preparar y probar la vinculación](personal/README.md)
 
 ## Licencia y procedencia
 

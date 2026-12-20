@@ -8,15 +8,25 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Documentación · 6 (`README.md`, `funcional.md`, …)
+- Android · 2 (`AndroidManifest.xml`, `NativeBoard.java`)
+- Aplicación de escritorio · 7 (`GVDeck.Viewer.csproj`, `GVDeck.csproj`, …)
+- Documentación · 7 (`README.md`, `home-android.png`, …)
+- Interfaz y recursos · 3 (`footer-bar.component.html`, `guia.html`, …)
+- Otros componentes · 4 (`.gitignore`, `Installer.nsi`, …)
+- Pruebas · 2 (`GvDeckProfileTests.cs`, `studio.test.ts`)
+- Escenario de prueba · `README presenta la portada y ambas pantallas antes del Estudio`
+- Declaración afectada · `GvDeckProfileTests`
+- Declaración afectada · `GvWindowCycle`
+- Declaración afectada · `GvWindowCycleTests`
 
-Árbol de referencia · e2741136b6b0f1de
+Árbol de referencia · 7de35388ff2a721c
 
 ## Temas del manual
 
 - `Ayuda`
 - `Documentación y código`
 - `Ejecución con un toque`
+- `En prueba · 2.2`
 - `Instalación`
 - `Licencia y procedencia`
 - `Personalizar y sincronizar`
@@ -80,7 +90,7 @@ Son escenarios declarados. El resultado se comprueba al ejecutar las pruebas.
 - `Delete opens a confirmation naming the number of selected widgets`
 - `Delete then confirm issues ONE batch delete request listing all ids, not N requests`
 
-Se muestran 15 de 6662 entradas.
+Se muestran 15 de 6663 entradas.
 
 ## Documentos relacionados
 

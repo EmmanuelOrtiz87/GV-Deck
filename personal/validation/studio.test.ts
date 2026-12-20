@@ -3,6 +3,23 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
+test('README presenta la portada y ambas pantallas antes del Estudio', () => {
+  const root = new URL('../../', import.meta.url);
+  const readme = readFileSync(new URL('README.md', root), 'utf8');
+  const names = Array.from(readme.matchAll(/!\[[^\]]+\]\(([^)]+)\)/g), (m) => m[1]!);
+  assert.deepEqual(names.slice(0, 3), [
+    'cover.png',
+    'docs/screenshots/home-windows.png',
+    'docs/screenshots/home-android.png',
+  ]);
+  assert.ok(readme.indexOf('](cover.png)') < readme.indexOf('## '));
+  for (const file of names) {
+    const png = readFileSync(new URL(file, root));
+    assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+    assert.ok(png.readUInt32BE(16) >= 640 && png.readUInt32BE(20) >= 320);
+  }
+});
+
 test('Estudio visual conserva la herencia y exporta solo estilos', async () => {
   const browser = await chromium.launch({ headless: true });
   try {
@@ -42,6 +59,17 @@ test('Estudio visual conserva la herencia y exporta solo estilos', async () => {
     assert.equal(await keys.count(), 15);
     const color = () => keys.first().evaluate((n) => getComputedStyle(n).backgroundColor);
     assert.equal(await color(), 'rgb(0, 0, 255)');
+    await page.click('#copyLook');
+    await keys.nth(1).click();
+    await page.click('#pasteLook');
+    const second = () => keys.nth(1).evaluate((n) => getComputedStyle(n).backgroundColor);
+    // The initial selection is the general style.
+    assert.equal(await second(), 'rgb(255, 0, 0)');
+    await page.click('#undo');
+    assert.equal(await second(), 'rgb(0, 153, 0)');
+    await page.click('#redo');
+    assert.equal(await second(), 'rgb(255, 0, 0)');
+    await page.click('#undo');
     await keys.first().click();
     await page.locator('#faceBox').getByText('Heredar').click();
     assert.equal(await color(), 'rgb(0, 153, 0)');
@@ -60,7 +88,7 @@ test('Estudio visual conserva la herencia y exporta solo estilos', async () => {
     assert.equal(data.shot, undefined);
     assert.equal(data.layout, undefined);
     await page.click('#store');
-    assert.equal(await page.locator('#packs button').count(), 6);
+    assert.equal(await page.locator('#packs button').count(), 12);
     await page.getByRole('button', { name: 'Boreal' }).click();
     await page.getByRole('button', { name: 'Neón' }).click();
     await page.click('#tryStyle');
@@ -89,6 +117,39 @@ test('Estudio visual conserva la herencia y exporta solo estilos', async () => {
         ),
       );
     }
+    const desktop = await browser.newPage({ viewport: { width: 1080, height: 680 } });
+    await desktop.setContent(
+      html.replace(
+        '<script>',
+        `<script>window.chrome={webview:{postMessage:m=>window.last=m,addEventListener:()=>{}}}</script><script>`,
+      ),
+    );
+    await desktop.evaluate(
+      (p) =>
+        Reflect.get(
+          window,
+          'receive',
+        )({ packet: p, device: 0, devices: ['A', 'B'], received: ['10:05', '10:06'] }),
+      packet,
+    );
+    const cells = desktop.locator('.key');
+    await cells.first().dragTo(cells.nth(1));
+    assert.equal(
+      await cells.nth(1).evaluate((el) => getComputedStyle(el).backgroundColor),
+      'rgb(0, 0, 255)',
+    );
+    await desktop.selectOption('#device', { index: 1 });
+    assert.equal(
+      await desktop.locator('#device').evaluate((el) => (el as HTMLSelectElement).selectedIndex),
+      0,
+    );
+    assert.equal(await desktop.evaluate(() => Reflect.get(window, 'last').op), 'ready');
+    await desktop.click('#apply');
+    const published = await desktop.evaluate(() => Reflect.get(window, 'last'));
+    assert.equal(published.op, 'publish');
+    assert.equal(published.data[layout[1]!.key].face, '#0000ff');
+    assert.equal(published.data[layout[1]!.key].action, undefined);
+    await desktop.close();
   } finally {
     await browser.close();
   }

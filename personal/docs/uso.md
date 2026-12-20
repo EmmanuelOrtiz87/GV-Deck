@@ -1,4 +1,25 @@
-# GV Deck 2.1.0 · Guía de uso
+# GV Deck · Guía de uso
+
+## Prueba de GV Deck 2.2
+
+- En Windows, asigná **Sistema → Ventana siguiente** y **Ventana anterior**. Cada pulsación avanza o
+  retrocede en un orden estable. Se incluyen ventanas visibles con título del escritorio actual,
+  incluidas las minimizadas. Se excluyen herramientas flotantes, ventanas ocultas, deshabilitadas y
+  de otros escritorios. Windows puede impedir activar una ventana. Conservá **Win + Tab** para ver
+  los demás escritorios. Los atajos Alt + Tab existentes siguen enviando el atajo de Windows hasta
+  que los reemplaces.
+- El rayo identifica las teclas autorizadas para ejecutar sin el aviso de la PC. En Android, mantené
+  pulsado **Ajustes**, activá o desactivá **Mostrar rayo en teclas autorizadas** y tocá **Listo**.
+  Se guarda al cambiarlo. Por defecto está oculto. **Revocar** retira permisos.
+- Para evitar toques accidentales, mantené pulsada una tecla y elegí **Pedir doble toque**. Tocá dos
+  veces en medio segundo. Esto conserva la autorización de la acción y la comprobación del título
+  para cerrar. La pulsación larga sigue abriendo el editor.
+- **Diseño** ofrece doce temas locales. Seleccioná una tecla, tocá **Copiar estilo**, elegí otra y
+  tocá **Pegar estilo**. En Windows también podés arrastrar el estilo entre teclas. Las acciones
+  permanecen en su lugar. **Deshacer** y **Rehacer** conservan hasta 16 pasos en la sesión.
+- En el Estudio de Windows, el selector indica cuándo se recibió el diseño de cada móvil. Publicá
+  los cambios antes de cambiar de dispositivo. La fecha corresponde al último envío del tablero y no
+  garantiza que la conexión siga activa.
 
 ## Novedades de GV Deck 2.1
 

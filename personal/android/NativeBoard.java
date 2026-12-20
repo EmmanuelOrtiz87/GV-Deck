@@ -718,20 +718,35 @@ final class NativeBoard extends LinearLayout {
         int slot=trusted(key,digest);
         if(slot>0) tile.setContentDescription(ActionWidget.title(app,slot)+" · "+label);
         if(direct(key,digest,action)) {
-            TextView badge=new TextView(app);
-            badge.setText("⚡");
-            badge.setTextSize(12);
-            badge.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-            cell.addView(badge,new FrameLayout.LayoutParams(dp(19),dp(21),Gravity.TOP|Gravity.END));
+            if(styles.getBoolean("showDirectBadge",false)) {
+                TextView badge=new TextView(app);
+                badge.setText("⚡");
+                badge.setTextSize(12);
+                badge.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+                cell.addView(badge,new FrameLayout.LayoutParams(dp(19),dp(21),Gravity.TOP|Gravity.END));
+            }
             tile.setContentDescription((slot>0?ActionWidget.title(app,slot):spoken)+" · "+t("Directo","Direct","Direto"));
         }
         if(draftOrder!=null) { arrange(tile,key); return cell; }
         addIndicator(cell,key,tile);
         int motion=styles.getInt("motion:"+key,0);
         if(design.motion!=2) animateGrid(cell,motion==0 ? design.motion : motion-1);
-        tile.setOnLongClickListener(v->{ if(!sending) edit(key,label,digest,slot,action); return true; });
+        boolean doubleTap=styles.getBoolean("double:"+PcSession.fingerprint(app)+":"+key,false);
+        long[] first={-1};
+        if(doubleTap) tile.setContentDescription(tile.getContentDescription()+" · "+t("Doble toque","Double tap","Toque duplo"));
+        tile.setOnLongClickListener(v->{ first[0]=-1; if(!sending) edit(key,label,digest,slot,action); return true; });
         tile.setOnClickListener(v->{
             if(draftOrder!=null || closed || sending || transport==null || !hasWindowFocus() || catalog==null || !v.isAttachedToWindow()) return;
+            if(doubleTap) {
+                long now=android.os.SystemClock.uptimeMillis();
+                if(first[0]<0 || now-first[0]>500) {
+                    first[0]=now;
+                    v.announceForAccessibility(t("Tocá otra vez","Tap again","Toque novamente"));
+                    if(design.motion!=2) v.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+                    return;
+                }
+                first[0]=-1;
+            }
             if("close".equals(action) && art!=null){
                 BoardTransport channel=transport;
                 channel.previewClose(preview->{
@@ -785,11 +800,29 @@ final class NativeBoard extends LinearLayout {
             if(art!=null)list.append(" ").append(art.optString("Title",""));
         }
         if(pins.isEmpty())return;
-        prompt=app.dialog().setTitle(t("Un toque","One tap","Um toque")+" · "+pins.size())
-            .setMessage(t("Estas teclas de la PC vinculada se ejecutarán sin preguntar. Cerrar ventana y las acciones modificadas requieren confirmación.\n",
+        Switch marker=new Switch(app.dialog().getContext());
+        marker.setText(t("Mostrar rayo en teclas autorizadas","Show lightning on approved keys","Mostrar raio nas teclas autorizadas"));
+        marker.setChecked(styles.getBoolean("showDirectBadge",false));
+        marker.setPadding(dp(20),dp(8),dp(20),dp(8));
+        marker.setOnCheckedChangeListener((v,on)->{
+            styles.edit().putBoolean("showDirectBadge",on).apply();
+            redraw();
+        });
+        ScrollView scroll=new ScrollView(app);
+        LinearLayout options=new LinearLayout(app);
+        options.setOrientation(VERTICAL);
+        options.addView(marker,-1,dp(52));
+        TextView description=new TextView(marker.getContext());
+        description.setPadding(dp(20),dp(6),dp(20),dp(8));
+        description.setTextSize(15);
+        description.setText(t("Estas teclas de la PC vinculada se ejecutarán sin preguntar. Cerrar ventana y las acciones modificadas requieren confirmación.\n",
                 "Run these paired PC keys without asking. Closing windows and changed actions require confirmation.\n",
-                "Execute estas teclas do PC vinculado sem perguntar. Fechar janelas e ações alteradas exigem confirmação.\n")+list)
-            .setNegativeButton(android.R.string.cancel,null)
+                "Execute estas teclas do PC vinculado sem perguntar. Fechar janelas e ações alteradas exigem confirmação.\n")+list);
+        options.addView(description);
+        scroll.addView(options);
+        prompt=app.dialog().setTitle(t("Un toque","One tap","Um toque")+" · "+pins.size())
+            .setView(scroll)
+            .setNegativeButton(t("Listo","Done","Pronto"),null)
             .setNeutralButton(t("Revocar","Revoke","Revogar"),(d,i)->{
                 SharedPreferences.Editor change=styles.edit();
                 for(String k:styles.getAll().keySet())
@@ -989,6 +1022,12 @@ final class NativeBoard extends LinearLayout {
                 }
             });
         }
+        String doubleKey="double:"+pc+":"+key;
+        CheckBox twice=new CheckBox(app.dialog().getContext());
+        twice.setText(t("Pedir doble toque (0,5 s)","Require double tap (0.5 s)","Exigir toque duplo (0,5 s)"));
+        twice.setChecked(styles.getBoolean(doubleKey,false));
+        twice.setMinHeight(dp(48));
+        form.addView(twice);
         CheckBox direct=new CheckBox(app.dialog().getContext());
         if(BoardDesign.eligible(pc,digest,action)) {
             direct.setText(t("Un toque sin confirmar","One tap without confirmation","Um toque sem confirmar")+(slot>0?" · "+ActionWidget.title(app,slot):""));
@@ -1009,12 +1048,13 @@ final class NativeBoard extends LinearLayout {
         prompt=app.dialog().setTitle(label).setView(editor)
             .setNegativeButton(android.R.string.cancel,null)
             .setNeutralButton(t("Restaurar","Reset","Restaurar"),(d,i)->{
-                styles.edit().remove(key).remove(BoardDesign.permission(pc,key)).remove("direct:"+key).remove("blend:"+key).remove("opacity:"+key)
+                styles.edit().remove(doubleKey).remove(key).remove(BoardDesign.permission(pc,key)).remove("direct:"+key).remove("blend:"+key).remove("opacity:"+key)
                     .remove("wide:"+key).remove("motion:"+key).remove("metric:"+key).remove("edge:"+key).remove("mark:"+key).apply();
                 redraw();
             })
             .setPositiveButton(android.R.string.ok,(d,i)->{
                 SharedPreferences.Editor change=styles.edit();
+                change.putBoolean(doubleKey,twice.isChecked());
                 change.putInt("edge:"+key,fields[7].getSelectedItemPosition());
                 change.putInt("mark:"+key,fields[8].getSelectedItemPosition());
                 change.putInt("metric:"+key,fields[6].getSelectedItemPosition());

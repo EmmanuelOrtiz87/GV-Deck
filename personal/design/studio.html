@@ -481,6 +481,14 @@
         <option value="key">Botón seleccionado</option>
       </select>
       <p id="target"></p>
+      <div class="row">
+        <button id="undo" disabled>Deshacer</button>
+        <button id="redo" disabled>Rehacer</button>
+      </div>
+      <div class="row">
+        <button id="copyLook">Copiar estilo</button>
+        <button id="pasteLook" disabled>Pegar estilo</button>
+      </div>
       <div id="surfaces"></div>
       <h2>Iconos y logos</h2>
       <label>Relieve 3D<input type="checkbox" id="relief" /></label>
@@ -645,10 +653,57 @@
       ...(id === 'all' ? {} : model[folder]),
       ...model[id],
     });
+    const past = [],
+      future = [];
+    let copied = null,
+      currentDevice = 0,
+      dragging = null;
+    function checkpoint() {
+      // Individual changes replace primitive values. Share immutable photo strings.
+      past.push({ ...model });
+      if (past.length > 16) past.shift();
+      future.length = 0;
+      updateTools();
+    }
+    function updateTools() {
+      $('undo').disabled = !past.length;
+      $('redo').disabled = !future.length;
+      $('pasteLook').disabled = !copied || !scope();
+      $('copyLook').disabled = !scope();
+    }
+    function travel(from, to) {
+      if (!from.length) return;
+      to.push(model);
+      model = from.pop();
+      dirty = true;
+      simulation();
+      render();
+    }
+    $('undo').onclick = () => travel(past, future);
+    $('redo').onclick = () => travel(future, past);
+    function paste(id, values) {
+      if (!id || !values) return;
+      const look = { ...values };
+      if (id.startsWith('b/')) delete look.back;
+      if (JSON.stringify({ ...model, [id]: look }).length > 7900000)
+        return notify('El diseño supera el límite. Probá con una imagen más pequeña.');
+      checkpoint();
+      model[id] = look;
+      dirty = true;
+      render();
+      notify('Estilo copiado. La acción se conserva.');
+    }
+    $('copyLook').onclick = () => {
+      copied = style(scope());
+      updateTools();
+      notify('Elegí otra tecla o botonera y tocá Pegar estilo.');
+    };
+    $('pasteLook').onclick = () => paste(scope(), copied);
     function change(k, v) {
       let id = scope();
       if (!id) return;
-      let s = (model[id] ??= {});
+      checkpoint();
+      let s = (model[id] = { ...model[id] });
       if (v == null) delete s[k];
       else s[k] = v;
       dirty = true;
@@ -658,6 +713,7 @@
       $('note').textContent = t;
     }
     function render() {
+      updateTools();
       const items = entries.filter((e) => e.folder === folder),
         f = style(folder),
         b = $('board'),
@@ -683,6 +739,26 @@
         k.style.gridArea = y + 1 + ' / ' + (x + 1);
         k.title = e?.name || 'Libre';
         k.setAttribute('aria-label', k.title);
+        if (e && !mobile) {
+          k.draggable = true;
+          k.ondragstart = (ev) => {
+            dragging = e.key;
+            ev.dataTransfer.setData('text/plain', 'GV Deck');
+            ev.dataTransfer.effectAllowed = 'copy';
+          };
+          k.ondragend = () => {
+            dragging = null;
+          };
+          k.ondragover = (ev) => {
+            if (dragging) ev.preventDefault();
+          };
+          k.ondrop = (ev) => {
+            ev.preventDefault();
+            const source = dragging;
+            dragging = null;
+            if (source && source !== e.key) paste(e.key, style(source));
+          };
+        }
         if (e)
           k.onclick = () => {
             key = e.key;
@@ -856,10 +932,12 @@
           id === 'finish' ? $(id).selectedIndex : id === 'rgb' ? $(id).value : $(id).checked,
         );
     $('title').onchange = () => {
+      checkpoint();
       model.title = $('title').checked;
       dirty = true;
     };
     $('reset').onclick = () => {
+      checkpoint();
       delete model[scope()];
       dirty = true;
       render();
@@ -894,6 +972,12 @@
       ['Arrecife', '#061f1d', '#104239', '#65f7aa', 4],
       ['Carmín', '#200812', '#56132a', '#ff7590', 2],
       ['Grafito', '#080b10', '#252d36', '#d5e4f7', 3],
+      ['Glaciar', '#081226', '#1d416d', '#a5e6ff', 2],
+      ['Ciruela', '#170d21', '#472445', '#ef9cdc', 4],
+      ['Bosque', '#091a12', '#193c2b', '#b2f58c', 3],
+      ['Ámbar', '#150f07', '#382811', '#ffcb54', 4],
+      ['Tinta', '#000000', '#131313', '#f4f4f4', 1],
+      ['Océano', '#041621', '#003552', '#00e2de', 2],
     ];
     const paths = [
       'M5 12h2m3-6v12m4-16v20m4-15v10m4-6v2',
@@ -960,7 +1044,8 @@
     $('tryStyle').onclick = () => {
       const id = scope();
       if (!id) return;
-      Object.assign((model[id] ??= {}), picked.packs, picked.looks);
+      checkpoint();
+      model[id] = { ...model[id], ...picked.packs, ...picked.looks };
       if (id === key) delete model[id].back;
       dirty = true;
       $('market').close();
@@ -978,6 +1063,7 @@
           (entries.find((e) => e.folder === rule.folder)?.group || 'No disponible') +
           ' ×';
         btn.onclick = () => {
+          checkpoint();
           model.profiles = model.profiles.filter((r) => r !== rule);
           dirty = true;
           listProfiles();
@@ -1005,6 +1091,7 @@
         $('ruleNote').textContent = 'Revisá el nombre, la botonera y el límite de 32 perfiles.';
         return;
       }
+      checkpoint();
       model.profiles = [...rest, rule];
       dirty = true;
       listProfiles();
@@ -1028,7 +1115,14 @@
         $('lib').close();
         send(op, { data: model });
       };
-    $('device').onchange = () => send('device', { index: $('device').selectedIndex });
+    $('device').onchange = () => {
+      if (dirty) {
+        $('device').selectedIndex = currentDevice;
+        return notify('Publicá el diseño o cerrá el Estudio antes de cambiar de dispositivo.');
+      }
+      send('device', { index: $('device').selectedIndex });
+      $('device').selectedIndex = currentDevice;
+    };
     $('classic').onclick = () => send('classic');
     $('pull').onclick = () => send('pull');
     $('push').onclick = () => {
@@ -1058,7 +1152,9 @@
                 : 'Diseño guardado.',
           );
         if (m.imported) {
-          model = validate(m.imported);
+          const imported = validate(m.imported);
+          checkpoint();
+          model = imported;
           dirty = true;
           simulation();
           render();
@@ -1067,6 +1163,8 @@
         }
         let p = m.packet;
         model = validate(p.styles || { v: 1 });
+        past.length = future.length = 0;
+        copied = dragging = null;
         entries = (p.layout || []).filter(
           (e) =>
             typeof e.key === 'string' &&
@@ -1083,10 +1181,17 @@
         key = entries.find((e) => e.folder === folder)?.key || '';
         $('scope').options[1].disabled = $('scope').options[2].disabled = !folder;
         $('scope').value = 'all';
-        $('device').hidden = !(m.devices?.length > 1);
+        $('device').hidden = !m.devices?.length;
         if (m.devices) {
-          $('device').replaceChildren(...m.devices.map((n) => new Option('Móvil · ' + n)));
-          $('device').selectedIndex = m.device;
+          $('device').replaceChildren(
+            ...m.devices.map(
+              (n, i) =>
+                new Option(
+                  'Móvil · ' + n + (m.received?.[i] ? ' · recibido ' + m.received[i] : ''),
+                ),
+            ),
+          );
+          currentDevice = $('device').selectedIndex = m.device;
         }
         capture = image(p.shot) ? p.shot : '';
         $('toggle').hidden = !capture;

@@ -8,14 +8,9 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Android · 3 (`AndroidManifest.xml`, `NativeBoard.java`, …)
-- Aplicación de escritorio · 3 (`GVDeck.csproj`, `GvStudioController.cs`, …)
-- Documentación · 8 (`HOST.md`, `README.md`, …)
-- Interfaz y recursos · 2 (`guia.html`, `studio.html`)
-- Otros componentes · 3 (`Installer.nsi`, `installer.ts`, …)
-- Pruebas · 1 (`studio.test.ts`)
+- Documentación · 6 (`README.md`, `funcional.md`, …)
 
-Árbol de referencia · 551e634fc7325d11
+Árbol de referencia · e2741136b6b0f1de
 
 ## Temas del manual
 
@@ -23,8 +18,10 @@ Edición independiente.
 - `Documentación y código`
 - `Ejecución con un toque`
 - `Instalación`
-- `Novedades de GV Deck 2.1`
+- `Licencia y procedencia`
+- `Personalizar y sincronizar`
 - `Primeros pasos`
+- `Qué podés hacer`
 - `Recorrido visual`
 
 ## Tareas de Make

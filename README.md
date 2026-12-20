@@ -1,12 +1,66 @@
-# GV Deck 2.1
+# GV Deck
 
-Convertí tu teléfono Android en un panel de atajos para Windows. Configurá acciones en la PC y
-controlá aplicaciones, audio, ventanas y escritorios desde el teléfono por Wi-Fi o USB. La
-vinculación es local. Funciona sin cuenta y sin instalar Macro Deck.
+![GentleVanguard · GV Deck · Atajos de Windows desde tu teléfono](cover.png)
 
-[**Descargar para Windows y Android**](https://github.com/EmmanuelOrtiz87/GV-Deck/releases/latest) ·
+**Controlá tu PC desde Android.** Convertí el teléfono en una botonera para abrir aplicaciones,
+manejar el audio y organizar ventanas y escritorios. Configurá los atajos en Windows y usalos por
+Wi-Fi o USB. La conexión es local y funciona sin cuenta ni instalación de Macro Deck.
+
+[**Descargar GV Deck**](https://github.com/EmmanuelOrtiz87/GV-Deck/releases/latest) ·
 [Instalación](#instalación) · [Primeros pasos](#primeros-pasos) ·
-[Guía de uso](personal/docs/uso.md)
+[Recorrido visual](#recorrido-visual) · [Guía de uso](personal/docs/uso.md) · [Ayuda](#ayuda)
+
+**Versión estable 2.1.0** · Windows x64 · Android 10 o posterior · [Licencia Apache 2.0](LICENSE)
+
+## Qué podés hacer
+
+| Si querés…                               | Empezá por…                                                                                           |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Trabajar con varias ventanas             | Agregá minimizar, maximizar y cerrar al panel. Antes de cerrar, verificá el título en el teléfono.    |
+| Cambiar de herramientas al abrir una app | En **Diseño → Perfiles por app**, asociá una botonera al programa. Al salir, recuperás la anterior.   |
+| Personalizar el panel                    | Elegí un tema, repartí una foto entre las teclas o combiná colores y logos en relieve.                |
+| Consultar el estado de la PC             | Abrí **Vivo** para ver CPU, memoria y conexión. En Android también podés agregar un widget de inicio. |
+
+## Instalación
+
+Abrí la versión publicada con una cuenta que tenga acceso al repositorio. En **Assets** elegí el
+archivo de tu plataforma. Para usar la aplicación no necesitás clonar el código.
+
+| Equipo   | Archivo y requisitos                                                                                                         |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| PC       | Instalador para Windows x64. Necesitás Microsoft Edge WebView2. Cerrá el editor antes de actualizar y respaldá los perfiles. |
+| Teléfono | APK para Android 10 o posterior. Para escanear el QR, permití el acceso a la cámara cuando la aplicación lo solicite.        |
+
+Si venís de una edición anterior, revisá las notas de la versión que vas a instalar. La
+[guía de compilación](personal/HOST.md) detalla los requisitos. La versión 2.1 admite
+actualizaciones de Windows desde 1.6.0 hasta 2.0.0. Cerrá GV Deck desde **Ayuda → Salir de GV
+Deck**. Usá `/RESTORE` con el mismo instalador para recuperar la versión respaldada.
+
+## Primeros pasos
+
+Dejá el editor abierto en la PC. Podés minimizarlo. Elegí una de las dos conexiones.
+
+### Vincular por Wi-Fi
+
+1. Conectá ambos equipos a la misma red Wi-Fi privada.
+2. En Windows, elegí **Vincular teléfono → Configurar Wi-Fi**. Si activás Wi-Fi por primera vez,
+   salí desde Ayuda y volvé a abrir GV Deck.
+3. En la PC, elegí **Vincular teléfono**. En Android, tocá **Escanear QR** y comprobá que la
+   dirección coincida antes de aceptar. El código vence y solo sirve una vez. No lo compartas.
+
+### Usar un cable USB
+
+Usá un cable de datos y ADB. Activá la depuración USB únicamente para una PC de confianza. Autorizá
+esa PC en el teléfono. En Windows pulsá **Conectar USB**. Cuando aparezca **Túnel USB creado**, abrí
+**Ayuda → Vincular por QR USB** en Windows y escaneá el código desde Android. Elegí **USB** en el
+teléfono. **Reconectar USB** se habilita tras la conexión manual y dura hasta que cierres el editor.
+
+### Comprobar el primer botón
+
+En **Vivo**, verificá que el transporte coincida con el que elegiste. En Windows, asigná a una tecla
+la acción de abrir la calculadora. Desde el tablero, tocá la tecla de la calculadora y comprobá que
+se abra en la PC. Para repetir la acción sin el aviso, revisá
+[cómo autorizar una tecla](#ejecución-con-un-toque).
 
 ## Recorrido visual
 
@@ -36,7 +90,7 @@ está apagada, en Android tocá **Traer de Windows → Aplicar**.
 En ambas plataformas podés previsualizar combinaciones sin modificar las acciones. Las capturas
 muestran la aplicación en uso con diseños de demostración.
 
-## Novedades de GV Deck 2.1
+## Personalizar y sincronizar
 
 Abrí **Diseño → GV Store** en Windows o en el tablero de Android. Elegí uno de los seis temas y un
 acabado para los iconos. **Probar en el panel** modifica la simulación del alcance seleccionado.
@@ -51,18 +105,24 @@ carpeta siguen teniendo prioridad.
   y tocá **Asociar → Volver**. Aplicá o publicá. El móvil consulta la aplicación activa
   aproximadamente cada cinco segundos y recupera la botonera anterior al salir. Tocá la asociación
   para quitarla. No se ejecutan acciones al cambiar de perfil.
-- Para empezar, en Android usá **Enviar captura y diseño** una vez y abrí **Diseño** en Windows. En
-  Android elegí **Sincronizar → Activar**. Con el tablero en primer plano, las siguientes
-  publicaciones de Windows se reciben por Wi-Fi o USB cada cuatro segundos aproximadamente. Al
-  aplicar en Android se envían los estilos, fotos del diseño, perfiles, nombres, distribución e
-  iconos a la PC vinculada. La captura requiere un envío manual. Para detenerlo tocá **Auto · Sí →
-  Desactivar**.
+
+### Compartir el diseño con la PC
+
+- En Android usá **Enviar captura y diseño** una vez y abrí **Diseño** en Windows. En Android elegí
+  **Sincronizar → Activar**. Con el tablero en primer plano, las siguientes publicaciones de Windows
+  se reciben por Wi-Fi o USB cada cuatro segundos aproximadamente. Al aplicar en Android se envían
+  los estilos, fotos del diseño, perfiles, nombres, distribución e iconos a la PC vinculada. La
+  captura requiere un envío manual. Para detenerlo tocá **Auto · Sí → Desactivar**.
 - Editá desde un equipo por vez. Si hay cambios locales abiertos, guardalos antes de cambiar de
   dispositivo. Sin conexión, aplicá nuevamente al recuperar el vínculo. Las autorizaciones de
   ejecución se mantienen en el teléfono.
 
 El catálogo visual de GV Store viene incluido y funciona sin conexión externa. El administrador de
-extensiones, Lucide, Tabler y el catálogo externo opcional siguen en Windows.
+extensiones de Windows incluye 32 iconos Lucide y 57 de Tabler. El catálogo externo es opcional.
+
+Para mostrar u ocultar la marca en el tablero, abrí **Diseño → Mostrar título GentleVanguard** en
+Android y tocá **Aplicar**. Consultá
+[fondos, mosaicos y capas](personal/docs/uso.md#estudio-visual).
 
 ## Ejecución con un toque
 
@@ -75,40 +135,6 @@ autorización no ejecuta nada. Tocá la tecla para usarla. El rayo indica acceso
 - El permiso queda en ese teléfono para la PC y las acciones revisadas. Una tecla nueva o modificada
   pide confirmación. **Cerrar ventana** siempre pide verificar el título.
 - Los widgets de inicio, los enlaces y los controles de **Vivo** mantienen sus propias reglas.
-
-## Instalación
-
-Abrí la versión publicada con una cuenta que tenga acceso al repositorio. En **Assets** elegí el
-archivo de tu plataforma. Para usar la aplicación no necesitás clonar el código.
-
-| Equipo   | Archivo y requisitos                                                                                                         |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| PC       | Instalador para Windows x64. Necesitás Microsoft Edge WebView2. Cerrá el editor antes de actualizar y respaldá los perfiles. |
-| Teléfono | APK para Android 10 o posterior. Para escanear el QR, permití el acceso a la cámara cuando la aplicación lo solicite.        |
-
-Si venís de una edición anterior, revisá las notas de la versión que vas a instalar. La
-[guía de compilación](personal/HOST.md) detalla los requisitos. La versión 2.1 admite
-actualizaciones de Windows desde 1.6.0 hasta 2.0.0. Cerrá GV Deck desde **Ayuda → Salir de GV
-Deck**. Usá `/RESTORE` con el mismo instalador para recuperar la versión respaldada.
-
-## Primeros pasos
-
-### Vincular por Wi-Fi
-
-1. Conectá ambos equipos a la misma red Wi-Fi privada.
-2. En Windows, elegí **Vincular teléfono → Configurar Wi-Fi**. Si activás Wi-Fi por primera vez,
-   salí desde Ayuda y volvé a abrir GV Deck.
-3. En la PC, elegí **Vincular teléfono**. En Android, tocá **Escanear QR** y comprobá que la
-   dirección coincida antes de aceptar. El código vence y solo sirve una vez. No lo compartas.
-4. En el editor, elegí un perfil y asigná a un botón una acción fácil de comprobar, por ejemplo
-   abrir la calculadora. Probá el botón desde el teléfono.
-
-### Usar un cable USB
-
-Usá un cable de datos y ADB. Activá la depuración USB únicamente para una PC de confianza. Autorizá
-esa PC en el teléfono. En Windows pulsá **Conectar USB**. Cuando aparezca **Túnel USB creado**,
-elegí USB en Android e ingresá el código de vinculación si te lo pide. **Reconectar USB** se
-habilita tras la conexión manual y dura hasta que cierres el editor.
 
 ## Ayuda
 
@@ -134,10 +160,19 @@ el archivo, pero no identifica al editor ante Windows.
 
 ## Documentación y código
 
+La distribución 2.1 incluye Windows y Android. El
+[visor experimental de perfiles](personal/portable/README.md) permite inspeccionar un archivo local.
+El control de escritorio en Linux y macOS y el cliente para iPhone y iPad siguen pendientes.
+
+- [Uso diario y diagnóstico](personal/README.md) ·
+  [Pruebas de acciones](personal/validation/README.md)
+
 - [Funciones disponibles](personal/docs/funcional.md) y
   [referencia técnica](personal/docs/tecnico.md)
 - [Compilar Windows](personal/HOST.md) y [compilar Android](personal/android/README.md)
 - [Preparar y probar la vinculación](personal/README.md)
+
+## Licencia y procedencia
 
 GV Deck deriva de Macro Deck 3.1.2. Conserva la [licencia Apache 2.0](LICENSE) y los
 [avisos del proyecto original](NOTICE). La licencia del código no incluye la marca ni los recursos

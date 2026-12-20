@@ -1,31 +1,18 @@
 # GV Deck para Android
 
 Cliente nativo para Android 10 o posterior.
+[Descargá la APK y vinculá el teléfono](../../README.md#instalación) o consultá las
+[instrucciones de compilación](#compilación).
 
-## Beta 2.0
+## Panel y conexión
 
-En Android, abrí **Diseño** para elegir **Fondo del panel** o **Aurora**. Mantené pulsada una tecla
-para elegir **Imagen del botón**. Cada imagen se aplica al seleccionarla y se quita con **Quitar**.
-Guardá primero los demás ajustes. La app conserva una copia local reducida y centrada. Las imágenes
-quedan fuera de la copia de Windows. El interruptor **Botones 3D** se aplica con **Guardar**.
+En **Diseño → GV Store** probá temas y efectos. **Biblioteca** permite guardar el diseño. Si activás
+la [sincronización](../../README.md#compartir-el-diseño-con-la-pc), las imágenes del Estudio se
+comparten con la PC vinculada. Las capturas requieren un envío manual.
 
-En Windows, **Vista móvil** muestra las proporciones del tablero y bloquea la interacción con la
-grilla. Los fondos locales y el orden personalizado de Android solo se ven en el teléfono. **Ayuda →
-Activación automática** permite asociar aplicaciones con perfiles. El catálogo local del Store
-ofrece Lucide y Tabler. **Explorar extensiones en línea** abre el registro externo.
-
-Usá **Vincular teléfono** para Wi-Fi o **Ayuda → Vincular por QR USB** con el túnel conectado. El
-cliente Android 2.0 recibe desde Windows los iconos y las etiquetas de la carpeta activa. **Cerrar**
-exige la confirmación del título en el teléfono dentro de 15 segundos. Si cambió la ventana o venció
-el plazo, repetí la operación. Usá las dos aplicaciones 2.0 para esta función.
-
-## Conexión en 1.9.1
-
-En Diseño podés desactivar Botones 3D. El QR Wi-Fi usa GVD2 y el de USB usa GVUSB. Usá Windows 1.9.1
-para generar ambos códigos.
-
-Abrí GV Deck en Windows y elegí **Vincular teléfono**. En Android usá **Escanear QR** para asociar
-la PC. El vínculo es local. No hace falta una cuenta de Macro Deck.
+En Windows, **Vincular teléfono** genera el QR de Wi-Fi (GVD2). Para el túnel conectado usá **Ayuda
+→ Vincular por QR USB** (GVUSB). En Android elegí **Escanear QR**. Revisá la dirección antes de
+aceptar. **Cerrar ventana** pide confirmar el título aunque hayas activado **Un toque**.
 
 - **Wi-Fi** busca la PC por mDNS en la misma red inalámbrica. Usá **Buscar** si cambia la dirección.
   Si el router aísla clientes o filtra multicast, probá un QR nuevo o USB.
@@ -34,8 +21,9 @@ la PC. El vínculo es local. No hace falta una cuenta de Macro Deck.
 - **Vivo** muestra el transporte y los datos de la PC. En **Diagnóstico** revisá el estado. Para
   compartir batería y habilitar los ajustes de pantalla desde Windows, activá **Controles desde la
   PC** y mantené el panel visible y el teléfono desbloqueado.
-- En **Store** podés instalar 32 iconos Lucide sin Internet. Los enlaces externos requieren
-  descargar e importar paquetes de iconos compatibles. No instalan plugins de otros fabricantes.
+- En **Store** podés instalar 32 iconos Lucide y 57 de Tabler sin Internet. Los enlaces externos
+  requieren descargar e importar paquetes de iconos compatibles. No instalan plugins de otros
+  fabricantes.
 
 ## Compilación
 

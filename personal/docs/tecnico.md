@@ -1,4 +1,9 @@
-# GV Deck 1.9.1 · Referencia técnica
+# GV Deck 2.1 · Referencia técnica
+
+El Estudio intercambia diseños en la sesión vinculada mediante `/api/gv-studio`. La recepción
+automática es opcional. La captura se comparte manualmente. Las autorizaciones de **Un toque**
+permanecen en el teléfono. Consultá la
+[guía de sincronización](../../README.md#compartir-el-diseño-con-la-pc).
 
 GVD2 admite una dirección LAN privada canónica en HTTPS 8294. GVUSB acepta únicamente 127.0.0.1 en
 HTTPS 8294. Ambos llevan un código temporal y la huella de la PC. Un QR de Wi-Fi con la dirección
@@ -6,7 +11,8 @@ del túnel se rechaza.
 
 El catálogo de botones admite el campo opcional window (minimize, maximize o close). Estas acciones
 usan WM_SYSCOMMAND y excluyen el escritorio y la barra de tareas. El destino se resuelve al
-ejecutar. El cliente conserva la confirmación antes de enviar.
+ejecutar. Cerrar requiere confirmar el título. Las otras dos acciones admiten autorización por
+tecla.
 
 La edición local devuelve 503 en los clientes HTTP de Connect, avatar, licencias de Companion,
 anuncios y descarga de Companion. Se mantienen los identificadores de integración, formatos y

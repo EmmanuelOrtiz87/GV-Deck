@@ -1,72 +1,43 @@
-# GV Deck · Windows y Android
+# GV Deck · Uso diario y diagnóstico
 
-Para configurar el panel y comprobar el primer botón, seguí la [guía de uso](docs/uso.md). Encontrá
-las instrucciones de instalación en el [README de la aplicación](../README.md).
+[Instalar y vincular por QR](../README.md#primeros-pasos) · [Guía de uso](docs/uso.md) ·
+[Controles de Android](android/README.md) · [Referencia técnica](docs/tecnico.md)
 
-## Vinculación por Wi-Fi
+## Antes de usar el panel
 
-1. Conectá la PC y el teléfono a la misma red Wi-Fi privada.
-2. En Windows, abrí **Vincular teléfono → Configurar Wi-Fi**. Elegí la IPv4 de la PC e ingresá la
-   IPv4 del teléfono que querés autorizar. Guardá, cerrá GV Deck y volvé a abrirlo.
-3. Abrí **Vincular teléfono**. En el APK general tocá **Escanear QR** y confirmá la dirección que
-   muestra tu PC. Se abre el panel nativo. Si el código venció, generá otro.
-4. Si cambia una IP, repetí la configuración. Revisá que la red permita la comunicación entre
-   dispositivos y que Windows permita GV Deck en la red privada por TCP 8294.
+Abrí GV Deck en Windows y dejalo activo. Podés minimizarlo. En Android abrí **Vivo** y comprobá el
+transporte. Volvé al tablero y probá una tecla con una acción que puedas observar.
 
-El APK general no incluye datos de tu PC. Podés usar el panel clásico por USB con ADB. **Reconectar
-USB** se habilita después de conectar el teléfono por cable y solo durante esa sesión.
+| Síntoma                           | Qué revisar                                                                                                                                                    |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cambió la IP de la PC             | En la misma red privada, esperá la reconexión o tocá **Buscar**. El descubrimiento usa mDNS. Si el router aísla los equipos, probá USB.                        |
+| El teléfono carga pero no conecta | Usá un cable de datos y autorizá la depuración solo en una PC de confianza. Elegí **Conectar USB** en Windows. **Reconectar USB** dura hasta cerrar el editor. |
+| El código venció                  | Generá otro QR para el transporte elegido. Si cambió el certificado, comprobá la identidad del equipo antes de volver a vincular.                              |
+| La PC muestra un diseño anterior  | En Android tocá **Diseño → Enviar captura y diseño**. La captura se actualiza manualmente incluso con la sincronización activa.                                |
+| Una tecla vuelve a pedir permiso  | Revisá si cambió la acción. Consultá [Un toque](../README.md#ejecución-con-un-toque) antes de habilitarla.                                                     |
 
-[Guía de uso](docs/uso.md) · [Alcance funcional](docs/funcional.md) ·
-[Referencia técnica](docs/tecnico.md)
+## Botoneras y perfiles
 
-En **1.5**, entrá en **Panel nativo · Wi-Fi** y tocá **Diseño** para elegir tema, columnas y
-animación. Mantené pulsada una tecla para personalizarla. Los seis accesos verificados permiten
-activar **Un toque sin confirmar** por separado. En Windows, abrí **Ayuda → Estado, copias e
-historial** para consultar la conexión y programar respaldos. La
-[guía de activación automática](docs/contexto.md) explica el cambio de carpeta según la aplicación
-activa.
+En **Diseño → Perfiles por app** asociá un proceso con una botonera. Si necesitás las reglas del
+editor por dispositivo, consultá [Activación automática](docs/contexto.md). Probá una regla por vez.
+Para personalizar el tablero, seguí la [guía del Estudio visual](docs/uso.md#estudio-visual).
 
-Tocá **Vivo** para consultar la PC. Para actualizar, usá **Ayuda → Actualizaciones de GV Deck** en
-Windows. La [guía de recuperación](UPGRADE.md) explica cómo volver de 1.6.0 a 1.5.0.
+## Respaldo y pruebas
 
-## Uso diario
+En **Ayuda → Estado, copias e historial** revisá los respaldos. Mantené privados los perfiles, las
+claves y los archivos de diseño. Una exportación `.gvstyle` conserva estilos e imágenes. Para
+recuperar acciones, conservá también el perfil de Windows.
 
-1. Abrí **GV Deck** desde Inicio o el escritorio de Windows. El editor debe quedar abierto mientras
-   uses el panel. Podés minimizarlo.
-2. Para Wi-Fi, tocá **Wi-Fi** en Android. En la primera conexión, restaurá la ventana de GV Deck en
-   Windows y pulsá **Vincular teléfono**. Escribí los seis dígitos en **Pairing code** y tocá **Sign
-   in**. El código caduca a los 15 minutos y se consume al usarlo.
-3. Para USB, conectá el cable a tu PC autorizada y elegí **Conectar USB** en el editor. Luego tocá
-   **USB** en el teléfono. Marcá **Reconectar** para recuperar el túnel durante la sesión de
-   Windows. Cada conexión guarda su propia sesión.
-4. Deslizá horizontalmente sobre el espacio libre por encima o debajo de los botones para cambiar
-   entre carpetas del mismo nivel. Hacia la izquierda avanza, hacia la derecha vuelve. El gesto
-   vertical recorre perfiles. Atrás abre la configuración de la aplicación.
-
-La sesión de Windows, el perfil y la cuenta están en `%APPDATA%\GVDeck`. El inicio usa una conexión
-privada distinta del puerto del panel. No compartas ese puerto ni los archivos de claves. Para
-volver a Macro Deck, cerrá el editor GV Deck y abrí Companion con su conexión anterior. Las
-ediciones posteriores en cada producto son independientes.
-
-## Qué se comprobó
-
-- Servidor x64 y cliente web compilados juntos, editor WinForms, conexión USB real a Android 17 y
-  APK firmado. La cuenta de GV Deck es independiente.
-- Un perfil, dos carpetas, 22 acciones y sus iconos. [Las 22 pruebas](validation/README.md) ejecutan
-  el motor de flujos y comparan las órdenes sin enviar pulsaciones ni ejecutar programas en Windows.
-  Se verifican rutas, argumentos y directorios de trabajo.
-- Se verificó una conexión HTTPS desde el teléfono con emparejamiento independiente de USB. El APK
-  incluye [controles nativos](android/README.md) de batería, brillo, pantalla, mosaico, NFC y
-  enlaces. La representación del panel usa WebView. El menú **Pantalla** requiere activar
-  **Controles desde la PC** en Android. Si cambia la red, revisá la
-  [configuración de Wi-Fi](HOST.md).
+En 2.1 se comprobó la sincronización en ambos sentidos y el cambio de botonera por aplicación con un
+Samsung por Wi-Fi y USB. Las [pruebas de flujos](validation/README.md) comparan órdenes sin ejecutar
+los programas. No sustituyen una prueba física de cada acción en la PC de destino.
 
 ## Mantenimiento
 
-- Desde esta raíz, `node personal/migrate.ts verify` compara el origen con la copia actual. Tras
-  editar un perfil es esperable que diverjan. El modo `init` es solo para la primera instalación con
-  los programas cerrados. Crea una instantánea privada en `%LOCALAPPDATA%\GVDeckSnapshots` y rechaza
-  un destino existente. No sincroniza cambios.
+- Desde la raíz de GV-Deck, `node personal/migrate.ts verify` compara el origen con la copia actual.
+  Tras editar un perfil es esperable que diverjan. El modo `init` es solo para la primera
+  instalación con los programas cerrados. Crea una instantánea privada en
+  `%LOCALAPPDATA%\GVDeckSnapshots` y rechaza un destino existente. No sincroniza cambios.
 - Ejecutá `node --test personal/migrate.test.ts` para validar el rechazo de sobrescrituras con datos
   de prueba.
 - Conservá de forma privada la carpeta `personal/android/signing` para firmar futuras

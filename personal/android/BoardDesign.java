@@ -76,6 +76,10 @@ final class BoardDesign {
     static int swipe(float x,float y,float density) {
         return Math.abs(x)>=64*density && Math.abs(x)>2*Math.abs(y) ? (x<0 ? 1 : -1) : 0;
     }
+    static boolean eligible(String pc,String digest,String action) {
+        return pc!=null && !pc.isEmpty() && digest!=null && digest.matches("[0-9a-f]{64}") && !"close".equals(action);
+    }
+    static String permission(String pc,String key) { return "tap:"+pc+":"+key; }
     static boolean trusted(String key,String digest,String expectedKey,String expectedDigest) {
         return expectedKey.equals(key) && digest!=null && digest.matches("[0-9a-f]{64}") && digest.equals(expectedDigest);
     }

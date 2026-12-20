@@ -335,6 +335,7 @@ final class NativeBoard extends LinearLayout {
     private Button settingsButton() {
         Button button=control(t("Ajustes","Settings","Ajustes"));
         button.setOnClickListener(v->{if(!sending && !closed) app.returnToSettings();});
+        button.setOnLongClickListener(v->{ manageTaps(); return true; });
         return button;
     }
     private void redraw() {
@@ -703,19 +704,19 @@ final class NativeBoard extends LinearLayout {
         String digest=entry.optString("digest","");
         int slot=trusted(key,digest);
         if(slot>0) tile.setContentDescription(ActionWidget.title(app,slot)+" · "+label);
-        if(slot>0 && digest.equals(styles.getString("direct:"+key,null))) {
+        if(direct(key,digest,action)) {
             TextView badge=new TextView(app);
             badge.setText("⚡");
             badge.setTextSize(12);
             badge.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             cell.addView(badge,new FrameLayout.LayoutParams(dp(19),dp(21),Gravity.TOP|Gravity.END));
-            tile.setContentDescription(ActionWidget.title(app,slot)+" · "+t("Directo","Direct","Direto"));
+            tile.setContentDescription((slot>0?ActionWidget.title(app,slot):spoken)+" · "+t("Directo","Direct","Direto"));
         }
         if(draftOrder!=null) { arrange(tile,key); return cell; }
         addIndicator(cell,key,tile);
         int motion=styles.getInt("motion:"+key,0);
         if(design.motion!=2) animateGrid(cell,motion==0 ? design.motion : motion-1);
-        tile.setOnLongClickListener(v->{ if(!sending) edit(key,label,digest,slot); return true; });
+        tile.setOnLongClickListener(v->{ if(!sending) edit(key,label,digest,slot,action); return true; });
         tile.setOnClickListener(v->{
             if(draftOrder!=null || closed || sending || transport==null || !hasWindowFocus() || catalog==null || !v.isAttachedToWindow()) return;
             if("close".equals(action) && art!=null){
@@ -737,17 +738,60 @@ final class NativeBoard extends LinearLayout {
                 });
                 return;
             }
-            if(slot>0 && trusted(key,digest)==slot && digest.equals(styles.getString("direct:"+key,null))) {
+            if(direct(key,digest,action)) {
                 press(key,digest);
                 return;
             }
             prompt=app.dialog().setTitle(t("¿Ejecutar en la PC?","Run on PC?","Executar no PC?"))
                 .setMessage(slot>0?ActionWidget.title(app,slot)+" · "+label:spoken)
                 .setNegativeButton(android.R.string.cancel,null)
+                .setNeutralButton(t("Un toque","One tap","Um toque"),(d,i)->manageTaps())
                 .setPositiveButton(android.R.string.ok,(d,i)->press(key,null)).show();
             prompt.getButton(AlertDialog.BUTTON_POSITIVE).setFilterTouchesWhenObscured(true);
         });
         return cell;
+    }
+    private boolean direct(String key,String digest,String action) {
+        String pc=PcSession.fingerprint(app);
+        return BoardDesign.eligible(pc,digest,action) &&
+            (digest.equals(styles.getString(BoardDesign.permission(pc,key),null))
+            || (trusted(key,digest)>0 && digest.equals(styles.getString("direct:"+key,null))));
+    }
+
+    private void manageTaps(){
+        if(closed || sending || catalog==null)return;
+        String pc=PcSession.fingerprint(app);
+        java.util.Map<String,String> pins=new java.util.LinkedHashMap<>();
+        StringBuilder list=new StringBuilder();
+        for(int i=0;i<catalog.length();i++){
+            JSONObject e=catalog.optJSONObject(i);
+            if(e==null || !BoardDesign.eligible(pc,e.optString("digest"),e.optString("window")))continue;
+            pins.put(e.optString("key"),e.optString("digest"));
+            JSONObject art=e.optJSONObject("artwork");
+            list.append("\n").append(e.optString("label"));
+            if(art!=null)list.append(" ").append(art.optString("Title",""));
+        }
+        if(pins.isEmpty())return;
+        prompt=app.dialog().setTitle(t("Un toque","One tap","Um toque")+" · "+pins.size())
+            .setMessage(t("Estas teclas de la PC vinculada se ejecutarán sin preguntar. Cerrar ventana y las acciones modificadas requieren confirmación.\n",
+                "Run these paired PC keys without asking. Closing windows and changed actions require confirmation.\n",
+                "Execute estas teclas do PC vinculado sem perguntar. Fechar janelas e ações alteradas exigem confirmação.\n")+list)
+            .setNegativeButton(android.R.string.cancel,null)
+            .setNeutralButton(t("Revocar","Revoke","Revogar"),(d,i)->{
+                SharedPreferences.Editor change=styles.edit();
+                for(String k:styles.getAll().keySet())
+                    if(k.startsWith(BoardDesign.permission(pc,"")) || k.startsWith("direct:"))change.remove(k);
+                change.apply();
+                redraw();
+            })
+            .setPositiveButton(t("Activar","Enable","Ativar"),(d,i)->{
+                if(closed || !pc.equals(PcSession.fingerprint(app)))return;
+                SharedPreferences.Editor change=styles.edit();
+                pins.forEach((k,v)->change.putString(BoardDesign.permission(pc,k),v));
+                change.apply();
+                redraw();
+            }).show();
+        prompt.getButton(AlertDialog.BUTTON_POSITIVE).setFilterTouchesWhenObscured(true);
     }
     private int trusted(String key,String digest) {
         String[] keys=getResources().getStringArray(R.array.keys);
@@ -763,7 +807,7 @@ final class NativeBoard extends LinearLayout {
             || app.getSystemService(KeyguardManager.class).isKeyguardLocked()
             || !app.getSystemService(android.os.PowerManager.class).isInteractive()) return;
         long now=android.os.SystemClock.elapsedRealtime();
-        if(digest!=null && (trusted(key,digest)==0 || now-lastPress<700)) return;
+        if(digest!=null && now-lastPress<220) return;
         lastPress=now;
         sending=true;
         transport.press(key,digest,token);
@@ -866,7 +910,8 @@ final class NativeBoard extends LinearLayout {
         return new DeckSurface(face,null,radius,accent,depth,getResources().getDisplayMetrics().density);
     }
 
-    private void edit(String key,String label,String digest,int slot) {
+    private void edit(String key,String label,String digest,int slot,String action) {
+        String pc=PcSession.fingerprint(app);
         int value=styles.getInt(key,0);
         String[][] choices={
             {t("Normal","Standard","Normal"),t("Compacto","Compact","Compacto"),t("Grande","Large","Grande"),t("Doble ancho","Double width","Largura dupla")},
@@ -925,9 +970,9 @@ final class NativeBoard extends LinearLayout {
             });
         }
         CheckBox direct=new CheckBox(app.dialog().getContext());
-        if(slot>0) {
-            direct.setText(t("Un toque sin confirmar","One tap without confirmation","Um toque sem confirmar")+" · "+ActionWidget.title(app,slot));
-            direct.setChecked(digest.equals(styles.getString("direct:"+key,null)));
+        if(BoardDesign.eligible(pc,digest,action)) {
+            direct.setText(t("Un toque sin confirmar","One tap without confirmation","Um toque sem confirmar")+(slot>0?" · "+ActionWidget.title(app,slot):""));
+            direct.setChecked(direct(key,digest,action));
             direct.setFilterTouchesWhenObscured(true);
             direct.setMinHeight(dp(48));
             form.addView(direct);
@@ -944,7 +989,7 @@ final class NativeBoard extends LinearLayout {
         prompt=app.dialog().setTitle(label).setView(editor)
             .setNegativeButton(android.R.string.cancel,null)
             .setNeutralButton(t("Restaurar","Reset","Restaurar"),(d,i)->{
-                styles.edit().remove(key).remove("direct:"+key).remove("blend:"+key).remove("opacity:"+key)
+                styles.edit().remove(key).remove(BoardDesign.permission(pc,key)).remove("direct:"+key).remove("blend:"+key).remove("opacity:"+key)
                     .remove("wide:"+key).remove("motion:"+key).remove("metric:"+key).remove("edge:"+key).remove("mark:"+key).apply();
                 redraw();
             })
@@ -959,9 +1004,10 @@ final class NativeBoard extends LinearLayout {
                 change.putInt("blend:"+key,fields[3].getSelectedItemPosition());
                 change.putInt("opacity:"+key,fields[4].getSelectedItemPosition());
                 change.putInt("motion:"+key,fields[5].getSelectedItemPosition());
-                if(slot>0 && direct.isChecked() && trusted(key,digest)==slot)
-                    change.putString("direct:"+key,digest);
-                else change.remove("direct:"+key);
+                change.remove("direct:"+key);
+                if(direct.isChecked() && BoardDesign.eligible(pc,digest,action))
+                    change.putString(BoardDesign.permission(pc,key),digest);
+                else change.remove(BoardDesign.permission(pc,key));
                 change.apply();
                 redraw();
             }).show();

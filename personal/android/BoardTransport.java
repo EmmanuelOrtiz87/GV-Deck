@@ -232,6 +232,8 @@ final class BoardTransport {
     }
 
     private boolean pinned(String key,String digest) {
+        if(app instanceof DeckActivity && digest.equals(app.getSharedPreferences("boardStyles",0)
+                .getString(BoardDesign.permission(PcSession.fingerprint(app),key),null))) return true;
         if(!(app instanceof WidgetPress) && !digest.equals(app.getSharedPreferences("boardStyles",0).getString("direct:"+key,null))) return false;
         String[] keys=app.getResources().getStringArray(R.array.keys);
         String[] pins=app.getResources().getStringArray(R.array.digests);
@@ -269,7 +271,7 @@ final class BoardTransport {
                 JSONObject entry=entries.optJSONObject(i);
                 if(entry==null || !key.equals(entry.optString("key"))) continue;
                 String digest=entry.optString("digest");
-                if(!digest.matches("[0-9a-f]{64}") || (pin!=null && (!pin.equals(digest) || !pinned(key,pin)))) break;
+                if(!digest.matches("[0-9a-f]{64}") || (pin!=null && (!pin.equals(digest) || "close".equals(entry.optString("window")) || !pinned(key,pin)))) break;
                 int n=epoch;
                 String target=folder, owner=client;
                 busy=true;

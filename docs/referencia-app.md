@@ -8,26 +8,24 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Android · 7 (`AndroidManifest.xml`, `BoardTransport.java`, …)
-- Aplicación de escritorio · 5 (`GVDeck.csproj`, `GvStudioController.cs`, …)
-- Documentación · 3 (`README.md`, `uso.md`, …)
-- Interfaz y recursos · 2 (`guia.html`, `studio.html`)
-- Otros componentes · 2 (`Installer.nsi`, `package.ts`)
-- Pruebas · 1 (`studio.test.ts`)
-- Escenario de prueba · `Estudio visual conserva la herencia y exporta solo estilos`
-- Declaración afectada · `Startup`
+- Android · 5 (`AndroidManifest.xml`, `BoardDesign.java`, …)
+- Aplicación de escritorio · 1 (`GVDeck.csproj`)
+- Documentación · 5 (`HOST.md`, `README.md`, …)
+- Interfaz y recursos · 1 (`guia.html`)
+- Otros componentes · 3 (`Installer.nsi`, `installer.ts`, …)
 
-Árbol de referencia · f3baf170faba90bb
+Árbol de referencia · 8a279d78cfbc1f24
 
 ## Temas del manual
 
 - `Ayuda`
-- `Beta 2.0`
 - `Documentación y código`
-- `Estudio visual · beta.4`
+- `Ejecución con un toque`
+- `Estudio visual`
 - `Instalación`
 - `Novedades de 1.9.1`
 - `Primeros pasos`
+- `Versión 2.0.0`
 
 ## Tareas de Make
 

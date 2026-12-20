@@ -4,6 +4,12 @@ public final class BoardDesignTest {
     static void check(boolean ok) { if (!ok) throw new AssertionError(); }
     public static void main(String[] args) {
         for(int code:BoardDesign.PROFILES) check(BoardDesign.unpack(code,null).pack()==code);
+        String sha="a".repeat(64);
+        check(BoardDesign.eligible("pc",sha,"maximize"));
+        check(!BoardDesign.eligible("pc",sha,"close"));
+        check(!BoardDesign.eligible("",sha,""));
+        check(!BoardDesign.eligible("pc","bad",""));
+        check(!BoardDesign.permission("pc","b").equals(BoardDesign.permission("other","b")));
         int accepted=0;
         for(int code=-1;code<=400;code++) if(BoardDesign.unpack(code,null)!=null) accepted++;
         check(accepted==60);

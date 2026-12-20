@@ -4,7 +4,7 @@ CRCCheck force
 !include "MUI2.nsh"
 !include "x64.nsh"
 !include "FileFunc.nsh"
-Name "GV Deck 2.0.0-beta.4"
+Name "GV Deck 2.0.0"
 OutFile "${OUTPUT}"
 !ifndef FIXTURE
     !define ROOT "$LOCALAPPDATA\GV Deck"
@@ -17,9 +17,9 @@ OutFile "${OUTPUT}"
     !define MENU "${FIXTURE}\menu"
     !define DESK "${FIXTURE}\desktop"
 !endif
-!define PREVIOUS "${ROOT}\previous-before-200b1"
-!define STAGE "${ROOT}\staging-200b1"
-!define SAVED "${ROOT}\reverted-200b1"
+!define PREVIOUS "${ROOT}\previous-before-200"
+!define STAGE "${ROOT}\staging-200"
+!define SAVED "${ROOT}\reverted-200"
 !define V16 0x00010006
 !define V20 0x00020000
 SetCompressor zlib
@@ -158,7 +158,7 @@ Section "GV Deck"
 upgrade:
     !insertmacro Check "$INSTDIR" ${V16}
     StrCpy $Moving 1
-    MessageBox MB_YESNO|MB_DEFBUTTON2 "¿Actualizar GV Deck 1.6.0, 1.7.0, 1.8.0, 1.9.0 o 1.9.1 a 2.0.0-beta.4? La versión anterior quedará en $Archive." /SD IDYES IDNO cancel
+    MessageBox MB_YESNO|MB_DEFBUTTON2 "¿Actualizar GV Deck 1.6.0, 1.7.0, 1.8.0, 1.9.0 o 1.9.1 a 2.0.0? La versión anterior quedará en $Archive." /SD IDYES IDNO cancel
 extract:
     System::Call 'kernel32::CreateDirectoryW(w "$Source", p 0) i.r0'
     StrCmp $0 0 invalid
@@ -182,7 +182,7 @@ recovery:
     !insertmacro Check "$INSTDIR" ${V20}
     StrCpy $Moving 1
 confirm:
-    MessageBox MB_YESNO|MB_DEFBUTTON2 "¿Volver a GV Deck 1.6.0, 1.7.0, 1.8.0, 1.9.0 o 1.9.1? Se conservarán los perfiles y la carpeta de la versión 1.9." /SD IDYES IDNO cancel
+    MessageBox MB_YESNO|MB_DEFBUTTON2 "¿Volver a GV Deck 1.6.0, 1.7.0, 1.8.0, 1.9.0 o 1.9.1? Se conservarán los perfiles y la carpeta de la versión 2.0." /SD IDYES IDNO cancel
 swap:
     ClearErrors
     StrCmp $Moving 1 0 commit

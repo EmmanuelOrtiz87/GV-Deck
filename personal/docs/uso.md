@@ -1,8 +1,20 @@
-# GV Deck 2.0 beta · Guía de uso
+# GV Deck 2.0.0 · Guía de uso
 
-## Beta 2.0
+## Versión 2.0.0
 
-## Estudio visual · beta.4
+## Ejecución con un toque
+
+En el tablero de Android mantené pulsado **Ajustes** o elegí **Un toque** cuando aparezca
+**¿Ejecutar en la PC?**. Revisá la lista de todas las botoneras antes de tocar **Activar**. La
+autorización no ejecuta nada. Tocá la tecla para usarla. El rayo indica acceso directo.
+
+- Para elegir una sola tecla, mantenela pulsada y marcá **Un toque sin confirmar**.
+- Para volver a pedir permiso, desmarcá esa tecla o mantené pulsado **Ajustes → Revocar**.
+- El permiso queda en ese teléfono para la PC y las acciones revisadas. Una tecla nueva o modificada
+  pide confirmación. **Cerrar ventana** siempre pide verificar el título.
+- Los widgets de inicio, los enlaces y los controles de **Vivo** mantienen sus propias reglas.
+
+## Estudio visual
 
 En Android abrí el tablero y tocá **Diseño ▾**. La primera opción del panel derecho es **Mostrar
 título GentleVanguard**. Marcala y tocá **Aplicar**. La marca de Ajustes es independiente. Para
@@ -74,7 +86,7 @@ En **Store** elegí Lucide (32 iconos) o Tabler (57 iconos). Ambos paquetes est�
 importan sin Internet. Consultá las licencias disponibles en la misma sección. El catálogo remoto es
 opcional. Los complementos de otros fabricantes requieren integración propia.
 
-El instalador de Windows 1.9 incluye .NET y funciona sin instalar Macro Deck. Para usar USB, instalá
+El instalador de Windows 2.0 incluye .NET y funciona sin instalar Macro Deck. Para usar USB, instalá
 Android Platform Tools y autorizá la PC en el teléfono.
 
 En Store podés instalar el paquete local de Lucide o importar iconos compatibles de otros catálogos.

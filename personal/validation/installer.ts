@@ -64,8 +64,8 @@ fixture(old, '1.6.0.0');
 const scenario = (name: string, fail = false) => {
   const dir = join(root, name);
   const active = join(dir, 'test/v0.2');
-  const previous = join(dir, 'test/previous-before-200b1');
-  const saved = join(dir, 'test/reverted-200b1');
+  const previous = join(dir, 'test/previous-before-200');
+  const saved = join(dir, 'test/reverted-200');
   const exe = join(dir, 'test-gv-installer.exe');
   mkdirSync(join(dir, 'menu'), { recursive: true });
   mkdirSync(join(dir, 'desktop'));

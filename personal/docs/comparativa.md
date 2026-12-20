@@ -1,11 +1,12 @@
-# GV Deck 2.0 beta
+# GV Deck 2.0.0
 
-## Beta 2.0
+## Diseño clásico
 
-En Android, abrí **Diseño** para elegir **Fondo del panel** o **Aurora**. Mantené pulsada una tecla
-para elegir **Imagen del botón**. Cada imagen se aplica al seleccionarla y se quita con **Quitar**.
-Guardá primero los demás ajustes. La app conserva una copia local reducida y centrada. Las imágenes
-quedan fuera de la copia de Windows. El interruptor **Botones 3D** se aplica con **Guardar**.
+En Android, abrí **Diseño → Diseño clásico** para elegir **Fondo del panel** o **Aurora**. Mantené
+pulsada una tecla para elegir **Imagen del botón**. Cada imagen se aplica al seleccionarla y se
+quita con **Quitar**. Guardá primero los demás ajustes. La app conserva una copia local reducida y
+centrada. Las imágenes quedan fuera de la copia de Windows. El interruptor **Botones 3D** se aplica
+con **Guardar**.
 
 En Windows, **Vista móvil** muestra las proporciones del tablero y bloquea la interacción con la
 grilla. Los fondos locales y el orden personalizado de Android solo se ven en el teléfono. **Ayuda →

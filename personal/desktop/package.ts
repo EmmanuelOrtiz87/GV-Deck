@@ -73,7 +73,7 @@ const make = (name: string, ...opts: string[]) =>
     ...opts,
     'personal/desktop/Installer.nsi',
   );
-make('GV-Deck-2.0.0-beta.4-Windows-x64');
+make('GV-Deck-2.0.0-Windows-x64');
 if (process.argv.includes('--verify')) {
   const lab = join(out, 'isolated');
   for (const dir of ['menu', 'desktop']) mkdirSync(join(lab, dir), { recursive: true });

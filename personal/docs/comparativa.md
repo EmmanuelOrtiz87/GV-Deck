@@ -1,6 +1,25 @@
-# Companion Android y GV Deck 1.9.1
+# GV Deck 2.0 beta
 
-## Comparación vigente en 1.9.1
+## Beta 2.0
+
+En Android, abrí **Diseño** para elegir **Fondo del panel** o **Aurora**. Mantené pulsada una tecla
+para elegir **Imagen del botón**. Cada imagen se aplica al seleccionarla y se quita con **Quitar**.
+Guardá primero los demás ajustes. La app conserva una copia local reducida y centrada. Las imágenes
+quedan fuera de la copia de Windows. El interruptor **Botones 3D** se aplica con **Guardar**.
+
+En Windows, **Vista móvil** muestra las proporciones del tablero y bloquea la interacción con la
+grilla. Los fondos locales y el orden personalizado de Android solo se ven en el teléfono. **Ayuda →
+Activación automática** permite asociar aplicaciones con perfiles. El catálogo local del Store
+ofrece Lucide y Tabler. **Explorar extensiones en línea** abre el registro externo.
+
+Usá **Vincular teléfono** para Wi-Fi o **Ayuda → Vincular por QR USB** con el túnel conectado. El
+cliente Android 2.0 recibe desde Windows los iconos y las etiquetas de la carpeta activa. **Cerrar**
+exige la confirmación del título en el teléfono dentro de 15 segundos. Si cambió la ventana o venció
+el plazo, repetí la operación. Usá las dos aplicaciones 2.0 para esta función.
+
+## Historial
+
+## Comparación en 1.9.1
 
 | Área            | GV Deck                                                                      | Diferencia o límite                                                                             |
 | --------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
@@ -13,7 +32,7 @@
 | Plataformas     | Windows x64 con WebView2 y Android 10 o posterior                            | Linux, macOS e iOS quedan sin soporte certificado                                               |
 | Verificación    | Pruebas automatizadas del perfil, instalador y vínculo de laboratorio        | Segundo teléfono físico, reasignación DHCP y NFC físico requieren otra prueba                   |
 
-## Evolución propuesta
+## Propuesta original de 1.9.1
 
 1. Mostrar el nombre de la ventana de destino y cancelar si cambia el foco antes de confirmar.
 2. Enviar iconos y etiquetas desde el servidor con caché por huella. El APK personal todavía incluye

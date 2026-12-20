@@ -156,7 +156,7 @@ final class BoardTransport {
                 boolean login=false,certificate=false;
                 try {
                     JSONObject body=new JSONObject().put("folder",current==null ? JSONObject.NULL : current)
-                        .put("manual",report);
+                        .put("manual",report).put("artwork",app instanceof DeckActivity);
                     HttpsURLConnection c=open("/api/gv-board",body,n,true);
                     try(BufferedReader in=new BufferedReader(new InputStreamReader(c.getInputStream(),StandardCharsets.UTF_8))) {
                         String line;
@@ -165,6 +165,20 @@ final class BoardTransport {
                             JSONObject frame=new JSONObject(line);
                             String next=frame.getString("folder"), owner=frame.getString("client");
                             JSONArray keys=frame.getJSONArray("entries");
+                            JSONObject art=frame.optJSONObject("art");
+                            java.util.Map<String,android.graphics.Bitmap> loaded=new java.util.HashMap<>();
+                            if(art!=null) for(java.util.Iterator<String> it=art.keys();it.hasNext() && loaded.size()<48;){
+                                String ref=it.next(), encoded=art.optString(ref,"");
+                                if(encoded.length()>44000)continue;
+                                try{
+                                    byte[] bytes=android.util.Base64.decode(encoded,0);
+                                    android.graphics.BitmapFactory.Options opt=new android.graphics.BitmapFactory.Options();
+                                    opt.inJustDecodeBounds=true;
+                                    android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.length,opt);
+                                    if(opt.outWidth<=0 || opt.outHeight<=0 || opt.outWidth>256 || opt.outHeight>256)continue;
+                                    loaded.put(ref,android.graphics.BitmapFactory.decodeByteArray(bytes,0,bytes.length));
+                                }catch(IllegalArgumentException malformed){ /* retain fallback */ }
+                            }
                             current=next;
                             report=false;
                             main.post(()->{
@@ -172,6 +186,7 @@ final class BoardTransport {
                                 offline=false;
                                 folder=next;
                                 client=owner;
+                                icons=loaded;
                                 entries=keys;
                                 listener.catalog(next,keys);
                             });
@@ -213,7 +228,26 @@ final class BoardTransport {
         return false;
     }
 
-    void press(String key,String pin) {
+    private java.util.Map<String,android.graphics.Bitmap> icons=java.util.Collections.emptyMap();
+    android.graphics.Bitmap icon(String id){return icons.get(id);}
+    void previewClose(java.util.function.Consumer<JSONObject> callback){
+        int n=epoch;
+        writer.execute(()->{
+            JSONObject value=null;
+            HttpsURLConnection c=null;
+            try{
+                c=open("/api/gv-board",new JSONObject().put("previewClose",true),n,false);
+                try(BufferedReader in=new BufferedReader(new InputStreamReader(c.getInputStream(),StandardCharsets.UTF_8))){
+                    value=new JSONObject(in.readLine());
+                }
+            }catch(IOException|JSONException|RuntimeException unavailable){ /* fail closed */ }
+            finally{if(c!=null)c.disconnect();}
+            JSONObject preview=value;
+            main.post(()->{if(active(n))callback.accept(preview);});
+        });
+    }
+    void press(String key,String pin){press(key,pin,null);}
+    void press(String key,String pin,String token) {
         if(closed || busy) return;
         boolean ready=app instanceof DeckActivity && ((DeckActivity)app).isResumedForBoard()
                 || app instanceof WidgetPress && pin!=null && ((WidgetPress)app).ready();
@@ -233,6 +267,7 @@ final class BoardTransport {
                     try {
                         JSONObject body=new JSONObject().put("folderId",target).put("widgetId",key.substring(key.lastIndexOf('/')+1))
                             .put("widgetDigest",digest).put("triggerType","onShortPress").put("clientId",owner);
+                        if(token!=null)body.put("windowToken",token);
                         c=open("/api/actions/widget",body,n,false);
                         try(BufferedReader in=new BufferedReader(new InputStreamReader(c.getInputStream(),StandardCharsets.UTF_8))) {
                             ok=new JSONObject(in.readLine()).optBoolean("success");

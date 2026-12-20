@@ -26,11 +26,8 @@ body,
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  padding:
-    env(safe-area-inset-top, 0px)
-    env(safe-area-inset-right, 0px)
-    env(safe-area-inset-bottom, 0px)
-    env(safe-area-inset-left, 0px);
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
 }
 
 .wc-panel {
@@ -167,7 +164,9 @@ body,
   color: var(--color-text-muted);
   font-size: var(--text-xl);
   line-height: 1;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .wc-modal-close:hover,
@@ -384,7 +383,9 @@ body,
   font-size: var(--text-base);
   line-height: var(--leading-tight);
   outline: none;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .wc-input:hover:not(:disabled):not(:focus) {
@@ -485,7 +486,9 @@ body,
   background: var(--color-bg-tertiary);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
 .wc-toggle-checked .wc-toggle-track {
@@ -559,7 +562,9 @@ body,
   font-size: var(--text-base);
   font-weight: var(--font-medium);
   white-space: nowrap;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
 .wc-seg-option:hover:not(.wc-seg-active) {
@@ -890,8 +895,12 @@ body,
 }
 
 @keyframes wc-progress-slide {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(250%); }
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1293,14 +1302,33 @@ body,
   max-width: 26rem;
   margin: auto;
 }
-.wc-login button { min-height: 44px; }
-.wc-login input { font-size: 1rem; }
-.wc-login-title, .wc-panel-title { letter-spacing: -0.025em; }
-.wc-login :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.wc-login button {
+  min-height: 44px;
+}
+.wc-login input {
+  font-size: 1rem;
+}
+.wc-login-title,
+.wc-panel-title {
+  letter-spacing: -0.025em;
+}
+.wc-login :focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
 @media (max-height: 480px) {
-  .wc-login { gap: 10px; padding: 12px 20px; }
-  .wc-login-header { margin-bottom: 0; }
-  .wc-login-logo { width: 32px; height: 32px; margin-bottom: 4px; }
+  .wc-login {
+    gap: 10px;
+    padding: 12px 20px;
+  }
+  .wc-login-header {
+    margin-bottom: 0;
+  }
+  .wc-login-logo {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 4px;
+  }
 }
 
 /* GV Deck chrome. Folder backgrounds and authored widget surfaces keep precedence. */
@@ -1319,12 +1347,14 @@ body,
 
 .dark .wc-root {
   background:
-    radial-gradient(ellipse at 0 0, rgba(6,182,212,0.13), transparent 52%),
-    radial-gradient(ellipse at 100% 100%, rgba(139,92,246,0.17), transparent 54%),
+    radial-gradient(ellipse at 0 0, rgba(6, 182, 212, 0.13), transparent 52%),
+    radial-gradient(ellipse at 100% 100%, rgba(139, 92, 246, 0.17), transparent 54%),
     var(--color-bg-primary);
 }
 
-.wc-client-settings-dialog, .wc-setup-dialog, .wc-login {
+.wc-client-settings-dialog,
+.wc-setup-dialog,
+.wc-login {
   --radius-sm: 0.75rem;
   --radius-md: 1rem;
   --radius-lg: 1.375rem;
@@ -1335,7 +1365,8 @@ body,
   border-radius: 1.5rem;
 }
 
-.wc-btn-primary, .wc-seg-active {
+.wc-btn-primary,
+.wc-seg-active {
   color: var(--deck-on-accent, var(--color-on-accent));
 }
 
@@ -1344,12 +1375,14 @@ body,
   box-shadow: var(--focus-ring);
 }
 
-.wc-client-settings-title, .wc-setup-title {
+.wc-client-settings-title,
+.wc-setup-title {
   letter-spacing: -0.025em;
 }
 
-.wc-client-settings-header, .wc-setup-header {
-  background: linear-gradient(100deg, rgba(6,182,212,0.12), rgba(139,92,246,0.09));
+.wc-client-settings-header,
+.wc-setup-header {
+  background: linear-gradient(100deg, rgba(6, 182, 212, 0.12), rgba(139, 92, 246, 0.09));
   border-bottom: 0;
 }
 
@@ -1358,25 +1391,45 @@ body,
   flex: 0 0 auto;
 }
 
-.dark .wc-settings-section-title { color: #67e8f9; }
-.light .wc-settings-section-title { color: #6d28d9; }
-.wc-settings-row-desc, .wc-settings-section-desc {
+.dark .wc-settings-section-title {
+  color: #67e8f9;
+}
+.light .wc-settings-section-title {
+  color: #6d28d9;
+}
+.wc-settings-row-desc,
+.wc-settings-section-desc {
   color: var(--color-text-secondary);
   line-height: 1.5;
 }
-.wc-settings-row:last-child { padding-bottom: 0; }
-.wc-settings-row-label { overflow-wrap: break-word; }
-.wc-seg { background: var(--color-bg-primary); }
-.wc-seg-option { min-height: 36px; }
+.wc-settings-row:last-child {
+  padding-bottom: 0;
+}
+.wc-settings-row-label {
+  overflow-wrap: break-word;
+}
+.wc-seg {
+  background: var(--color-bg-primary);
+}
+.wc-seg-option {
+  min-height: 36px;
+}
 .wc-deck .deck-grid-tile-pressed {
   box-shadow: 0 0 0 2px #06b6d4;
 }
 @media (min-width: 640px) and (min-height: 540px) {
-  .wc-client-settings-dialog, .wc-setup-dialog { --radius-xl: 1.5rem; }
+  .wc-client-settings-dialog,
+  .wc-setup-dialog {
+    --radius-xl: 1.5rem;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wc-deck .deck-grid-tile { transition: none; }
-  .wc-deck .deck-grid-tile-pressed { transform: none; }
+  .wc-deck .deck-grid-tile {
+    transition: none;
+  }
+  .wc-deck .deck-grid-tile-pressed {
+    transform: none;
+  }
 }
 
 /* Pulso and Luz decorate the space behind the authored icons. Explicit folder
@@ -1389,10 +1442,11 @@ body,
   --color-border: #37304e;
   --color-border-light: #4d4269;
   --gv-ink: #67e8f9;
-  --gv-key: radial-gradient(ellipse at 50% 108%, rgba(139,92,246,.32), transparent 72%),
-            linear-gradient(155deg, #27213e, #151426);
-  --gv-edge: rgba(198,181,255,.19);
-  --gv-halo: rgba(6,182,212,.38);
+  --gv-key:
+    radial-gradient(ellipse at 50% 108%, rgba(139, 92, 246, 0.32), transparent 72%),
+    linear-gradient(155deg, #27213e, #151426);
+  --gv-edge: rgba(198, 181, 255, 0.19);
+  --gv-halo: rgba(6, 182, 212, 0.38);
 }
 :root.light {
   --color-bg-primary: #e4ebf1;
@@ -1406,12 +1460,13 @@ body,
   --color-text-muted: #50617a;
   --gv-ink: #08677e;
   --gv-key: linear-gradient(155deg, #ffffff, #e5edf8);
-  --gv-edge: rgba(29,64,100,.18);
-  --gv-halo: rgba(8,145,178,.24);
+  --gv-edge: rgba(29, 64, 100, 0.18);
+  --gv-halo: rgba(8, 145, 178, 0.24);
 }
 .dark .wc-root {
-  background: radial-gradient(ellipse at 22% 0, #251c48, transparent 66%),
-              radial-gradient(ellipse at 97% 85%, #0a2a40, transparent 50%), #070811;
+  background:
+    radial-gradient(ellipse at 22% 0, #251c48, transparent 66%),
+    radial-gradient(ellipse at 97% 85%, #0a2a40, transparent 50%), #070811;
 }
 .light .wc-root {
   background: linear-gradient(140deg, #f3f7fc, #dbe7f3);
@@ -1428,14 +1483,41 @@ body,
   border-radius: 30%;
 }
 .light .wc-deck.gv-keys .deck-grid-tile:not(.deck-grid-tile-filled) {
-  box-shadow: 0 3px 7px rgba(16,29,55,.13);
+  box-shadow: 0 3px 7px rgba(16, 29, 55, 0.13);
 }
-.light .wc-deck.gv-keys .deck-grid-flat .deck-grid-tile { box-shadow: none; }
+.light .wc-deck.gv-keys .deck-grid-flat .deck-grid-tile {
+  box-shadow: none;
+}
 .light .wc-deck.gv-keys .deck-grid-tile:not(.deck-grid-tile-filled) img {
-  filter: drop-shadow(0 0 1px #112648) drop-shadow(0 1px 1px rgba(16,32,58,.8)) drop-shadow(0 1px 3px rgba(16,33,63,.267));
+  filter: drop-shadow(0 0 1px #112648) drop-shadow(0 1px 1px rgba(16, 32, 58, 0.8))
+    drop-shadow(0 1px 3px rgba(16, 33, 63, 0.267));
+}
+/* Landscape phones, including standalone Safari with a dynamic toolbar. */
+@supports (height: 100dvh) {
+  .wc-root {
+    max-height: 100dvh;
+  }
+}
+@media (pointer: coarse) {
+  .wc-deck.gv-keys .deck-grid-tile:not(.deck-grid-tile-filled) .deck-grid-tile-surface {
+    box-shadow:
+      inset 0 1px 1px #ffffff70,
+      inset 0 -5px 1px #0d102a66,
+      inset 0 -6px 1px #ffffff35;
+  }
+  .wc-deck.gv-keys .deck-grid-tile-pressed:not(.deck-grid-tile-filled) .deck-grid-tile-surface {
+    box-shadow: inset 0 2px 6px #04061990;
+  }
+}
+@media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .wc-deck.gv-keys .deck-grid-tile-pressed .deck-grid-tile-surface {
+    translate: 0 3px;
+  }
 }
 .wc-deck.gv-keys .deck-grid-tile.deck-grid-tile-pressed:not(.deck-grid-tile-filled) {
-  box-shadow: 0 0 0 2px var(--gv-ink), 0 0 18px var(--gv-halo);
+  box-shadow:
+    0 0 0 2px var(--gv-ink),
+    0 0 18px var(--gv-halo);
 }
 .wc-deck.gv-keys .deck-grid-tile-pressed:not(.deck-grid-tile-filled) .deck-grid-tile-press-overlay {
   background: radial-gradient(ellipse at bottom, var(--gv-halo), transparent);

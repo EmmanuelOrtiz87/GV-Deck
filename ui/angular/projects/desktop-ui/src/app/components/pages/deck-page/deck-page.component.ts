@@ -1,33 +1,101 @@
 import { StudioInspectorComponent } from './studio-inspector.component';
-import { Component, HostListener, ViewChild, computed, effect, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  HostListener,
+  ViewChild,
+  computed,
+  effect,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Router } from '@angular/router';
 
 import { FileOpenService, FolderService } from '../../../services';
-import { ActionButtonTriggerType, type ApiError, AppStrings, type EmptyCellStyle, GridRect, GridWidget, PinScope, WidgetType, WidgetClipboardEntry, collectIconPrefetchTargets, rectsOverlap, canPlaceGroup, LocalizedText, resolveLocalizedText, WIDGET_GRID_VIEW_ID } from '@macro-deck/runtime';
-import { LocalizationService, ButtonComponent, ModalComponent, ProfileService, WidgetClipboardService, WidgetStyleClipboardService, IconPrefetchService, ErrorBannerComponent, ToastService, TranslatePipe, FolderViewHostComponent, FolderViewService, WidgetTypeFavoritesService, WIDGET_SPAN_LIMITED_CODE } from '@shared';
+import {
+  ActionButtonTriggerType,
+  type ApiError,
+  AppStrings,
+  type EmptyCellStyle,
+  GridRect,
+  GridWidget,
+  PinScope,
+  WidgetType,
+  WidgetClipboardEntry,
+  collectIconPrefetchTargets,
+  rectsOverlap,
+  canPlaceGroup,
+  LocalizedText,
+  resolveLocalizedText,
+  WIDGET_GRID_VIEW_ID,
+} from '@macro-deck/runtime';
+import {
+  LocalizationService,
+  ButtonComponent,
+  ModalComponent,
+  ProfileService,
+  WidgetClipboardService,
+  WidgetStyleClipboardService,
+  IconPrefetchService,
+  ErrorBannerComponent,
+  ToastService,
+  TranslatePipe,
+  FolderViewHostComponent,
+  FolderViewService,
+  WidgetTypeFavoritesService,
+  WIDGET_SPAN_LIMITED_CODE,
+} from '@shared';
 import { DeckEditorGridComponent } from '../../deck-editor/deck-editor-grid.component';
 import { ConfirmationModalComponent } from '../../overlay/confirmation-modal/confirmation-modal.component';
 import { ArchivePreviewModalComponent } from '../../portable/archive-preview-modal/archive-preview-modal.component';
-import { ExportOptionsModalComponent, EXPORT_ICONS_TOGGLE } from '../../portable/export-options-modal/export-options-modal.component';
+import {
+  ExportOptionsModalComponent,
+  EXPORT_ICONS_TOGGLE,
+} from '../../portable/export-options-modal/export-options-modal.component';
 import { ImportPasswordModalComponent } from '../../portable/import-password-modal/import-password-modal.component';
 import { ShellDrop, ShellDropTargetDirective } from '../../shell-drop/shell-drop-target.directive';
 import { ArchiveImportSession } from '../../../domain/archive-import-session';
 import { ShellDropKind } from '../../../domain/shell-drop.util';
 import { savedFileDetail } from '../../../services/file-save.service';
 import { IconPackService } from '../../../services/icon-pack.service';
-import { PortabilityService, PortableExportOptions, ArchiveSource } from '../../../services/portability.service';
+import {
+  PortabilityService,
+  PortableExportOptions,
+  ArchiveSource,
+} from '../../../services/portability.service';
 import { WidgetSelectionService } from '../../../services/widget-selection.service';
-import { FolderNavigationComponent, GridSettingsMenuComponent, WidgetTypeSelectorComponent } from '../../widgets';
+import {
+  FolderNavigationComponent,
+  GridSettingsMenuComponent,
+  WidgetTypeSelectorComponent,
+} from '../../widgets';
 import { FolderViewPickerComponent } from '../../widgets/folder-view-picker/folder-view-picker.component';
 import { ActionConfigSessionFlusher } from '../../action-builder/services/action-config-session-flusher.service';
 
 @Component({
   selector: 'app-deck-page',
   standalone: true,
-  imports: [StudioInspectorComponent, DeckEditorGridComponent, ShellDropTargetDirective, FolderNavigationComponent, GridSettingsMenuComponent, WidgetTypeSelectorComponent, ConfirmationModalComponent, ButtonComponent, ArchivePreviewModalComponent, ExportOptionsModalComponent, ImportPasswordModalComponent, ErrorBannerComponent, TranslatePipe, FolderViewHostComponent, FolderViewPickerComponent, ModalComponent],
+  imports: [
+    StudioInspectorComponent,
+    DeckEditorGridComponent,
+    ShellDropTargetDirective,
+    FolderNavigationComponent,
+    GridSettingsMenuComponent,
+    WidgetTypeSelectorComponent,
+    ConfirmationModalComponent,
+    ButtonComponent,
+    ArchivePreviewModalComponent,
+    ExportOptionsModalComponent,
+    ImportPasswordModalComponent,
+    ErrorBannerComponent,
+    TranslatePipe,
+    FolderViewHostComponent,
+    FolderViewPickerComponent,
+    ModalComponent,
+  ],
   templateUrl: './deck-page.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrls: ['./deck-page.component.scss']
+  styleUrls: ['./deck-page.component.scss'],
 })
 export class DeckPageComponent {
   private readonly localization = inject(LocalizationService);
@@ -49,6 +117,17 @@ export class DeckPageComponent {
   @ViewChild(DeckEditorGridComponent) private widgetGrid?: DeckEditorGridComponent;
 
   editMode = signal(true);
+  protected readonly phonePreview = signal(false);
+  protected readonly previewLabel = computed(() => {
+    const lang = this.localization.culture().slice(0, 2).toLowerCase();
+    const pair =
+      lang === 'es'
+        ? ['Vista móvil', 'Volver al editor']
+        : lang === 'pt'
+          ? ['Prévia móvel', 'Voltar ao editor']
+          : ['Phone preview', 'Back to editor'];
+    return pair[this.phonePreview() ? 1 : 0];
+  });
 
   protected readonly exportWidgetId = signal<string | null>(null);
   protected readonly exportToggles = [EXPORT_ICONS_TOGGLE];
@@ -57,7 +136,7 @@ export class DeckPageComponent {
   protected readonly archiveImport = new ArchiveImportSession(
     this.portability,
     (source, password) => this.importWidgets(source, password),
-    () => this.importAnchor.set(null)
+    () => this.importAnchor.set(null),
   );
 
   protected readonly isEditingFolderView = signal(false);
@@ -101,9 +180,11 @@ export class DeckPageComponent {
     if (!folderId) return;
 
     await this.flusher.flushAll();
-    const result = await this.folderService.setFolderView(folderId,
+    const result = await this.folderService.setFolderView(
+      folderId,
       this.editViewId(),
-      this.editViewConfiguration());
+      this.editViewConfiguration(),
+    );
 
     if (!result.success) {
       this.pageError.set(result.error?.message ?? '');
@@ -118,7 +199,11 @@ export class DeckPageComponent {
   }
 
   private readonly prefetchScope = computed(() =>
-    [this.profileService.selectedProfileId(), ...this.folderService.folders().map(folder => folder.id)].join('|'));
+    [
+      this.profileService.selectedProfileId(),
+      ...this.folderService.folders().map((folder) => folder.id),
+    ].join('|'),
+  );
 
   constructor() {
     // Loads the favorites before the widget selector first opens, so its order does not jump on open.
@@ -154,22 +239,31 @@ export class DeckPageComponent {
       return '';
     }
 
-    return this.localization.translateKey(AppStrings.Widgets.GridSettings.FixedByDevice,
-      { device: constraint.deviceName });
+    return this.localization.translateKey(AppStrings.Widgets.GridSettings.FixedByDevice, {
+      device: constraint.deviceName,
+    });
   });
 
   protected readonly noEffectNote = computed(() => {
     const deviceName = this.profileService.currentGridConstraint()?.deviceName;
     return deviceName
-      ? this.localization.translateKey(AppStrings.Widgets.GridSettings.NoEffectOnDevice, { device: deviceName })
+      ? this.localization.translateKey(AppStrings.Widgets.GridSettings.NoEffectOnDevice, {
+          device: deviceName,
+        })
       : '';
   });
 
   protected readonly deleteConfirmHeading = computed(() =>
-    this.localization.translateKey(AppStrings.Deck.DeleteWidgetHeading, { count: this.widgetToDelete()?.length ?? 0 }));
+    this.localization.translateKey(AppStrings.Deck.DeleteWidgetHeading, {
+      count: this.widgetToDelete()?.length ?? 0,
+    }),
+  );
 
   protected readonly deleteConfirmMessage = computed(() =>
-    this.localization.translateKey(AppStrings.Deck.DeleteWidgetMessage, { count: this.widgetToDelete()?.length ?? 0 }));
+    this.localization.translateKey(AppStrings.Deck.DeleteWidgetMessage, {
+      count: this.widgetToDelete()?.length ?? 0,
+    }),
+  );
 
   private prefetchFolderIcons(): void {
     this.iconPrefetch.prefetch(() => {
@@ -185,11 +279,11 @@ export class DeckPageComponent {
         viewportHeight: bounds.height,
         outerMargin: grid.outerMargin,
         devicePixelRatio: window.devicePixelRatio || 1,
-        resolveGrid: folder => ({
+        resolveGrid: (folder) => ({
           cols: this.folderService.getEffectiveCols(folder),
           rows: this.folderService.getEffectiveRows(folder),
-          spacing: this.folderService.getEffectiveSpacing(folder)
-        })
+          spacing: this.folderService.getEffectiveSpacing(folder),
+        }),
       });
     });
   }
@@ -198,7 +292,7 @@ export class DeckPageComponent {
     if (this.profileService.isCurrentProfileLocked()) {
       return;
     }
-    this.editMode.update(v => !v);
+    this.editMode.update((v) => !v);
   }
 
   async onColsChange(cols: number | null): Promise<void> {
@@ -213,7 +307,9 @@ export class DeckPageComponent {
     this.pageError.set(null);
     const result = await this.folderService.setGridDimensions(cols, rows);
     if (!result.success) {
-      this.pageError.set(result.error?.message || this.localization.translateKey(AppStrings.Deck.ResizeFailed));
+      this.pageError.set(
+        result.error?.message || this.localization.translateKey(AppStrings.Deck.ResizeFailed),
+      );
     }
   }
 
@@ -258,7 +354,9 @@ export class DeckPageComponent {
     this.pageError.set(null);
     const result = await this.folderService.commitWidgetLayout(changes);
     if (!result.success) {
-      this.pageError.set(result.error?.message || this.localization.translateKey(AppStrings.Deck.MoveWidgetFailed));
+      this.pageError.set(
+        result.error?.message || this.localization.translateKey(AppStrings.Deck.MoveWidgetFailed),
+      );
     }
   }
 
@@ -272,7 +370,7 @@ export class DeckPageComponent {
       }
 
       const widgets = this.folderService.currentWidgets();
-      const anchor = widgets.find(w => w.id === this.selection.anchorWidgetId);
+      const anchor = widgets.find((w) => w.id === this.selection.anchorWidgetId);
       if (anchor) {
         this.selection.selectRange(anchor, event.widget, widgets);
       } else {
@@ -290,9 +388,10 @@ export class DeckPageComponent {
   }
 
   onMarqueeSelect(event: { rect: GridRect; additive: boolean }): void {
-    const ids = this.folderService.currentWidgets()
-      .filter(w => rectsOverlap({ x: w.x, y: w.y, w: w.w, h: w.h }, event.rect))
-      .map(w => w.id);
+    const ids = this.folderService
+      .currentWidgets()
+      .filter((w) => rectsOverlap({ x: w.x, y: w.y, w: w.w, h: w.h }, event.rect))
+      .map((w) => w.id);
     this.selection.setMany(ids, event.additive);
   }
 
@@ -301,9 +400,8 @@ export class DeckPageComponent {
   }
 
   onWidgetDelete(id: string): void {
-    const ids = this.selection.count() > 1 && this.selection.has(id)
-      ? [...this.selection.ids()]
-      : [id];
+    const ids =
+      this.selection.count() > 1 && this.selection.has(id) ? [...this.selection.ids()] : [id];
     this.widgetToDelete.set(ids);
     this.showDeleteConfirm.set(true);
   }
@@ -318,14 +416,19 @@ export class DeckPageComponent {
     if (ids.length > 1) {
       const result = await this.folderService.removeWidgets(ids);
       if (!result.success) {
-        this.pageError.set(result.error?.message || this.localization.translateKey(AppStrings.Deck.DeleteWidgetsFailed));
+        this.pageError.set(
+          result.error?.message ||
+            this.localization.translateKey(AppStrings.Deck.DeleteWidgetsFailed),
+        );
       }
       return;
     }
 
     const result = await this.folderService.removeWidget(ids[0]);
     if (!result.success) {
-      this.pageError.set(result.error?.message || this.localization.translateKey(AppStrings.Deck.DeleteWidgetFailed));
+      this.pageError.set(
+        result.error?.message || this.localization.translateKey(AppStrings.Deck.DeleteWidgetFailed),
+      );
     }
   }
 
@@ -365,16 +468,19 @@ export class DeckPageComponent {
     this.pageError.set(null);
     const result = await this.folderService.copyWidgetStyle(widget.id);
     if (!result.success || !result.data) {
-      this.pageError.set(result.error?.message || this.localization.translateKey(AppStrings.Deck.CopyStyleFailed));
+      this.pageError.set(
+        result.error?.message || this.localization.translateKey(AppStrings.Deck.CopyStyleFailed),
+      );
       return;
     }
     this.styleClipboard.set(result.data);
   }
 
   async onWidgetPasteStyle(widget: GridWidget): Promise<void> {
-    const ids = this.selection.count() > 1 && this.selection.has(widget.id)
-      ? [...this.selection.ids()]
-      : [widget.id];
+    const ids =
+      this.selection.count() > 1 && this.selection.has(widget.id)
+        ? [...this.selection.ids()]
+        : [widget.id];
     await this.pasteStyle(ids);
   }
 
@@ -385,12 +491,14 @@ export class DeckPageComponent {
     this.pageError.set(null);
     const result = await this.folderService.pasteWidgetStyle(style, widgetIds);
     if (!result.success) {
-      this.pageError.set(result.error?.message || this.localization.translateKey(AppStrings.Deck.PasteStyleFailed));
+      this.pageError.set(
+        result.error?.message || this.localization.translateKey(AppStrings.Deck.PasteStyleFailed),
+      );
     }
   }
 
   protected selectedWidgets(): GridWidget[] {
-    return this.folderService.currentWidgets().filter(w => this.selection.has(w.id));
+    return this.folderService.currentWidgets().filter((w) => this.selection.has(w.id));
   }
 
   async onWidgetPaste(position: { x: number; y: number }): Promise<void> {
@@ -421,43 +529,71 @@ export class DeckPageComponent {
   // WidgetsDeletedNotification for the same ids.
   private async clearCutSources(
     entries: readonly WidgetClipboardEntry[],
-    alreadyReplacedIds: readonly string[] = []
+    alreadyReplacedIds: readonly string[] = [],
   ): Promise<void> {
-    const allCutOrigins = entries.filter(e => e.isCut && e.origin).map(e => e.origin!);
+    const allCutOrigins = entries.filter((e) => e.isCut && e.origin).map((e) => e.origin!);
     if (allCutOrigins.length === 0) return;
 
     const replaced = new Set(alreadyReplacedIds);
-    const cutOrigins = allCutOrigins.filter(o => !replaced.has(o.widgetId));
+    const cutOrigins = allCutOrigins.filter((o) => !replaced.has(o.widgetId));
 
     if (cutOrigins.length === 1) {
-      const result = await this.folderService.removeWidget(cutOrigins[0].widgetId, cutOrigins[0].folderId);
+      const result = await this.folderService.removeWidget(
+        cutOrigins[0].widgetId,
+        cutOrigins[0].folderId,
+      );
       if (!result.success) {
-        this.pageError.set(result.error?.message || this.localization.translateKey(AppStrings.Deck.DeleteWidgetFailed));
+        this.pageError.set(
+          result.error?.message ||
+            this.localization.translateKey(AppStrings.Deck.DeleteWidgetFailed),
+        );
       }
     } else if (cutOrigins.length > 1) {
-      const result = await this.folderService.removeWidgets(cutOrigins.map(o => o.widgetId), cutOrigins[0].folderId);
+      const result = await this.folderService.removeWidgets(
+        cutOrigins.map((o) => o.widgetId),
+        cutOrigins[0].folderId,
+      );
       if (!result.success) {
-        this.pageError.set(result.error?.message || this.localization.translateKey(AppStrings.Deck.DeleteWidgetsFailed));
+        this.pageError.set(
+          result.error?.message ||
+            this.localization.translateKey(AppStrings.Deck.DeleteWidgetsFailed),
+        );
       }
     }
 
     this.clipboard.clear();
   }
 
-  async onWidgetPinnedChange(event: { widget: GridWidget; pinned: boolean; scope?: PinScope }): Promise<void> {
+  async onWidgetPinnedChange(event: {
+    widget: GridWidget;
+    pinned: boolean;
+    scope?: PinScope;
+  }): Promise<void> {
     this.pageError.set(null);
 
     if (this.selection.count() > 1 && this.selection.has(event.widget.id)) {
-      const result = await this.folderService.setWidgetsPinned([...this.selection.ids()], event.pinned, event.scope);
+      const result = await this.folderService.setWidgetsPinned(
+        [...this.selection.ids()],
+        event.pinned,
+        event.scope,
+      );
       if (!result.success) {
-        this.pageError.set(result.error?.message || this.localization.translateKey(AppStrings.Deck.PinWidgetsFailed));
+        this.pageError.set(
+          result.error?.message || this.localization.translateKey(AppStrings.Deck.PinWidgetsFailed),
+        );
       }
       return;
     }
 
-    const result = await this.folderService.setWidgetPinned(event.widget.id, event.pinned, event.scope);
+    const result = await this.folderService.setWidgetPinned(
+      event.widget.id,
+      event.pinned,
+      event.scope,
+    );
     if (!result.success) {
-      this.pageError.set(result.error?.message || this.localization.translateKey(AppStrings.Deck.PinWidgetFailed));
+      this.pageError.set(
+        result.error?.message || this.localization.translateKey(AppStrings.Deck.PinWidgetFailed),
+      );
     }
   }
 
@@ -465,9 +601,15 @@ export class DeckPageComponent {
 
   async onBatchPin(event: { scope: PinScope }): Promise<void> {
     this.pageError.set(null);
-    const result = await this.folderService.setWidgetsPinned([...this.selection.ids()], true, event.scope);
+    const result = await this.folderService.setWidgetsPinned(
+      [...this.selection.ids()],
+      true,
+      event.scope,
+    );
     if (!result.success) {
-      this.pageError.set(result.error?.message || this.localization.translateKey(AppStrings.Deck.PinWidgetsFailed));
+      this.pageError.set(
+        result.error?.message || this.localization.translateKey(AppStrings.Deck.PinWidgetsFailed),
+      );
     }
   }
 
@@ -475,7 +617,9 @@ export class DeckPageComponent {
     this.pageError.set(null);
     const result = await this.folderService.setWidgetsPinned([...this.selection.ids()], false);
     if (!result.success) {
-      this.pageError.set(result.error?.message || this.localization.translateKey(AppStrings.Deck.UnpinWidgetsFailed));
+      this.pageError.set(
+        result.error?.message || this.localization.translateKey(AppStrings.Deck.UnpinWidgetsFailed),
+      );
     }
   }
 
@@ -505,18 +649,30 @@ export class DeckPageComponent {
   @HostListener('document:keydown', ['$event'])
   protected onKeyDown(event: KeyboardEvent): void {
     if (!this.editMode()) return;
-    if (this.showTypeSelector() || this.showDeleteConfirm() || this.exportWidgetId()
-      || this.archiveImport.summary() || this.archiveImport.passwordVisible() || ModalComponent.isAnyOpen()) {
+    if (
+      this.showTypeSelector() ||
+      this.showDeleteConfirm() ||
+      this.exportWidgetId() ||
+      this.archiveImport.summary() ||
+      this.archiveImport.passwordVisible() ||
+      ModalComponent.isAnyOpen()
+    ) {
       return;
     }
 
-    const isEditable = event.target instanceof HTMLElement
-      && (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA'
-        || event.target.isContentEditable);
+    const isEditable =
+      event.target instanceof HTMLElement &&
+      (event.target.tagName === 'INPUT' ||
+        event.target.tagName === 'TEXTAREA' ||
+        event.target.isContentEditable);
     if (isEditable) return;
 
     if (event.key === 'Escape') {
-      if (!this.widgetGrid?.drag.isActive() && !this.widgetGrid?.marquee.isActive() && this.selection.hasSelection()) {
+      if (
+        !this.widgetGrid?.drag.isActive() &&
+        !this.widgetGrid?.marquee.isActive() &&
+        this.selection.hasSelection()
+      ) {
         this.selection.clear();
       }
       return;
@@ -542,14 +698,17 @@ export class DeckPageComponent {
       event.preventDefault();
       const widgets = this.selectedWidgets();
       if (event.key.toLowerCase() === 'v') {
-        void this.pasteStyle(widgets.map(w => w.id));
+        void this.pasteStyle(widgets.map((w) => w.id));
       } else if (widgets.length === 1) {
         void this.onWidgetCopyStyle(widgets[0]);
       }
       return;
     }
 
-    if ((event.key.toLowerCase() === 'c' || event.key.toLowerCase() === 'x') && this.selection.hasSelection()) {
+    if (
+      (event.key.toLowerCase() === 'c' || event.key.toLowerCase() === 'x') &&
+      this.selection.hasSelection()
+    ) {
       event.preventDefault();
       const widgets = this.selectedWidgets();
       if (widgets.length === 0) return;
@@ -581,11 +740,14 @@ export class DeckPageComponent {
     const cols = this.folderService.currentCols();
     const rows = this.folderService.currentRows();
     const excludeIds = new Set(
-      entries.filter(e => e.isCut && e.origin?.folderId === folder.id).map(e => e.origin!.widgetId)
+      entries
+        .filter((e) => e.isCut && e.origin?.folderId === folder.id)
+        .map((e) => e.origin!.widgetId),
     );
-    const occupied: GridRect[] = this.folderService.currentWidgets()
-      .filter(w => !excludeIds.has(w.id))
-      .map(w => ({ x: w.x, y: w.y, w: w.w, h: w.h }));
+    const occupied: GridRect[] = this.folderService
+      .currentWidgets()
+      .filter((w) => !excludeIds.has(w.id))
+      .map((w) => ({ x: w.x, y: w.y, w: w.w, h: w.h }));
 
     const anchor = this.findGroupAnchor(entries, cols, rows, occupied);
     if (!anchor) {
@@ -629,10 +791,15 @@ export class DeckPageComponent {
     entries: readonly WidgetClipboardEntry[],
     cols: number,
     rows: number,
-    occupied: readonly GridRect[]
+    occupied: readonly GridRect[],
   ): { x: number; y: number } | null {
     const fits = (x: number, y: number): boolean =>
-      canPlaceGroup(entries.map(e => ({ x: x + e.dx, y: y + e.dy, w: e.w, h: e.h })), cols, rows, occupied);
+      canPlaceGroup(
+        entries.map((e) => ({ x: x + e.dx, y: y + e.dy, w: e.w, h: e.h })),
+        cols,
+        rows,
+        occupied,
+      );
 
     const original = this.clipboard.originAnchor();
     if (original && fits(original.x, original.y)) {
@@ -662,11 +829,15 @@ export class DeckPageComponent {
 
     const result = await this.portability.exportWidgets(folderId, [widgetId], options);
     if (!result.ok) {
-      this.pageError.set(result.error ?? this.localization.translateKey(AppStrings.Deck.ExportFailed));
+      this.pageError.set(
+        result.error ?? this.localization.translateKey(AppStrings.Deck.ExportFailed),
+      );
       return;
     }
     if (!result.canceled) {
-      this.toasts.show(this.localization.translateKey(AppStrings.Deck.WidgetExported), { detail: savedFileDetail(result) });
+      this.toasts.show(this.localization.translateKey(AppStrings.Deck.WidgetExported), {
+        detail: savedFileDetail(result),
+      });
     }
   }
 
@@ -689,13 +860,20 @@ export class DeckPageComponent {
     }
   }
 
-  protected readonly deckDropKinds: readonly ShellDropKind[] = ['iconPack', 'widgets', 'application'];
+  protected readonly deckDropKinds: readonly ShellDropKind[] = [
+    'iconPack',
+    'widgets',
+    'application',
+  ];
 
   protected readonly dropTargetCell = signal<{ x: number; y: number } | null>(null);
 
   protected readonly creatingWidgetCell = signal<{ x: number; y: number } | null>(null);
 
-  protected readonly acceptDeckDrop = (kind: ShellDropKind, at: { x: number; y: number }): boolean => {
+  protected readonly acceptDeckDrop = (
+    kind: ShellDropKind,
+    at: { x: number; y: number },
+  ): boolean => {
     if (kind !== 'widgets' && kind !== 'application') {
       return true;
     }
@@ -706,7 +884,7 @@ export class DeckPageComponent {
   };
 
   private readonly claimOpenedWidgets = effect(() => {
-    if (!this.fileOpen.pending().some(entry => entry.kind === 'widgets')) {
+    if (!this.fileOpen.pending().some((entry) => entry.kind === 'widgets')) {
       return;
     }
     if (!this.folderService.selectedFolderId()) {
@@ -721,9 +899,10 @@ export class DeckPageComponent {
   });
 
   onShellDropHover(drop: ShellDrop | null): void {
-    const cell = drop && drop.kind !== 'iconPack'
-      ? this.widgetGrid?.cellAtViewportPoint(drop.x, drop.y) ?? null
-      : null;
+    const cell =
+      drop && drop.kind !== 'iconPack'
+        ? (this.widgetGrid?.cellAtViewportPoint(drop.x, drop.y) ?? null)
+        : null;
 
     const current = this.dropTargetCell();
     if (cell?.x !== current?.x || cell?.y !== current?.y) {
@@ -743,7 +922,9 @@ export class DeckPageComponent {
     if (drop.kind === 'iconPack') {
       const name = await this.iconPacks.restoreFromPath(drop.path);
       if (name) {
-        this.toasts.show(this.localization.translateKey(AppStrings.Deck.IconPackImported), { detail: name });
+        this.toasts.show(this.localization.translateKey(AppStrings.Deck.IconPackImported), {
+          detail: name,
+        });
       } else {
         this.pageError.set(this.localization.translateKey(AppStrings.Deck.IconPackImportFailed));
       }
@@ -769,7 +950,10 @@ export class DeckPageComponent {
     try {
       const result = await this.folderService.addWidgetFromApplication(cell.x, cell.y, drop.path);
       if (!result.success) {
-        this.pageError.set(result.error?.message || this.localization.translateKey(AppStrings.Deck.ApplicationAddFailed));
+        this.pageError.set(
+          result.error?.message ||
+            this.localization.translateKey(AppStrings.Deck.ApplicationAddFailed),
+        );
       }
     } finally {
       this.creatingWidgetCell.set(null);
@@ -790,7 +974,10 @@ export class DeckPageComponent {
     const anchor = this.importAnchor();
     const folderId = this.folderService.selectedFolderId();
     if (!anchor || !folderId) {
-      return Promise.resolve({ status: 'error' as const, message: this.localization.translateKey(AppStrings.Deck.ImportNoFolder) });
+      return Promise.resolve({
+        status: 'error' as const,
+        message: this.localization.translateKey(AppStrings.Deck.ImportNoFolder),
+      });
     }
 
     return this.portability.importWidgets(folderId, anchor.x, anchor.y, source, password);
@@ -804,7 +991,10 @@ export class DeckPageComponent {
     void this.folderService.runWidgetShortPress(widget);
   }
 
-  async onWidgetTrigger(event: { widget: GridWidget; triggerType: ActionButtonTriggerType }): Promise<void> {
+  async onWidgetTrigger(event: {
+    widget: GridWidget;
+    triggerType: ActionButtonTriggerType;
+  }): Promise<void> {
     await this.folderService.executeActionButtonTrigger(event.widget, event.triggerType);
   }
 }

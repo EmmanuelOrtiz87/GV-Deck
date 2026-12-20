@@ -167,7 +167,44 @@ async function validate() {
       .update(leaf.publicKey.export({ type: 'spki', format: 'der' }))
       .digest('base64');
     stage = 'Chromium';
-    const { chromium } = createRequire(import.meta.url)('playwright');
+    const { chromium, webkit, devices } = createRequire(import.meta.url)('playwright');
+    if (process.env.GVDECK_WEBKIT) {
+      stage = 'WebKit móvil de laboratorio';
+      const mobile = await webkit.launch({
+        headless: true,
+        executablePath: process.env.GVDECK_WEBKIT,
+      });
+      try {
+        // The disposable loopback CA isn't installed in WebKit. This context has no user data.
+        const screen = await mobile.newPage({
+          ...devices['iPhone 13'],
+          ignoreHTTPSErrors: true,
+        });
+        await screen.route('**/*', (r: any) =>
+          new URL(r.request().url()).origin === origin ? r.continue() : r.abort(),
+        );
+        const errors: string[] = [];
+        screen.on('pageerror', (e: Error) => errors.push(e.name));
+        stage = 'WebKit navegación';
+        await screen.goto(origin + '/');
+        stage = 'WebKit formulario';
+        await screen.waitForSelector('form.wc-login input[name=pairing-code]', { timeout: 12000 });
+        for (const viewport of [
+          { width: 390, height: 844 },
+          { width: 844, height: 390 },
+        ]) {
+          await screen.setViewportSize(viewport);
+          assert(
+            await screen.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+          );
+        }
+        assert.deepEqual(errors, []);
+        console.log('WebKit móvil · vinculación visible sin desborde en ambas orientaciones');
+      } finally {
+        await mobile.close();
+      }
+      stage = 'Chromium';
+    }
     const browser = await chromium.launch({
       headless: true,
       args: ['--ignore-certificate-errors-spki-list=' + pin, '--no-proxy-server'],
@@ -223,7 +260,9 @@ async function validate() {
                 resolve(
                   frame.folder &&
                     frame.client.startsWith('android-') &&
-                    Array.isArray(frame.entries)
+                    Array.isArray(frame.entries) &&
+                    typeof frame.art === 'object' &&
+                    frame.entries.every((e: any) => Object.hasOwn(e, 'artwork'))
                     ? 200
                     : 0,
                 );
@@ -238,7 +277,7 @@ async function validate() {
         );
         req.on('error', reject);
         req.setTimeout(8000, () => req.destroy(new Error('Timeout')));
-        req.end('{"manual":false,"folder":null}');
+        req.end('{"manual":false,"folder":null,"artwork":true}');
       });
       console.log('Panel nativo de laboratorio HTTP', result);
       assert.equal(result, 200);

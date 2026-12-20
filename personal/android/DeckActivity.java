@@ -23,6 +23,34 @@ import java.util.Locale;
 
 public final class DeckActivity extends Activity {
     private NativeBoard nativeBoard;
+    final DeckPhotos photos=new DeckPhotos(this);
+    private String picking;
+    void pickPhoto(String key){
+        picking=key;
+        try{
+            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .setType("image/*").addCategory(Intent.CATEGORY_OPENABLE),DeckPhotos.PICK);
+        }catch(ActivityNotFoundException e){picking=null;photoChanged(false);}
+    }
+    @Override protected void onSaveInstanceState(Bundle state){
+        state.putString("picking",picking);
+        super.onSaveInstanceState(state);
+    }
+    @Override protected void onActivityResult(int request,int result,Intent data){
+        super.onActivityResult(request,result,data);
+        if(request!=DeckPhotos.PICK)return;
+        String key=picking;
+        picking=null;
+        if(result!=RESULT_OK || key==null)return;
+        Uri uri=data==null?null:data.getData();
+        if(uri!=null && "content".equals(uri.getScheme()))photos.change(key,uri);
+        else photoChanged(false);
+    }
+    void photoChanged(boolean success){
+        if(isDestroyed() || isFinishing())return;
+        if(success && nativeBoard!=null)nativeBoard.refreshPhoto();
+        else if(!success)Toast.makeText(this,tr("No se pudo aplicar la imagen","Unable to apply image","Não foi possível aplicar a imagem"),Toast.LENGTH_LONG).show();
+    }
     private FrameLayout deckSurface;
     boolean isResumedForBoard() { return resumed && !isFinishing() && !isDestroyed(); }
     private final PairQr qr = new PairQr(this);
@@ -43,6 +71,7 @@ public final class DeckActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        if(state!=null)picking=state.getString("picking");
         lang = Locale.getDefault().getLanguage();
         prefs = getSharedPreferences("deck", MODE_PRIVATE);
         nsd = getSystemService(NsdManager.class);

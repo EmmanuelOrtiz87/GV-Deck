@@ -183,6 +183,9 @@ internal sealed partial class Desktop
         pair.Click += async (_, _) => await ShowCode();
         // Windows may still access a dropdown handle after Closed. Keep it for the form lifetime.
         var helpMenu = new ContextMenuStrip();
+        helpMenu.Items.Add("Vincular por QR USB", null, async (_,_) => {
+            if (pair.Enabled) await ShowCode(true);
+        });
         helpMenu.Items.Add("Actualizaciones de GV Deck", null, (_,_) => ShowUpdates());
         helpMenu.Items.Add("Guía visual", null, (_,_) => {
             try {
@@ -272,10 +275,10 @@ internal sealed partial class Desktop
         MinimizeBox = false, MaximizeBox = false, FormBorderStyle = FormBorderStyle.FixedDialog
     };
 
-    async Task ShowCode()
+    async Task ShowCode(bool usbOnly = false)
     {
         var wifiAddress = WirelessAddress();
-        var wifi = wifiAddress is not null && IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners()
+        var wifi = !usbOnly && wifiAddress is not null && IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners()
             .Any(p => p.Port == 8294 && p.Address.Equals(System.Net.IPAddress.Any));
         using var dialog = Dialog("Vinculación", 475, 615);
         using var qr = new PictureBox { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom };

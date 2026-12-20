@@ -68,8 +68,31 @@ final class NativeBoard extends LinearLayout {
     }
 
     private void background() {
-        setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-            new int[]{design.colors[1],design.colors[0]}));
+        Drawable gradient=new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[]{design.colors[1],design.colors[0]});
+        Bitmap photo=app.photos.get(DeckPhotos.BOARD,b->{if(!closed)background();});
+        setBackground(photo==null?gradient:new DeckSurface(gradient,photo,0,0,0,dp(1)));
+    }
+    void refreshPhoto(){background();redraw();}
+    private void photoControls(LinearLayout form,String key){
+        boolean board=DeckPhotos.BOARD.equals(key);
+        LinearLayout row=new LinearLayout(app);
+        Button choose=control(board?t("Fondo del panel","Board wallpaper","Fundo do painel"):
+            t("Imagen del botón","Button image","Imagem do botão"));
+        choose.setTextColor(app.ink);
+        choose.setOnClickListener(v->{dismissPrompt();app.pickPhoto(key);});
+        row.addView(choose,new LayoutParams(0,-1,1));
+        Button aurora=control("Aurora");
+        aurora.setTextColor(app.ink);
+        aurora.setOnClickListener(v->{dismissPrompt();app.photos.aurora(key);});
+        row.addView(aurora,-2,-1);
+        if(app.photos.exists(key)){
+            Button clear=control(t("Quitar","Remove","Remover"));
+            clear.setTextColor(app.ink);
+            clear.setOnClickListener(v->{dismissPrompt();app.photos.change(key,null);});
+            row.addView(clear,-2,-1);
+        }
+        form.addView(row,-1,dp(48));
     }
 
     private boolean pendingDesign;
@@ -544,6 +567,9 @@ final class NativeBoard extends LinearLayout {
         int id=getResources().getIdentifier("board_"+key.split("/")[2].replace("-","").toLowerCase(Locale.ROOT),"drawable",app.getPackageName());
         FrameLayout cell=new FrameLayout(app);
         View tile;
+        JSONObject art=entry.optJSONObject("artwork");
+        String title=art==null?"":art.optString("Title","");
+        Bitmap dynamic=art==null?null:transport.icon(art.optString("Icon",""));
         String action=entry.optString("window","");
         String caption="minimize".equals(action)?t("Minimizar","Minimize","Minimizar"):
             "maximize".equals(action)?t("Maximizar","Maximize","Maximizar"):
@@ -556,20 +582,21 @@ final class NativeBoard extends LinearLayout {
             b.setTextSize(15);
             b.setTextColor("close".equals(action)?0xffffb4bb:Color.WHITE);
             tile=b;
-        } else if(id!=0) {
+        } else if(dynamic!=null || (id!=0 && (art==null || !art.isNull("Icon")))) {
             ImageButton image=new ImageButton(app);
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            image.setImageResource(id);
+            if(dynamic!=null)image.setImageBitmap(dynamic);else image.setImageResource(id);
             image.setAdjustViewBounds(true);
+            if(!title.isEmpty())image.setTooltipText(title);
             tile=image;
         } else {
-            Button b=control(label);
+            Button b=control(title.isEmpty()?label:title);
             b.setSingleLine(false);
             b.setTextColor(Color.WHITE);
             tile=b;
         }
         cell.addView(tile,-1,-1);
-        String spoken=caption.isEmpty()?label:caption+" · "+label;
+        String spoken=caption.isEmpty()?(title.isEmpty()?label:title+" · "+label):caption+" · "+label;
         tile.setContentDescription(spoken);
         tile.setFilterTouchesWhenObscured(true);
         style(cell,key);
@@ -591,6 +618,25 @@ final class NativeBoard extends LinearLayout {
         tile.setOnLongClickListener(v->{ if(!sending) edit(key,label,digest,slot); return true; });
         tile.setOnClickListener(v->{
             if(draftOrder!=null || closed || sending || transport==null || !hasWindowFocus() || catalog==null || !v.isAttachedToWindow()) return;
+            if("close".equals(action) && art!=null){
+                BoardTransport channel=transport;
+                channel.previewClose(preview->{
+                    if(channel!=transport || closed || !v.isAttachedToWindow() || !hasWindowFocus() || !app.isResumedForBoard())return;
+                    String token=preview==null?"":preview.optString("token","");
+                    String target=preview==null?"":preview.optString("title","");
+                    if(token.isEmpty() || target.isEmpty()){
+                        Toast.makeText(app,t("Sin ventana disponible","No available window","Sem janela disponível"),Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    AlertDialog dialog=app.dialog().setTitle(t("¿Cerrar esta ventana?","Close this window?","Fechar esta janela?"))
+                        .setMessage(target).setNegativeButton(android.R.string.cancel,null)
+                        .setPositiveButton(caption,(d,i)->{if(channel==transport && v.isAttachedToWindow())press(key,null,token);}).show();
+                    prompt=dialog;
+                    dialog.getButton(AlertDialog.BUTTON_POSITIVE).setFilterTouchesWhenObscured(true);
+                    v.postDelayed(dialog::dismiss,14000);
+                });
+                return;
+            }
             if(slot>0 && trusted(key,digest)==slot && digest.equals(styles.getString("direct:"+key,null))) {
                 press(key,digest);
                 return;
@@ -611,7 +657,8 @@ final class NativeBoard extends LinearLayout {
         }
         return 0;
     }
-    private void press(String key,String digest) {
+    private void press(String key,String digest){press(key,digest,null);}
+    private void press(String key,String digest,String token) {
         if(closed || sending || transport==null || catalog==null || !app.isResumedForBoard()
             || app.getSystemService(KeyguardManager.class).isKeyguardLocked()
             || !app.getSystemService(android.os.PowerManager.class).isInteractive()) return;
@@ -619,15 +666,15 @@ final class NativeBoard extends LinearLayout {
         if(digest!=null && (trusted(key,digest)==0 || now-lastPress<700)) return;
         lastPress=now;
         sending=true;
-        transport.press(key,digest);
+        transport.press(key,digest,token);
     }
 
     private static final String[] MARKS={"","★","◆","♥","♪","✦","✓"};
     private void style(FrameLayout cell,String key) {
-        decorate(cell,styles.getInt(key,0),styles.getInt("blend:"+key,0),styles.getInt("opacity:"+key,0),
+        decorate(cell,key,styles.getInt(key,0),styles.getInt("blend:"+key,0),styles.getInt("opacity:"+key,0),
             styles.getInt("edge:"+key,0),styles.getInt("mark:"+key,0));
     }
-    private void decorate(FrameLayout cell,int value,int gradient,int opacity,int edge,int mark) {
+    private void decorate(FrameLayout cell,String key,int value,int gradient,int opacity,int edge,int mark) {
         int gap=dp(new int[]{4,9,2}[value%3]);
         cell.setPadding(gap,gap,gap,gap);
         View tile=cell.getChildAt(0);
@@ -665,33 +712,31 @@ final class NativeBoard extends LinearLayout {
             ((Button)tile).setShadowLayer(dp(3),0,0,Color.BLACK);
         int effect=value/12;
         boolean depth=styles.getBoolean("depth",true);
-        Drawable surface=depth ? keycap(shape,dp(new int[]{17,6,32,17}[edge]),design.colors[4],dp(6)) : shape;
-        tile.setBackground(effect==2 || design.motion==2 || !android.animation.ValueAnimator.areAnimatorsEnabled() ? surface : new RippleDrawable(ColorStateList.valueOf(effect==0 ? 0x9067e8f9 : 0x99ff89dc),surface,null));
-        int pad=dp(11);
+        int radius=dp(new int[]{17,6,32,17}[edge]);
+        java.util.function.Consumer<Bitmap> apply=photo->{
+            Drawable surface=depth || photo!=null ? new DeckSurface(shape,photo,radius,design.colors[4],depth?dp(7):0,getResources().getDisplayMetrics().density):shape;
+            tile.setBackground(effect==2 || design.motion==2 || !android.animation.ValueAnimator.areAnimatorsEnabled() ? surface :
+                new RippleDrawable(ColorStateList.valueOf(effect==0 ? 0x9067e8f9 : 0x99ff89dc),surface,null));
+        };
+        apply.accept(app.photos.get(key,apply));
+        tile.setStateListAnimator(null);
+        if(depth){
+            tile.setOnTouchListener((v,e)->{
+                int type=e.getActionMasked();
+                if(type==MotionEvent.ACTION_DOWN || type==MotionEvent.ACTION_UP || type==MotionEvent.ACTION_CANCEL){
+                    int shift=type==MotionEvent.ACTION_DOWN?dp(6):0;
+                    v.scrollTo(0,-shift);
+                }
+                return false;
+            });
+        }
+
+        int pad=dp(tile instanceof ImageButton ? 15 : 10);
         tile.setPadding(pad,pad,pad,pad+(depth?dp(5):0));
     }
 
-    // Keep the hit area fixed. The face settles into the rim on press.
     private Drawable keycap(GradientDrawable face,int radius,int accent,int depth) {
-        StateListDrawable states=new StateListDrawable();
-        for(boolean pressed:new boolean[]{true,false}) {
-            GradientDrawable rim=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{0xff15152b,0xff101123,0xff060716});
-            rim.setCornerRadius(radius);
-            rim.setStroke(dp(1),(accent&0x00ffffff)|0x44000000);
-            GradientDrawable light=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{pressed?0x10ffffff:0x42ffffff,0x08ffffff,0x26000014});
-            light.setCornerRadius(radius);
-            light.setStroke(dp(1),pressed?0x26ffffff:0x66ffffff);
-            Drawable copy=face.getConstantState().newDrawable().mutate();
-            copy.setAlpha(face.getAlpha());
-            LayerDrawable layers=new LayerDrawable(new Drawable[]{rim,copy,light});
-            layers.setPaddingMode(LayerDrawable.PADDING_MODE_STACK);
-            int top=pressed?depth-dp(1):0;
-            for(int i=1;i<=2;i++) layers.setLayerInset(i,0,top,0,depth-top);
-            states.addState(pressed?new int[]{android.R.attr.state_pressed}:new int[]{},layers);
-        }
-        return states;
+        return new DeckSurface(face,null,radius,accent,depth,getResources().getDisplayMetrics().density);
     }
 
     private void edit(String key,String label,String digest,int slot) {
@@ -712,6 +757,7 @@ final class NativeBoard extends LinearLayout {
             styles.getInt("blend:"+key,0),styles.getInt("opacity:"+key,0),styles.getInt("motion:"+key,0),styles.getInt("metric:"+key,0),styles.getInt("edge:"+key,0),styles.getInt("mark:"+key,0)};
         LinearLayout form=new LinearLayout(app);
         form.setOrientation(VERTICAL);
+        photoControls(form,key);
         Spinner[] fields=new Spinner[choices.length];
         for(int i=0;i<fields.length;i++) {
             Spinner field=fields[i]=new Spinner(app.dialog().getContext());
@@ -736,7 +782,7 @@ final class NativeBoard extends LinearLayout {
             ImageView image=new ImageView(app);
             image.setImageResource(icon!=0?icon:app.getApplicationInfo().icon);
             sample.addView(image,-1,-1);
-            decorate(sample,values[0]%3+3*values[1]+12*values[2],values[3],values[4],values[7],values[8]);
+            decorate(sample,key,values[0]%3+3*values[1]+12*values[2],values[3],values[4],values[7],values[8]);
             sample.getLayoutParams().width=dp(values[0]==3?156:88);
             sample.requestLayout();
             if(design.motion!=2) animateGrid(sample,values[5]==0?design.motion:values[5]-1);
@@ -815,6 +861,7 @@ final class NativeBoard extends LinearLayout {
         depth.setTextColor(app.ink);
         depth.setChecked(styles.getBoolean("depth",true));
         form.addView(depth,-1,dp(48));
+        photoControls(form,DeckPhotos.BOARD);
         int[] selection={design.theme,design.columns==0?0:design.columns-2,design.motion};
         String[] labels={t("Tema","Theme","Tema"),t("Columnas","Columns","Colunas"),t("Animación","Animation","Animação")};
         String[][] choices={

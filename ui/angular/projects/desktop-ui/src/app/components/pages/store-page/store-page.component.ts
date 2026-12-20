@@ -153,11 +153,23 @@ export class StorePageComponent implements OnInit, OnDestroy {
 
   protected readonly importing = signal(false);
   protected readonly importError = signal(false);
+  protected readonly online = signal(false);
+  protected readonly browseExtensions = computed(() => {
+    const lang = this.localization.culture().toLowerCase().split('-')[0];
+    if (lang === 'es') return ['Explorar extensiones en línea', 'Solo recursos locales'];
+    if (lang === 'pt') return ['Explorar extensões online', 'Apenas recursos locais'];
+    return ['Browse extensions online', 'Local resources only'];
+  });
+  protected toggleCatalog(): void {
+    this.online.update((value) => !value);
+    if (this.online()) void this.runQuery();
+  }
+
   protected readonly resources = computed(() => {
     const language = this.localization.culture().toLowerCase().split('-')[0];
     if (language === 'es')
       return [
-        'Iconos para GV Deck',
+        'GV Store · 89 iconos sin conexión',
         'Instalar 32 iconos de Lucide',
         'Importar paquete',
         'No se pudo importar. Revisá el archivo y volvé a intentar.',
@@ -166,7 +178,7 @@ export class StorePageComponent implements OnInit, OnDestroy {
       ];
     if (language === 'pt')
       return [
-        'Ícones para GV Deck',
+        'GV Store · 89 ícones offline',
         'Instalar 32 ícones do Lucide',
         'Importar pacote',
         'Falha ao importar. Confira o arquivo e tente novamente.',
@@ -174,7 +186,7 @@ export class StorePageComponent implements OnInit, OnDestroy {
         'Use pacotes de ícones licenciados. Plugins de outras plataformas precisam do aplicativo original.',
       ];
     return [
-      'Icons for GV Deck',
+      'GV Store · 89 offline icons',
       'Install 32 Lucide icons',
       'Import pack',
       'Import failed. Check the file and try again.',
@@ -376,6 +388,7 @@ export class StorePageComponent implements OnInit, OnDestroy {
 
   constructor() {
     effect(() => {
+      if (!this.online()) return;
       const ids = [
         ...this.featuredItems(),
         ...this.popularCandidates(),
@@ -394,6 +407,7 @@ export class StorePageComponent implements OnInit, OnDestroy {
       .onNotification('StoreCatalogChangedEvent')
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
+        if (!this.online()) return;
         if (!this.searching()) {
           void this.loadDiscovery();
         }
@@ -406,6 +420,7 @@ export class StorePageComponent implements OnInit, OnDestroy {
       this.router.currentNavigation() ?? this.router.lastSuccessfulNavigation(),
     );
     this.applyParams(this.route.snapshot.queryParamMap);
+    this.online.set(returning || this.searching() || this.narrowed());
     await this.runQuery();
     if (returning) {
       await this.restoreBrowsePosition();
@@ -691,6 +706,7 @@ export class StorePageComponent implements OnInit, OnDestroy {
   }
 
   private async runQuery(): Promise<void> {
+    if (!this.online()) return;
     await Promise.all([
       this.catalog.load(this.gridQuery()),
       this.searching() || this.narrowed() ? Promise.resolve() : this.loadDiscovery(),

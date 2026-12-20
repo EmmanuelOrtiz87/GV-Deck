@@ -8,17 +8,23 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Android · 1 (`build.ts`)
-- Documentación · 8 (`HOST.md`, `README.md`, …)
-- Interfaz y recursos · 2 (`guia.html`, `store-page.component.html`)
-- Otros componentes · 2 (`installer.ts`, `store-page.component.ts`)
+- Android · 7 (`AndroidManifest.xml`, `BoardTransport.java`, …)
+- Aplicación de escritorio · 9 (`ActionsController.cs`, `GVDeck.Viewer.csproj`, …)
+- Documentación · 6 (`README.md`, `comparativa.md`, …)
+- Interfaz y recursos · 5 (`deck-page.component.html`, `guia.html`, …)
+- Otros componentes · 7 (`Installer.nsi`, `deck-page.component.scss`, …)
+- Declaración afectada · `ActionsController`
+- Declaración afectada · `DeckPageComponent`
+- Declaración afectada · `ExecuteActionButtonTriggerRequest`
+- Declaración afectada · `GvWindowTarget`
 - Declaración afectada · `StorePageComponent`
 
-Árbol de referencia · c7cf4a9a178896d7
+Árbol de referencia · 9cdaa29a60c65635
 
 ## Temas del manual
 
 - `Ayuda`
+- `Beta 2.0`
 - `Documentación y código`
 - `Instalación`
 - `Novedades de 1.9.1`

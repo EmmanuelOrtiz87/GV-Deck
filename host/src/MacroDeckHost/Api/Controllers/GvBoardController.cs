@@ -1,3 +1,5 @@
+using MacroDeckHost.Integrations.System.Actions;
+using MacroDeckHost.Application.Icons;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -23,8 +25,26 @@ namespace MacroDeckHost.Api.Controllers;
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
 public sealed class GvBoardController(IFolderCache folders, IDeviceService devices, IHostLockState host,
 	DeviceConnectionTracker connections, WebSocketUiTransport transport, IApplicationFocusCoordinator focus,
-	DeckClientTracker clients) : ControllerBase
+	DeckClientTracker clients, IIconService icons) : ControllerBase
 {
+	private sealed record Artwork(string Title, Guid? Icon);
+	private static Artwork? Details(string data)
+	{
+		try
+		{
+			using var doc = JsonDocument.Parse(data);
+			var root = doc.RootElement;
+			if (root.ValueKind != JsonValueKind.Object) return null;
+			string title = root.TryGetProperty("label", out var text) && text.ValueKind == JsonValueKind.String
+				? text.GetString()!.Trim() : "";
+			Guid? id = root.TryGetProperty("icon", out var icon) && icon.ValueKind == JsonValueKind.Object &&
+				icon.TryGetProperty("reference", out var reference) && reference.ValueKind == JsonValueKind.String &&
+				reference.TryGetGuid(out var guid) ? guid : null;
+			return new Artwork(title[..Math.Min(80,title.Length)], id);
+		}
+		catch (JsonException) { return null; }
+	}
+
 	private static string? WindowControl(string data)
 	{
 		if (!data.Contains("gv-window-", StringComparison.Ordinal)) return null;
@@ -46,7 +66,7 @@ public sealed class GvBoardController(IFolderCache folders, IDeviceService devic
 		catch (Exception e) when (e is JsonException or InvalidOperationException or KeyNotFoundException) { return null; }
 	}
 
-	public sealed record Subscription(Guid? Folder, bool Manual);
+	public sealed record Subscription(Guid? Folder, bool Manual, bool PreviewClose = false, bool Artwork = false);
 
 	// A read-only subscription. Only send the paired device its own navigation and key metadata.
 	[HttpPost]
@@ -55,6 +75,7 @@ public sealed class GvBoardController(IFolderCache folders, IDeviceService devic
 		if (!Request.IsHttps || !Guid.TryParse(User.FindFirst(AuthDefaults.DeviceClaim)?.Value, out var device))
 			return Forbid();
 		if (host.IsLocked) return StatusCode(423);
+		if (request.PreviewClose) return GvWindowTarget.Preview(device) is { } preview ? Ok(preview) : Conflict();
 		var startup = await devices.ResolveStartupProfileId(device);
 		var available = folders.GetAllFolders();
 		var initial = available.Find(f => f.Id == request.Folder)
@@ -83,7 +104,8 @@ public sealed class GvBoardController(IFolderCache folders, IDeviceService devic
 			await focus.OnFolderReported(device, current, null, !request.Manual, ct);
 			Response.ContentType = "application/x-ndjson";
 			Response.Headers.CacheControl = "no-store, no-transform";
-			string? last = null;
+			var art = new Dictionary<Guid,string>();
+			string? previous = null;
 			while (!ct.IsCancellationRequested && !host.IsLocked)
 			{
 				while (queue.Reader.TryRead(out var nav))
@@ -101,13 +123,33 @@ public sealed class GvBoardController(IFolderCache folders, IDeviceService devic
 						.Select(w => new {
 							key = $"b/{f.Id}/{w.Id}",
 							label = $"{f.Name[..Math.Min(f.Name.Length,40)]} · {w.PositionY + 1} × {w.PositionX + 1}",
+							artwork = request.Artwork && f.Id == current ? Details(w.Data!) : null,
 							window = WindowControl(w.Data!),
 							digest = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(w.Data!)))
 						})).Take(256).ToArray();
-				var json = JsonSerializer.Serialize(new {folder = current, client, entries});
-				await Response.WriteAsync(json == last ? "\n" : json + "\n", ct);
+				var signature = JsonSerializer.Serialize(new {current,entries});
+				bool changed = previous != signature;
+				if (changed)
+				{
+					previous = signature;
+					art.Clear();
+					int budget = 512 * 1024;
+					foreach (var idToLoad in entries.Select(e => e.artwork?.Icon).OfType<Guid>().Distinct().Take(48))
+					{
+						var result = await icons.GetImage(idToLoad, 128, true, true, ct);
+						if (!result.Success) continue;
+						await using var input = result.Data!.Content;
+						var buffer = new byte[Math.Min(budget, 32768) + 1];
+						int size = await input.ReadAtLeastAsync(buffer, buffer.Length, false, ct);
+						if (size == 0 || size == buffer.Length) continue;
+						art[idToLoad] = Convert.ToBase64String(buffer, 0, size);
+						budget -= size;
+						if (budget == 0) break;
+					}
+				}
+				var json = changed ? JsonSerializer.Serialize(new {folder = current, client, entries, art}) : "";
+				await Response.WriteAsync(json + "\n", ct);
 				await Response.Body.FlushAsync(ct);
-				last = json;
 				using var tick = CancellationTokenSource.CreateLinkedTokenSource(ct);
 				tick.CancelAfter(TimeSpan.FromSeconds(3));
 				try { await queue.Reader.WaitToReadAsync(tick.Token); }

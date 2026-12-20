@@ -39,6 +39,7 @@ internal sealed class GvWindowAction(string operation, string es, string en, str
         int size = GetClassNameW(target, name, name.Length);
         if (size == 0 ||
             new string(name, 0, size) is "Progman" or "WorkerW" or "Shell_TrayWnd" or "Shell_SecondaryTrayWnd") return false;
+        if (operation == "close" && !GvWindowTarget.Matches(target)) return false;
         uint command = operation switch
         {
             "minimize" => 0xF020,

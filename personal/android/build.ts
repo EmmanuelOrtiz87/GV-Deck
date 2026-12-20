@@ -128,6 +128,8 @@ run(
   'SmallWidget.java',
   'WidgetSlots.java',
   'NativeBoard.java',
+  'DeckSurface.java',
+  'DeckPhotos.java',
   'BoardTransport.java',
   'LivePanel.java',
   'BoardDesign.java',

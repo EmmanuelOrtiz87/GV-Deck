@@ -1,3 +1,5 @@
+using MacroDeckHost.Integrations.System.Actions;
+using MacroDeckHost.Application.Auth;
 using MacroDeckHost.Application.Ui.Transport;
 using MacroDeckHost.Application.Ui.Transport.Messages.Actions;
 using MacroDeckHost.Auth;
@@ -61,7 +63,14 @@ public class ActionsController : ControllerBase
 		ExecuteActionButtonTriggerRequest body, CancellationToken ct)
 	{
 		if (body.WidgetDigest is not { Length: 64 }) return BadRequest();
-		return await _executeActionButtonTrigger.Handle(body, ct);
+		if (body.WindowToken is not { } token) return await _executeActionButtonTrigger.Handle(body, ct);
+		try
+		{
+			if (!Request.IsHttps || !Guid.TryParse(User.FindFirst(AuthDefaults.DeviceClaim)?.Value, out var device)
+				|| !GvWindowTarget.Begin(device, token)) return Conflict();
+			return await _executeActionButtonTrigger.Handle(body, ct);
+		}
+		finally { GvWindowTarget.End(); }
 	}
 
 	[HttpPost("execute")]

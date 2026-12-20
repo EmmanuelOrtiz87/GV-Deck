@@ -65,6 +65,20 @@
   color: var(--color-text-muted);
 }
 
+.deck-grid-container.phone-preview {
+  flex: 0 1 auto;
+  align-self: center;
+  margin: auto;
+  width: min(95%, 145vh);
+  aspect-ratio: 19.5 / 9;
+  border: 9px solid #131520;
+  border-radius: 2rem;
+  box-shadow: 0 0 0 2px #66697a, 0 1.5rem 3rem #080a1630;
+  background: linear-gradient(145deg, #191631, #0c0d1c);
+  padding: 0.6rem;
+  pointer-events: none;
+}
+
 .deck-grid-container {
   margin: 0 clamp(.4rem,1.5vw,1.5rem) clamp(.4rem,2vh,1.5rem);
   border-radius: 1.25rem;

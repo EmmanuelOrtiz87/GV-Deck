@@ -1,16 +1,16 @@
 # Compilación de GV Deck para Windows x64
 
-El fork deriva de Macro Deck 3.1.2, revisión f2b90f7, bajo Apache 2.0. El editor WinForms usa WebView2. El servidor y el panel del teléfono se compilan desde la misma revisión. El paquete compila el editor Angular y conserva los recursos de dispositivos especiales y el entorno .NET de la instalación local 3.1.2. Estos recursos pueden mostrar la marca original. Conservá LICENSE, NOTICE y THIRD-PARTY-NOTICES. Uso personal. No se incluye el actualizador oficial.
+El fork deriva de Macro Deck 3.1.2, revisión f2b90f7, bajo Apache 2.0. El editor WinForms usa WebView2. El servidor y el panel del teléfono se compilan desde la misma revisión. El paquete compila el editor Angular y conserva los recursos de dispositivos especiales y el entorno .NET de una distribución previa de GV Deck compatible con la base 3.1.2. Estos recursos pueden mostrar la marca original. Conservá LICENSE, NOTICE y THIRD-PARTY-NOTICES. Uso personal. No se incluye el actualizador oficial.
 
 ## Compilar
 
-Desde la raíz del repositorio privado, con .NET SDK 10.0.405, Node 24, Git, WebView2 y Macro Deck 3.1.2 instalado, usá una carpeta de salida nueva. Los comandos requieren PowerShell 7. La cuenta y el perfil están fuera de la carpeta de salida.
+Desde la raíz del repositorio privado, con .NET SDK 10.0.405, Node 24, Git, WebView2 y los recursos de GV Deck ya instalados, usá una carpeta de salida nueva. Los comandos requieren PowerShell 7. La cuenta y el perfil están fuera de la carpeta de salida.
 
 ~~~powershell
 $ErrorActionPreference='Stop'
 $PSNativeCommandUseErrorActionPreference=$true
-$base=Join-Path $env:LOCALAPPDATA 'Macro Deck'
-if ((Get-Item "$base/MacroDeck.exe").VersionInfo.ProductVersion -ne '3.1.2') { throw 'Revisá la compatibilidad de los recursos.' }
+$base=Join-Path $env:LOCALAPPDATA 'GV Deck/v1.9'
+if (!(Test-Path "$base/host/runtime")) { throw 'Falta el runtime de GV Deck.' }
 $out=Join-Path $env:LOCALAPPDATA ('GV Deck/build-' + [guid]::NewGuid())
 Push-Location ui
 try {
@@ -38,15 +38,10 @@ Get-Item "$out/GVDeck.exe"
 
 
 - Usar la carpeta del ejecutable como directorio de trabajo. El archivo vacío `.macro-deck-packaged` selecciona `%APPDATA%\GVDeck`. Para una prueba aislada, establecer `GVDECK_DATA_DIRECTORY` solo en el proceso hijo.
-- El cliente escucha en `http://127.0.0.1:8293/`. HTTPS requiere certificado y configuración en el puerto 8294. Conservar el modo local hasta crear la cuenta desde el editor y probar las acciones.
-- La red se configura en `%LOCALAPPDATA%\GVDeck\wifi.json`. El host solo admite la IP de teléfono configurada en la interfaz Wi-Fi seleccionada, con TLS en 8294. No reenvíes el puerto del editor.
-- El puerto privado del editor se publica en `%TEMP%\gv-deck-host.port`. Nunca reenviar ese puerto. La configuración inicial exige el flujo autenticado de escritorio. El navegador puede acceder a `/admin/` con credenciales después del alta.
-- No copiar claves ni la base de datos activa entre instalaciones. El almacén de credenciales distingue la identidad de GV Deck. Volver a vincular las integraciones que lo requieran.
+- No copies claves ni la base de datos activa entre instalaciones.
 
-## Wi-Fi personal
+## Red en 1.9
 
-El archivo local contiene un objeto JSON con las claves `pc` y `phone`, ambas IPv4 privadas. La regla entrante de Windows **GV Deck 0.2 HTTPS phone** se limita al programa instalado, esas dos direcciones, perfil público, interfaz inalámbrica y TCP 8294. El control de acceso del propio host rechaza otras IP. El emparejamiento sigue siendo obligatorio.
+El modo Wi-Fi se activa con `%LOCALAPPDATA%\GVDeck\wifi-auto.enabled` y se aplica al reiniciar GV Deck. Permití TCP 8294 entrante solo al ejecutable GVDeckHost.exe por interfaz inalámbrica desde la subred local. Si cambia la ruta del ejecutable, actualizá la regla. Para usar solo USB, desactivá Wi-Fi en GV Deck y reinicialo. Nunca reenvíes el puerto privado del editor.
 
-Si cambia la dirección del teléfono, actualizá el archivo y la regla para el mismo teléfono y reiniciá GV Deck. Si cambia la de la PC, además verificá que el certificado incluya la nueva IP y recompilá el APK personal con el certificado público de esta instalación. Mantené la misma firma para conservar las preferencias. Si cambiás la ruta del ejecutable, actualizá también el programa autorizado por la regla. Usá USB mientras tanto.
-
-Para volver a modo local, cerrá el editor, guardá el archivo de configuración con otro nombre y deshabilitá la regla. Al volver a abrir, ambos puertos solo escucharán en la PC. No cambies el perfil de red ni desactives el firewall.
+Android busca `_gvdeck._tcp` y verifica la huella del certificado de la PC antes de usar la sesión. Un cambio de dirección no requiere volver a compilar. USB usa `adb reverse tcp:8294 tcp:8294`. El servicio web de 8293 queda en loopback.

@@ -389,7 +389,7 @@ public class Startup
 		services.AddHostedService<DeviceLayoutConstraintWarmupBackgroundService>();
 		services.AddHostedService<StarterProfileBackgroundService>();
 		services.AddHostedService<AdbBackgroundService>();
-		services.AddHostedService<NativeUsbBackgroundService>();
+
 		services.AddHostedService<IntegrationStartupBackgroundService>();
 		services.AddHostedService<PluginDeviceSessionWatcher>();
 		services.AddHostedService<PluginBatterySessionWatcher>();
@@ -879,7 +879,7 @@ public class Startup
 			sp.GetRequiredService<Serilog.ILogger>()));
 		services.AddSingleton<IConnectSessionService>(sp => sp.GetRequiredService<ConnectSessionService>());
 		services.AddSingleton<IConnectAvatarCache, ConnectAvatarCache>();
-		services.AddHostedService<ConnectSessionBackgroundService>();
+
 		services.AddHostedService<Connect.ConnectSessionNotifier>();
 
 		services.AddSingleton(StorePlatformOptions.Resolve(BuildConfig.Channel,
@@ -971,8 +971,8 @@ public class Startup
 		// GV Deck personal keeps local notices, without upstream announcements.
 		services.AddSingleton<CompanionLicenseService>();
 		services.AddSingleton<ICompanionLicenseService>(sp => sp.GetRequiredService<CompanionLicenseService>());
-		services.AddHostedService<CompanionLicenseBackgroundService>();
-		services.AddHostedService<CompanionLicenseAccountSyncBackgroundService>();
+
+
 		services.AddHttpClient(CompanionAppReleaseClient.HttpClientName)
 			.ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
 		services.AddSingleton<ICompanionAppReleaseClient, CompanionAppReleaseClient>();
@@ -1249,6 +1249,22 @@ public class Startup
 		// actually receives: silencing the framework's request-pipeline categories otherwise leaves a
 		// request that fails without throwing - a 401, 404 or 409 - with no trace in the log at all.
 		app.UseRequestOutcomeLogging();
+
+		// LAN clients get just enrollment, token rotation and the authenticated native API.
+		app.Use(async (context, next) =>
+		{
+			if (context.Connection.LocalPort == 8294 &&
+				context.Connection.RemoteIpAddress is { } peer && !System.Net.IPAddress.IsLoopback(peer) &&
+				(!HttpMethods.IsPost(context.Request.Method) || context.Request.Path.Value is not
+					("/api/auth/device-enrollment/redeem" or "/api/auth/refresh" or "/api/auth/logout" or
+					"/api/gv-phone/panel" or "/api/gv-board" or "/api/gv-live" or "/api/gv-media" or "/api/actions/widget")))
+			{
+				context.Response.StatusCode = StatusCodes.Status404NotFound;
+				return;
+			}
+
+			await next();
+		});
 
 		// Immediately after the outcome logging so a refusal is still recorded, and before anything that
 		// would touch a secret store the host cannot read.

@@ -25,14 +25,14 @@ internal static class UsbTunnel
         var mappings = await run(["-t", id, "reverse", "--list"], token);
         foreach (var row in mappings.Split('\n')) {
             var parts = row.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-            if (parts.Length < 2 || parts[^2] != "tcp:8293") continue;
-            if (parts[^1] == "tcp:8293") return serial;
-            throw new IOException("El puerto USB 8293 está en uso. Se conservó la conexión existente.");
+            if (parts.Length < 2 || parts[^2] != "tcp:8294") continue;
+            if (parts[^1] == "tcp:8294") return serial;
+            throw new IOException("El puerto USB 8294 está en uso. Se conservó la conexión existente.");
         }
         if ((await run(["-t", id, "get-serialno"], token)).Trim() != serial)
             throw new IOException("Cambió el dispositivo USB. Volvé a intentar.");
         token.ThrowIfCancellationRequested();
-        await run(["-t", id, "reverse", "--no-rebind", "tcp:8293", "tcp:8293"], token);
+        await run(["-t", id, "reverse", "--no-rebind", "tcp:8294", "tcp:8294"], token);
         return serial;
     }
 

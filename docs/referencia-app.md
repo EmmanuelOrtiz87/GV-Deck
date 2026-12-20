@@ -8,10 +8,16 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Documentación · 5 (`README.md`, `tecnico.md`, …)
+- Aplicación de escritorio · 11 (`Desktop.cs`, `GVDeck.csproj`, …)
+- Documentación · 5 (`HOST.md`, `README.md`, …)
 - Interfaz y recursos · 1 (`guia.html`)
+- Otros componentes · 1 (`installed.ts`)
+- Pruebas · 2 (`Program.cs`)
+- Declaración afectada · `ServiceAdvertisementPlanner`
+- Declaración afectada · `Startup`
+- Declaración afectada · `UsbTunnel`
 
-Árbol de referencia · a3484dad65c21dcd
+Árbol de referencia · ee7f257e8be4c667
 
 ## Temas del manual
 

@@ -178,6 +178,11 @@ public sealed class ServiceAdvertisementBackgroundService : HostReadyBackgroundS
 
 	private async Task<bool> IsEnabled()
 	{
+		if (_listenerState.PublicEndpoints.HttpsPort == 8294)
+		{
+			return Environment.GetEnvironmentVariable("GVDECK_WIFI") == "1";
+		}
+
 		await using var scope = _scopeFactory.CreateAsyncScope();
 		var settings = await scope.ServiceProvider.GetRequiredService<IAppPreferenceService>().GetNetwork();
 		return settings.DiscoveryEnabled;

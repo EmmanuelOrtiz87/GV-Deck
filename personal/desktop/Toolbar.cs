@@ -232,8 +232,9 @@ internal sealed partial class Desktop
             if (IsDisposed || closing) return;
             var online = data.GetProperty("devices").EnumerateArray().Count(d => d.TryGetProperty("online", out var value) && value.ValueKind == JsonValueKind.True);
             var sockets = IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners();
-            var wifi = sockets.Any(p => p.Port == 8294 && p.Address.ToString() == wifiAddress);
-            var local = sockets.Any(p => p.Port == 8293 && System.Net.IPAddress.IsLoopback(p.Address));
+            wifiAddress = WirelessAddress();
+            var wifi = wifiAddress != null && sockets.Any(p => p.Port == 8294 && p.Address.Equals(System.Net.IPAddress.Any));
+            var local = sockets.Any(p => p.Port == 8294 && (System.Net.IPAddress.IsLoopback(p.Address) || p.Address.Equals(System.Net.IPAddress.Any)));
             presence.ForeColor = Cyan;
             presence.Text = online switch {
                 0 => "Servidor activo · Sin dispositivos",
@@ -273,12 +274,13 @@ internal sealed partial class Desktop
 
     async Task ShowCode()
     {
+        var wifiAddress = WirelessAddress();
         var wifi = wifiAddress is not null && IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners()
-            .Any(p => p.Port == 8294 && p.Address.ToString() == wifiAddress);
-        using var dialog = Dialog("Vinculación", 475, wifi ? 615 : 407);
+            .Any(p => p.Port == 8294 && p.Address.Equals(System.Net.IPAddress.Any));
+        using var dialog = Dialog("Vinculación", 475, 615);
         using var qr = new PictureBox { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom };
         var stack = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 7, ColumnCount = 1 };
-        foreach (int height in new[] { 42, 72, wifi ? 208 : 0, 88, 46, 55, 49 })
+        foreach (int height in new[] { 42, 72, 208, 88, 46, 55, 49 })
             stack.RowStyles.Add(new RowStyle(SizeType.Absolute, height));
         var code = Line("···", 32, Cyan);
         code.BackColor = Surface;
@@ -291,7 +293,7 @@ internal sealed partial class Desktop
         stack.Controls.Add(Line("Vincular teléfono", 17, Ink));
         stack.Controls.Add(Line(wifi
             ? "En GV Deck para Android, tocá Escanear QR para vincular por Wi-Fi. Compará la dirección con la que muestra el teléfono."
-            : "En GV Deck para Android, elegí USB e ingresá el código. Para usar el QR, configurá Wi-Fi y reiniciá GV Deck.", 10, Muted));
+            : "Conectá el cable, elegí Conectar USB y escaneá el QR desde GV Deck para Android.", 10, Muted));
         stack.Controls.Add(qr);
         stack.Controls.Add(code);
         stack.Controls.Add(remaining);
@@ -309,11 +311,11 @@ internal sealed partial class Desktop
                 if (digits is not { Length: 6 } || !digits.All(char.IsAsciiDigit)) throw new InvalidDataException();
                 var expires = data.GetProperty("expiresAt").GetDateTimeOffset();
                 code.Text = digits.Insert(3, "  ");
-                if (wifi) {
+                {
                     var pem = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                         "GVDeck","keys","public-tls.crt.pem");
                     using var cert = System.Security.Cryptography.X509Certificates.X509Certificate2.CreateFromPem(File.ReadAllText(pem));
-                    using var stream = new MemoryStream(PairQr.Render(wifiAddress!, digits, expires, cert.RawData));
+                    using var stream = new MemoryStream(PairQr.Render(wifi ? wifiAddress! : "127.0.0.1", digits, expires, cert.RawData));
                     using var bitmap = new Bitmap(stream);
                     qr.Image = new Bitmap(bitmap);
                 }
@@ -352,7 +354,7 @@ internal sealed partial class Desktop
             var data = await api.GetFromJsonAsync<JsonElement>("api/gv-phone");
             if (IsDisposed || closing) return;
             if (!data.GetProperty("connected").GetBoolean()) {
-                MessageBox.Show(this, "En Android, activá «Controles desde la PC» y abrí el panel por Wi-Fi. Mantenelo visible y usá un solo teléfono a la vez.", "GV Deck · Pantalla");
+                MessageBox.Show(this, "En Android, activá «Controles desde la PC» y abrí el panel por USB o Wi-Fi. Mantenelo visible y usá un solo teléfono a la vez.", "GV Deck · Pantalla");
                 return;
             }
             var id = data.GetProperty("id").GetGuid();

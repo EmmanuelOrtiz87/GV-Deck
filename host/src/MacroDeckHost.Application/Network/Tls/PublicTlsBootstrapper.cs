@@ -111,7 +111,10 @@ public sealed class PublicTlsBootstrapper
 			if (issuedByAuthority)
 			{
 				uncoveredAddresses = LocalCertificateAuthority.FindUncoveredAddresses(hostCertificate,
-					_addressProvider.GetReachableIpv4Addresses());
+					// Native GV clients verify the pinned identity and loopback SAN.
+					// DHCP churn must not invalidate a previously verified pairing.
+					Environment.GetEnvironmentVariable("GVDECK_WIFI") is "0" or "1"
+						? [IPAddress.Loopback] : _addressProvider.GetReachableIpv4Addresses());
 			}
 		}
 

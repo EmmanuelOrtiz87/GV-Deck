@@ -1,4 +1,17 @@
-# GV Deck 1.8.0 · Guía de uso
+# GV Deck 1.9.0 · Guía de uso
+
+En 1.9, vinculá el Samsung u otro Android con el QR de Windows. Wi-Fi descubre la PC en la red local y USB usa el túnel de ADB. Ambos verifican el certificado por HTTPS.
+
+## Conexión en 1.9
+
+Abrí GV Deck en Windows y elegí **Vincular teléfono**. En Android usá **Escanear QR** para asociar la PC. El vínculo es local. No hace falta una cuenta de Macro Deck.
+
+- **Wi-Fi** busca la PC por mDNS en la misma red inalámbrica. Usá **Buscar** si cambia la dirección. Si el router aísla clientes o filtra multicast, probá un QR nuevo o USB.
+- **USB** requiere depuración USB autorizada en esta PC y el túnel ADB de Windows en TCP 8294. Ambos modos usan el panel nativo y HTTPS. Si se renueva el certificado de la PC, repetí la vinculación.
+- **Vivo** muestra el transporte y los datos de la PC. En **Diagnóstico** revisá el estado. Para compartir batería y habilitar los ajustes de pantalla desde Windows, activá **Controles desde la PC** y mantené el panel visible y el teléfono desbloqueado.
+- En **Store** podés instalar 32 iconos Lucide sin Internet. Los enlaces externos requieren descargar e importar paquetes de iconos compatibles. No instalan plugins de otros fabricantes.
+
+Las indicaciones anteriores a 1.9 sobre Clásico, IP fija o USB en 8293 corresponden a versiones históricas.
 
 ## Comprobar si el panel está listo
 

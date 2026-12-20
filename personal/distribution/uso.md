@@ -1,5 +1,7 @@
 # GV Deck · Guía de uso
 
+En 1.9, vinculá el Samsung u otro Android con el QR de Windows. Wi-Fi descubre la PC en la red local y USB usa el túnel de ADB. Ambos verifican el certificado por HTTPS.
+
 ## Comprobar si el panel está listo
 
 Antes de usar un atajo durante una presentación, probalo con la PC despierta. Asigná a un botón la

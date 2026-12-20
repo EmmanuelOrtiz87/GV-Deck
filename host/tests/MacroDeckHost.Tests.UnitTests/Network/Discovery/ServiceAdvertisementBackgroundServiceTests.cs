@@ -85,7 +85,13 @@ internal sealed class ServiceAdvertisementBackgroundServiceTests
 
 	private sealed class InMemoryPreferences : IAppPreferenceRepository
 	{
-		private readonly Dictionary<string, AppPreferenceEntity> _store = new();
+		private readonly Dictionary<string, AppPreferenceEntity> _store = new()
+		{
+			[AppPreferenceService.DiscoveryEnabledKey] = new AppPreferenceEntity
+			{
+				Key = AppPreferenceService.DiscoveryEnabledKey, Value = bool.TrueString
+			}
+		};
 
 		public Task<AppPreferenceEntity?> GetByKey(string key)
 		{
@@ -145,6 +151,19 @@ internal sealed class ServiceAdvertisementBackgroundServiceTests
 			interfaces);
 
 		return new Harness(service, advertiser, interfaces, preferences);
+	}
+
+	[Test]
+	public void Native_advertisement_only_includes_wireless_tls()
+	{
+		var interfaces = new FakeInterfaces().GetInterfaces().Append(new NetworkInterfaceSnapshot(
+			18, "eth0", "Ethernet", NetworkInterfaceType.Ethernet, true, [IPAddress.Parse("10.0.0.5")])).ToArray();
+		var endpoints = PublicEndpointSet.HttpAndHttps(8293, 8294);
+		var plan = ServiceAdvertisementPlanner.Plan(true, endpoints, "GV", "1", interfaces);
+		Assert.That(ServiceAdvertisementPlanner.ServiceType, Is.EqualTo("_gvdeck._tcp"));
+		Assert.That(plan!.Port, Is.EqualTo(8294));
+		Assert.That(plan.Interfaces, Has.Count.EqualTo(1));
+		Assert.That(ServiceAdvertisementPlanner.Plan(false, endpoints, "GV", "1", interfaces), Is.Null);
 	}
 
 	[Test]

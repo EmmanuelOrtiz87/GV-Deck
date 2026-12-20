@@ -102,14 +102,7 @@ internal sealed partial class Desktop : Form
         start.Environment["MACRO_DECK_HTTPS_PORT"] = "8294";
         start.Environment.Remove("GVDECK_WIFI_IP");
         start.Environment.Remove("GVDECK_PHONE_IP");
-        var wifi = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"GVDeck","wifi.json");
-        wifiAddress = null;
-        if (File.Exists(wifi)) {
-            var settings = JsonSerializer.Deserialize<JsonElement>(await File.ReadAllTextAsync(wifi));
-            wifiAddress = settings.GetProperty("pc").GetString();
-            start.Environment["GVDECK_WIFI_IP"] = wifiAddress;
-            start.Environment["GVDECK_PHONE_IP"] = settings.GetProperty("phone").GetString();
-        }
+        start.Environment["GVDECK_WIFI"] = File.Exists(WifiMode) ? "1" : "0";
         if (closing || IsDisposed) return;
         host = Process.Start(start) ?? throw new IOException("No se pudo iniciar GVDeckHost.");
         var file = Path.Combine(Path.GetTempPath(),"gv-deck-host.port");

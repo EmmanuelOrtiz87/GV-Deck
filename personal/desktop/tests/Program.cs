@@ -10,9 +10,9 @@ await ReleaseChecks.Run(args.Contains("--check-release"));
 const string devices = "List of devices attached\nabc device model:android transport_id:42\n";
 await Check("manual", expected: null, add: true);
 await Check("reconnect", add: true);
-await Check("existing", mappings: "UsbFfs tcp:8293 tcp:8293\r\n");
+await Check("existing", mappings: "UsbFfs tcp:8294 tcp:8294\r\n");
 await Check("other mappings", mappings: "UsbFfs tcp:8181 tcp:8181", add: true);
-await Check("occupied", mappings: "UsbFfs tcp:8293 tcp:8181", reject: true);
+await Check("occupied", mappings: "UsbFfs tcp:8294 tcp:8181", reject: true);
 await Check("other device", expected: "xyz", reject: true);
 await Check("transport replaced", verified: "xyz", reject: true);
 await Check("ambiguous", listing: devices + "abc device transport_id:91", reject: true);
@@ -35,7 +35,7 @@ static async Task Check(string name, string? expected = "abc", string listing = 
             case "-t 42 get-serialno":
                 if (cancel) stop.Cancel();
                 return Task.FromResult(verified);
-            case "-t 42 reverse --no-rebind tcp:8293 tcp:8293":
+            case "-t 42 reverse --no-rebind tcp:8294 tcp:8294":
                 writes++;
                 return Task.FromResult("");
             default: throw new InvalidOperationException("Unexpected command");

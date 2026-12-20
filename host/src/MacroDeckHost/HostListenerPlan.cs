@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.NetworkInformation;
 using System.Security.Cryptography.X509Certificates;
 using MacroDeckHost.Application.Configuration;
 using MacroDeckHost.Application.Network.Tls;
@@ -82,31 +83,44 @@ internal sealed class HostListenerPlan
 			// Whether the listener opens at all is still decided eagerly in Create, so a certificate that
 			// cannot be loaded costs the listener rather than every handshake after the port bound. The
 			// selector exists only so a renewed certificate replaces a working one without a restart.
-			options.Listen(address, httpsPort,
-				listen => listen.UseBridgedConnectionStamp(BridgedConnections)
-					.UseHttps(https => https.ServerCertificateSelector = (_, _) => CertificateHolder.Current));
-			// GV Deck: only the authenticated TLS endpoint is available to the paired phone.
-			if (httpsPort == 8294
-				&& IPAddress.TryParse(Environment.GetEnvironmentVariable("GVDECK_WIFI_IP"), out var local)
-				&& IPAddress.TryParse(Environment.GetEnvironmentVariable("GVDECK_PHONE_IP"), out var phone)
-				&& IsPrivateAddress(local) && IsPrivateAddress(phone)
-				&& System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces().Any(adapter =>
-					adapter.NetworkInterfaceType == System.Net.NetworkInformation.NetworkInterfaceType.Wireless80211
-					&& adapter.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up
-					&& adapter.GetIPProperties().UnicastAddresses.Any(item => item.Address.Equals(local))))
+			var dynamicWifi = httpsPort == 8294 && Environment.GetEnvironmentVariable("GVDECK_WIFI") == "1";
+			options.Listen(dynamicWifi ? IPAddress.Any : address, httpsPort, listen =>
 			{
-				options.Listen(local, httpsPort, listen =>
+				if (dynamicWifi)
 				{
 					listen.Use(next => connection =>
-						connection.RemoteEndPoint is IPEndPoint peer && peer.Address.Equals(phone)
-							? next(connection)
-							: Task.CompletedTask);
-					listen.UseHttps(https => https.ServerCertificateSelector = (_, _) => CertificateHolder.Current);
-				});
-			}
+						connection.LocalEndPoint is IPEndPoint local &&
+						connection.RemoteEndPoint is IPEndPoint remote &&
+						AllowedRoute(local.Address, remote.Address)
+							? next(connection) : Task.CompletedTask);
+				}
+
+				listen.UseHttps(https => https.ServerCertificateSelector = (_, _) => CertificateHolder.Current);
+			});
 		}
 
 		options.Listen(IPAddress.Loopback, LoopbackPort);
+	}
+
+	internal static bool AllowedRoute(IPAddress local, IPAddress peer)
+	{
+		if (IPAddress.IsLoopback(local))
+		{
+			return IPAddress.IsLoopback(peer);
+		}
+
+		if (!IsPrivateAddress(local) || !IsPrivateAddress(peer))
+		{
+			return false;
+		}
+
+		return NetworkInterface.GetAllNetworkInterfaces().Any(adapter =>
+			adapter.NetworkInterfaceType == NetworkInterfaceType.Wireless80211 &&
+			adapter.OperationalStatus == OperationalStatus.Up &&
+			adapter.GetIPProperties().UnicastAddresses.Any(ip =>
+				ip.Address.Equals(local) && ip.PrefixLength > 0 &&
+				local.GetAddressBytes().Zip(peer.GetAddressBytes(), (a, b) => a ^ b)
+					.Zip(ip.IPv4Mask.GetAddressBytes(), (diff, mask) => diff & mask).All(value => value == 0)));
 	}
 
 	internal static bool IsPrivateAddress(IPAddress address)

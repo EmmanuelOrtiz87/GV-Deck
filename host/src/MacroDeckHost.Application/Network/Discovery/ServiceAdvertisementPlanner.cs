@@ -8,7 +8,7 @@ namespace MacroDeckHost.Application.Network.Discovery;
 
 public static class ServiceAdvertisementPlanner
 {
-	public const string ServiceType = "_macrodeck._tcp";
+	public const string ServiceType = "_gvdeck._tcp";
 
 	private const int MaximumLabelBytes = 63;
 
@@ -31,15 +31,15 @@ public static class ServiceAdvertisementPlanner
 		string version,
 		IReadOnlyList<NetworkInterfaceSnapshot> interfaces)
 	{
-		// Only plain HTTP is advertised: the companion connects to a discovered host over HTTP, so a TLS-only
-		// listener or a missing public listener means there is nothing a browsing client could use.
-		if (!enabled || endpoints.HttpPort is not { } port || string.IsNullOrWhiteSpace(instanceName))
+		var gv = endpoints.HttpsPort == 8294;
+		if (!enabled || (gv ? endpoints.HttpsPort : endpoints.HttpPort) is not { } port || string.IsNullOrWhiteSpace(instanceName))
 		{
 			return null;
 		}
 
 		var advertised = interfaces
 			.Where(IsLanInterface)
+			.Where(nic => !gv || nic.Type == NetworkInterfaceType.Wireless80211)
 			.Select(nic => (nic.Index, Address: nic.Ipv4Addresses.FirstOrDefault(IsLanAddress)))
 			.Where(entry => entry.Address is not null)
 			.Select(entry => new AdvertisedInterface(entry.Index, entry.Address!))

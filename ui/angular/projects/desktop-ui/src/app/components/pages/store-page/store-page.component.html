@@ -7,7 +7,12 @@
       <shared-button [disabled]="importing()" (click)="importResources()">{{
         resources()[1]
       }}</shared-button>
-      <shared-button variant="secondary" [disabled]="importing()" (click)="importResources(undefined, true)">Tabler · 57</shared-button>
+      <shared-button
+        variant="secondary"
+        [disabled]="importing()"
+        (click)="importResources(undefined, true)"
+        >Tabler · 57</shared-button
+      >
       <shared-button variant="secondary" [disabled]="importing()" (click)="packs.click()">{{
         resources()[2]
       }}</shared-button>

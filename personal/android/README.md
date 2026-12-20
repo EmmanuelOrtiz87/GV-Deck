@@ -4,7 +4,8 @@ Cliente nativo para Android 10 o posterior.
 
 ## Conexión en 1.9.1
 
-En Diseño podés desactivar Botones 3D. El QR Wi-Fi usa GVD2 y el de USB usa GVUSB. Usá Windows 1.9.1 para generar ambos códigos.
+En Diseño podés desactivar Botones 3D. El QR Wi-Fi usa GVD2 y el de USB usa GVUSB. Usá Windows 1.9.1
+para generar ambos códigos.
 
 Abrí GV Deck en Windows y elegí **Vincular teléfono**. En Android usá **Escanear QR** para asociar
 la PC. El vínculo es local. No hace falta una cuenta de Macro Deck.

@@ -92,11 +92,11 @@ const scenario = (name: string, fail = false) => {
 };
 const version = (dir: string) => readFileSync(join(dir, 'GVDeck.dll'), 'utf8');
 const v19 = scenario('upgrade19');
-fixture(v19.active,'1.9.0.0');
+fixture(v19.active, '1.9.0.0');
 v19.run(true);
-assert.equal(version(v19.active),'1.9.1.0');
-v19.run(true,'/RESTORE');
-assert.equal(version(v19.active),'1.9.0.0');
+assert.equal(version(v19.active), '1.9.1.0');
+v19.run(true, '/RESTORE');
+assert.equal(version(v19.active), '1.9.0.0');
 const intermediate = scenario('intermediate');
 fixture(intermediate.active, '1.7.0.0');
 const v18 = scenario('upgrade18');

@@ -2,26 +2,28 @@
 
 ## Comparación vigente en 1.9.1
 
-| Área | GV Deck | Diferencia o límite |
-| --- | --- | --- |
-| Identidad | Vinculación local por código de un uso, certificado y sesión por dispositivo | Sin registro en Connect ni sincronización de cuentas |
-| Wi-Fi y USB | mDNS, HTTPS y túnel ADB, con QR distintos | Una red que bloquee multicast puede exigir Buscar o un nuevo QR |
-| Control | Teclas, volumen, aplicaciones, escritorio virtual y ventanas activas | Las acciones nuevas de ventana son de Windows. Cerrar respeta los diálogos de guardado |
-| Panel | Android nativo, temas, relieve opcional, gestos y widgets | Los gestos, las automatizaciones y los plugins heredados no tienen paridad completa certificada |
-| Recursos | 89 iconos incluidos, paquetes compatibles y catálogo remoto opcional | Importar un paquete de iconos de Elgato o Touch Portal no ejecuta sus plugins |
-| Actualizaciones | Paquetes GV Deck y revisión manual del código abierto original | La licencia de Companion y los servicios comerciales de terceros son independientes |
-| Plataformas | Windows x64 con WebView2 y Android 10 o posterior | Linux, macOS e iOS quedan sin soporte certificado |
-| Verificación | Pruebas automatizadas del perfil, instalador y vínculo de laboratorio | Segundo teléfono físico, reasignación DHCP y NFC físico requieren otra prueba |
+| Área            | GV Deck                                                                      | Diferencia o límite                                                                             |
+| --------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Identidad       | Vinculación local por código de un uso, certificado y sesión por dispositivo | Sin registro en Connect ni sincronización de cuentas                                            |
+| Wi-Fi y USB     | mDNS, HTTPS y túnel ADB, con QR distintos                                    | Una red que bloquee multicast puede exigir Buscar o un nuevo QR                                 |
+| Control         | Teclas, volumen, aplicaciones, escritorio virtual y ventanas activas         | Las acciones nuevas de ventana son de Windows. Cerrar respeta los diálogos de guardado          |
+| Panel           | Android nativo, temas, relieve opcional, gestos y widgets                    | Los gestos, las automatizaciones y los plugins heredados no tienen paridad completa certificada |
+| Recursos        | 89 iconos incluidos, paquetes compatibles y catálogo remoto opcional         | Importar un paquete de iconos de Elgato o Touch Portal no ejecuta sus plugins                   |
+| Actualizaciones | Paquetes GV Deck y revisión manual del código abierto original               | La licencia de Companion y los servicios comerciales de terceros son independientes             |
+| Plataformas     | Windows x64 con WebView2 y Android 10 o posterior                            | Linux, macOS e iOS quedan sin soporte certificado                                               |
+| Verificación    | Pruebas automatizadas del perfil, instalador y vínculo de laboratorio        | Segundo teléfono físico, reasignación DHCP y NFC físico requieren otra prueba                   |
 
 ## Evolución propuesta
 
 1. Mostrar el nombre de la ventana de destino y cancelar si cambia el foco antes de confirmar.
-2. Enviar iconos y etiquetas desde el servidor con caché por huella. El APK personal todavía incluye iconos al compilar.
-3. Separar las acciones por capacidades. En Linux hacen falta adaptadores para X11 y los permisos de Wayland. En macOS se requieren Accesibilidad y una interfaz que reemplace WinForms y WebView2.
-4. Probar el cliente web en Safari con un certificado confiable antes de desarrollar un cliente iOS con Bonjour y Keychain. El túnel ADB es exclusivo de Android.
+2. Enviar iconos y etiquetas desde el servidor con caché por huella. El APK personal todavía incluye
+   iconos al compilar.
+3. Separar las acciones por capacidades. En Linux hacen falta adaptadores para X11 y los permisos de
+   Wayland. En macOS se requieren Accesibilidad y una interfaz que reemplace WinForms y WebView2.
+4. Probar el cliente web en Safari con un certificado confiable antes de desarrollar un cliente iOS
+   con Bonjour y Keychain. El túnel ADB es exclusivo de Android.
 
 Las secciones siguientes describen versiones anteriores.
-
 
 ## Versión 1.1
 

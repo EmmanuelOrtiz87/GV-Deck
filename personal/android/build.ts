@@ -169,7 +169,7 @@ run(
   [tmp, classes].join(process.platform === 'win32' ? ';' : ':'),
   'app.gentlevanguard.deck.WidgetSlotsTest',
 );
-for (const test of ['BoardDesignTest','RouteQrTest'])
+for (const test of ['BoardDesignTest', 'RouteQrTest'])
   run(
     'java',
     '-cp',

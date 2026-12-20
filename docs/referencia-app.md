@@ -8,19 +8,13 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Android · 6 (`AndroidManifest.xml`, `Endpoint.java`, …)
-- Aplicación de escritorio · 8 (`GVDeck.csproj`, `GvBoardController.cs`, …)
+- Android · 1 (`build.ts`)
 - Documentación · 8 (`HOST.md`, `README.md`, …)
 - Interfaz y recursos · 2 (`guia.html`, `store-page.component.html`)
-- Otros componentes · 6 (`Installer.nsi`, `Tabler-3.34.1.zip`, …)
-- Pruebas · 2 (`GvDeckProfileTests.cs`, `GvOfflineTests.cs`)
-- Declaración afectada · `GvDeckProfileTests`
-- Declaración afectada · `PairQr`
-- Declaración afectada · `Startup`
+- Otros componentes · 2 (`installer.ts`, `store-page.component.ts`)
 - Declaración afectada · `StorePageComponent`
-- Declaración afectada · `UsbTunnel`
 
-Árbol de referencia · 8ae87647a65b77b6
+Árbol de referencia · c7cf4a9a178896d7
 
 ## Temas del manual
 

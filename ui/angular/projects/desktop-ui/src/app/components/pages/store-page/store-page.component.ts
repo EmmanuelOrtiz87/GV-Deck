@@ -193,7 +193,11 @@ export class StorePageComponent implements OnInit, OnDestroy {
         const path = tabler ? '/admin/gv/Tabler-3.34.1.zip' : '/admin/gv/Lucide-0.468.0.zip';
         const response = await fetch(path, { redirect: 'error' });
         if (!response.ok) throw new Error('Icon package unavailable');
-        files.push(new File([await response.blob()], tabler ? 'GV Tabler.zip' : 'GV Lucide.zip', { type: 'application/zip' }));
+        files.push(
+          new File([await response.blob()], tabler ? 'GV Tabler.zip' : 'GV Lucide.zip', {
+            type: 'application/zip',
+          }),
+        );
       }
       if (!(await this.injector.get(IconPackService).importPacks(files))) {
         this.importError.set(true);

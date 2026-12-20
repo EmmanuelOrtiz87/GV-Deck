@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ViewChild, computed, effect, inject, signal } from '@angular/core';
 import { AppStrings, Strings } from '@macro-deck/runtime';
 import { ButtonComponent, ModalComponent, LocalizationService, TranslatePipe, dismissModal } from '@shared';
-import { AvatarComponent } from '../../account/avatar.component';
 import { LoadingStateComponent } from '../../feedback/loading-state/loading-state.component';
 import { TooltipDirective } from '../../overlay/tooltip/tooltip.directive';
 import { SettingsNavComponent } from '../../settings/settings-nav/settings-nav.component';
@@ -64,7 +63,7 @@ const PINNED_CATEGORY_LABEL_KEYS: Partial<Record<SettingsCategory, string>> = {
 @Component({
   selector: 'app-settings-modal',
   standalone: true,
-  imports: [ModalComponent, ButtonComponent, LoadingStateComponent, SettingsNavComponent, AvatarComponent,
+  imports: [ModalComponent, ButtonComponent, LoadingStateComponent, SettingsNavComponent,
     TooltipDirective, TranslatePipe,
     AccountSettingsComponent, AppearanceSettingsComponent,
     StartupSettingsComponent, LanguageSettingsComponent,
@@ -116,10 +115,7 @@ export class SettingsModalComponent {
       {
         label: text(Strings.Settings.Connectivity),
         items: [
-          { id: 'network', label: text(Strings.Settings.Network), icon: 'wifi' },
           { id: 'devices', label: text(Strings.Settings.Devices), icon: 'device-desktop' },
-          { id: 'usb', label: text(AppStrings.Settings.Usb.Heading), icon: 'usb' },
-          { id: 'license', label: text(AppStrings.Settings.CompanionApp.Heading), icon: 'device-tablet' },
           { id: 'ai-clients', label: text(AppStrings.Settings.Mcp.Heading), icon: 'bot' },
         ],
       },
@@ -140,7 +136,6 @@ export class SettingsModalComponent {
       {
         label: text(Strings.Settings.Advanced),
         items: [
-          { id: 'adb', label: text(Strings.Settings.Adb), icon: 'device-phone' },
           { id: 'http', label: text(AppStrings.Settings.Http.Heading), icon: 'globe' },
           { id: 'logging', label: text(Strings.Settings.Logging), icon: 'file-text' },
           { id: 'developer', label: text(Strings.Settings.Developer), icon: 'code' },

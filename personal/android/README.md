@@ -1,30 +1,15 @@
 # GV Deck para Android
 
-Cliente personal para Android 10 o posterior. Usa Android System WebView y el panel web del
-servidor. Muestra el perfil que el servidor asigne a este dispositivo. Companion y GV Deck tienen
-sesiones distintas.
+Cliente nativo para Android 10 o posterior.
 
-Desde 0.9, **Panel nativo · Wi-Fi** muestra una cuadrícula Android opcional con estilos locales y
-confirmación por toque. En 1.0 el panel usa HTTPS nativo con la sesión de Clásico. Deslizá para
-cambiar de carpeta y abrí Diseño para elegir tema, columnas y animación. **Clásico** devuelve el
-control al panel completo. Al cambiar de versión, si aparece el clásico durante la primera carga,
-volvé a entrar desde Ajustes. Los widgets 1 × 1 y 2 × 1 admiten selección de accesos verificados por
-instancia.
+## Conexión en 1.9
 
-## Conexión
+Abrí GV Deck en Windows y elegí **Vincular teléfono**. En Android usá **Escanear QR** para asociar la PC. El vínculo es local. No hace falta una cuenta de Macro Deck.
 
-- Por USB, la dirección inicial es `127.0.0.1:8293`. Requiere una redirección ADB activa al puerto
-  HTTP del servidor. Conectá el cable y usá **Conectar USB** en GV Deck para Windows. El botón
-  reserva el puerto 8293 sin sustituir otras redirecciones. Desmarcá **Reconectar** en Windows antes
-  de quitar el túnel. Al terminar, `adb reverse --remove tcp:8293` quita esa redirección.
-- Para la PC configurada, tocá **Wi-Fi**. La primera conexión por Wi-Fi requiere emparejar el
-  teléfono una vez. El botón **Vincular teléfono** de Windows muestra el código temporal.
-- El cliente solo admite HTTP en la dirección de bucle local. Para la red, escribí la dirección
-  HTTPS completa con el puerto. El certificado local se incorpora al APK solo para la IP
-  configurada. Un anuncio mDNS por HTTP requiere ingresar la dirección HTTPS del equipo.
-- Tocá **Abrir panel** y seguí el emparejamiento del servidor. Atrás vuelve al inicio. Para cambiar
-  de servidor en la misma IP, borrá la sesión local antes de conectarte. Las cookies del navegador
-  pueden compartirse entre puertos del mismo equipo.
+- **Wi-Fi** busca la PC por mDNS en la misma red inalámbrica. Usá **Buscar** si cambia la dirección. Si el router aísla clientes o filtra multicast, probá un QR nuevo o USB.
+- **USB** requiere depuración USB autorizada en esta PC y el túnel ADB de Windows en TCP 8294. Ambos modos usan el panel nativo y HTTPS. Si se renueva el certificado de la PC, repetí la vinculación.
+- **Vivo** muestra el transporte y los datos de la PC. En **Diagnóstico** revisá el estado. Para compartir batería y habilitar los ajustes de pantalla desde Windows, activá **Controles desde la PC** y mantené el panel visible y el teléfono desbloqueado.
+- En **Store** podés instalar 32 iconos Lucide sin Internet. Los enlaces externos requieren descargar e importar paquetes de iconos compatibles. No instalan plugins de otros fabricantes.
 
 ## Compilación
 
@@ -40,16 +25,14 @@ Consultá la [guía de uso](../docs/uso.md).
 
 Para incluir ajustes propios de fábrica, usá `node build.ts --personal` en la PC previamente
 configurada con Wi-Fi y certificado local. El resultado `out/GV-Deck-personal.apk` puede incluir la
-dirección local, la MAC, el certificado público y accesos de esa PC. Guardalo en privado. Si
+configuración local, la MAC, el certificado público y accesos de esa PC. Guardalo en privado. Si
 actualizás una versión personalizada con el APK general, volvé a vincular por QR si perdés los
 ajustes de fábrica.
 
 ## Alcance
 
 Incluye pantalla completa, opción para mantener la pantalla encendida, idioma según el sistema
-(es/en/pt), última dirección y búsqueda mDNS. El servidor conserva la configuración del panel. El
-canal opcional de mensajes se restringe al origen HTTPS configurado. Los filtros de navegación y
-recursos de WebView no equivalen a un firewall de red. Usá un servidor de confianza.
+(es/en/pt), última dirección y búsqueda mDNS. El servidor conserva la configuración del panel. Usá una red de confianza.
 
 ## Controles del teléfono
 

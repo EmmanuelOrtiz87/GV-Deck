@@ -2,20 +2,17 @@ package app.gentlevanguard.deck;
 
 import android.app.*;
 import android.content.*;
-import android.net.Uri;
 import android.os.*;
-import android.webkit.*;
 import android.widget.*;
 import android.view.*;
 import android.graphics.drawable.GradientDrawable;
 
 // Private activity entered only through an immutable launcher PendingIntent.
-// Share the WebView login without copying tokens to native storage.
+// Resolve the signed shortcut against the current authenticated catalog once.
 public final class WidgetPress extends Activity {
     private static long last;
     private final Handler timer = new Handler(Looper.getMainLooper());
-    private WebView view;
-    private WebMessagePort port;
+    private BoardTransport transport;
     private int slot;
     private boolean sent, done;
 
@@ -23,7 +20,7 @@ public final class WidgetPress extends Activity {
         return c.getResources().getStringArray(id)[n-1];
     }
     static boolean allowed(Context c,int n) {
-        if(n<1 || n>6 || c.getString(R.string.wifi_origin).isEmpty()) return false;
+        if(n<1 || n>6 || !PcSession.linked(c)) return false;
         SharedPreferences p = c.getSharedPreferences("deck",0);
         return !p.getBoolean("custom"+n,false) && item(c,R.array.digests,n).matches("[0-9a-f]{64}")
             && item(c,R.array.keys,n).equals(p.getString("key"+n,null))
@@ -40,13 +37,10 @@ public final class WidgetPress extends Activity {
         long now = SystemClock.elapsedRealtime();
         if(state!=null || !unlocked() || !allowed(this,slot) || now-last<900) { finish(); return; }
         last=now;
-        String origin=getString(R.string.wifi_origin);
-        String url=origin+"/";
-        view=new WebView(this);
-        view.setAlpha(0);
-        view.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        String origin=PcSession.origin(this);
+        if(origin.isEmpty() || Connections.USB.equals(getSharedPreferences("deck",0).getString("origin","")))
+            origin=Connections.USB;
         FrameLayout frame=new FrameLayout(this);
-        frame.addView(view);
         TextView status=new TextView(this);
         status.setText("GV Deck   ·   "+ActionWidget.title(this,slot)+"  …");
         status.setGravity(Gravity.CENTER);
@@ -66,48 +60,24 @@ public final class WidgetPress extends Activity {
         getWindow().setLayout((int)(244*scale),(int)(52*scale));
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL);
         status.setOnClickListener(v->finishAndRemoveTask());
-        WebSettings cfg=view.getSettings();
-        cfg.setJavaScriptEnabled(true);
-        cfg.setDomStorageEnabled(true);
-        cfg.setAllowFileAccess(false);
-        cfg.setAllowContentAccess(false);
-        cfg.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        view.setWebViewClient(new WebViewClient() {
-            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
-                return !url.equals(req.getUrl().toString());
+        String key=item(this,R.array.keys,slot);
+        String[] parts=key.split("/");
+        if(parts.length!=3 || !"b".equals(parts[0])){complete(false);return;}
+        transport=new BoardTransport(this,origin,new BoardTransport.Listener(){
+            public void catalog(String folder,org.json.JSONArray entries){
+                if(done || sent)return;
+                if(!parts[1].equals(folder) || !ready()){complete(false);return;}
+                sent=true;
+                transport.press(key,item(WidgetPress.this,R.array.digests,slot));
             }
-            @Override public void onReceivedError(WebView v, WebResourceRequest req, WebResourceError err) {
-                if(req.isForMainFrame()) complete(false);
-            }
-            @Override public void onPageFinished(WebView v,String location) {
-                if(done || port!=null || !url.equals(location) || !url.equals(v.getUrl())) return;
-                WebMessagePort[] pair=v.createWebMessageChannel();
-                port=pair[0];
-                port.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
-                    @Override public void onMessage(WebMessagePort sender,WebMessage msg) {
-                        if(done || isFinishing() || sender!=port) return;
-                        if(sent) { complete("sent".equals(msg.getData())); return; }
-                        if(!"ready".equals(msg.getData()) || !hasWindowFocus() || !unlocked()
-                            || !url.equals(v.getUrl()) || !allowed(WidgetPress.this,slot)) { complete(false); return; }
-                        sent=true;
-                        port.postMessage(new WebMessage(item(v.getContext(),R.array.keys,slot)+":"+
-                            item(v.getContext(),R.array.digests,slot)));
-                    }
-                });
-                v.postWebMessage(new WebMessage("gv-widget-v1",new WebMessagePort[]{pair[1]}),Uri.parse(origin));
-            }
+            public void offline(String message){complete(false);}
+            public void result(boolean ok){complete(ok);}
         });
-        // A stale service worker may still own the first document after a host upgrade.
-        // Reconnect once before dispatch only. Never replay an unacknowledged action.
-        timer.postDelayed(()->{
-            if(!done && !sent && port!=null && unlocked()) {
-                port.close();
-                port=null;
-                view.reload();
-            }
-        },4000);
+        transport.select(parts[1]);
         timer.postDelayed(()->complete(false),15000);
-        view.loadUrl(url);
+    }
+    boolean ready(){
+        return !done && hasWindowFocus() && unlocked() && allowed(this,slot);
     }
     private void complete(boolean ok) {
         if(done) return;
@@ -125,8 +95,7 @@ public final class WidgetPress extends Activity {
     @Override protected void onDestroy() {
         done=true;
         timer.removeCallbacksAndMessages(null);
-        if(port!=null) port.close();
-        if(view!=null) { CookieManager.getInstance().flush(); view.stopLoading(); view.destroy(); }
+        if(transport!=null)transport.close();
         super.onDestroy();
     }
 }

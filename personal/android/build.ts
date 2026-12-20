@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { createHash, randomBytes } from 'node:crypto';
+import { X509Certificate, createHash, randomBytes } from 'node:crypto';
 import {
   cpSync,
   copyFileSync,
@@ -66,48 +66,16 @@ writeFileSync(
   </style>
 </resources>`,
 );
-const saved = join(process.env.LOCALAPPDATA!, 'GVDeck', 'wifi.json');
-const pc =
-  process.argv.includes('--personal') && existsSync(saved)
-    ? JSON.parse(readFileSync(saved, 'utf8')).pc
-    : '';
-if (
-  pc &&
-  (typeof pc !== 'string' ||
-    !/^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)[\d.]+$/.test(pc) ||
-    pc.split('.').length !== 4 ||
-    pc.split('.').some((v: string) => String(Number(v)) !== v || Number(v) > 255))
-) {
-  throw new Error('IP de GV Deck inválida');
-}
-if (pc) {
-  const cert = readFileSync(
-    join(process.env.APPDATA!, 'GVDeck/keys/public-tls.ca.crt.pem'),
-    'utf8',
-  );
-  if (!cert.includes('BEGIN CERTIFICATE') || cert.includes('PRIVATE KEY'))
-    throw new Error('Certificado público inválido');
-  writeFileSync(join(raw, 'gv_authority.pem'), cert);
-}
-writeFileSync(
-  join(values, 'wifi.xml'),
-  '<resources><string name="wifi_origin">' +
-    (pc ? 'https://' + pc + ':8294' : '') +
-    '</string><string name="wake_mac" translatable="false">' +
-    wakeMac(pc) +
-    '</string></resources>',
-);
-writeFileSync(
-  join(xml, 'network_security_config.xml'),
-  '<network-security-config><base-config cleartextTrafficPermitted="false"/>' +
-    '<domain-config cleartextTrafficPermitted="true"><domain>127.0.0.1</domain></domain-config>' +
-    (pc
-      ? '<domain-config cleartextTrafficPermitted="false"><domain>' +
-        pc +
-        '</domain><trust-anchors><certificates src="@raw/gv_authority"/></trust-anchors></domain-config>'
-      : '') +
-    '</network-security-config>',
-);
+// A personal build carries the public identity, never a fixed address or private key.
+const personal = process.argv.includes('--personal');
+const pin = personal ? createHash('sha256').update(new X509Certificate(
+  readFileSync(join(process.env.APPDATA!, 'GVDeck/keys/public-tls.crt.pem'))
+).raw).digest('base64') : '';
+writeFileSync(join(values, 'wifi.xml'),
+  '<resources><string name="wifi_origin"></string><string name="pc_pin" translatable="false">' +
+  pin + '</string><string name="wake_mac" translatable="false">' + wakeMac(personal ? process.env.GV_WIFI_ADAPTER_IP ?? '' : '') + '</string></resources>');
+writeFileSync(join(xml, 'network_security_config.xml'),
+  '<network-security-config><base-config cleartextTrafficPermitted="false"/></network-security-config>');
 mkdirSync(drawable, { recursive: true });
 copyFileSync('gv.png', join(drawable, 'gv.png'));
 cpSync('res', join(tmp, 'res'), { recursive: true });
@@ -152,7 +120,6 @@ run(
   'BoardDesign.java',
   'ActionWidget.java',
   'WidgetPress.java',
-  'QuickActions.java',
   'PairQr.java',
   'QrData.java',
   'PinnedPc.java',
@@ -163,6 +130,7 @@ run(
   'DeckWidget.java',
   'DeckActivity.java',
   'PhoneLink.java',
+  'Discovery.java',
   'Connections.java',
   'Endpoint.java',
 );

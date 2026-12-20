@@ -223,7 +223,7 @@ export class Shell {
       update: services.pwa.update,
       install: services.pwa.install,
       capabilities: services.target.capabilities,
-      openDeviceSetup: () => this.openDeviceSetup(),
+      openDeviceSetup: ['8293', '8294'].includes(window.location.port) ? undefined : () => this.openDeviceSetup(),
       loadNotices: async () => {
         const response = await client.http.fetchWithAuth('GET', '/api/system/third-party-notices.txt');
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -239,7 +239,7 @@ export class Shell {
     });
     this.client.deviceClientSettings.subscribe(() => this.paintSettingsEntry());
 
-    if (services.target.capabilities.deviceSetupPrompts) {
+    if (services.target.capabilities.deviceSetupPrompts && !['8293', '8294'].includes(window.location.port)) {
       this.setupBanner = createSetupBanner({
         deviceSetup: this.deviceSetup,
         localization: client.localization,

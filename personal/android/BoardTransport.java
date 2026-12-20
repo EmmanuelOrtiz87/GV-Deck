@@ -2,7 +2,6 @@ package app.gentlevanguard.deck;
 
 import android.app.KeyguardManager;
 import android.os.*;
-import android.webkit.CookieManager;
 import org.json.*;
 import java.io.*;
 import java.net.URL;
@@ -19,7 +18,7 @@ final class BoardTransport {
     }
     private final android.content.Context app;
     private final android.net.Network network;
-    private final String origin;
+    private volatile String origin;
     private final Listener listener;
     private final Handler main=new Handler(Looper.getMainLooper());
     private final ExecutorService reader=Executors.newSingleThreadExecutor();
@@ -31,7 +30,7 @@ final class BoardTransport {
     private String folder, client;
     private JSONArray entries;
 
-    BoardTransport(DeckActivity app,String origin,Listener listener) {
+    BoardTransport(android.app.Activity app,String origin,Listener listener) {
         this(app,origin,listener,null);
     }
 
@@ -51,6 +50,7 @@ final class BoardTransport {
         finally { client.close(); }
     }
 
+    String route(){return origin;}
     void start() { subscribe(null,false); }
     void select(String id) { subscribe(id,true); }
     void close() {
@@ -90,25 +90,32 @@ final class BoardTransport {
         } finally { c.disconnect(); }
     }
 
+    void report(JSONObject data, java.util.function.Consumer<String> callback){
+        if(closed)return;
+        int n=epoch;
+        writer.execute(()->{
+            String action="";
+            HttpsURLConnection c=null;
+            try {
+                c=open("/api/gv-phone/panel",data,n,false);
+                try(BufferedReader in=new BufferedReader(new InputStreamReader(c.getInputStream(),StandardCharsets.UTF_8))){
+                    action=new JSONObject(in.readLine()).optString("operation","");
+                }
+            } catch(IOException | JSONException | RuntimeException unavailable){
+                // A failed poll must never replay a command.
+            } finally { if(c!=null)c.disconnect(); }
+            String result=action;
+            main.post(()->callback.accept(active(n)?result:""));
+        });
+    }
+
     static final class LoginRequired extends IOException {}
     private HttpsURLConnection open(String path,JSONObject body,int n,boolean watch) throws IOException {
-        if(!origin.equals(PcSession.origin(app)) || !origin.startsWith("https://")
-                || !origin.equals(Endpoint.origin(origin))) throw new LoginRequired();
-        URL url=new URL(origin+path);
-        HttpsURLConnection c;
-        if(PcSession.linked(app)) c=PcSession.request(app,origin,url,network);
-        else {
-        String cookies=CookieManager.getInstance().getCookie(origin+"/");
-        String prefix="md_access_"+url.getPort()+"=";
-        String token=null;
-        if(cookies!=null) for(String part:cookies.split(";")) {
-            String cookie=part.trim();
-            if(cookie.startsWith(prefix)) token=cookie.substring(prefix.length());
-        }
-        if(token==null || token.isEmpty()) throw new LoginRequired();
-        c=(HttpsURLConnection)(network==null ? url.openConnection() : network.openConnection(url));
-        c.setRequestProperty("Authorization","Bearer "+token);
-        }
+        if(!PcSession.linked(app))throw new LoginRequired();
+        String route=origin;
+        String pin=PcSession.fingerprint(app);
+        URL url=new URL(route+path);
+        HttpsURLConnection c=PcSession.request(app,route,url,network);
         if(watch) stream=c;
         try {
             c.setConnectTimeout(4500);
@@ -129,6 +136,7 @@ final class BoardTransport {
             int code=c.getResponseCode();
             if(code==401 || code==403) throw new LoginRequired();
             if(code!=200) throw new IOException();
+            if(watch && active(n))PcSession.remember(app,route,pin);
             return c;
         } catch(IOException | RuntimeException e) {
             c.disconnect();
@@ -145,7 +153,7 @@ final class BoardTransport {
             String current=id;
             boolean report=manual;
             while(active(n)) {
-                boolean login=false;
+                boolean login=false,certificate=false;
                 try {
                     JSONObject body=new JSONObject().put("folder",current==null ? JSONObject.NULL : current)
                         .put("manual",report);
@@ -170,20 +178,26 @@ final class BoardTransport {
                         }
                     }
                 } catch(LoginRequired e) { login=true; }
+                catch(javax.net.ssl.SSLException invalid){certificate=true;}
                 catch(IOException | JSONException | RuntimeException e) { /* reconnect read-only stream */ }
                 finally {
                     if(stream!=null) stream.disconnect();
                     stream=null;
                 }
                 if(!active(n)) return;
-                String message=login ? "Sesión pendiente" : "Sin conexión · Reintentando…";
+                String message=login ? "Sesión vencida · Volvé a vincular" : certificate ? "Certificado distinto · Revisá la PC" :
+                    Connections.USB.equals(origin) ? "USB · Revisá Conectar USB en Windows" : "Wi-Fi · Buscando la PC…";
                 main.post(()->{
                     if(!active(n) || offline) return;
                     entries=null;
                     offline=true;
                     listener.offline(message);
                 });
-                if(login) return;
+                if(login || app instanceof WidgetPress || !app.getSharedPreferences("deck",0).getBoolean("retry",true)) return;
+                if(!Connections.USB.equals(origin) && PcSession.linked(app) && active(n)){
+                    String found=Discovery.find(app,origin);
+                    if(found!=null && active(n)) origin=found;
+                }
                 try { Thread.sleep(2200); }
                 catch(InterruptedException e) { Thread.currentThread().interrupt(); return; }
             }
@@ -191,7 +205,7 @@ final class BoardTransport {
     }
 
     private boolean pinned(String key,String digest) {
-        if(!digest.equals(app.getSharedPreferences("boardStyles",0).getString("direct:"+key,null))) return false;
+        if(!(app instanceof WidgetPress) && !digest.equals(app.getSharedPreferences("boardStyles",0).getString("direct:"+key,null))) return false;
         String[] keys=app.getResources().getStringArray(R.array.keys);
         String[] pins=app.getResources().getStringArray(R.array.digests);
         for(int i=0;i<keys.length && i<pins.length;i++)
@@ -201,7 +215,9 @@ final class BoardTransport {
 
     void press(String key,String pin) {
         if(closed || busy) return;
-        if(entries!=null && app instanceof DeckActivity && ((DeckActivity)app).isResumedForBoard() && !app.getSystemService(KeyguardManager.class).isKeyguardLocked()
+        boolean ready=app instanceof DeckActivity && ((DeckActivity)app).isResumedForBoard()
+                || app instanceof WidgetPress && pin!=null && ((WidgetPress)app).ready();
+        if(entries!=null && ready && !app.getSystemService(KeyguardManager.class).isKeyguardLocked()
                 && app.getSystemService(PowerManager.class).isInteractive() && key.startsWith("b/"+folder+"/")) {
             for(int i=0;i<entries.length();i++) {
                 JSONObject entry=entries.optJSONObject(i);

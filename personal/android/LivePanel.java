@@ -114,15 +114,18 @@ final class LivePanel {
         draw();
         ((ScrollView)grid.getParent()).scrollTo(0,0);
     }
-    private static boolean usbReady(){
+    private boolean usbReady(){
         HttpURLConnection c=null;
         try {
-            c=(HttpURLConnection)new URL(Connections.USB+"/").openConnection();
+            String pin=PcSession.fingerprint(app);
+            if(pin.isEmpty())return false;
+            c=PinnedPc.configure((javax.net.ssl.HttpsURLConnection)new URL(
+                Connections.USB+"/api/system/build-info").openConnection(java.net.Proxy.NO_PROXY),pin);
             c.setConnectTimeout(900);
             c.setReadTimeout(1200);
             c.setUseCaches(false);
             c.setInstanceFollowRedirects(false);
-            c.setRequestMethod("HEAD");
+            c.setRequestMethod("GET");
             return c.getResponseCode()==200;
         }catch(IOException e){return false;}
         finally{if(c!=null)c.disconnect();}
@@ -135,7 +138,7 @@ final class LivePanel {
             JSONObject result=null;
             try {
                 result=transport.live(null);
-                message="Wi-Fi  ·  HTTPS   "+(SystemClock.elapsedRealtime()-start)+" ms";
+                message=(Connections.USB.equals(transport.route())?"USB":"Wi-Fi")+"  ·  HTTPS   "+(SystemClock.elapsedRealtime()-start)+" ms";
             }catch(BoardTransport.LoginRequired e){
                 message=PcSession.linked(app)?t("Volvé a escanear el QR","Scan QR again","Leia o QR novamente"):t("Abrí Clásico para renovar tu sesión","Open Classic to renew your session","Abra Clássico para renovar sua sessão");
             }catch(IOException|JSONException|RuntimeException e){
@@ -211,7 +214,7 @@ final class LivePanel {
             NetworkCapabilities caps=n==null?null:cm.getNetworkCapabilities(n);
             boolean wifi=caps!=null && caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI);
             card("Wi-Fi",state(wifi));
-            card("USB · HTTP 8293",state(usb));
+            card("USB · HTTPS 8294",state(usb));
             card("GV Deck · HTTPS",state(data!=null));
             card("Wake-on-LAN",!prefs.contains("wakeAt")?
                 (app.getString(R.string.wake_mac).isEmpty()?t("Sin configurar","Not configured","Não configurado"):t("Configurado","Configured","Configurado")):

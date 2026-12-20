@@ -8,7 +8,7 @@ import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import javax.net.ssl.*;
 
-// Trust only the leaf displayed by the desktop. Keep the platform hostname verifier.
+// Trust only the leaf displayed by the desktop. The stable local TLS identity must also cover loopback.
 final class PinnedPc {
     static HttpsURLConnection configure(HttpsURLConnection c, String fingerprint) throws IOException {
         try {
@@ -29,6 +29,20 @@ final class PinnedPc {
                 }
             }},null);
             c.setSSLSocketFactory(tls.getSocketFactory());
+            // An address is only a route. Verify the stable loopback SAN and exact QR
+            // identity again, including for a connection reused by Android.
+            c.setHostnameVerifier((host,session)->{
+                try {
+                    X509Certificate leaf=(X509Certificate)session.getPeerCertificates()[0];
+                    leaf.checkValidity();
+                    String pin=java.util.Base64.getEncoder().encodeToString(
+                        MessageDigest.getInstance("SHA-256").digest(leaf.getEncoded()));
+                    if(!fingerprint.equals(pin) || leaf.getSubjectAlternativeNames()==null)return false;
+                    for(java.util.List<?> san:leaf.getSubjectAlternativeNames())
+                        if(Integer.valueOf(7).equals(san.get(0)) && "127.0.0.1".equals(san.get(1)))return true;
+                } catch(GeneralSecurityException | SSLPeerUnverifiedException invalid){return false;}
+                return false;
+            });
             c.setConnectTimeout(5000);
             c.setReadTimeout(11000);
             c.setInstanceFollowRedirects(false);

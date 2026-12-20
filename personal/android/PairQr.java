@@ -6,7 +6,6 @@ import android.content.pm.PackageManager;
 import android.hardware.Camera;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
-import android.webkit.WebView;
 import android.widget.Toast;
 import java.io.IOException;
 
@@ -19,20 +18,17 @@ final class PairQr {
     private Camera camera;
     private SurfaceHolder active;
     private String wifi;
-    private Runnable open;
-    private QrData pending;
     PairQr(DeckActivity app) { this.app = app; }
 
-    void scan(String origin, Runnable start) {
+    void scan(String origin) {
         pause();
         wifi = origin;
-        open = start;
         if (app.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             app.requestPermissions(new String[]{Manifest.permission.CAMERA}, REQUEST);
         } else permission();
     }
     void permission() {
-        if (open == null || app.isDestroyed()) return;
+        if (app.isDestroyed()) return;
         if (app.checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             fallback();
             return;
@@ -101,8 +97,7 @@ final class PairQr {
                         .setPositiveButton(android.R.string.ok,(d, which) -> {
                             if (data.until <= System.currentTimeMillis()) { fallback(); return; }
                             if(data.pin!=null){app.linkPc(data);return;}
-                            pending = data;
-                            open.run();
+                            fallback();
                         }).show();
                 });
             } catch (com.google.zxing.ReaderException | RuntimeException e) {
@@ -126,24 +121,5 @@ final class PairQr {
         release();
         if (dialog != null) dialog.dismiss();
         dialog = null;
-        clear();
-    }
-    void clear() { pending = null; }
-
-    void submit(WebView view, String origin, String url) {
-        if (pending != null && pending.wifi.equals(origin) && (origin + "/").equals(url))
-            attempt(view, pending, 0);
-    }
-    private void attempt(WebView view, QrData data, int count) {
-        if (pending != data) return;
-        if (count >= 24 || data.until <= System.currentTimeMillis() || !(data.wifi + "/").equals(view.getUrl())) {
-            clear();
-            return;
-        }
-        view.evaluateJavascript(data.script(), result -> {
-            if (pending != data) return;
-            if ("true".equals(result)) clear();
-            else view.postDelayed(() -> attempt(view, data, count + 1), 250);
-        });
     }
 }

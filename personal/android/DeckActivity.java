@@ -22,18 +22,10 @@ import java.net.Inet4Address;
 import java.util.Locale;
 
 public final class DeckActivity extends Activity {
-    private WebView deck;
     private NativeBoard nativeBoard;
     private FrameLayout deckSurface;
     boolean isResumedForBoard() { return resumed && !isFinishing() && !isDestroyed(); }
     private final PairQr qr = new PairQr(this);
-    private QuickActions quick;
-
-    void loadActions() {
-        if (nativeBoard != null || (deck != null && !wifi.equals(current))) settings();
-        if (deck == null) connect(wifi);
-        else quick.attach(deck, wifi);
-    }
     private final PhoneLink link = new PhoneLink(this);
     private SharedPreferences prefs;
     private NsdManager.DiscoveryListener search;
@@ -56,7 +48,6 @@ public final class DeckActivity extends Activity {
         nsd = getSystemService(NsdManager.class);
         controls = new DeviceControls(this, prefs);
         ActionWidget.defaults(this);
-        quick = new QuickActions(this);
         settings();
         shortcuts();
         if (state == null) handleLaunch(getIntent());
@@ -66,7 +57,7 @@ public final class DeckActivity extends Activity {
     void openLive() { openLive(0); }
     private void openLive(int page) {
         if(live!=null) live.close();
-        live=new LivePanel(this,wifi,light);
+        live=new LivePanel(this,nativeBoard!=null ? nativeBoard.route() : prefs.getString("origin",wifi.isEmpty()?Connections.USB:wifi),light);
         live.show(page);
     }
 
@@ -100,10 +91,18 @@ public final class DeckActivity extends Activity {
             if (deckSurface != null) settings();
             return;
         }
-        if (!wifi.isEmpty() && uri != null && uri.matches("gvdeck://action/[1-6]")
+        if (PcSession.linked(this) && uri != null && uri.matches("gvdeck://action/[1-6]")
                 && (Intent.ACTION_VIEW.equals(action) || android.nfc.NfcAdapter.ACTION_NDEF_DISCOVERED.equals(action))) {
-            if (nativeBoard != null || (deck != null && !wifi.equals(current))) settings();
-            quick.request(uri.charAt(uri.length()-1)-'0', false);
+            // External deep links must never dispatch an action without confirmation.
+            if (deckSurface != null) settings();
+            int slot=uri.charAt(uri.length()-1)-'0';
+            if(WidgetPress.allowed(this,slot)){
+                launchPrompt=dialog().setTitle(ActionWidget.title(this,slot))
+                    .setMessage(tr("¿Ejecutar en la PC?","Run on PC?","Executar no PC?"))
+                    .setNegativeButton(android.R.string.cancel,null)
+                    .setPositiveButton(android.R.string.ok,(d,i)->startActivity(
+                        new Intent(this,WidgetPress.class).putExtra("slot",slot))).show();
+            } else openPanel.performClick();
             return;
         }
         String saved = LocalAction.destination(action, uri, wifi, prefs.getString("origin", ""));
@@ -118,7 +117,7 @@ public final class DeckActivity extends Activity {
         }
     }
 
-    private boolean pairing;
+
     private boolean light;
     private int canvas, surface, muted;
     int ink, accent;
@@ -278,7 +277,7 @@ public final class DeckActivity extends Activity {
         int[][] states = {{android.R.attr.state_checked}, {}};
         item.setThumbTintList(new android.content.res.ColorStateList(states, new int[]{accent, light ? 0xffe2e8f0 : muted}));
         item.setTrackTintList(new ColorStateList(states, new int[]{light ? 0xff8dd9ec : 0xff6450a3, light ? 0xff8393a7 : 0xff53516a}));
-        item.setChecked(prefs.getBoolean(key, !"remote".equals(key) && !"autoWifi".equals(key) && !"background".equals(key)));
+        item.setChecked(prefs.getBoolean(key, !"nativeRemote".equals(key) && !"autoWifi".equals(key) && !"background".equals(key)));
         item.setOnCheckedChangeListener((v, on) -> prefs.edit().putBoolean(key, on).apply());
         panel.addView(item, -1, -2);
         return item;
@@ -381,7 +380,8 @@ public final class DeckActivity extends Activity {
         address.setPadding(dp(12), dp(4), dp(12), dp(4));
         address.setBackground(shape(light ? canvas : 0xff090c11));
         address.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
-        address.setText(prefs.getString("origin", wifi.isEmpty() ? "127.0.0.1:8293" : wifi));
+        String last=prefs.getString("origin",wifi);
+        address.setText(wifi.isEmpty() || last.startsWith("http://127.") || Connections.USB.equals(last) ? Connections.USB : wifi);
         address.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_GO);
         address.setOnEditorActionListener((v, id, event) ->
             id == android.view.inputmethod.EditorInfo.IME_ACTION_GO && openPanel.performClick());
@@ -397,19 +397,13 @@ public final class DeckActivity extends Activity {
                 address.setError(tr("Ingresá una IPv4 privada válida", "Enter a private IPv4 address", "Digite um IPv4 privado"));
                 return;
             }
-            if (origin.startsWith("http:") && !origin.startsWith("http://127.0.0.1:")) {
-                address.setError(tr("Usá HTTPS para Wi-Fi", "Use HTTPS on Wi-Fi", "Use HTTPS no Wi-Fi"));
+            if(!origin.startsWith("https://") || !origin.endsWith(":8294")){
+                address.setError(tr("Usá HTTPS en 8294","Use HTTPS on 8294","Use HTTPS em 8294"));
                 return;
             }
-            Runnable open = () -> {
-                prefs.edit().putString("origin", origin).apply();
-                connect(origin,origin.equals(wifi) && prefs.getBoolean("nativeStart",true) && !pairing);
-            };
-            if (origin.startsWith("https:")) open.run();
-            else dialog().setTitle(origin)
-                .setMessage(tr("HTTP sin cifrar. Usá solo una red de confianza.", "Unencrypted HTTP. Use a trusted network only.", "HTTP sem criptografia. Use apenas uma rede confiável."))
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(android.R.string.ok, (d, i) -> open.run()).show();
+            if(!PcSession.linked(this)){ requestCode(origin); return; }
+            prefs.edit().putString("origin", origin).apply();
+            connect(origin);
         });
         openPanel.setTextColor(0xffffffff);
         openPanel.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
@@ -417,51 +411,49 @@ public final class DeckActivity extends Activity {
         openPanel.setMinHeight(dp(54));
         if (!wifi.isEmpty()) {
             button(tr("Diseño del panel · Wi-Fi","Board design · Wi-Fi","Design do painel · Wi-Fi"),()->{
-                connect(wifi,true);
+                connect(wifi);
                 nativeBoard.openDesignWhenReady();
             });
             panel = connection;
         }
         panel = group(connection, false);
         panel.setOrientation(LinearLayout.HORIZONTAL);
-        if (!wifi.isEmpty()) button("Wi-Fi", () -> {
+        button("Wi-Fi", () -> {
+            if(wifi.isEmpty()){discover();return;}
             address.setText(wifi);
             openPanel.performClick();
         });
         button("USB", () -> {
-            address.setText("http://127.0.0.1:8293");
+            address.setText(Connections.USB);
             openPanel.performClick();
         });
         button(tr("Buscar", "Search", "Buscar"), this::discover);
         panel = connection;
-        status = label(tr("Wi-Fi por HTTPS o USB con ADB.", "HTTPS over Wi-Fi or USB with ADB.", "Wi-Fi por HTTPS ou USB com ADB."), 14);
+        status = label(tr("Vinculá con el QR de Windows o elegí USB.", "Scan the Windows QR or select USB.", "Leia o QR do Windows ou escolha USB."), 14);
         status.setPadding(0, dp(12), 0, 0);
         status.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
         results = group(connection, false);
-        button(tr("Escanear QR","Scan QR","Ler QR"), () -> qr.scan(wifi, () -> {
-            address.setText(wifi);
-            pairing=true;
-            try { openPanel.performClick(); } finally { pairing=false; }
-        }));
+        button(tr("Escanear QR","Scan QR","Ler QR"), () -> qr.scan(wifi));
         if(PcSession.linked(this)){
-            label(tr("PC vinculada · ","Paired PC · ","PC vinculado · ")+wifi,13);
+            button(tr("Diagnóstico","Diagnostics","Diagnóstico"),()->openLive(1));
+            label(tr("PC vinculada · ","Paired PC · ","PC vinculado · ")+(wifi.isEmpty()?"USB":wifi),13);
+            if(!getString(R.string.pc_pin).isEmpty())
+                button(tr("Renovar vínculo USB","Pair USB again","Vincular USB novamente"),()->requestCode(Connections.USB));
             button(tr("Olvidar PC","Forget PC","Esquecer PC"),()->dialog().setTitle(wifi)
                 .setMessage(tr("¿Quitar el vínculo local?","Remove this local pairing?","Remover o vínculo local?"))
                 .setNegativeButton(android.R.string.cancel,null).setPositiveButton(android.R.string.ok,(d,i)->{
                     PcSession.forget(this);
-                    prefs.edit().remove("origin").putBoolean("autoWifi",false).apply();
+                    prefs.edit().remove("nativeRemote").remove("origin").putBoolean("autoWifi",false).apply();
                     settings();
                 }).show());
         }
         if (!wifi.isEmpty()) {
             panel = group(connection, false);
             panel.setOrientation(LinearLayout.HORIZONTAL);
-            if(!PcSession.linked(this)) button(tr("Encender PC","Wake PC","Ligar PC"), () -> Wake.confirm(this, wifi));
+            if(!getString(R.string.wake_mac).isEmpty() && PcSession.fingerprint(this).equals(getString(R.string.pc_pin))) button(tr("Encender PC","Wake PC","Ligar PC"), () -> Wake.confirm(this, wifi));
             panel = connection;
-            button(tr("Panel nativo · Wi-Fi","Native panel · Wi-Fi","Painel nativo · Wi-Fi"),()->connect(wifi,true));
             label(tr("Deslizá para cambiar de carpeta. Mantené pulsada una tecla para editarla.","Swipe to switch folders. Hold a key to edit it.","Deslize para trocar de pasta. Segure uma tecla para editar."),13);
-            if(!PcSession.linked(this)) toggle("nativeStart",tr("Usar panel nativo al abrir Wi-Fi","Use native board when opening Wi-Fi","Usar painel nativo ao abrir Wi-Fi"));
-            button(tr("Diagnóstico","Diagnostics","Diagnóstico"),()->openLive(1));
+
             android.appwidget.AppWidgetManager widgets=android.appwidget.AppWidgetManager.getInstance(this);
             if(widgets.isRequestPinAppWidgetSupported())
                 button(tr("Agregar widget de PC","Add PC widget","Adicionar widget do PC"),()->{
@@ -472,7 +464,7 @@ public final class DeckActivity extends Activity {
             label(tr("Solo por Wi-Fi, con datos visibles y batería suficiente. Android puede demorar la lectura.",
                 "Only on Wi-Fi with visible readings and enough battery. Android can delay updates.",
                 "Somente por Wi-Fi com dados visíveis e bateria suficiente. O Android pode atrasar a leitura."),13);
-            if(!PcSession.linked(this)) button(tr("Acciones rápidas","Quick actions","Ações rápidas"), quick::menu);
+
         }
         if (!wifi.isEmpty()) toggle("autoWifi", tr("Abrir Wi-Fi al iniciar", "Open Wi-Fi on launch", "Abrir Wi-Fi ao iniciar"));
         toggle("retry", tr("Reintentar al abrir", "Retry on startup", "Tentar ao abrir"));
@@ -498,11 +490,11 @@ public final class DeckActivity extends Activity {
                      "O primeiro toque só ilumina o painel."), 13);
         }
         toggle("immersive", tr("Pantalla completa", "Full screen", "Tela cheia"));
-        if (!wifi.isEmpty()) {
-            toggle("remote", tr("Controles desde la PC", "PC controls", "Controles pelo PC"));
-            label(tr("Solo en tu Wi-Fi. Comparte batería, carga, brillo y orientación. Permite ajustar el brillo del panel, girarlo y vibrar.",
-                "On your Wi-Fi only. Shares battery, charging, brightness and orientation. Allows panel brightness, rotation and vibration.",
-                "Só no seu Wi-Fi. Compartilha bateria, carga, brilho e orientação. Permite ajustar o brilho do painel, girar e vibrar."), 13);
+        if (PcSession.linked(this)) {
+            toggle("nativeRemote", tr("Controles desde la PC", "PC controls", "Controles pelo PC"));
+            label(tr("Por USB o Wi-Fi. Comparte batería, carga, brillo y orientación. Permite ajustar el brillo del panel, girarlo y vibrar.",
+                "Over USB or Wi-Fi. Shares battery, charging, brightness and orientation. Allows panel brightness, rotation and vibration.",
+                "Por USB ou Wi-Fi. Compartilha bateria, carga, brilho e orientação. Permite ajustar o brilho do painel, girar e vibrar."), 13);
         }
         String[] rotation = {tr("Sistema", "System", "Sistema"), tr("Vertical", "Portrait", "Vertical"),
             tr("Horizontal", "Landscape", "Horizontal")};
@@ -517,6 +509,7 @@ public final class DeckActivity extends Activity {
             dialog().setTitle(tr("¿Borrar sesión y ajustes?", "Clear session and settings?", "Limpar sessão e ajustes?"))
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, (d, i) -> {
+                    PcSession.forget(this);
                     CookieManager.getInstance().removeAllCookies(null);
                     WebStorage.getInstance().deleteAllData();
                     prefs.edit().clear().putBoolean("sixKeys",true).apply();
@@ -543,12 +536,17 @@ public final class DeckActivity extends Activity {
                 nsd.resolveService(info, new NsdManager.ResolveListener() {
                     public void onResolveFailed(NsdServiceInfo s, int code) {}
                     public void onServiceResolved(NsdServiceInfo s) {
-                        if (!(s.getHost() instanceof Inet4Address)) return;
+                        if (s.getPort()!=8294 || !(s.getHost() instanceof Inet4Address)) return;
                         String target = LocalAction.discovered(s.getHost().getHostAddress(), wifi);
                         runOnUiThread(() -> {
                             if (search == current && results.findViewWithTag(target) == null) {
+                                if(PcSession.linked(DeckActivity.this) && wifi.isEmpty()){
+                                    address.setText(target);
+                                    openPanel.performClick();
+                                    return;
+                                }
                                 status.setText(tr("Elegí un equipo y verificá el puerto HTTPS.", "Select a computer and check the HTTPS port.", "Escolha um computador e verifique a porta HTTPS."));
-                                button(target, () -> address.setText(target)).setTag(target);
+                                button(target, () -> {address.setText(target);openPanel.performClick();}).setTag(target);
                             }
                         });
                     }
@@ -556,7 +554,7 @@ public final class DeckActivity extends Activity {
             }
         };
         NsdManager.DiscoveryListener current = search;
-        nsd.discoverServices("_macrodeck._tcp.", NsdManager.PROTOCOL_DNS_SD, current);
+        nsd.discoverServices(Discovery.TYPE, NsdManager.PROTOCOL_DNS_SD, current);
         panel.postDelayed(() -> { if (search == current) stopSearch(); }, 10000);
     }
 
@@ -571,49 +569,8 @@ public final class DeckActivity extends Activity {
         }
     }
 
-    private boolean allowed(Uri base, Uri uri) {
-        return base.getScheme().equals(uri.getScheme()) && base.getEncodedAuthority().equals(uri.getEncodedAuthority());
-    }
-
     private final android.os.Handler retry = new android.os.Handler(android.os.Looper.getMainLooper());
-    private boolean resumed, waiting;
-    private int failures;
-    private String current;
-    private AlertDialog recovery;
-    private final Runnable retryNow = () -> {
-        if (!waiting || !resumed || deck == null) return;
-        waiting = false;
-        if (recovery != null) recovery.dismiss();
-        recovery = null;
-        deck.loadUrl(current + "/");
-    };
-
-    private void cancelRetry() {
-        retry.removeCallbacks(retryNow);
-        waiting = false;
-        if (recovery != null) recovery.dismiss();
-        recovery = null;
-    }
-
-    private void unavailable(WebView source, String detail) {
-        if (!prefs.getBoolean("retry", true)) { failed(source, detail); return; }
-        source.post(() -> {
-            if (deck != source || waiting || isFinishing() || isDestroyed()) return;
-            waiting = true;
-            int delay = Connections.delaySeconds(failures++);
-            recovery = dialog()
-                .setTitle(tr("Reconectando", "Reconnecting", "Reconectando"))
-                .setMessage(detail + "\n" + current + "\n" +
-                    tr("Próximo intento en ", "Next attempt in ", "Próxima tentativa em ") + delay + " s")
-                .setPositiveButton(tr("Reintentar", "Retry", "Tentar novamente"), (d,i) -> {
-                    retry.removeCallbacks(retryNow);
-                    retryNow.run();
-                })
-                .setNegativeButton(tr("Ajustes", "Settings", "Ajustes"), (d,i) -> settings())
-                .setOnCancelListener(d -> settings()).show();
-            if (resumed) retry.postDelayed(retryNow, delay * 1000L);
-        });
-    }
+    private boolean resumed;
 
     private java.util.List<String> destinations() {
         return Connections.choices(wifi, prefs.getString("favorites", ""));
@@ -670,63 +627,55 @@ public final class DeckActivity extends Activity {
         });
     }
 
-    private void failed(WebView source, String detail) {
-        source.post(() -> {
-            if (source != deck || isFinishing() || isDestroyed()) return;
-            settings();
-            openPanel.setText(tr("Reintentar", "Retry", "Tentar novamente"));
-            status.setTextColor(light ? 0xff92400e : 0xfff4bb4f);
-            status.setText(detail);
-        });
-    }
-
-    private void connect(String origin) { connect(origin,false); }
-
     private boolean linking;
-    void linkPc(QrData data) {
+    private void requestCode(String origin) {
+        if(PcSession.fingerprint(this).isEmpty()){
+            status.setText(tr("Escaneá el QR de Windows","Scan the Windows QR","Leia o QR do Windows"));
+            return;
+        }
+        EditText digits=new EditText(this);
+        digits.setInputType(android.text.InputType.TYPE_CLASS_NUMBER);
+        digits.setHint(tr("Código de 6 dígitos","6-digit code","Código de 6 dígitos"));
+        digits.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(6)});
+        dialog().setTitle(tr("Vincular PC","Pair PC","Vincular PC")).setView(digits)
+            .setMessage(tr("En Windows, elegí Vincular teléfono.","Select Pair phone in Windows.","Escolha Vincular telefone no Windows."))
+            .setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton(android.R.string.ok,(d,i)->enroll(null,origin,digits.getText().toString())).show();
+    }
+    void linkPc(QrData data) { enroll(data,data.wifi,null); }
+    private void enroll(QrData data,String route,String code) {
         if(linking || !isResumedForBoard())return;
         linking=true;
         status.setText(tr("Verificando PC…","Verifying PC…","Verificando PC…"));
         new Thread(()->{
             boolean ok=false;
-            try { PcSession.enroll(getApplicationContext(),data); ok=true; }
+            String oldPin=PcSession.fingerprint(this);
+            try { if(data==null) PcSession.pair(getApplicationContext(),route,code); else PcSession.enroll(getApplicationContext(),data); ok=true; }
             catch(java.io.IOException | org.json.JSONException | RuntimeException failure) { /* Keep existing pairing. */ }
             boolean success=ok;
             runOnUiThread(()->{
                 linking=false;
                 if(isFinishing() || isDestroyed())return;
                 if(!success){
-                    Toast.makeText(this,tr("Revisá la IP del teléfono en Windows, la red y el QR.",
-                        "Check phone IP in Windows, network and QR.","Confira IP do celular no Windows, rede e QR."),Toast.LENGTH_LONG).show();
+                    Toast.makeText(this,tr("Revisá el código, el certificado y la conexión.","Check code, certificate and connection.","Confira código, certificado e conexão."),Toast.LENGTH_LONG).show();
                     status.setText(tr("No se pudo vincular","Pairing failed","Falha ao vincular"));
                     return;
                 }
-                prefs.edit().putString("origin",data.wifi).apply();
+                if(!oldPin.equals(PcSession.fingerprint(this)))prefs.edit().remove("nativeRemote").apply();
+                prefs.edit().putString("origin",route).apply();
                 settings();
-                if(isResumedForBoard())connect(data.wifi,true);
+                if(isResumedForBoard())connect(route);
             });
         },"DeckPair").start();
     }
-    void showClassic() {
-        if(PcSession.linked(this)){ settings(); return; }
-        releaseDeck();
-        connect(wifi,false);
-    }
+    void returnToSettings() { settings(); }
 
-    private void connect(String origin, boolean nativeMode) {
+    private void connect(String origin) {
         stopSearch();
-        failures = 0;
-        current = origin;
-        Uri base = Uri.parse(origin);
         controls.hide();
         deckSurface=new FrameLayout(this);
-        if((nativeMode || PcSession.linked(this)) && origin.equals(wifi) && !wifi.isEmpty()) {
-            nativeBoard=new NativeBoard(this,wifi,light);
-            deckSurface.addView(nativeBoard);
-        } else {
-            createWebPanel(origin,base);
-            deckSurface.addView(deck);
-        }
+        nativeBoard=new NativeBoard(this,origin,light);
+        deckSurface.addView(nativeBoard);
         applyScreen(true);
         setContentView(deckSurface);
         if (prefs.getBoolean("background", false) && (origin.equals(wifi) || origin.equals(Connections.USB))) {
@@ -735,68 +684,8 @@ public final class DeckActivity extends Activity {
         }
         scheduleDim();
         immersive();
-        if(nativeBoard!=null) nativeBoard.start();
-        else deck.loadUrl(origin + "/");
-    }
-
-    private void createWebPanel(String origin, Uri base) {
-        deck = new WebView(this);
-        deck.setBackgroundColor(canvas);
-        WebSettings cfg = deck.getSettings();
-        cfg.setJavaScriptEnabled(true);
-        cfg.setDomStorageEnabled(true);
-        cfg.setAllowFileAccess(false);
-        cfg.setAllowContentAccess(false);
-        cfg.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        CookieManager.getInstance().setAcceptThirdPartyCookies(deck, false);
-        deck.setWebViewClient(new WebViewClient() {
-            @Override public void onPageStarted(WebView v, String url, android.graphics.Bitmap icon) {
-                if (v == deck) {
-                    link.close();
-                    quick.navigating();
-                }
-            }
-            @Override public void onPageFinished(WebView v, String url) {
-                if (v == deck) {
-                    qr.submit(v, origin, url);
-                    if (origin.equals(wifi)) quick.attach(v, wifi);
-                }
-                if (v == deck && (origin + "/").equals(url) && url.equals(v.getUrl())
-                        && LocalAction.trusted(prefs.getBoolean("remote", false), wifi, origin))
-                    link.attach(v, base);
-            }
-            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
-                return !allowed(base, req.getUrl());
-            }
-            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest req) {
-                Uri url = req.getUrl();
-                if (allowed(base, url) || "data".equals(url.getScheme()) || "blob".equals(url.getScheme())) return null;
-                return new WebResourceResponse("text/plain", "UTF-8", new ByteArrayInputStream(new byte[0]));
-            }
-            @Override public void onReceivedHttpError(WebView v, WebResourceRequest req, WebResourceResponse response) {
-                if (req.isForMainFrame() && Connections.transientHttp(response.getStatusCode()) && "GET".equals(req.getMethod())) {
-                    unavailable(v, "HTTP " + response.getStatusCode());
-                    return;
-                }
-                if (req.isForMainFrame()) failed(v, "HTTP " + response.getStatusCode() + " · " +
-                    tr("Verificá el servidor.", "Check the server.", "Verifique o servidor."));
-            }
-            @Override public void onReceivedError(WebView v, WebResourceRequest req, WebResourceError err) {
-                if (!req.isForMainFrame()) return;
-                int code = err.getErrorCode();
-                if ("GET".equals(req.getMethod()) && (code == ERROR_CONNECT || code == ERROR_TIMEOUT ||
-                        code == ERROR_HOST_LOOKUP || code == ERROR_IO)) {
-                    unavailable(v, origin.startsWith("http:") ? tr("Revisá el cable USB.", "Check the USB cable.", "Verifique o cabo USB.")
-                        : tr("Esperando a la PC por Wi-Fi.", "Waiting for the PC over Wi-Fi.", "Aguardando o PC por Wi-Fi."));
-                    return;
-                }
-                if (code == ERROR_FAILED_SSL_HANDSHAKE)
-                    failed(v, tr("No se pudo verificar el certificado HTTPS.", "Could not verify the HTTPS certificate.", "Não foi possível verificar o certificado HTTPS."));
-                else if (origin.startsWith("http:"))
-                    failed(v, tr("Revisá el cable USB y la redirección ADB.", "Check the USB cable and ADB forwarding.", "Verifique o cabo USB e o redirecionamento ADB."));
-                else failed(v, tr("Revisá el Wi-Fi, la IP y el puerto de la PC.", "Check Wi-Fi, IP address and port.", "Verifique o Wi-Fi, o IP e a porta do computador."));
-            }
-        });
+        nativeBoard.start();
+        link.attach(nativeBoard.channel());
     }
 
     // Dim the panel surface, never system brightness. A PC brightness update remains in effect.
@@ -864,40 +753,23 @@ public final class DeckActivity extends Activity {
         else super.onBackPressed();
     }
     private void releaseDeck() {
-        if (deck != null) qr.clear();
-        quick.close();
         PanelService.end(this);
         background = false;
         resetDim();
         swallowKey = -1;
-        cancelRetry();
         if(nativeBoard!=null) nativeBoard.close();
         nativeBoard=null;
         deckSurface=null;
-        if (deck == null) return;
-        if (deck.getParent() instanceof android.view.ViewGroup)
-            ((android.view.ViewGroup) deck.getParent()).removeView(deck);
         link.close();
-        WebView previous = deck;
-        deck = null;
-        CookieManager.getInstance().flush();
-        previous.stopLoading();
-        previous.loadUrl("about:blank");
-        previous.destroy();
     }
     @Override protected void onPause() {
         if(live!=null) {live.close();live=null;}
         qr.pause();
-        quick.close();
         resetDim();
         resumed = false;
-        retry.removeCallbacks(retryNow);
-        // Persist WebView's latest rotated session before the OS can reclaim the process.
-        if (deck != null) CookieManager.getInstance().flush();
-        if (deck != null && !background) deck.onPause();
         if (nativeBoard!=null && !background) nativeBoard.stop();
         stopSearch();
-        link.resume(false);
+        link.close();
         controls.pause();
         super.onPause();
     }
@@ -905,15 +777,12 @@ public final class DeckActivity extends Activity {
         super.onResume();
         resumed = true;
         scheduleDim();
-        if (waiting) retry.post(retryNow);
-        link.resume(true);
         controls.resume();
         if (background && !PanelService.allowed(this)) {
             PanelService.end(this);
             background = false;
         }
-        if (deck != null) deck.onResume();
-        if (nativeBoard!=null) nativeBoard.start();
+        if(nativeBoard!=null){nativeBoard.start();link.attach(nativeBoard.channel());}
     }
     @Override protected void onDestroy() {
         releaseDeck();

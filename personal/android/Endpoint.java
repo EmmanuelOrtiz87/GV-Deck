@@ -18,7 +18,7 @@ final class Endpoint {
             throw new IllegalArgumentException();
         for (String part : host.split("\\."))
             if (!Integer.toString(Integer.parseInt(part)).equals(part)) throw new IllegalArgumentException();
-        if (port < 0) port = scheme.equals("https") ? 8194 : 8193;
+        if (port < 0) port = scheme.equals("https") ? 8294 : 8293;
         return scheme + "://" + host + ":" + port;
     }
 }

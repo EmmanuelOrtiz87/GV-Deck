@@ -4,38 +4,35 @@ import android.app.Activity;
 import android.content.*;
 import android.content.pm.ActivityInfo;
 import android.content.res.Configuration;
-import android.net.Uri;
 import android.os.*;
-import android.webkit.*;
 import org.json.*;
 
 // A single capability for this session. No JavascriptInterface or access to files, intents or system settings.
 final class PhoneLink {
     private final Activity activity;
-    private WebMessagePort port;
-    private boolean foreground;
     private long lastVibration;
     private final Handler timer = new Handler(Looper.getMainLooper());
-    private final Runnable tick = new Runnable() {
-        public void run() {
-            if (port == null || !foreground) return;
-            report();
-            timer.postDelayed(this, 30000);
-        }
-    };
+    private final String session = java.util.UUID.randomUUID().toString();
+    private BoardTransport transport;
+    private boolean busy;
+    private final Runnable tick = this::report;
 
     PhoneLink(Activity activity) { this.activity = activity; }
 
-    void attach(WebView view, Uri target) {
-        close();
-        WebMessagePort[] ports = view.createWebMessageChannel();
-        port = ports[0];
-        port.setWebMessageCallback(new WebMessagePort.WebMessageCallback() {
-            @Override public void onMessage(WebMessagePort sender, WebMessage message) {
-                if (sender != port || !foreground || !activity.hasWindowFocus()) return;
-                String action = message.getData();
-                if (action == null || action.length() > 32) return;
-                switch (action) {
+    void attach(BoardTransport current) {
+        if (!activity.getSharedPreferences("deck",0).getBoolean("nativeRemote",false)) return;
+        transport=current;
+        timer.removeCallbacks(tick);
+        timer.postDelayed(tick, 1000);
+    }
+    private boolean visible(){
+        return transport!=null && activity.hasWindowFocus() &&
+            !activity.getSystemService(android.app.KeyguardManager.class).isKeyguardLocked() &&
+            activity.getSystemService(PowerManager.class).isInteractive();
+    }
+    private void receive(String action){
+        if(!visible() || action.isEmpty()) return;
+        switch (action) {
                     case "status": report(); return;
                     case "orientation:portrait": activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT); break;
                     case "orientation:landscape": activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE); break;
@@ -56,28 +53,18 @@ final class PhoneLink {
                         params.screenBrightness = Math.max(5, level) / 100f;
                         activity.getWindow().setAttributes(params);
                 }
-                timer.removeCallbacks(tick);
-                timer.postDelayed(tick, 500);
-            }
-        });
-        view.postWebMessage(new WebMessage("gv-deck-v1", new WebMessagePort[]{ports[1]}), target);
-        resume(foreground);
-    }
-
-    void resume(boolean active) {
-        foreground = active;
-        timer.removeCallbacks(tick);
-        if (active && port != null) timer.postDelayed(tick, 1000);
     }
 
     void close() {
         timer.removeCallbacks(tick);
-        if (port != null) port.close();
-        port = null;
+        transport=null;
+        busy=false;
     }
 
     private void report() {
-        if (port == null || !foreground || !activity.hasWindowFocus()) return;
+        if(transport==null)return;
+        timer.postDelayed(tick,2500);
+        if(!visible() || busy)return;
         Intent battery = activity.registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         if (battery == null) return;
         int level = LocalAction.percent(battery.getIntExtra(BatteryManager.EXTRA_LEVEL, -1),
@@ -86,12 +73,18 @@ final class PhoneLink {
         boolean portrait = activity.getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT;
         float brightness = activity.getWindow().getAttributes().screenBrightness;
         try {
-            JSONObject data = new JSONObject().put("platform", "Android").put("appVersion", "0.4.0")
+            JSONObject data = new JSONObject().put("session",session)
                 .put("orientation", portrait ? "portrait" : "landscape")
                 .put("charging", status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL);
             if (level >= 0) data.put("batteryLevelPercent", level);
             if (brightness >= 0) data.put("screenBrightnessPercent", Math.round(brightness * 100));
-            port.postMessage(new WebMessage(data.toString()));
+            BoardTransport owner=transport;
+            busy=true;
+            owner.report(data,action->{
+                if(transport!=owner)return;
+                busy=false;
+                receive(action);
+            });
         } catch (JSONException | IllegalStateException error) {
             close();
         }

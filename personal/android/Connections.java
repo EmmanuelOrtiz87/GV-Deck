@@ -5,7 +5,7 @@ import java.util.List;
 
 /** Deterministic policy. Only retry the same origin selected by the user. */
 final class Connections {
-    static final String USB = "http://127.0.0.1:8293";
+    static final String USB = "https://127.0.0.1:8294";
 
     static int delaySeconds(int failures) {
         return 1 << Math.min(4, Math.max(0, failures));

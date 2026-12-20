@@ -8,16 +8,16 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Aplicación de escritorio · 11 (`Desktop.cs`, `GVDeck.csproj`, …)
-- Documentación · 5 (`HOST.md`, `README.md`, …)
-- Interfaz y recursos · 1 (`guia.html`)
-- Otros componentes · 1 (`installed.ts`)
-- Pruebas · 2 (`Program.cs`)
-- Declaración afectada · `ServiceAdvertisementPlanner`
-- Declaración afectada · `Startup`
-- Declaración afectada · `UsbTunnel`
+- Android · 16 (`AndroidManifest.xml`, `BoardTransport.java`, …)
+- Documentación · 4 (`README.md`, `uso.md`, …)
+- Interfaz y recursos · 3 (`guia.html`, `settings-modal.component.html`, …)
+- Otros componentes · 3 (`login.ts`, `settings-modal.component.ts`, …)
+- Declaración afectada · `EndpointTest`
+- Declaración afectada · `SettingsModalComponent`
+- Declaración afectada · `Shell`
+- Declaración afectada · `createLoginForm`
 
-Árbol de referencia · ee7f257e8be4c667
+Árbol de referencia · cb97ebb76560afd9
 
 ## Temas del manual
 

@@ -12,6 +12,17 @@ final class PcSession {
     private static SharedPreferences store(Context c){return c.getSharedPreferences("linkedPc",0);}
     static String origin(Context c){return store(c).getString("origin",c.getString(R.string.wifi_origin));}
     static boolean linked(Context c){return store(c).contains("pin");}
+    static String fingerprint(Context c){return store(c).getString("pin",c.getString(R.string.pc_pin));}
+    static synchronized void remember(Context c,String route,String pin){
+        if(!route.equals(Connections.USB) && pin!=null && pin.equals(store(c).getString("pin",null))
+            && !route.equals(origin(c)))store(c).edit().putString("origin",route).apply();
+    }
+    static synchronized void pair(Context c,String route,String code) throws IOException,JSONException {
+        String pin=c.getString(R.string.pc_pin);
+        if(pin.isEmpty())pin=fingerprint(c);
+        if(pin.isEmpty())throw new IOException();
+        save(c,route,pin,PinnedPc.login(route,pin,code,null));
+    }
     static synchronized void forget(Context c){store(c).edit().clear().apply();}
 
     static synchronized void enroll(Context c,QrData data) throws IOException,JSONException {
@@ -23,7 +34,8 @@ final class PcSession {
         String access=body.getString("accessToken");
         int ttl=body.getInt("expiresInSeconds");
         if(access.isEmpty() || ttl<=0)throw new IOException();
-        if(!store(c).edit().putString("origin",origin).putString("pin",pin)
+        String lan=Connections.USB.equals(origin) ? origin(c) : origin;
+        if(!store(c).edit().putString("origin",lan).putString("pin",pin)
             .putString("access",access).putString("refresh",response.refresh)
             .putLong("expires",System.currentTimeMillis()+ttl*1000L).commit())throw new IOException();
     }
@@ -32,7 +44,7 @@ final class PcSession {
         throws IOException {
         SharedPreferences p=store(c);
         String pin=p.getString("pin",null);
-        if(pin==null || !origin.equals(p.getString("origin",null)))throw new BoardTransport.LoginRequired();
+        if(pin==null || !origin.equals(Endpoint.origin(origin)) || !origin.startsWith("https://") || url.getPort()!=8294 || !origin.equals("https://"+url.getAuthority()))throw new BoardTransport.LoginRequired();
         if(System.currentTimeMillis()+30000>=p.getLong("expires",0)){
             if(network!=null)throw new BoardTransport.LoginRequired();
             try {save(c,origin,pin,PinnedPc.login(origin,pin,null,p.getString("refresh",null)));}

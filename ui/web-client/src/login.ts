@@ -69,7 +69,11 @@ export function createLoginForm(client: Client): { element: HTMLElement } {
       else setMode(value as LoginMode, true);
     },
   });
-  form.appendChild(modeSwitch.element);
+  if (typeof window === 'undefined' || !['8293', '8294'].includes(window.location?.port)) {
+    form.appendChild(modeSwitch.element);
+  } else {
+    subtitle.textContent = t(ClientAppStrings.Auth.PairingCode);
+  }
 
   const fields = document.createElement('div');
   fields.className = 'wc-login-fields';

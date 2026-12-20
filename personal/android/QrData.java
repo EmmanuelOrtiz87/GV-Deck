@@ -22,7 +22,7 @@ final class QrData {
         if(raw!=null && raw.length()<=160 && raw.startsWith("GVD2|")){
             String[] v=raw.split("\\|",-1);
             if(v.length!=5 || !v[1].startsWith("https://") || !v[1].endsWith(":8294")
-                || v[1].startsWith("https://127.") || !v[4].matches("[A-Za-z0-9+/]{43}="))return null;
+                || !v[4].matches("[A-Za-z0-9+/]{43}="))return null;
             QrData checked=parse("GVD1|"+v[1]+"|"+v[2]+"|"+v[3],v[1],now);
             return checked==null?null:new QrData(v[1],checked.until,checked.digits,v[4]);
         }

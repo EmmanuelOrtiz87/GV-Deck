@@ -30,15 +30,6 @@
 
   <div class="statusbar-right" [attr.data-tauri-drag-region]="isShell ? '' : null">
     <app-studio-theme />
-    <button
-      type="button"
-      class="toggle-btn"
-      [class.active]="isConnectionPanelOpen"
-      [attr.aria-pressed]="isConnectionPanelOpen"
-      [attr.aria-label]="appStrings.Shell.ConnectionPanel.Title | translate"
-      [title]="appStrings.Shell.ConnectionPanel.Title | translate"
-      (click)="toggleConnectionPanel.emit()">
-      <span class="icon icon-wifi icon-lg"></span>
-    </button>
+
   </div>
 </header>

@@ -78,6 +78,8 @@ final class NativeBoard extends LinearLayout {
         else designDialog();
     }
 
+    BoardTransport channel(){return transport;}
+    String route(){return transport==null ? origin : transport.route();}
     void start() {
         if (closed || transport!=null) return;
         status(t("Conectando…","Connecting…","Conectando…"));
@@ -294,17 +296,17 @@ final class NativeBoard extends LinearLayout {
         clearIndicators();
         removeAllViews();
         TextView text = new TextView(app);
-        text.setText(transport==null ? message : PcSession.linked(app) ? message+"\n"+t("Revisá la red o volvé a escanear el QR.","Check network or rescan QR.","Confira a rede ou leia o QR novamente.") : message+"\n\n"+t("Para renovar la sesión, abrí Clásico.","To renew your session, open Classic.","Para renovar a sessão, abra Clássico."));
+        text.setText(message);
         text.setTextSize(16);
         text.setTextColor(design.colors[4]);
         text.setGravity(Gravity.CENTER);
         addView(text,new LayoutParams(-1,0,1));
-        Button classic=classic();
+        Button classic=settingsButton();
         addView(classic,-1,dp(56));
     }
-    private Button classic() {
-        Button button=control(PcSession.linked(app)?t("Ajustes","Settings","Ajustes"):t("Clásico","Classic","Clássico"));
-        button.setOnClickListener(v->{if(!sending && !closed) app.showClassic();});
+    private Button settingsButton() {
+        Button button=control(t("Ajustes","Settings","Ajustes"));
+        button.setOnClickListener(v->{if(!sending && !closed) app.returnToSettings();});
         return button;
     }
     private void redraw() {
@@ -460,7 +462,7 @@ final class NativeBoard extends LinearLayout {
         Button customize=control(t("Diseño","Design","Design"));
         customize.setOnClickListener(v->designDialog());
         bar.addView(customize,-2,-1);
-        bar.addView(classic(),-2,-1);
+        bar.addView(settingsButton(),-2,-1);
     }
 
     private void renderGrid() throws JSONException {

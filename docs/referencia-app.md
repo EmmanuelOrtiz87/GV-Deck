@@ -8,9 +8,10 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-Primera referencia del contenido versionado.
+- Documentación · 5 (`README.md`, `tecnico.md`, …)
+- Interfaz y recursos · 1 (`guia.html`)
 
-Árbol de referencia · 2d1aa57ffdba7159
+Árbol de referencia · a3484dad65c21dcd
 
 ## Temas del manual
 

@@ -1,4 +1,7 @@
-# GV Deck 1.6
+# GV Deck · Windows y Android
+
+Para configurar el panel y comprobar el primer botón, seguí la [guía de uso](docs/uso.md). Encontrá
+las instrucciones de instalación en el [README de la aplicación](../README.md).
 
 ## Vinculación por Wi-Fi
 
@@ -24,7 +27,7 @@ historial** para consultar la conexión y programar respaldos. La
 activa.
 
 Tocá **Vivo** para consultar la PC. Para actualizar, usá **Ayuda → Actualizaciones de GV Deck** en
-Windows. La [guía de recuperación](UPGRADE.md) explica cómo volver a 1.4.
+Windows. La [guía de recuperación](UPGRADE.md) explica cómo volver de 1.6.0 a 1.5.0.
 
 ## Uso diario
 

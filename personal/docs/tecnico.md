@@ -46,7 +46,7 @@ BoardTransport usa HTTPS en el origen Wi-Fi de la compilación y la sesión de C
 hasta 256 botones con identificador, posición y SHA-256. Se reconecta al interrumpirse. Las
 pulsaciones se envían una sola vez a /api/actions/widget con el resumen de la acción. El servidor
 comprueba su vigencia. La actualización de Windows conserva 0.9 para recuperación. Consultá
-[Actualización](actualizacion.md).
+[Actualización](../UPGRADE.md).
 
 ## Cambios de 0.9
 

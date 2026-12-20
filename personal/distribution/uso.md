@@ -1,5 +1,14 @@
 # GV Deck · Guía de uso
 
+## Comprobar si el panel está listo
+
+Antes de usar un atajo durante una presentación, probalo con la PC despierta. Asigná a un botón la
+apertura de la calculadora, compartí el diseño desde Windows y aplicalo en Android. Tocá el botón en
+el teléfono y comprobá que la calculadora se abra en la PC.
+
+Si cambió la red, revisá ambas direcciones IPv4. Después de guardar la configuración, elegí **Ayuda
+→ Salir de GV Deck**, volvé a abrir el editor y generá otro QR.
+
 ## Primeros pasos
 
 1. Abrí GV Deck en Windows. Creá tu perfil local y agregá botones a la cuadrícula.

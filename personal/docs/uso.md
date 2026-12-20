@@ -1,5 +1,14 @@
 # GV Deck 1.8.0 · Guía de uso
 
+## Comprobar si el panel está listo
+
+Antes de usar un atajo durante una presentación, probalo con la PC despierta. Asigná a un botón la
+apertura de la calculadora, compartí el diseño desde Windows y aplicalo en Android. Tocá el botón en
+el teléfono y comprobá que la calculadora se abra en la PC.
+
+Si cambió la red, revisá ambas direcciones IPv4. Después de guardar la configuración, elegí **Ayuda
+→ Salir de GV Deck**, volvé a abrir el editor y generá otro QR.
+
 ## Vinculación por Wi-Fi
 
 1. Conectá la PC y el teléfono a la misma red Wi-Fi privada.
@@ -58,7 +67,7 @@ activarlo para usar el panel.
 **Actualizá desde Windows.** Abrí **Ayuda → Actualizaciones de GV Deck**. Usá GitHub CLI con una
 cuenta autorizada al repositorio privado. Podés activar la búsqueda al iniciar. Guardá tus cambios
 antes de confirmar una instalación. Para Android, conectá por USB un solo teléfono autorizado.
-Consultá [Actualización y recuperación](actualizacion.md).
+Consultá las notas de tu versión y la [guía de recuperación en Windows](../UPGRADE.md).
 
 ## Versión 1.0
 

@@ -9,6 +9,9 @@ mostrando. El editor de Windows define las acciones y el teléfono muestra los b
 [**Descargar GV Deck**](https://github.com/EmmanuelOrtiz87/GV-Deck/releases/latest) ·
 [Instalación](#instalación) · [Primeros pasos](#primeros-pasos) · [Ayuda](#ayuda)
 
+Vinculá Windows y Android por Wi-Fi y comprobá el primer atajo desde el teléfono.
+[Guía de uso y conexión](personal/docs/uso.md).
+
 ## Instalación
 
 Abrí la versión publicada con una cuenta que tenga acceso al repositorio. En **Assets** elegí el
@@ -19,8 +22,8 @@ archivo de tu plataforma. Para usar la aplicación no necesitás clonar el códi
 | PC       | Instalador para Windows x64. Necesitás Microsoft Edge WebView2. Cerrá el editor antes de actualizar y respaldá los perfiles. |
 | Teléfono | APK para Android 10 o posterior. Para escanear el QR, permití el acceso a la cámara cuando la aplicación lo solicite.        |
 
-Si usás una versión anterior a 1.5.0, revisá la
-[guía de actualización y recuperación](personal/UPGRADE.md) antes de instalar 1.6.0.
+Si venís de una edición anterior, revisá las notas de la versión que vas a instalar. La
+[guía de actualización y recuperación](personal/UPGRADE.md) describe el paso de 1.5.0 a 1.6.0.
 
 ## Primeros pasos
 
@@ -54,10 +57,10 @@ habilita tras la conexión manual y dura hasta que cierres el editor.
 
 ### Verificar la descarga
 
-En PowerShell, desde la carpeta de descargas, reemplazá el nombre del archivo por el que bajaste.
+En PowerShell, ejecutá este comando e ingresá la ruta del archivo descargado sin comillas.
 
 ```powershell
-Get-FileHash .\GV-Deck-1.6.0-Windows-x64.exe -Algorithm SHA256
+Get-FileHash -LiteralPath (Read-Host 'Ruta del instalador descargado') -Algorithm SHA256
 ```
 
 Compará todos los caracteres con `SHA256SUMS.txt` de esa misma versión. Si difieren, detené la

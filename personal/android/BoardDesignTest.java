@@ -7,6 +7,14 @@ public final class BoardDesignTest {
         int accepted=0;
         for(int code=-1;code<=400;code++) if(BoardDesign.unpack(code,null)!=null) accepted++;
         check(accepted==60);
+        boolean[] grid=new boolean[15];
+        for(int i:new int[]{1,2,3,5,6,7,8,11,12,13})
+            check(BoardDesign.reserve(grid,5,i%5,i/5,1,1));
+        for(int i:new int[]{0,4,9,10,14}) check(!grid[i]);
+        check(!BoardDesign.reserve(grid,5,0,0,2,1) && !grid[0]);
+        check(BoardDesign.reserve(grid,5,4,0,1,3));
+        check(!BoardDesign.reserve(grid,5,5,1,1,1));
+        check(!BoardDesign.reserve(grid,5,Integer.MAX_VALUE,0,1,1));
         BoardDesign auto=new BoardDesign(0,0,0);
         check(auto.count(720)==5 && auto.count(360)==3);
         BoardDesign dense=new BoardDesign(2,6,1);

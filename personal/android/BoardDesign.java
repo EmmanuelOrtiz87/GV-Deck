@@ -46,6 +46,12 @@ final class BoardDesign {
         this.motion=motion>=0 && motion<=2 ? motion : 0;
         colors=COLORS[this.theme];
     }
+    static boolean reserve(boolean[] occupied,int cols,int x,int y,int w,int h) {
+        if(cols<1 || x<0 || y<0 || w<1 || h<1 || x>cols-w || y>occupied.length/cols-h) return false;
+        for(int j=y;j<y+h;j++) for(int i=x;i<x+w;i++) if(occupied[j*cols+i]) return false;
+        for(int j=y;j<y+h;j++) for(int i=x;i<x+w;i++) occupied[j*cols+i]=true;
+        return true;
+    }
     int count(int widthDp) {
         int target=columns==0 ? (widthDp>=490 ? 5 : 3) : columns;
         return Math.max(1,Math.min(target,(widthDp-16)/68));

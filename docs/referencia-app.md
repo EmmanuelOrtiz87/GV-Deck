@@ -8,10 +8,13 @@ Edición independiente.
 
 ## Último ajuste registrado
 
+- Android · 6 (`AndroidManifest.xml`, `BoardDesign.java`, …)
+- Aplicación de escritorio · 2 (`GVDeck.csproj`, `GvBoardController.cs`)
 - Documentación · 3 (`README.md`, `uso.md`, …)
-- Interfaz y recursos · 2 (`guia.html`, `index.html`)
+- Interfaz y recursos · 1 (`guia.html`)
+- Otros componentes · 2 (`Installer.nsi`, `package.ts`)
 
-Árbol de referencia · 963fe88dd6c6120a
+Árbol de referencia · f6bd1f8141a75f40
 
 ## Temas del manual
 

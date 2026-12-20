@@ -10,7 +10,7 @@ import java.util.concurrent.*;
 /** Import local copies with bounded resolution. Do not retain photo library permissions. */
 final class DeckPhotos {
     static final int PICK=672;
-    static final String BOARD="board";
+    static final String BOARD="board", MOSAIC="mosaic";
     private static final ExecutorService io=Executors.newSingleThreadExecutor();
     private static final LruCache<String,Bitmap> cache=new LruCache<String,Bitmap>(24*1024*1024){
         protected int sizeOf(String key,Bitmap value){return value.getAllocationByteCount();}
@@ -67,8 +67,9 @@ final class DeckPhotos {
                     cache.remove(key);
                     ok=!target.getBaseFile().exists();
                 }else{
-                    int max=BOARD.equals(key)?2048:480;
-                    Bitmap b=preset?waves(BOARD.equals(key)):ImageDecoder.decodeBitmap(ImageDecoder.createSource(app.getContentResolver(),uri),
+                    boolean full=BOARD.equals(key)||MOSAIC.equals(key);
+                    int max=full?2048:480;
+                    Bitmap b=preset?waves(full):ImageDecoder.decodeBitmap(ImageDecoder.createSource(app.getContentResolver(),uri),
                         (decoder,info,src)->{
                             int w=info.getSize().getWidth(),h=info.getSize().getHeight();
                             if(w>32768 || h>32768 || (long)w*h>100000000L)throw new IllegalArgumentException();

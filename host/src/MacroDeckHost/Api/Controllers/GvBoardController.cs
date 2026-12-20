@@ -23,7 +23,7 @@ namespace MacroDeckHost.Api.Controllers;
 [Route("api/gv-board")]
 [Authorize(Policy = AuthPolicies.ClientAccess)]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public sealed class GvBoardController(IFolderCache folders, IDeviceService devices, IHostLockState host,
+public sealed class GvBoardController(IFolderCache folders, IProfileCache profiles, IDeviceService devices, IHostLockState host,
 	DeviceConnectionTracker connections, WebSocketUiTransport transport, IApplicationFocusCoordinator focus,
 	DeckClientTracker clients, IIconService icons) : ControllerBase
 {
@@ -118,10 +118,14 @@ public sealed class GvBoardController(IFolderCache folders, IDeviceService devic
 				var folder = folders.GetFolderById(current);
 				if (folder is null) break;
 				clients.Publish(clients.Report(client, device, folder.ProfileId.ToString(), current.ToString()));
+				var profile = profiles.GetById(folder.ProfileId);
 				var entries = folders.GetFoldersByProfileId(folder.ProfileId).OrderBy(f => f.Order)
 					.SelectMany(f => f.Widgets.Where(w => w.Type == WidgetTypeIds.ActionButton && w.Data is not null)
 						.Select(w => new {
 							key = $"b/{f.Id}/{w.Id}",
+							rows = f.Rows ?? profile?.DefaultRows,
+							columns = f.Columns ?? profile?.DefaultColumns,
+							x = w.PositionX, y = w.PositionY, width = w.Width, height = w.Height,
 							label = $"{f.Name[..Math.Min(f.Name.Length,40)]} · {w.PositionY + 1} × {w.PositionX + 1}",
 							artwork = request.Artwork && f.Id == current ? Details(w.Data!) : null,
 							window = WindowControl(w.Data!),

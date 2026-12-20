@@ -15,6 +15,23 @@ final class DeckSurface extends Drawable {
     private final Path mask=new Path();
     private Shader metal, sheen, light;
     private boolean down;
+    private int finish;
+    private boolean fit;
+    private View tile;
+    private View grid;
+    DeckSurface finish(int mode){finish=mode;return this;}
+    DeckSurface mosaic(View key,View panel,boolean full){fit=full;tile=key;grid=panel;return this;}
+    // One center crop in grid coordinates. Each moving face clips the shared bitmap locally.
+    private void project(boolean contain){
+        float sx=(float)grid.getWidth()/image.getWidth(),sy=(float)grid.getHeight()/image.getHeight();
+        float scale=contain?Math.min(sx,sy):Math.max(sx,sy);
+        float x=(grid.getWidth()-image.getWidth()*scale)*.5f;
+        float y=(grid.getHeight()-image.getHeight()*scale)*.5f;
+        for(View v=tile;v!=grid && v!=null;v=v.getParent() instanceof View?(View)v.getParent():null){
+            x-=v.getLeft();y-=v.getTop();
+        }
+        crop.set(x,y,x+image.getWidth()*scale,y+image.getHeight()*scale);
+    }
 
     DeckSurface(Drawable base, Bitmap image, float radius, int accent, float travel, float unit) {
         this.base=base;
@@ -55,6 +72,10 @@ final class DeckSurface extends Drawable {
         sheen=new LinearGradient(0,face.top,0,face.bottom,
             new int[]{0x42ffffff,0x10ffffff,0x02ffffff,0x27000410,0x4a010212},
             new float[]{0,.12f,.46f,.93f,1},Shader.TileMode.CLAMP);
+        if(finish==1) sheen=new LinearGradient(face.left,face.top,face.centerX(),face.bottom,
+            new int[]{0x66e2f6ff,0x16d7edff,0x04ffffff,0x32021230},new float[]{0,.42f,.425f,1},Shader.TileMode.CLAMP);
+        if(finish==2) sheen=new LinearGradient(face.left,face.top,face.right,face.bottom,
+            new int[]{0x70465765,0x80b5c4ce,0x504b596b,0x709aabbc},null,Shader.TileMode.CLAMP);
         light=new LinearGradient(face.left,face.top,face.right,face.bottom,
             new int[]{0xaaffffff,0x25ffffff,0x09ffffff,0x55ffffff},null,Shader.TileMode.CLAMP);
     }
@@ -85,15 +106,26 @@ final class DeckSurface extends Drawable {
             paint.setShader(null);
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(Color.WHITE);
+            if(grid!=null){
+                project(false);
+                if(fit){
+                    c.drawBitmap(image,null,crop,paint);
+                    c.drawColor(0xbe050712);
+                    project(true);
+                }
+            }
             c.drawBitmap(image,null,crop,paint);
-            c.drawColor(radius==0?0x7a090b18:0x85060918);
+            c.drawColor(grid!=null?0x46060918:radius==0?0x7a090b18:0x85060918);
             c.restoreToCount(clip);
         }
         if(travel>0){
             layer(c,face,down?0x40000214:Color.WHITE,down?null:sheen,0);
             box.set(face);
             box.inset(unit*.5f,unit*.5f);
-            layer(c,box,down?accent:Color.WHITE,down?null:light,unit);
+            if(finish==3){
+                for(int i=4;i>=1;i--)layer(c,box,(accent&0xffffff)|0x1e000000,null,unit*i*1.3f);
+            }
+            layer(c,box,down||finish==3?accent:Color.WHITE,down||finish==3?null:light,unit);
             box.inset(unit,unit);
             layer(c,box,0x33000010,null,unit*.6f);
         }

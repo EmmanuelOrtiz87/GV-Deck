@@ -2,6 +2,18 @@
 
 ## Beta 2.0
 
+En Android, tocá **Diseño**. **Vista Windows** conserva la matriz y los espacios libres de cada
+carpeta con el servidor beta.3. Editá las acciones y posiciones en el editor de Windows.
+**Personalizada** recupera el orden y los anchos del teléfono. **Ordenar** y guardar el nuevo orden
+activa esa vista. Mantené pulsado un botón para cambiar su aspecto. **Mostrar título** controla la
+marca del tablero. La pantalla de ajustes conserva la marca.
+
+En **Mosaico**, elegí una foto local para repartirla entre las teclas. **Foto completa** centra la
+imagen y oscurece los laterales. **Llenar** recorta la imagen para cubrir la matriz. Las casillas
+libres son decorativas. Al quitar el mosaico vuelven las imágenes individuales. El fondo del panel
+queda detrás de las teclas. Los acabados 3D incluyen cristal, aluminio mate y retroiluminación.
+Guardá la vista antes de elegir una foto.
+
 El visor portátil abre perfiles JSON en modo de lectura con .NET 10. Extraé el ZIP y ejecutá
 `dotnet GVDeck.Viewer.dll` en esa carpeta. Elegí **Abrir perfil** y seleccioná una carpeta del
 tablero. Los archivos del perfil pueden contener rutas privadas.

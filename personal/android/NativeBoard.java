@@ -77,7 +77,7 @@ final class NativeBoard extends LinearLayout {
     private void photoControls(LinearLayout form,String key){
         boolean board=DeckPhotos.BOARD.equals(key);
         LinearLayout row=new LinearLayout(app);
-        Button choose=control(board?t("Fondo del panel","Board wallpaper","Fundo do painel"):
+        Button choose=control(DeckPhotos.MOSAIC.equals(key)?t("Mosaico","Mosaic","Mosaico"):board?t("Fondo del panel","Board wallpaper","Fundo do painel"):
             t("Imagen del botón","Button image","Imagem do botão"));
         choose.setTextColor(app.ink);
         choose.setOnClickListener(v->{dismissPrompt();app.pickPhoto(key);});
@@ -422,6 +422,7 @@ final class NativeBoard extends LinearLayout {
         removeAllViews();
         LinearLayout bar=new LinearLayout(app);
         TextView mark=new TextView(app);
+        if(styles.getBoolean("title",false) && draftOrder==null){
         brand(app,mark,light);
         if(draftOrder==null && getResources().getConfiguration().screenWidthDp < 680) {
             mark.setText("GentleVanguard  ·  GV Deck");
@@ -438,6 +439,7 @@ final class NativeBoard extends LinearLayout {
             context.setGravity(Gravity.CENTER_VERTICAL);
             bar.addView(context,-2,-1);
         }
+        }
         if(draftOrder!=null) {
             TextView hint=reorderHint=new TextView(app);
             hint.setGravity(Gravity.CENTER);
@@ -451,7 +453,7 @@ final class NativeBoard extends LinearLayout {
             Button save=control(t("Guardar","Save","Salvar"));
             save.setOnClickListener(v->{
                 if(draftOrder==null) return;
-                styles.edit().putString("order:"+folder,String.join(",",draftOrder)).apply();
+                styles.edit().putBoolean("windows",false).putString("order:"+folder,String.join(",",draftOrder)).apply();
                 cancelOrder();
                 redraw();
             });
@@ -482,42 +484,99 @@ final class NativeBoard extends LinearLayout {
         chip.gravity=Gravity.CENTER_VERTICAL;
         live.setMinimumWidth(dp(48));
         bar.addView(live,chip);
-        Button customize=control(t("Diseño","Design","Design"));
+        Button customize=control(t("Diseño","Design","Design")+" ▾");
+        customize.setContentDescription(t("Diseño","Design","Design"));
         customize.setOnClickListener(v->designDialog());
         bar.addView(customize,-2,-1);
         bar.addView(settingsButton(),-2,-1);
+    }
+
+    private Bitmap mosaic;
+    private MatrixGrid matrix;
+    private boolean mirrored;
+    private final class MatrixGrid extends ViewGroup {
+        final int cols;
+        int rows;
+        final List<Rect> cells=new ArrayList<>();
+        MatrixGrid(int cols,int rows){super(app);this.cols=cols;this.rows=rows;}
+        void place(View child,int x,int y,int w,int h){
+            cells.add(new Rect(x,y,x+w,y+h));
+            addView(child,new ViewGroup.LayoutParams(-1,-1));
+        }
+        @Override protected void onMeasure(int width,int height){
+            int w=MeasureSpec.getSize(width);
+            int h=resolveSize(dp(68)*rows,height);
+            setMeasuredDimension(w,h);
+            for(int i=0;i<cells.size();i++){
+                Rect r=cells.get(i);
+                getChildAt(i).measure(MeasureSpec.makeMeasureSpec(w*r.right/cols-w*r.left/cols,MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(h*r.bottom/rows-h*r.top/rows,MeasureSpec.EXACTLY));
+            }
+        }
+        @Override protected void onLayout(boolean changed,int l,int t,int right,int bottom){
+            for(int i=0;i<cells.size();i++){
+                Rect r=cells.get(i);
+                getChildAt(i).layout(getWidth()*r.left/cols,getHeight()*r.top/rows,
+                    getWidth()*r.right/cols,getHeight()*r.bottom/rows);
+            }
+        }
     }
 
     private void renderGrid() throws JSONException {
         clearIndicators();
         List<JSONObject> entries=groups.get(folder);
         entries.sort(Comparator.comparingInt(e->position(e.optString("label"))));
-        int cols=design.count(getResources().getConfiguration().screenWidthDp);
-        Map<String,JSONObject> keys=new LinkedHashMap<>();
-        for(JSONObject entry:entries) keys.put(entry.getString("key"),entry);
-        List<String> order=draftOrder!=null ? draftOrder :
-            BoardDesign.ordered(new ArrayList<>(keys.keySet()),styles.getString("order:"+folder,""));
+        JSONObject first=entries.get(0);
+        int cols=first.optInt("columns"),rows=first.optInt("rows");
+        mirrored=draftOrder==null && styles.getBoolean("windows",true)
+            && cols>0 && rows>0 && cols<=32 && rows<=32 && cols*rows<=256;
+        boolean[] filled=new boolean[mirrored?cols*rows:0];
+        if(mirrored)for(JSONObject e:entries){
+            if(!BoardDesign.reserve(filled,cols,e.optInt("x",-1),e.optInt("y",-1),e.optInt("width",1),e.optInt("height",1))){
+                mirrored=false;break;
+            }
+        }
+        mosaic=app.photos.get(DeckPhotos.MOSAIC,b->{if(!closed)redraw();});
         ScrollView scroll=new ScrollView(app);
         scroll.setFillViewport(true);
         addView(scroll,-1,-1);
-        LinearLayout grid=new LinearLayout(app);
-        grid.setOrientation(VERTICAL);
-        scroll.addView(grid);
-        LinearLayout line=null;
-        int free=0;
-        for(String key:order) {
-            int span=BoardDesign.span(styles.getBoolean("wide:"+key,false)?3:0,cols);
-            if(free<span) {
-                if(free>0) line.addView(new Space(app),new LayoutParams(0,-1,free));
-                line=new LinearLayout(app);
-                grid.addView(line,new LayoutParams(-1,dp(68),1));
-                free=cols;
+        if(mirrored){
+            matrix=new MatrixGrid(cols,rows);
+            for(JSONObject e:entries)matrix.place(tile(e),e.getInt("x"),e.getInt("y"),e.optInt("width",1),e.optInt("height",1));
+        }else{
+            cols=design.count(getResources().getConfiguration().screenWidthDp);
+            Map<String,JSONObject> keys=new LinkedHashMap<>();
+            for(JSONObject entry:entries) keys.put(entry.getString("key"),entry);
+            List<String> order=draftOrder!=null ? draftOrder :
+                BoardDesign.ordered(new ArrayList<>(keys.keySet()),styles.getString("order:"+folder,""));
+            matrix=new MatrixGrid(cols,1);
+            filled=new boolean[cols*order.size()];
+            int cursor=0;
+            for(String key:order){
+                int span=BoardDesign.span(styles.getBoolean("wide:"+key,false)?3:0,cols);
+                if(cursor%cols+span>cols)cursor+=cols-cursor%cols;
+                matrix.place(tile(keys.get(key)),cursor%cols,cursor/cols,span,1);
+                Arrays.fill(filled,cursor,cursor+span,true);
+                cursor+=span;
             }
-            View cell=tile(keys.get(key));
-            line.addView(cell,new LayoutParams(0,-1,span));
-            free-=span;
+            rows=matrix.rows=(cursor+cols-1)/cols;
         }
-        if(free>0) line.addView(new Space(app),new LayoutParams(0,-1,free));
+        for(int i=0;i<cols*rows;i++)if(!filled[i]){
+            FrameLayout cell=new FrameLayout(app);
+            View blank=new View(app);
+            cell.addView(blank,-1,-1);
+            cell.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            if(mosaic!=null)style(cell,"");
+            else{
+                GradientDrawable outline=new GradientDrawable();
+                outline.setCornerRadius(dp(14));
+                outline.setStroke(dp(1),0x40a1adc2,dp(5),dp(4));
+                cell.setPadding(dp(5),dp(5),dp(5),dp(5));
+                blank.setBackground(outline);
+            }
+            matrix.place(cell,i%cols,i/cols,1,1);
+        }
+        scroll.addView(matrix);
     }
 
     private void swap(String from,String to) {
@@ -675,7 +734,8 @@ final class NativeBoard extends LinearLayout {
             styles.getInt("edge:"+key,0),styles.getInt("mark:"+key,0));
     }
     private void decorate(FrameLayout cell,String key,int value,int gradient,int opacity,int edge,int mark) {
-        int gap=dp(new int[]{4,9,2}[value%3]);
+        boolean shared=mosaic!=null && !"preview".equals(cell.getTag());
+        int gap=shared?dp(2):dp(new int[]{4,9,2}[value%3]);
         cell.setPadding(gap,gap,gap,gap);
         View tile=cell.getChildAt(0);
         int color=new int[]{design.colors[2],0xff115569,0xff5b309d,0xff90385b}[value/3%4];
@@ -712,13 +772,17 @@ final class NativeBoard extends LinearLayout {
             ((Button)tile).setShadowLayer(dp(3),0,0,Color.BLACK);
         int effect=value/12;
         boolean depth=styles.getBoolean("depth",true);
-        int radius=dp(new int[]{17,6,32,17}[edge]);
+        int radius=shared?dp(11):dp(new int[]{17,6,32,17}[edge]);
         java.util.function.Consumer<Bitmap> apply=photo->{
-            Drawable surface=depth || photo!=null ? new DeckSurface(shape,photo,radius,design.colors[4],depth?dp(7):0,getResources().getDisplayMetrics().density):shape;
+            DeckSurface face=new DeckSurface(shape,photo,radius,design.colors[4],depth?dp(7):0,getResources().getDisplayMetrics().density)
+                .finish(styles.getInt("finish",1));
+            if(shared)face.mosaic(tile,matrix,styles.getBoolean("fit",true));
+            Drawable surface=depth || photo!=null ? face:shape;
             tile.setBackground(effect==2 || design.motion==2 || !android.animation.ValueAnimator.areAnimatorsEnabled() ? surface :
                 new RippleDrawable(ColorStateList.valueOf(effect==0 ? 0x9067e8f9 : 0x99ff89dc),surface,null));
         };
-        apply.accept(app.photos.get(key,apply));
+        apply.accept(shared?mosaic:app.photos.get(key,apply));
+        if(shared && tile instanceof Button)((Button)tile).setShadowLayer(dp(3),0,dp(1),Color.BLACK);
         tile.setStateListAnimator(null);
         if(depth){
             tile.setOnTouchListener((v,e)->{
@@ -731,11 +795,11 @@ final class NativeBoard extends LinearLayout {
             });
         }
 
-        int pad=dp(tile instanceof ImageButton ? 15 : 10);
+        int pad=dp(tile instanceof ImageButton ? (shared?20:15) : 10);
         tile.setPadding(pad,pad,pad,pad+(depth?dp(5):0));
     }
 
-    private Drawable keycap(GradientDrawable face,int radius,int accent,int depth) {
+    private DeckSurface keycap(GradientDrawable face,int radius,int accent,int depth) {
         return new DeckSurface(face,null,radius,accent,depth,getResources().getDisplayMetrics().density);
     }
 
@@ -782,6 +846,7 @@ final class NativeBoard extends LinearLayout {
             ImageView image=new ImageView(app);
             image.setImageResource(icon!=0?icon:app.getApplicationInfo().icon);
             sample.addView(image,-1,-1);
+            sample.setTag("preview");
             decorate(sample,key,values[0]%3+3*values[1]+12*values[2],values[3],values[4],values[7],values[8]);
             sample.getLayoutParams().width=dp(values[0]==3?156:88);
             sample.requestLayout();
@@ -856,11 +921,34 @@ final class NativeBoard extends LinearLayout {
         preview.setGravity(Gravity.CENTER);
         preview.setPadding(dp(4),dp(4),dp(4),dp(4));
         form.addView(preview,-1,dp(64));
+        Spinner viewMode=new Spinner(app.dialog().getContext());
+        String size=mirrored?" · "+matrix.rows+" × "+matrix.cols:"";
+        viewMode.setAdapter(new ArrayAdapter<String>(viewMode.getContext(),android.R.layout.simple_spinner_dropdown_item,
+            new String[]{t("Vista Windows","Windows layout","Vista Windows")+size,t("Personalizada","Custom layout","Personalizada")}));
+        viewMode.setSelection(styles.getBoolean("windows",true)?0:1);
+        form.addView(viewMode,-1,dp(48));
+        photoControls(form,DeckPhotos.MOSAIC);
+        Spinner fit=new Spinner(app.dialog().getContext());
+        fit.setAdapter(new ArrayAdapter<String>(fit.getContext(),android.R.layout.simple_spinner_dropdown_item,
+            new String[]{t("Foto completa","Fit photo","Foto inteira"),t("Llenar","Fill","Preencher")}));
+        fit.setSelection(styles.getBoolean("fit",true)?0:1);
+        form.addView(fit,-1,dp(48));
+        Switch title=new Switch(app);
+        title.setText(t("Mostrar título","Show title","Mostrar título"));
+        title.setTextColor(app.ink);
+        title.setChecked(styles.getBoolean("title",false));
+        form.addView(title,-1,dp(48));
+        Spinner finish=new Spinner(app.dialog().getContext());
+        finish.setAdapter(new ArrayAdapter<String>(finish.getContext(),android.R.layout.simple_spinner_dropdown_item,
+            new String[]{t("Clásico","Classic","Clássico"),t("Cristal","Glass","Vidro"),t("Aluminio mate","Matte aluminum","Alumínio fosco"),
+                t("Retroiluminado","Backlit","Retroiluminado")}));
+        finish.setSelection(styles.getInt("finish",1));
         Switch depth=new Switch(app);
         depth.setText(t("Botones 3D","3D buttons","Botões 3D"));
         depth.setTextColor(app.ink);
         depth.setChecked(styles.getBoolean("depth",true));
         form.addView(depth,-1,dp(48));
+        form.addView(finish,-1,dp(48));
         photoControls(form,DeckPhotos.BOARD);
         int[] selection={design.theme,design.columns==0?0:design.columns-2,design.motion};
         String[] labels={t("Tema","Theme","Tema"),t("Columnas","Columns","Colunas"),t("Animación","Animation","Animação")};
@@ -885,14 +973,19 @@ final class NativeBoard extends LinearLayout {
                 sample.setTextColor(active.theme==3 ? Color.WHITE : active.colors[4]);
                 GradientDrawable fill=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{active.colors[2],active.colors[3]});
                 fill.setCornerRadius(dp(10));
-                sample.setBackground(depth.isChecked()?keycap(fill,dp(10),active.colors[4],dp(4)):fill);
+                sample.setBackground(depth.isChecked()?keycap(fill,dp(10),active.colors[4],dp(4)).finish(finish.getSelectedItemPosition()):fill);
                 LayoutParams lp=new LayoutParams(0,-1,1);
                 lp.setMargins(dp(3),dp(3),dp(3),dp(3));
                 preview.addView(sample,lp);
                 animateGrid(sample,active.motion);
             }
         };
-        depth.setOnCheckedChangeListener((button,checked)->update.run());
+        finish.setEnabled(depth.isChecked());
+        finish.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+            public void onNothingSelected(AdapterView<?> p){}
+            public void onItemSelected(AdapterView<?> p,View v,int pos,long id){update.run();}
+        });
+        depth.setOnCheckedChangeListener((button,checked)->{finish.setEnabled(checked);update.run();});
         Spinner[] options=new Spinner[3];
         HorizontalScrollView strip=new HorizontalScrollView(app);
         LinearLayout cards=new LinearLayout(app);
@@ -979,6 +1072,10 @@ final class NativeBoard extends LinearLayout {
             row.addView(spinner,new LayoutParams(0,-1,3));
             form.addView(row,-1,dp(48));
         }
+        viewMode.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+            public void onNothingSelected(AdapterView<?> p){}
+            public void onItemSelected(AdapterView<?> p,View v,int pos,long id){options[1].setEnabled(pos==1);}
+        });
         Button focusButton=control(t("Diseño por aplicación","Design by app","Design por aplicativo")+"   ›");
         focusButton.setTextColor(app.ink);
         focusButton.setOnClickListener(v->ruleDialog(draft.get()));
@@ -997,10 +1094,10 @@ final class NativeBoard extends LinearLayout {
             .setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(t("Guardar","Save","Salvar"),(d,i)->{
                 BoardDesign next=draft.get();
-                if(depth.isChecked()!=styles.getBoolean("depth",true)) {
-                    styles.edit().putBoolean("depth",depth.isChecked()).apply();
-                    redraw();
-                }
+                styles.edit().putBoolean("windows",viewMode.getSelectedItemPosition()==0)
+                    .putBoolean("fit",fit.getSelectedItemPosition()==0).putBoolean("title",title.isChecked()).putBoolean("depth",depth.isChecked())
+                    .putInt("finish",finish.getSelectedItemPosition()).apply();
+                redraw();
                 if(next.theme==design.theme && next.motion==design.motion && next.columns==design.columns) return;
                 if(!activeRule.isEmpty()) {
                     styles.edit().putInt("focus:"+activeRule,next.pack()).apply();

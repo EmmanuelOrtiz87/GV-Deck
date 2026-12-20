@@ -28,7 +28,7 @@ node personal/desktop/package.ts (Join-Path $env:TEMP ("gv-build-"+[guid]::NewGu
 
 El equipo de destino requiere Windows x64 y WebView2. USB necesita Android Platform Tools con
 ANDROID_HOME apuntando al directorio que contiene platform-tools. El instalador admite una
-instalación limpia o una actualización desde 1.6 a 1.8. Rechaza una ruta v0.2 que sea una unión. No
+instalación limpia o una actualización desde 1.6.0 hasta 1.9.0. Rechaza una ruta v0.2 que sea una unión. No
 lo ejecutes sobre una instalación de desarrollo con ese enlace.
 
 ## Operación

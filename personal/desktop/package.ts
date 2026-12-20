@@ -73,7 +73,7 @@ const make = (name: string, ...opts: string[]) =>
     ...opts,
     'personal/desktop/Installer.nsi',
   );
-make('GV-Deck-1.9.0-win-x64');
+make('GV-Deck-1.9.1-Windows-x64');
 if (process.argv.includes('--verify')) {
   const lab = join(out, 'isolated');
   for (const dir of ['menu', 'desktop']) mkdirSync(join(lab, dir), { recursive: true });
@@ -85,6 +85,7 @@ if (process.argv.includes('--verify')) {
     'host/runtime/dotnet.exe',
     'host/wwwroot/admin/index.html',
     'host/wwwroot/admin/gv/Lucide-0.468.0.zip',
+    'host/wwwroot/admin/gv/Tabler-3.34.1.zip',
   ]) {
     if (!existsSync(join(lab, 'test/v0.2', file))) throw Error(file);
   }

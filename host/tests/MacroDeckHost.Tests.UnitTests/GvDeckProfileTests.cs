@@ -35,12 +35,12 @@ public class GvDeckProfileTests
 		Assert.That(folders, Has.Length.EqualTo(2));
 		_widgets = folders.SelectMany(folder => folder.GetProperty("widgets").EnumerateArray())
 			.Select(widget => widget.Clone()).ToArray();
-		Assert.That(_widgets, Has.Length.EqualTo(22));
+		Assert.That(_widgets, Has.Length.EqualTo(25));
 		Assert.That(_widgets.Select(w => w.GetProperty("id").GetString()), Is.Unique);
 	}
 
 	[Test]
-	public async Task ShortPressReachesExpectedDeviceBoundary([Range(0, 21)] int index)
+	public async Task ShortPressReachesExpectedDeviceBoundary([Range(0, 24)] int index)
 	{
 		var widget = _widgets[index];
 		Assert.That(widget.GetProperty("type").GetString(), Is.EqualTo("ActionButton"));
@@ -55,6 +55,7 @@ public class GvDeckProfileTests
 		var parameters = block.GetProperty("parameters").EnumerateArray()
 			.ToDictionary(p => p.GetProperty("name").GetString()!, p => p.GetProperty("value"), StringComparer.Ordinal);
 
+		string? windowCommand = null;
 		var keyboard = new FakeKeyboardInputService();
 		var layout = new KeyboardLayoutService();
 		var apps = new FakeApplicationService();
@@ -72,7 +73,10 @@ public class GvDeckProfileTests
 			[
 				new OpenWebsiteActionDefinition(apps), new LaunchApplicationActionDefinition(apps),
 				new IncreaseVolumeActionDefinition(volume), new DecreaseVolumeActionDefinition(volume),
-				new MuteVolumeActionDefinition(volume)
+				new MuteVolumeActionDefinition(volume),
+				new GvWindowAction("minimize", "", "", "", () => (windowCommand = "minimize") != null),
+				new GvWindowAction("maximize", "", "", "", () => (windowCommand = "maximize") != null),
+				new GvWindowAction("close", "", "", "", () => (windowCommand = "close") != null)
 			]
 		});
 		var renderer = new VariableTemplateRenderer(new VariableRegistry());
@@ -93,6 +97,11 @@ public class GvDeckProfileTests
 		// Compare private arguments as booleans so failure output never prints launch paths or URLs.
 		switch (action)
 		{
+			case "gv-window-minimize":
+			case "gv-window-maximize":
+			case "gv-window-close":
+				Assert.That("gv-window-" + windowCommand, Is.EqualTo(action));
+				break;
 			case "press-key":
 				var combo = parameters["combo"];
 				Assert.That(layout.TryResolveKey(combo.GetProperty("key").GetString()!, out var key), Is.True);

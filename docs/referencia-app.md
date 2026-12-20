@@ -8,18 +8,26 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Documentación · 4 (`HOST.md`, `README.md`, …)
-- Interfaz y recursos · 2 (`footer-bar.component.html`, `guia.html`)
-- Otros componentes · 3 (`Installer.nsi`, `installer.ts`, …)
-- Pruebas · 1 (`footer-bar.component.spec.ts`)
+- Android · 6 (`AndroidManifest.xml`, `Endpoint.java`, …)
+- Aplicación de escritorio · 8 (`GVDeck.csproj`, `GvBoardController.cs`, …)
+- Documentación · 8 (`HOST.md`, `README.md`, …)
+- Interfaz y recursos · 2 (`guia.html`, `store-page.component.html`)
+- Otros componentes · 6 (`Installer.nsi`, `Tabler-3.34.1.zip`, …)
+- Pruebas · 2 (`GvDeckProfileTests.cs`, `GvOfflineTests.cs`)
+- Declaración afectada · `GvDeckProfileTests`
+- Declaración afectada · `PairQr`
+- Declaración afectada · `Startup`
+- Declaración afectada · `StorePageComponent`
+- Declaración afectada · `UsbTunnel`
 
-Árbol de referencia · 6e230c32e8e40ecc
+Árbol de referencia · 8ae87647a65b77b6
 
 ## Temas del manual
 
 - `Ayuda`
 - `Documentación y código`
 - `Instalación`
+- `Novedades de 1.9.1`
 - `Primeros pasos`
 
 ## Tareas de Make

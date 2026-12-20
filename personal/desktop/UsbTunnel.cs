@@ -40,8 +40,10 @@ internal static class UsbTunnel
     {
         token.ThrowIfCancellationRequested();
         var sdk = Environment.GetEnvironmentVariable("ANDROID_HOME");
-        if (string.IsNullOrWhiteSpace(sdk) || !Path.IsPathFullyQualified(sdk))
-            throw new IOException("Definí ANDROID_HOME con la ubicación del SDK.");
+        if (string.IsNullOrWhiteSpace(sdk))
+            sdk = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Android", "Sdk");
+        if (!Path.IsPathFullyQualified(sdk) || !File.Exists(Path.Combine(sdk,"platform-tools","adb.exe")))
+            throw new IOException("Instalá Android Platform Tools o definí ANDROID_HOME con la ubicación del SDK.");
         var start = new ProcessStartInfo(Path.Combine(sdk, "platform-tools", "adb.exe")) {
             UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardOutput = true, RedirectStandardError = true

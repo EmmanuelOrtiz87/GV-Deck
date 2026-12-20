@@ -19,9 +19,11 @@ final class QrData {
         return new QRCodeReader().decode(new BinaryBitmap(new HybridBinarizer(src))).getText();
     }
     static QrData parse(String raw, String wifi, long now) {
-        if(raw!=null && raw.length()<=160 && raw.startsWith("GVD2|")){
+        if(raw!=null && raw.length()<=160 && (raw.startsWith("GVD2|") || raw.startsWith("GVUSB|"))){
             String[] v=raw.split("\\|",-1);
+            // GVD2 advertises the PC on the LAN. Loopback belongs only to the local USB flow.
             if(v.length!=5 || !v[1].startsWith("https://") || !v[1].endsWith(":8294")
+                || v[0].equals("GVUSB")!=v[1].equals("https://127.0.0.1:8294")
                 || !v[4].matches("[A-Za-z0-9+/]{43}="))return null;
             QrData checked=parse("GVD1|"+v[1]+"|"+v[2]+"|"+v[3],v[1],now);
             return checked==null?null:new QrData(v[1],checked.until,checked.digits,v[4]);

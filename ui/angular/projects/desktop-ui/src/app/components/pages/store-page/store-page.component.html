@@ -7,6 +7,7 @@
       <shared-button [disabled]="importing()" (click)="importResources()">{{
         resources()[1]
       }}</shared-button>
+      <shared-button variant="secondary" [disabled]="importing()" (click)="importResources(undefined, true)">Tabler · 57</shared-button>
       <shared-button variant="secondary" [disabled]="importing()" (click)="packs.click()">{{
         resources()[2]
       }}</shared-button>
@@ -27,6 +28,7 @@
         <a href="https://www.touch-portal.com/" target="_blank" rel="noopener noreferrer"
           >Touch Portal · .tpi</a
         >
+        <a href="/admin/gv/Tabler-LICENSE.txt" download>Tabler · MIT</a>
         <a href="/admin/gv/Lucide-LICENSE.txt" download>Lucide · ISC</a>
       </details>
       @if (importError()) {

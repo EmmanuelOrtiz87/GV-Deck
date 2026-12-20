@@ -1,7 +1,20 @@
 # GV Deck
 
+## Novedades de 1.9.1
+
+En Android abrí **Diseño → Botones 3D** y tocá **Guardar**. El efecto usa un borde iluminado y una base que se hunde al tocarla. Podés volver al estilo plano. La preferencia es local y se conserva al cambiar de tema.
+
+En Windows, en el grupo Sistema, agregá **Minimizar ventana activa**, **Maximizar ventana activa** o **Cerrar ventana activa** a un botón. En el perfil personal ya están en Escritorios. Confirmá en el teléfono mientras la ventana deseada tiene el foco. Cerrar solicita el cierre normal y respeta el aviso de guardado de cada programa. El escritorio y la barra de tareas están excluidos.
+
+En **Vincular teléfono → Configurar Wi-Fi** podés autorizar una regla de firewall para redes privadas, solo en la subred local y en Wi-Fi por TCP 8294. Si ya tenés una regla, conservála. El modo solo USB emite un QR exclusivo para el túnel local. Actualizá ambos equipos antes de usarlo. Android Platform Tools se detecta en la ubicación habitual del SDK de Windows o mediante ANDROID_HOME. La depuración USB requiere autorización en el teléfono.
+
+En **Store** elegí Lucide (32 iconos) o Tabler (57 iconos). Ambos paquetes están incluidos y se importan sin Internet. Consultá las licencias disponibles en la misma sección. El catálogo remoto es opcional. Los complementos de otros fabricantes requieren integración propia.
+
+El QR de Wi-Fi debe apuntar a la dirección de la PC en tu red privada. Si el teléfono lo rechaza,
+comprobá la red y generá otro desde **Vincular teléfono**.
+
 El instalador de Windows 1.9 incluye .NET y funciona sin instalar Macro Deck. Para usar USB, instalá
-Android Platform Tools, definí ANDROID_HOME y autorizá la PC en el teléfono.
+Android Platform Tools y autorizá la PC en el teléfono.
 
 En Store podés instalar el paquete local de Lucide o importar iconos compatibles de otros catálogos.
 Las extensiones de otros fabricantes requieren una integración propia.

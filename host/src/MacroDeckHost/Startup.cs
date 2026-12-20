@@ -192,11 +192,41 @@ namespace MacroDeckHost;
 
 public class Startup
 {
+	// Preserve type contracts for the inherited editor. These optional services are unavailable
+	// in the standalone build. No network requests, credentials or entitlement grants.
+	private sealed class OfflineService : HttpMessageHandler
+	{
+		protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+		{
+			cancellationToken.ThrowIfCancellationRequested();
+			return Task.FromResult(new HttpResponseMessage(global::System.Net.HttpStatusCode.ServiceUnavailable)
+			{
+				RequestMessage = request, ReasonPhrase = "Unavailable in GV Deck"
+			});
+		}
+	}
+
+	internal static void RegisterLocalEdition(IServiceCollection services)
+	{
+		RegisterOffline(services, ConnectIdentityClient.HttpClientName);
+		RegisterOffline(services, ConnectAvatarCache.HttpClientName);
+		RegisterOffline(services, PlatformLicenseClient.HttpClientName);
+		RegisterOffline(services, PlatformLicenseAccountClient.HttpClientName);
+		RegisterOffline(services, PlatformAnnouncementClient.HttpClientName);
+		RegisterOffline(services, CompanionAppReleaseClient.HttpClientName);
+	}
+
+	private static void RegisterOffline(IServiceCollection services, string name)
+	{
+		services.AddHttpClient(name).ConfigurePrimaryHttpMessageHandler(() => new OfflineService());
+	}
+
 	public void ConfigureServices(IServiceCollection services)
 	{
 		var paths = new MacroDeckPaths();
 		services.AddSingleton<IMacroDeckPaths>(paths);
 		services.AddHttpClient();
+		RegisterLocalEdition(services);
 
 		services.Configure<JsonOptions>(options =>
 		{
@@ -854,14 +884,8 @@ public class Startup
 		services.AddHostedService<StoreWithdrawalNotificationBackgroundService>();
 		services.AddHostedService<StoreRegistryRefreshBroadcastBackgroundService>();
 
-		services.AddHttpClient(ConnectIdentityClient.HttpClientName,
-				client =>
-				{
-				})
-			.ConfigureHttpClient(client => client.Timeout = TimeSpan.FromSeconds(15));
-		services.AddHttpClient(ConnectAvatarCache.HttpClientName)
-			.ConfigureHttpClient(client => client.Timeout = TimeSpan.FromSeconds(15))
-			.ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+
+
 		services.AddSingleton<IConnectIdentityClient, ConnectIdentityClient>();
 		services.AddSingleton<IConnectCredentialStore, SecretServiceConnectCredentialStore>();
 		services.AddSingleton<IConnectSuspensionFloor, ConnectSuspensionFloor>();
@@ -880,7 +904,7 @@ public class Startup
 		services.AddSingleton<IConnectSessionService>(sp => sp.GetRequiredService<ConnectSessionService>());
 		services.AddSingleton<IConnectAvatarCache, ConnectAvatarCache>();
 
-		services.AddHostedService<Connect.ConnectSessionNotifier>();
+		// No account revalidation in the local edition.
 
 		services.AddSingleton(StorePlatformOptions.Resolve(BuildConfig.Channel,
 			Environment.GetEnvironmentVariable(StorePlatformOptions.BaseUrlEnvironmentVariable)));
@@ -958,14 +982,11 @@ public class Startup
 		services.AddSingleton(provider => new CompanionLicenseTokens(CompanionLicenseTokens.ProductionKeys,
 			provider.GetRequiredService<Serilog.ILogger>(),
 			provider.GetRequiredService<TimeProvider>()));
-		services.AddHttpClient(PlatformLicenseClient.HttpClientName)
-			.ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+
 		services.AddSingleton<IPlatformLicenseClient, PlatformLicenseClient>();
-		services.AddHttpClient(PlatformLicenseAccountClient.HttpClientName)
-			.ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+
 		services.AddSingleton<IPlatformLicenseAccountClient, PlatformLicenseAccountClient>();
-		services.AddHttpClient(PlatformAnnouncementClient.HttpClientName)
-			.ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+
 		services.AddSingleton<IPlatformAnnouncementClient, PlatformAnnouncementClient>();
 		services.AddSingleton<IAnnouncementService, AnnouncementService>();
 		// GV Deck personal keeps local notices, without upstream announcements.
@@ -973,11 +994,10 @@ public class Startup
 		services.AddSingleton<ICompanionLicenseService>(sp => sp.GetRequiredService<CompanionLicenseService>());
 
 
-		services.AddHttpClient(CompanionAppReleaseClient.HttpClientName)
-			.ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+
 		services.AddSingleton<ICompanionAppReleaseClient, CompanionAppReleaseClient>();
 		services.AddSingleton<CompanionAppService>();
-		services.AddHostedService<CompanionAppBackgroundService>();
+		// Android updates are handled by the GV Deck desktop editor.
 		services.AddSingleton<IIntegrationConfigMutationCoordinator, IntegrationConfigMutationCoordinator>();
 		services.AddSingleton<IntegrationInitializer>();
 		services.AddSingleton<IIntegrationLifecycle, IntegrationLifecycle>();

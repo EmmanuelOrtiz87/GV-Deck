@@ -183,16 +183,17 @@ export class StorePageComponent implements OnInit, OnDestroy {
     ];
   });
 
-  protected async importResources(input?: HTMLInputElement): Promise<void> {
+  protected async importResources(input?: HTMLInputElement, tabler = false): Promise<void> {
     if (this.importing() || (input && !input.files?.length)) return;
     this.importing.set(true);
     this.importError.set(false);
     try {
       const files = Array.from(input?.files ?? []);
       if (!input) {
-        const response = await fetch('/admin/gv/Lucide-0.468.0.zip', { redirect: 'error' });
-        if (!response.ok) throw new Error('Lucide package unavailable');
-        files.push(new File([await response.blob()], 'GV Lucide.zip', { type: 'application/zip' }));
+        const path = tabler ? '/admin/gv/Tabler-3.34.1.zip' : '/admin/gv/Lucide-0.468.0.zip';
+        const response = await fetch(path, { redirect: 'error' });
+        if (!response.ok) throw new Error('Icon package unavailable');
+        files.push(new File([await response.blob()], tabler ? 'GV Tabler.zip' : 'GV Lucide.zip', { type: 'application/zip' }));
       }
       if (!(await this.injector.get(IconPackService).importPacks(files))) {
         this.importError.set(true);

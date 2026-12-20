@@ -8,7 +8,8 @@ internal static class PairQr
         var text = $"GVD1|https://{address}:8294|{expires.ToUnixTimeSeconds()}|{digits}";
         if (certificate != null) {
             var fingerprint = System.Convert.ToBase64String(System.Security.Cryptography.SHA256.HashData(certificate));
-            text = $"GVD2|https://{address}:8294|{expires.ToUnixTimeSeconds()}|{digits}|{fingerprint}";
+            var kind = address == "127.0.0.1" ? "GVUSB" : "GVD2";
+            text = $"{kind}|https://{address}:8294|{expires.ToUnixTimeSeconds()}|{digits}|{fingerprint}";
         }
         return PngByteQRCodeHelper.GetQRCode(text, QRCodeGenerator.ECCLevel.M, 5);
     }

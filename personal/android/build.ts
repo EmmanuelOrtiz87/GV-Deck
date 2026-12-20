@@ -157,6 +157,7 @@ run(
   '-d',
   tmp,
   'EndpointTest.java',
+  'RouteQrTest.java',
   'DeviceTest.java',
   'WakeTest.java',
   'BoardDesignTest.java',
@@ -168,11 +169,11 @@ run(
   [tmp, classes].join(process.platform === 'win32' ? ';' : ':'),
   'app.gentlevanguard.deck.WidgetSlotsTest',
 );
-for (const test of ['BoardDesignTest'])
+for (const test of ['BoardDesignTest','RouteQrTest'])
   run(
     'java',
     '-cp',
-    [tmp, classes].join(process.platform === 'win32' ? ';' : ':'),
+    [tmp, classes, qr].join(process.platform === 'win32' ? ';' : ':'),
     'app.gentlevanguard.deck.' + test,
   );
 run(

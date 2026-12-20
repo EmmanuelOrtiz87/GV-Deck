@@ -544,7 +544,19 @@ final class NativeBoard extends LinearLayout {
         int id=getResources().getIdentifier("board_"+key.split("/")[2].replace("-","").toLowerCase(Locale.ROOT),"drawable",app.getPackageName());
         FrameLayout cell=new FrameLayout(app);
         View tile;
-        if(id!=0) {
+        String action=entry.optString("window","");
+        String caption="minimize".equals(action)?t("Minimizar","Minimize","Minimizar"):
+            "maximize".equals(action)?t("Maximizar","Maximize","Maximizar"):
+            "close".equals(action)?t("Cerrar","Close","Fechar"):"";
+        if(!caption.isEmpty()) {
+            String glyph="minimize".equals(action)?"━":"maximize".equals(action)?"□":"×";
+            Button b=control(glyph+"\n"+caption);
+            b.setSingleLine(false);
+            b.setMaxLines(2);
+            b.setTextSize(15);
+            b.setTextColor("close".equals(action)?0xffffb4bb:Color.WHITE);
+            tile=b;
+        } else if(id!=0) {
             ImageButton image=new ImageButton(app);
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             image.setImageResource(id);
@@ -557,7 +569,8 @@ final class NativeBoard extends LinearLayout {
             tile=b;
         }
         cell.addView(tile,-1,-1);
-        tile.setContentDescription(label);
+        String spoken=caption.isEmpty()?label:caption+" · "+label;
+        tile.setContentDescription(spoken);
         tile.setFilterTouchesWhenObscured(true);
         style(cell,key);
         String digest=entry.optString("digest","");
@@ -583,7 +596,7 @@ final class NativeBoard extends LinearLayout {
                 return;
             }
             prompt=app.dialog().setTitle(t("¿Ejecutar en la PC?","Run on PC?","Executar no PC?"))
-                .setMessage(slot>0?ActionWidget.title(app,slot)+" · "+label:label)
+                .setMessage(slot>0?ActionWidget.title(app,slot)+" · "+label:spoken)
                 .setNegativeButton(android.R.string.cancel,null)
                 .setPositiveButton(android.R.string.ok,(d,i)->press(key,null)).show();
             prompt.getButton(AlertDialog.BUTTON_POSITIVE).setFilterTouchesWhenObscured(true);
@@ -651,9 +664,34 @@ final class NativeBoard extends LinearLayout {
         if(tile instanceof Button && design.theme==3 && opacity>=2)
             ((Button)tile).setShadowLayer(dp(3),0,0,Color.BLACK);
         int effect=value/12;
-        tile.setBackground(effect==2 || design.motion==2 || !android.animation.ValueAnimator.areAnimatorsEnabled() ? shape : new RippleDrawable(ColorStateList.valueOf(effect==0 ? 0x9067e8f9 : 0x99ff89dc),shape,null));
+        boolean depth=styles.getBoolean("depth",true);
+        Drawable surface=depth ? keycap(shape,dp(new int[]{17,6,32,17}[edge]),design.colors[4],dp(6)) : shape;
+        tile.setBackground(effect==2 || design.motion==2 || !android.animation.ValueAnimator.areAnimatorsEnabled() ? surface : new RippleDrawable(ColorStateList.valueOf(effect==0 ? 0x9067e8f9 : 0x99ff89dc),surface,null));
         int pad=dp(11);
-        tile.setPadding(pad,pad,pad,pad);
+        tile.setPadding(pad,pad,pad,pad+(depth?dp(5):0));
+    }
+
+    // Keep the hit area fixed. The face settles into the rim on press.
+    private Drawable keycap(GradientDrawable face,int radius,int accent,int depth) {
+        StateListDrawable states=new StateListDrawable();
+        for(boolean pressed:new boolean[]{true,false}) {
+            GradientDrawable rim=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0xff15152b,0xff101123,0xff060716});
+            rim.setCornerRadius(radius);
+            rim.setStroke(dp(1),(accent&0x00ffffff)|0x44000000);
+            GradientDrawable light=new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{pressed?0x10ffffff:0x42ffffff,0x08ffffff,0x26000014});
+            light.setCornerRadius(radius);
+            light.setStroke(dp(1),pressed?0x26ffffff:0x66ffffff);
+            Drawable copy=face.getConstantState().newDrawable().mutate();
+            copy.setAlpha(face.getAlpha());
+            LayerDrawable layers=new LayerDrawable(new Drawable[]{rim,copy,light});
+            layers.setPaddingMode(LayerDrawable.PADDING_MODE_STACK);
+            int top=pressed?depth-dp(1):0;
+            for(int i=1;i<=2;i++) layers.setLayerInset(i,0,top,0,depth-top);
+            states.addState(pressed?new int[]{android.R.attr.state_pressed}:new int[]{},layers);
+        }
+        return states;
     }
 
     private void edit(String key,String label,String digest,int slot) {
@@ -772,6 +810,11 @@ final class NativeBoard extends LinearLayout {
         preview.setGravity(Gravity.CENTER);
         preview.setPadding(dp(4),dp(4),dp(4),dp(4));
         form.addView(preview,-1,dp(64));
+        Switch depth=new Switch(app);
+        depth.setText(t("Botones 3D","3D buttons","Botões 3D"));
+        depth.setTextColor(app.ink);
+        depth.setChecked(styles.getBoolean("depth",true));
+        form.addView(depth,-1,dp(48));
         int[] selection={design.theme,design.columns==0?0:design.columns-2,design.motion};
         String[] labels={t("Tema","Theme","Tema"),t("Columnas","Columns","Colunas"),t("Animación","Animation","Animação")};
         String[][] choices={
@@ -795,13 +838,14 @@ final class NativeBoard extends LinearLayout {
                 sample.setTextColor(active.theme==3 ? Color.WHITE : active.colors[4]);
                 GradientDrawable fill=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{active.colors[2],active.colors[3]});
                 fill.setCornerRadius(dp(10));
-                sample.setBackground(fill);
+                sample.setBackground(depth.isChecked()?keycap(fill,dp(10),active.colors[4],dp(4)):fill);
                 LayoutParams lp=new LayoutParams(0,-1,1);
                 lp.setMargins(dp(3),dp(3),dp(3),dp(3));
                 preview.addView(sample,lp);
                 animateGrid(sample,active.motion);
             }
         };
+        depth.setOnCheckedChangeListener((button,checked)->update.run());
         Spinner[] options=new Spinner[3];
         HorizontalScrollView strip=new HorizontalScrollView(app);
         LinearLayout cards=new LinearLayout(app);
@@ -906,6 +950,10 @@ final class NativeBoard extends LinearLayout {
             .setNegativeButton(android.R.string.cancel,null)
             .setPositiveButton(t("Guardar","Save","Salvar"),(d,i)->{
                 BoardDesign next=draft.get();
+                if(depth.isChecked()!=styles.getBoolean("depth",true)) {
+                    styles.edit().putBoolean("depth",depth.isChecked()).apply();
+                    redraw();
+                }
                 if(next.theme==design.theme && next.motion==design.motion && next.columns==design.columns) return;
                 if(!activeRule.isEmpty()) {
                     styles.edit().putInt("focus:"+activeRule,next.pack()).apply();

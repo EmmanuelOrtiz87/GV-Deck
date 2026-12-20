@@ -1,4 +1,10 @@
-# GV Deck 1.9.0 · Referencia técnica
+# GV Deck 1.9.1 · Referencia técnica
+
+GVD2 admite una dirección LAN privada canónica en HTTPS 8294. GVUSB acepta únicamente 127.0.0.1 en HTTPS 8294. Ambos llevan un código temporal y la huella de la PC. Un QR de Wi-Fi con la dirección del túnel se rechaza.
+
+El catálogo de botones admite el campo opcional window (minimize, maximize o close). Estas acciones usan WM_SYSCOMMAND y excluyen el escritorio y la barra de tareas. El destino se resuelve al ejecutar. El cliente conserva la confirmación antes de enviar.
+
+La edición local devuelve 503 en los clientes HTTP de Connect, avatar, licencias de Companion, anuncios y descarga de Companion. Se mantienen los identificadores de integración, formatos y licencias originales. Store y los paquetes de GV Deck usan canales separados. El bloqueo de esos seis clientes no equivale a un firewall para extensiones de terceros.
 
 El modo Wi-Fi se activa con `%LOCALAPPDATA%\GVDeck\wifi-auto.enabled` y se aplica al reiniciar GV
 Deck. Permití TCP 8294 entrante solo al ejecutable GVDeckHost.exe por interfaz inalámbrica desde la

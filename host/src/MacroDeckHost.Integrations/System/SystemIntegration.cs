@@ -195,6 +195,9 @@ public sealed partial class SystemIntegration
 		Actions =
 		[
 			new LaunchApplicationActionDefinition(_applications),
+			new GvWindowAction("minimize", "Minimizar ventana activa", "Minimize active window", "Minimizar janela ativa"),
+			new GvWindowAction("maximize", "Maximizar ventana activa", "Maximize active window", "Maximizar janela ativa"),
+			new GvWindowAction("close", "Cerrar ventana activa", "Close active window", "Fechar janela ativa"),
 			new OpenWebsiteActionDefinition(_applications),
 			new OpenFileActionDefinition(_applications),
 			new OpenFolderActionDefinition(_applications),

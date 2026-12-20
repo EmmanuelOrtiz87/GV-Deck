@@ -25,6 +25,27 @@ public sealed class GvBoardController(IFolderCache folders, IDeviceService devic
 	DeviceConnectionTracker connections, WebSocketUiTransport transport, IApplicationFocusCoordinator focus,
 	DeckClientTracker clients) : ControllerBase
 {
+	private static string? WindowControl(string data)
+	{
+		if (!data.Contains("gv-window-", StringComparison.Ordinal)) return null;
+		try
+		{
+			using var config = JsonDocument.Parse(data);
+			using var flows = JsonDocument.Parse(config.RootElement.GetProperty("flows").GetString() ?? "[]");
+			if (flows.RootElement.GetArrayLength() != 1) return null;
+			var steps = flows.RootElement[0].GetProperty("children");
+			if (steps.GetArrayLength() != 1 || steps[0].GetProperty("integrationId").GetString() != "app.macro-deck.system") return null;
+			return steps[0].GetProperty("actionId").GetString() switch
+			{
+				"gv-window-minimize" => "minimize",
+				"gv-window-maximize" => "maximize",
+				"gv-window-close" => "close",
+				_ => null
+			};
+		}
+		catch (Exception e) when (e is JsonException or InvalidOperationException or KeyNotFoundException) { return null; }
+	}
+
 	public sealed record Subscription(Guid? Folder, bool Manual);
 
 	// A read-only subscription. Only send the paired device its own navigation and key metadata.
@@ -80,6 +101,7 @@ public sealed class GvBoardController(IFolderCache folders, IDeviceService devic
 						.Select(w => new {
 							key = $"b/{f.Id}/{w.Id}",
 							label = $"{f.Name[..Math.Min(f.Name.Length,40)]} · {w.PositionY + 1} × {w.PositionX + 1}",
+							window = WindowControl(w.Data!),
 							digest = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(w.Data!)))
 						})).Take(256).ToArray();
 				var json = JsonSerializer.Serialize(new {folder = current, client, entries});

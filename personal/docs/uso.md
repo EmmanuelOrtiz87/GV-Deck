@@ -1,5 +1,8 @@
 # GV Deck 1.9.0 · Guía de uso
 
+El instalador de Windows 1.9 incluye .NET y funciona sin instalar Macro Deck. Para usar USB, instalá
+Android Platform Tools, definí ANDROID_HOME y autorizá la PC en el teléfono.
+
 En Store podés instalar el paquete local de Lucide o importar iconos compatibles de otros catálogos.
 Las extensiones de otros fabricantes requieren una integración propia.
 
@@ -33,20 +36,19 @@ Antes de usar un atajo durante una presentación, probalo con la PC despierta. A
 apertura de la calculadora, compartí el diseño desde Windows y aplicalo en Android. Tocá el botón en
 el teléfono y comprobá que la calculadora se abra en la PC.
 
-Si cambió la red, revisá ambas direcciones IPv4. Después de guardar la configuración, elegí **Ayuda
-→ Salir de GV Deck**, volvé a abrir el editor y generá otro QR.
+Si cambió la red, conectá ambos dispositivos a la misma red de confianza y tocá **Buscar**.
 
 ## Vinculación por Wi-Fi
 
 1. Conectá la PC y el teléfono a la misma red Wi-Fi privada.
-2. En Windows, abrí **Vincular teléfono → Configurar Wi-Fi**. Elegí la IPv4 de la PC e ingresá la
-   IPv4 del teléfono que querés autorizar. Guardá, elegí Ayuda → Salir de GV Deck y volvé a abrirlo.
+2. En Windows, abrí **Vincular teléfono → Configurar Wi-Fi**. Activá la conexión inalámbrica, elegí
+   Ayuda → Salir de GV Deck y volvé a abrirlo.
 3. Abrí **Vincular teléfono**. En el APK general tocá **Escanear QR** y confirmá la dirección que
    muestra tu PC. Se abre el panel nativo. Si el código venció, generá otro.
-4. Si cambia una IP, repetí la configuración. Revisá que la red permita la comunicación entre
-   dispositivos y que Windows permita GV Deck en la red privada por TCP 8294.
+4. Si cambia una IP, esperá la reconexión o tocá Buscar. Revisá que la red permita la comunicación
+   entre dispositivos y que Windows permita GV Deck en la red privada por TCP 8294.
 
-El APK general no incluye datos de tu PC. Podés usar el panel clásico por USB con ADB. **Reconectar
+El APK general no incluye datos de tu PC. Podés usar el panel nativo por USB con ADB. **Reconectar
 USB** se habilita después de conectar el teléfono por cable y solo durante esa sesión.
 
 ## Versión 1.3
@@ -105,15 +107,15 @@ columnas automáticas o de 3 a 6 según el ancho y previsualizá la animación.
 Mantené pulsado un acceso verificado para habilitar **Un toque sin confirmar**. El rayo indica
 ejecución directa. Para volver a pedir confirmación, desmarcá esa opción. Si Windows cambia la
 acción, el acceso pierde la autorización directa. Ante una respuesta incierta, verificá la PC antes
-de repetir. Si la sesión venció, abrí **Clásico** y volvé a entrar.
+de repetir. Si la sesión venció, volvé a vincular desde Ajustes.
 
 ## Novedades de 0.9
 
 **Panel nativo en el Samsung.** Desde el tablero, usá Atrás. En Conexión, desplazate hasta **Panel
 nativo · Wi-Fi**. Tocá el nombre de la carpeta para cambiarla. Mantené pulsada una tecla para elegir
 su tamaño, fondo y onda de color. Aceptá para guardar o restablecé el estilo de esa tecla. Un toque
-corto solicita confirmación para ejecutar en la PC. Elegí **Clásico** para recuperar los gestos, las
-teclas de pulsación larga y el control de volumen del panel habitual.
+corto solicita confirmación para ejecutar en la PC. El panel nativo admite los botones de pulsación
+corta.
 
 **Widgets.** Mantené pulsada una zona libre del inicio de Android y elegí Widgets → GV Deck. Para 1
 × 1 seleccioná una acción. Para 2 × 1 elegí primero la izquierda y después la derecha. Solo se
@@ -225,10 +227,9 @@ volvé a pulsar **Vincular teléfono**. No compartas el código ni capturas dond
 1. Usá un cable de datos. Desbloqueá el teléfono y activá la depuración USB en las opciones de
    desarrollador. Autorizá únicamente tu PC.
 2. En Windows, pulsá **Conectar USB**. Esperá el aviso **Túnel USB creado**.
-3. En Android, tocá **USB**. Confirmá el aviso de HTTP solo si la dirección es
-   **http://127.0.0.1:8293** y el cable está conectado a tu PC.
-4. Si te pide un código, generá uno nuevo con **Vincular teléfono**. USB y Wi-Fi guardan sesiones
-   distintas.
+3. En Android, tocá **USB**. El destino del túnel es **https://127.0.0.1:8294**.
+4. Si te pide un código, generá uno nuevo con **Vincular teléfono**. USB y Wi-Fi comparten el
+   vínculo con la misma PC.
 
 Una vez conectado, marcá **Reconectar** debajo de **Conectar USB** para recuperar el túnel si se
 corta. Solo funciona con ese teléfono durante esta sesión de Windows. Desmarcar la casilla pausa los
@@ -249,8 +250,8 @@ desactivar la depuración USB cuando dejes de usar este modo.
   puerto, tocá **Conexión** y elegí **Guardar HTTPS**. Se conservan las seis más recientes además de
   Wi-Fi y USB. Solo usá servidores de confianza.
 - Al cambiar entre USB y Wi-Fi, Windows puede contar las dos sesiones durante 15 segundos más el
-  tiempo de actualización de la barra. Si cambió la IP autorizada, la reconexión no modifica el
-  firewall ni acepta otro certificado.
+  tiempo de actualización de la barra. La reconexión mantiene la identidad de la PC aunque cambie su
+  IP.
 
 ## Usar y editar el panel
 
@@ -304,12 +305,11 @@ las conexiones activas.
 
 **Wi-Fi inactivo o búsqueda sin resultados.** Compará la IP de la PC con la que figura en Android.
 Si Windows muestra una dirección válida, probá ingresarla manualmente con HTTPS y el puerto 8294. La
-búsqueda depende de que la red permita detectar equipos. Si cambió la IP del teléfono o de la PC,
-usá USB hasta actualizar la configuración de red.
+búsqueda depende de que la red permita detectar equipos. Si la red bloquea el descubrimiento, usá
+USB o escaneá un QR nuevo.
 
-**El certificado no se puede verificar.** No ignores el aviso. Revisá que sea la IP correcta y que
-el APK corresponda a esa instalación. Cambiar la IP de la PC puede exigir renovar el certificado y
-actualizar el APK. No desactives el firewall.
+**El certificado no se puede verificar.** No ignores el aviso. Si renovaste el certificado, volvé a
+vincular la PC mediante el QR que muestra GV Deck en Windows. No desactives el firewall.
 
 **USB no conecta.** “Puerto USB disponible” indica que la PC está preparada. Revisá el cable, la
 autorización de depuración y que haya un solo teléfono conectado por USB. Si Windows menciona

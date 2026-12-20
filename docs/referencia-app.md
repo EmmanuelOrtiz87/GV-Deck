@@ -8,17 +8,12 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Android · 1 (`build.ts`)
-- Documentación · 6 (`HOST.md`, `README.md`, …)
-- Interfaz y recursos · 3 (`guia.html`, `statusbar.component.html`, …)
-- Otros componentes · 5 (`installed.ts`, `login.ts`, …)
-- Declaración afectada · `SettingsModalComponent`
-- Declaración afectada · `Shell`
-- Declaración afectada · `StorePageComponent`
-- Declaración afectada · `createLoginForm`
-- Declaración afectada · `iconResolutionSurface`
+- Documentación · 4 (`HOST.md`, `README.md`, …)
+- Interfaz y recursos · 2 (`footer-bar.component.html`, `guia.html`)
+- Otros componentes · 3 (`Installer.nsi`, `installer.ts`, …)
+- Pruebas · 1 (`footer-bar.component.spec.ts`)
 
-Árbol de referencia · eeaeea05e33b8d18
+Árbol de referencia · 6e230c32e8e40ecc
 
 ## Temas del manual
 

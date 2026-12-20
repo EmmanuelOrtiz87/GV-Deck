@@ -2,44 +2,34 @@
 
 El fork deriva de Macro Deck 3.1.2, revisión f2b90f7, bajo Apache 2.0. El editor WinForms usa
 WebView2. El servidor y el panel del teléfono se compilan desde la misma revisión. El paquete
-compila el editor Angular y conserva los recursos de dispositivos especiales y el entorno .NET de
-una distribución previa de GV Deck compatible con la base 3.1.2. Estos recursos pueden mostrar la
-marca original. Conservá LICENSE, NOTICE y THIRD-PARTY-NOTICES. Uso personal. No se incluye el
-actualizador oficial.
+incorpora los entornos de .NET y ASP.NET Core desde el SDK x64. Conservá LICENSE, NOTICE y
+THIRD-PARTY-NOTICES. La compilación para Windows y Android no incluye la imagen opcional de Car
+Thing ni el actualizador de Macro Deck.
 
 ## Compilar
 
-Desde la raíz del repositorio privado, con .NET SDK 10.0.405, Node 24, Git, WebView2 y los recursos
-de GV Deck ya instalados, usá una carpeta de salida nueva. Los comandos requieren PowerShell 7. La
-cuenta y el perfil están fuera de la carpeta de salida.
+Desde una copia nueva con .NET SDK 10.0.405 x64, Node 24, Git y NSIS 3 en Windows, definí
+DOTNET_ROOT para el SDK. Usá PowerShell 7. La carpeta de destino debe ser nueva. Los comandos
+generan el instalador de usuario y prueban la extracción completa en un directorio aislado. Los
+recursos se compilan desde la misma revisión.
 
 ```powershell
-$ErrorActionPreference='Stop'
+$ErrorActionPreference="Stop"
 $PSNativeCommandUseErrorActionPreference=$true
-$base=Join-Path $env:LOCALAPPDATA 'GV Deck/v1.9'
-if (!(Test-Path "$base/host/runtime")) { throw 'Falta el runtime de GV Deck.' }
-$out=Join-Path $env:LOCALAPPDATA ('GV Deck/build-' + [guid]::NewGuid())
 Push-Location ui
 try {
   npm ci --ignore-scripts --no-audit --no-fund
   npm run build:web-client
   npm run build:desktop
-  npm run test:web-client
 } finally { Pop-Location }
-dotnet publish host/src/MacroDeckHost -c Release -r win-x64 -p:BuildChannel=Production -p:Version=3.1.2 -o "$out/host" -m:3
-dotnet publish personal/desktop -c Release -r win-x64 --self-contained -o $out
-Rename-Item -LiteralPath "$out/host/MacroDeckHost.exe" -NewName GVDeckHost.exe
-foreach ($item in 'runtime','LICENSE','NOTICE','THIRD-PARTY-NOTICES') {
-  Copy-Item -LiteralPath "$base/host/$item" "$out/host" -Recurse
-}
-Copy-Item ui/web-client/dist "$out/host/wwwroot" -Recurse
-Copy-Item ui/angular/dist/desktop-ui/browser "$out/host/wwwroot/admin" -Recurse
-Copy-Item ui/angular/dist/desktop-ui/3rdpartylicenses.txt "$out/host/wwwroot/admin"
-Copy-Item personal/docs "$out/docs" -Recurse
-Copy-Item "$base/host/wwwroot/targets" "$out/host/wwwroot" -Recurse
-New-Item -ItemType File "$out/host/.macro-deck-packaged"
-Get-Item "$out/GVDeck.exe"
+node personal/validation/installer.ts
+node personal/desktop/package.ts (Join-Path $env:TEMP ("gv-build-"+[guid]::NewGuid())) --verify
 ```
+
+El equipo de destino requiere Windows x64 y WebView2. USB necesita Android Platform Tools con
+ANDROID_HOME apuntando al directorio que contiene platform-tools. El instalador admite una
+instalación limpia o una actualización desde 1.6 a 1.8. Rechaza una ruta v0.2 que sea una unión. No
+lo ejecutes sobre una instalación de desarrollo con ese enlace.
 
 ## Operación
 

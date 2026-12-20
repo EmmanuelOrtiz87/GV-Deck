@@ -59,13 +59,13 @@ function fixture(path: string, version: string) {
 }
 const payload = join(root, 'payload'),
   old = join(root, 'old');
-fixture(payload, '1.8.0.0');
+fixture(payload, '1.9.0.0');
 fixture(old, '1.6.0.0');
 const scenario = (name: string, fail = false) => {
   const dir = join(root, name);
   const active = join(dir, 'test/v0.2');
-  const previous = join(dir, 'test/previous-before-180');
-  const saved = join(dir, 'test/reverted-180');
+  const previous = join(dir, 'test/previous-before-190');
+  const saved = join(dir, 'test/reverted-190');
   const exe = join(dir, 'test-gv-installer.exe');
   mkdirSync(join(dir, 'menu'), { recursive: true });
   mkdirSync(join(dir, 'desktop'));
@@ -93,8 +93,12 @@ const scenario = (name: string, fail = false) => {
 const version = (dir: string) => readFileSync(join(dir, 'GVDeck.dll'), 'utf8');
 const intermediate = scenario('intermediate');
 fixture(intermediate.active, '1.7.0.0');
+const v18 = scenario('upgrade18');
+fixture(v18.active, '1.8.0.0');
+v18.run(true);
+assert.equal(version(v18.active), '1.9.0.0');
 intermediate.run(true);
-assert.equal(version(intermediate.active), '1.8.0.0');
+assert.equal(version(intermediate.active), '1.9.0.0');
 const update = scenario('upgrade');
 cpSync(old, update.active, { recursive: true });
 data(join(update.active, 'extra.txt'));
@@ -123,12 +127,12 @@ assert.ifError(busy.error);
 assert.equal(busy.status, 2);
 assert.equal(version(update.active), '1.6.0.0');
 update.run(true);
-assert.equal(version(update.active), '1.8.0.0');
+assert.equal(version(update.active), '1.9.0.0');
 assert.equal(version(update.previous), '1.6.0.0');
 assert(existsSync(join(update.previous, 'extra.txt')));
 update.run(false);
 update.run(true, '/RESTORE');
-assert.equal(version(update.saved), '1.8.0.0');
+assert.equal(version(update.saved), '1.9.0.0');
 assert.equal(version(update.active), '1.6.0.0');
 assert(existsSync(join(update.active, 'extra.txt')));
 update.run(false, '/RESTORE');
@@ -138,7 +142,7 @@ broken.run(false);
 assert.equal(version(broken.active), '1.6.0.0');
 const clean = scenario('clean');
 clean.run(true);
-assert.equal(version(clean.active), '1.8.0.0');
+assert.equal(version(clean.active), '1.9.0.0');
 assert(existsSync(join(clean.dir, 'desktop', 'GV Deck.lnk')));
 assert(existsSync(join(clean.dir, 'menu', 'GV Deck.lnk')));
 clean.run(false);

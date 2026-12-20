@@ -1,5 +1,8 @@
 # GV Deck
 
+El instalador de Windows 1.9 incluye .NET y funciona sin instalar Macro Deck. Para usar USB, instalá
+Android Platform Tools, definí ANDROID_HOME y autorizá la PC en el teléfono.
+
 En Store podés instalar el paquete local de Lucide o importar iconos compatibles de otros catálogos.
 Las extensiones de otros fabricantes requieren una integración propia.
 
@@ -38,10 +41,9 @@ Si venís de una edición anterior, revisá las notas de la versión que vas a i
 
 ### Vincular por Wi-Fi
 
-1. Conectá ambos equipos a la misma red Wi-Fi privada. Buscá la dirección IPv4 del teléfono en los
-   detalles de esa red.
-2. En la PC, abrí **Vincular teléfono → Configurar Wi-Fi**. Seleccioná la dirección de la PC y
-   escribí la IPv4 del teléfono. Guardá, cerrá el editor y volvé a abrirlo.
+1. Conectá ambos equipos a la misma red Wi-Fi privada.
+2. En Windows, elegí **Vincular teléfono → Configurar Wi-Fi**. Si activás Wi-Fi por primera vez,
+   salí desde Ayuda y volvé a abrir GV Deck.
 3. En la PC, elegí **Vincular teléfono**. En Android, tocá **Escanear QR** y comprobá que la
    dirección coincida antes de aceptar. El código vence y solo sirve una vez. No lo compartas.
 4. En el editor, elegí un perfil y asigná a un botón una acción fácil de comprobar, por ejemplo
@@ -58,9 +60,9 @@ habilita tras la conexión manual y dura hasta que cierres el editor.
 
 - **El editor está iniciando.** Puede tardar hasta dos minutos en verificar el servidor de la PC. Si
   indica que la identidad no coincide, cerrá el editor y revisá los registros antes de reintentar.
-- **El QR no funciona.** Pedí otro código. Si cambió una IP, actualizá la configuración y reiniciá
-  el editor. Comprobá que la red permita la comunicación entre dispositivos y que el firewall
-  permita TCP 8294 en la red privada. No abras el puerto a Internet.
+- **El QR no funciona.** Pedí otro código. Si cambió una IP, tocá **Buscar** en Android. Comprobá
+  que la red permita la comunicación entre dispositivos y que el firewall permita TCP 8294 en la red
+  privada. No abras el puerto a Internet.
 - **Querés cambiar el tablero.** Consultá la [guía de uso](personal/docs/uso.md) y los
   [perfiles por aplicación](personal/docs/contexto.md).
 

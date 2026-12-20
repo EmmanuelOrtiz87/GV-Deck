@@ -36,13 +36,13 @@ describe('FooterBarComponent', () => {
 
   it('shows the GV Deck release and keeps the host version tooltip live', () => {
     const badge = fixture.nativeElement.querySelector('.footer-version') as HTMLElement;
-    expect(badge.textContent?.trim()).toBe('GV Deck 1.8.0');
+    expect(badge.textContent?.trim()).toBe('GV Deck 1.9.0');
     expect(badge.title).toBe('Version 3.0.0');
 
     versionLabel.set('3.0.1');
     fixture.detectChanges();
 
     expect(badge.title).toBe('Version 3.0.1');
-    expect(badge.textContent?.trim()).toBe('GV Deck 1.8.0');
+    expect(badge.textContent?.trim()).toBe('GV Deck 1.9.0');
   });
 });

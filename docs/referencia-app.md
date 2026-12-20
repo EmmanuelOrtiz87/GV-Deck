@@ -8,17 +8,9 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Android · 3 (`AndroidManifest.xml`, `DeckSurface.java`, …)
-- Aplicación de escritorio · 5 (`ApplicationServiceBase.cs`, `GVDeck.csproj`, …)
-- Documentación · 5 (`README.md`, `funcional.md`, …)
-- Interfaz y recursos · 2 (`guia.html`, `studio.html`)
-- Otros componentes · 2 (`Installer.nsi`, `package.ts`)
-- Pruebas · 2 (`GvDeckProfileTests.cs`, `studio.test.ts`)
-- Declaración afectada · `GvForeground`
-- Declaración afectada · `GvWindowCycle`
-- Declaración afectada · `GvWindowCycleTests`
+- Documentación · 4 (`README.md`, `uso.md`, …)
 
-Árbol de referencia · 3568a7b91c852c67
+Árbol de referencia · d4f9e9bc5a803da6
 
 ## Temas del manual
 

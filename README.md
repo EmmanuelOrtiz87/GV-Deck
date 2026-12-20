@@ -110,26 +110,26 @@ ejemplos de [Boreal en el Samsung](docs/screenshots/store-android.png) y
   segundos. Windows puede bloquear el cambio de foco, por ejemplo si la app tiene permisos elevados.
   Ocultar el rayo conserva «Un toque». La acción se ejecuta cuando tocás la tecla.
 
-En Diseño, elegí el alcance en «Aplicar a» y buscá «Efecto al pulsar». Elegí onda de luz,
-rebote, ambos o sin efecto. «Según el diseño» conserva los ajustes anteriores. «Probar efecto»
-reproduce la animación sin enviar una orden a Windows. «Heredar» quita la excepción del alcance
-actual. El movimiento reducido tiene prioridad en Android.
+En Diseño, elegí el alcance en «Aplicar a» y buscá «Efecto al pulsar». Elegí onda de luz, rebote,
+ambos o sin efecto. «Según el diseño» conserva los ajustes anteriores. «Probar efecto» reproduce la
+animación sin enviar una orden a Windows. «Heredar» quita la excepción del alcance actual. El
+movimiento reducido tiene prioridad en Android.
 
-«Personalizar» reúne temas y acabados. Para recuperar un diseño de Android, elegí
-«Biblioteca → Abrir diseño», seleccioná el archivo .gvstyle y revisá la vista previa. Tocá
-«Aplicar» en Android o «Publicar al móvil» en Windows. El archivo puede incluir fotos y
-asociaciones por app. Las acciones, los permisos y la conexión se conservan por separado.
+«Personalizar» reúne temas y acabados. Para recuperar un diseño de Android, elegí «Biblioteca →
+Abrir diseño», seleccioná el archivo .gvstyle y revisá la vista previa. Tocá «Aplicar» en Android o
+«Publicar al móvil» en Windows. El archivo puede incluir fotos y asociaciones por app. Las acciones,
+los permisos y la conexión se conservan por separado.
 
 En **Diseño**, copiá y pegá estilos entre teclas. En Windows también podés arrastrar el estilo. El
-historial permite deshacer y rehacer hasta 16 pasos. Personalizar incluye doce temas. En
-Android, mantené pulsada una tecla para elegir si requiere doble toque. Consultá la
+historial permite deshacer y rehacer hasta 16 pasos. Personalizar incluye doce temas. En Android,
+mantené pulsada una tecla para elegir si requiere doble toque. Consultá la
 [guía de la beta](personal/docs/uso.md) antes de cambiar tu perfil.
 
 ## Personalizar y sincronizar
 
-Abrí **Diseño → Personalizar** en Windows o en el tablero de Android. Elegí un tema y un acabado para
-los iconos. **Probar en el panel** modifica la simulación del alcance seleccionado. Confirmá con
-**Aplicar** en Android o **Publicar al móvil** en Windows. Las excepciones por tecla y carpeta
+Abrí **Diseño → Personalizar** en Windows o en el tablero de Android. Elegí un tema y un acabado
+para los iconos. **Probar en el panel** modifica la simulación del alcance seleccionado. Confirmá
+con **Aplicar** en Android o **Publicar al móvil** en Windows. Las excepciones por tecla y carpeta
 siguen teniendo prioridad.
 
 - **Biblioteca** guarda tus combinaciones en archivos privados `.gvstyle`. Pueden incluir fotos y
@@ -152,8 +152,8 @@ siguen teniendo prioridad.
   dispositivo. Sin conexión, aplicá nuevamente al recuperar el vínculo. Las autorizaciones de
   ejecución se mantienen en el teléfono.
 
-El catálogo de temas viene incluido y funciona sin conexión externa. El administrador de
-extensiones de Windows incluye 32 iconos Lucide y 57 de Tabler. El catálogo externo es opcional.
+El catálogo de temas viene incluido y funciona sin conexión externa. El administrador de extensiones
+de Windows incluye 32 iconos Lucide y 57 de Tabler. El catálogo externo es opcional.
 
 Para mostrar u ocultar la marca en el tablero, abrí **Diseño → Mostrar título GentleVanguard** en
 Android y tocá **Aplicar**. Consultá

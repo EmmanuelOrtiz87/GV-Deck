@@ -6,9 +6,9 @@ Cliente nativo para Android 10 o posterior.
 
 ## Panel y conexión
 
-En **Diseño → Personalizar** probá temas y efectos. **Biblioteca** permite guardar el diseño. Si activás
-la [sincronización](../../README.md#compartir-el-diseño-con-la-pc), las imágenes del Estudio se
-comparten con la PC vinculada. Las capturas requieren un envío manual.
+En **Diseño → Personalizar** probá temas y efectos. **Biblioteca** permite guardar el diseño. Si
+activás la [sincronización](../../README.md#compartir-el-diseño-con-la-pc), las imágenes del Estudio
+se comparten con la PC vinculada. Las capturas requieren un envío manual.
 
 En Windows, **Vincular teléfono** genera el QR de Wi-Fi (GVD2). Para el túnel conectado usá **Ayuda
 → Vincular por QR USB** (GVUSB). En Android elegí **Escanear QR**. Revisá la dirección antes de

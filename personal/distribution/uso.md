@@ -2,6 +2,10 @@
 
 ## Beta 2.0
 
+El visor portátil abre perfiles JSON en modo de lectura con .NET 10. Extraé el ZIP y ejecutá
+`dotnet GVDeck.Viewer.dll` en esa carpeta. Elegí **Abrir perfil** y seleccioná una carpeta del
+tablero. Los archivos del perfil pueden contener rutas privadas.
+
 En Android, abrí **Diseño** para elegir **Fondo del panel** o **Aurora**. Mantené pulsada una tecla
 para elegir **Imagen del botón**. Cada imagen se aplica al seleccionarla y se quita con **Quitar**.
 Guardá primero los demás ajustes. La app conserva una copia local reducida y centrada. Las imágenes

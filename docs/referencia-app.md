@@ -8,18 +8,10 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Android · 7 (`AndroidManifest.xml`, `BoardTransport.java`, …)
-- Aplicación de escritorio · 9 (`ActionsController.cs`, `GVDeck.Viewer.csproj`, …)
-- Documentación · 6 (`README.md`, `comparativa.md`, …)
-- Interfaz y recursos · 5 (`deck-page.component.html`, `guia.html`, …)
-- Otros componentes · 7 (`Installer.nsi`, `deck-page.component.scss`, …)
-- Declaración afectada · `ActionsController`
-- Declaración afectada · `DeckPageComponent`
-- Declaración afectada · `ExecuteActionButtonTriggerRequest`
-- Declaración afectada · `GvWindowTarget`
-- Declaración afectada · `StorePageComponent`
+- Documentación · 3 (`README.md`, `uso.md`, …)
+- Interfaz y recursos · 2 (`guia.html`, `index.html`)
 
-Árbol de referencia · 9cdaa29a60c65635
+Árbol de referencia · 963fe88dd6c6120a
 
 ## Temas del manual
 

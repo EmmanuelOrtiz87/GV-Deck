@@ -2,6 +2,21 @@
   <div class="store-page-content">
     <app-store-page-header #header active="discover" (refreshed)="onRefreshed()" />
 
+    <section class="gv-resources">
+      <strong>{{ resources()[0] }}</strong>
+      <shared-button [disabled]="importing()" (click)="importResources()">{{ resources()[1] }}</shared-button>
+      <shared-button variant="secondary" [disabled]="importing()" (click)="packs.click()">{{ resources()[2] }}</shared-button>
+      <input #packs hidden type="file" multiple accept=".zip,.streamDeckIconPack,.tpi,.macroDeckIconPack" (change)="importResources(packs)" />
+      <details>
+        <summary>{{ resources()[4] }}</summary>
+        <p>{{ resources()[5] }}</p>
+        <a href="https://marketplace.elgato.com/" target="_blank" rel="noopener noreferrer">Elgato · .streamDeckIconPack</a>
+        <a href="https://www.touch-portal.com/" target="_blank" rel="noopener noreferrer">Touch Portal · .tpi</a>
+        <a href="/admin/gv/Lucide-LICENSE.txt" download>Lucide · ISC</a>
+      </details>
+      @if (importError()) { <p role="alert">{{ resources()[3] }}</p> }
+    </section>
+
     <app-store-community-notice />
 
     @if (catalog.registry()?.stale) {

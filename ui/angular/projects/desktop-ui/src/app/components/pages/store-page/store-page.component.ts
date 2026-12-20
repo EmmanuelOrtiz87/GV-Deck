@@ -1,3 +1,4 @@
+import { IconPackService } from '../../../services/icon-pack.service';
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, OnDestroy, OnInit, afterNextRender, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
@@ -101,6 +102,39 @@ export class StorePageComponent implements OnInit, OnDestroy {
 
   protected readonly kindCounts = signal<ReadonlyMap<KindFilter, number>>(new Map());
   protected readonly unfilteredTotal = signal<number | null>(null);
+
+  protected readonly importing = signal(false);
+  protected readonly importError = signal(false);
+  protected readonly resources = computed(() => {
+    const language = this.localization.culture().toLowerCase().split('-')[0];
+    if (language === 'es') return ['Iconos para GV Deck', 'Instalar 32 iconos de Lucide', 'Importar paquete', 'No se pudo importar. Revisá el archivo y volvé a intentar.', 'Catálogos externos', 'Usá paquetes de iconos con licencia. Los plugins de otras plataformas requieren su propia aplicación.'];
+    if (language === 'pt') return ['Ícones para GV Deck', 'Instalar 32 ícones do Lucide', 'Importar pacote', 'Falha ao importar. Confira o arquivo e tente novamente.', 'Catálogos externos', 'Use pacotes de ícones licenciados. Plugins de outras plataformas precisam do aplicativo original.'];
+    return ['Icons for GV Deck', 'Install 32 Lucide icons', 'Import pack', 'Import failed. Check the file and try again.', 'External catalogs', 'Use licensed icon packs. Plugins for other platforms require their own application.'];
+  });
+
+  protected async importResources(input?: HTMLInputElement): Promise<void> {
+    if (this.importing() || (input && !input.files?.length)) return;
+    this.importing.set(true);
+    this.importError.set(false);
+    try {
+      const files = Array.from(input?.files ?? []);
+      if (!input) {
+        const response = await fetch('/admin/gv/Lucide-0.468.0.zip', { redirect: 'error' });
+        if (!response.ok) throw new Error('Lucide package unavailable');
+        files.push(new File([await response.blob()], 'GV Lucide.zip', { type: 'application/zip' }));
+      }
+      if (!await this.injector.get(IconPackService).importPacks(files)) {
+        this.importError.set(true);
+        return;
+      }
+      await this.router.navigateByUrl('/library/icon-packs');
+    } catch {
+      this.importError.set(true);
+    } finally {
+      if (input) input.value = '';
+      this.importing.set(false);
+    }
+  }
 
   protected readonly kindOptions = computed(() => KIND_OPTIONS.map(option => ({
     ...option,

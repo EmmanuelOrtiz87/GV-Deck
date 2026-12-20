@@ -8,16 +8,12 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Android · 16 (`AndroidManifest.xml`, `BoardTransport.java`, …)
-- Documentación · 4 (`README.md`, `uso.md`, …)
-- Interfaz y recursos · 3 (`guia.html`, `settings-modal.component.html`, …)
-- Otros componentes · 3 (`login.ts`, `settings-modal.component.ts`, …)
-- Declaración afectada · `EndpointTest`
-- Declaración afectada · `SettingsModalComponent`
-- Declaración afectada · `Shell`
-- Declaración afectada · `createLoginForm`
+- Documentación · 3 (`README.md`, `uso.md`, …)
+- Interfaz y recursos · 2 (`guia.html`, `store-page.component.html`)
+- Otros componentes · 4 (`Lucide-0.468.0.zip`, `Lucide-LICENSE.txt`, …)
+- Declaración afectada · `StorePageComponent`
 
-Árbol de referencia · cb97ebb76560afd9
+Árbol de referencia · 365655a1e1410f58
 
 ## Temas del manual
 

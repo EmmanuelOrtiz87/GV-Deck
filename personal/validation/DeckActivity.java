@@ -11,6 +11,12 @@ public final class DeckActivity extends Activity {
     private static final String ORIGIN = "https://127.0.0.1:8394";
     String tr(String es, String en, String pt) { return es; }
 
+    // The USB lab trusts only its disposable host. Never enroll a Wi-Fi PC here.
+    void linkPc(QrData ignored) {
+        android.widget.Toast.makeText(this, "Usá el QR de prueba que aparece en la PC.",
+            android.widget.Toast.LENGTH_LONG).show();
+    }
+
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);

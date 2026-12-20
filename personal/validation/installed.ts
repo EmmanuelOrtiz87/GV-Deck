@@ -6,7 +6,11 @@ import { tmpdir } from 'node:os';
 import assert from 'node:assert/strict';
 
 // Read-only installation smoke test. Never fetch a pairing code, profile or credential.
-const app = join(process.env.LOCALAPPDATA!, 'GV Deck', process.argv.includes('--native') ? 'v1.9' : 'v0.2');
+const app = join(
+  process.env.LOCALAPPDATA!,
+  'GV Deck',
+  process.argv.includes('--native') ? 'v1.9' : 'v0.2',
+);
 const portFile = join(tmpdir(), 'gv-deck-host.port');
 for (let attempt = 0; !existsSync(portFile) && attempt < 60; attempt++) {
   await new Promise((resolve) => setTimeout(resolve, 500));

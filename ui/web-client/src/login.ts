@@ -1,6 +1,12 @@
 import { ClientAppStrings } from '@macro-deck/runtime';
 import { Client, SignInResult } from './client';
-import { createButton, createErrorBanner, createInput, createOtpInput, createSegmentedControl } from './ui';
+import {
+  createButton,
+  createErrorBanner,
+  createInput,
+  createOtpInput,
+  createSegmentedControl,
+} from './ui';
 
 type LoginMode = 'code' | 'password';
 
@@ -19,7 +25,8 @@ function normalizePairingCode(raw: string): string {
     const point = raw.charCodeAt(i);
     let mapped = ch;
     for (let z = 0; z < DIGIT_ZEROS.length; z++) {
-      if (point >= DIGIT_ZEROS[z] && point <= DIGIT_ZEROS[z] + 9) mapped = String(point - DIGIT_ZEROS[z]);
+      if (point >= DIGIT_ZEROS[z] && point <= DIGIT_ZEROS[z] + 9)
+        mapped = String(point - DIGIT_ZEROS[z]);
     }
     result += mapped;
   }
@@ -64,7 +71,7 @@ export function createLoginForm(client: Client): { element: HTMLElement } {
       { value: 'code', label: t(ClientAppStrings.Auth.PairingCode) },
       { value: 'password', label: t(ClientAppStrings.Auth.Password) },
     ],
-    onChange: value => {
+    onChange: (value) => {
       if (submitting) modeSwitch.setValue(mode);
       else setMode(value as LoginMode, true);
     },
@@ -147,17 +154,19 @@ export function createLoginForm(client: Client): { element: HTMLElement } {
 
   const showError = (message: string): void => {
     errorSlot.textContent = '';
-    errorSlot.appendChild(createErrorBanner({
-      message,
-      dismissLabel: t(ClientAppStrings.Feedback.Dismiss),
-    }).element);
+    errorSlot.appendChild(
+      createErrorBanner({
+        message,
+        dismissLabel: t(ClientAppStrings.Feedback.Dismiss),
+      }).element,
+    );
   };
 
   const run = (attempt: Promise<SignInResult>, onRefused: () => void): void => {
     errorSlot.textContent = '';
     setSubmitting(true);
     void attempt.then(
-      result => {
+      (result) => {
         setSubmitting(false);
         if (result.ok) return;
         onRefused();
@@ -166,7 +175,8 @@ export function createLoginForm(client: Client): { element: HTMLElement } {
       () => {
         setSubmitting(false);
         showError(t(ClientAppStrings.Auth.SignInFailed));
-      });
+      },
+    );
   };
 
   function submitCode(): void {
@@ -184,7 +194,7 @@ export function createLoginForm(client: Client): { element: HTMLElement } {
     });
   }
 
-  form.onsubmit = event => {
+  form.onsubmit = (event) => {
     event.preventDefault();
     if (submitting) return;
 

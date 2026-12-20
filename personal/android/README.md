@@ -4,12 +4,18 @@ Cliente nativo para Android 10 o posterior.
 
 ## Conexión en 1.9
 
-Abrí GV Deck en Windows y elegí **Vincular teléfono**. En Android usá **Escanear QR** para asociar la PC. El vínculo es local. No hace falta una cuenta de Macro Deck.
+Abrí GV Deck en Windows y elegí **Vincular teléfono**. En Android usá **Escanear QR** para asociar
+la PC. El vínculo es local. No hace falta una cuenta de Macro Deck.
 
-- **Wi-Fi** busca la PC por mDNS en la misma red inalámbrica. Usá **Buscar** si cambia la dirección. Si el router aísla clientes o filtra multicast, probá un QR nuevo o USB.
-- **USB** requiere depuración USB autorizada en esta PC y el túnel ADB de Windows en TCP 8294. Ambos modos usan el panel nativo y HTTPS. Si se renueva el certificado de la PC, repetí la vinculación.
-- **Vivo** muestra el transporte y los datos de la PC. En **Diagnóstico** revisá el estado. Para compartir batería y habilitar los ajustes de pantalla desde Windows, activá **Controles desde la PC** y mantené el panel visible y el teléfono desbloqueado.
-- En **Store** podés instalar 32 iconos Lucide sin Internet. Los enlaces externos requieren descargar e importar paquetes de iconos compatibles. No instalan plugins de otros fabricantes.
+- **Wi-Fi** busca la PC por mDNS en la misma red inalámbrica. Usá **Buscar** si cambia la dirección.
+  Si el router aísla clientes o filtra multicast, probá un QR nuevo o USB.
+- **USB** requiere depuración USB autorizada en esta PC y el túnel ADB de Windows en TCP 8294. Ambos
+  modos usan el panel nativo y HTTPS. Si se renueva el certificado de la PC, repetí la vinculación.
+- **Vivo** muestra el transporte y los datos de la PC. En **Diagnóstico** revisá el estado. Para
+  compartir batería y habilitar los ajustes de pantalla desde Windows, activá **Controles desde la
+  PC** y mantené el panel visible y el teléfono desbloqueado.
+- En **Store** podés instalar 32 iconos Lucide sin Internet. Los enlaces externos requieren
+  descargar e importar paquetes de iconos compatibles. No instalan plugins de otros fabricantes.
 
 ## Compilación
 
@@ -32,7 +38,8 @@ ajustes de fábrica.
 ## Alcance
 
 Incluye pantalla completa, opción para mantener la pantalla encendida, idioma según el sistema
-(es/en/pt), última dirección y búsqueda mDNS. El servidor conserva la configuración del panel. Usá una red de confianza.
+(es/en/pt), última dirección y búsqueda mDNS. El servidor conserva la configuración del panel. Usá
+una red de confianza.
 
 ## Controles del teléfono
 

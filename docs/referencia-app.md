@@ -8,12 +8,17 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Documentación · 3 (`README.md`, `uso.md`, …)
-- Interfaz y recursos · 2 (`guia.html`, `store-page.component.html`)
-- Otros componentes · 4 (`Lucide-0.468.0.zip`, `Lucide-LICENSE.txt`, …)
+- Android · 1 (`build.ts`)
+- Documentación · 6 (`HOST.md`, `README.md`, …)
+- Interfaz y recursos · 3 (`guia.html`, `statusbar.component.html`, …)
+- Otros componentes · 5 (`installed.ts`, `login.ts`, …)
+- Declaración afectada · `SettingsModalComponent`
+- Declaración afectada · `Shell`
 - Declaración afectada · `StorePageComponent`
+- Declaración afectada · `createLoginForm`
+- Declaración afectada · `iconResolutionSurface`
 
-Árbol de referencia · 365655a1e1410f58
+Árbol de referencia · eeaeea05e33b8d18
 
 ## Temas del manual
 

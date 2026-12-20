@@ -109,33 +109,41 @@ export class Shell {
       dismissLabel: client.translate(ClientAppStrings.Feedback.Dismiss),
     });
     this.notificationToasts = new NotificationToasts(client.notifications, client.localization);
-    this.blockedLinks = new BlockedLinkBanner(client.links, key => client.translate(key));
+    this.blockedLinks = new BlockedLinkBanner(client.links, (key) => client.translate(key));
     this.notificationDialogs = new NotificationDialogs(this.root, client.notifications, host);
 
     this.deckInput = new DeckInput(
       {
         widgets: () => this.client.deck.displayedWidgets,
-        activateWidget: widgetId => this.activateFromInput(widgetId),
+        activateWidget: (widgetId) => this.activateFromInput(widgetId),
         triggerWidget: (widget: GridWidget) => {
           void this.client.executeTrigger(widget.id, 'onShortPress');
         },
         goBack: () => this.client.deck.back(),
-        modalOpen: () => this.modals.isOpen()
-          || this.notificationDialogs.isOpen()
-          || (this.sidebar ? this.sidebar.isOpen() : false)
-          || (this.settings ? this.settings.isOpen() : false),
-        focusChanged: widgetId => {
+        modalOpen: () =>
+          this.modals.isOpen() ||
+          this.notificationDialogs.isOpen() ||
+          (this.sidebar ? this.sidebar.isOpen() : false) ||
+          (this.settings ? this.settings.isOpen() : false),
+        focusChanged: (widgetId) => {
           if (this.grid) this.grid.setFocusedWidget(widgetId);
         },
       },
-      services.target.hardwareInput);
+      services.target.hardwareInput,
+    );
 
-    this.repaintQueue = new DeckRepaintQueue({
-      paintDeck: () => this.paintDeck(),
-      paintWidget: widgetId => this.paintWidgetTile(widgetId),
-    }, services.schedule);
+    this.repaintQueue = new DeckRepaintQueue(
+      {
+        paintDeck: () => this.paintDeck(),
+        paintWidget: (widgetId) => this.paintWidgetTile(widgetId),
+      },
+      services.schedule,
+    );
 
-    this.client.app.screen.subscribe(screen => { this.show(screen); this.paintOverlays(); });
+    this.client.app.screen.subscribe((screen) => {
+      this.show(screen);
+      this.paintOverlays();
+    });
     this.client.deck.folders.subscribe(() => this.paintDeck());
     this.client.deck.location.subscribe(() => {
       // A folder switch replaces the deck, so the cursor goes back to the start rather than landing
@@ -143,7 +151,7 @@ export class Shell {
       this.deckInput.resetFocus();
       this.paintDeck();
     });
-    this.client.sessions.onChange(sessionId => {
+    this.client.sessions.onChange((sessionId) => {
       if (sessionId === null) {
         this.repaintQueue.deck();
         return;
@@ -156,13 +164,13 @@ export class Shell {
       if (!this.client.widgetSessions.isDisplayed(widgetId)) return;
       this.repaintQueue.widget(widgetId);
     });
-    this.client.widgetSessions.onWidgetChanged(widgetId => {
+    this.client.widgetSessions.onWidgetChanged((widgetId) => {
       if (this.client.widgetSessions.isDisplayed(widgetId)) this.repaintQueue.widget(widgetId);
     });
-    this.client.reopenableSessions.subscribe(lost => {
+    this.client.reopenableSessions.subscribe((lost) => {
       if (lost !== null) this.folderView?.sessionLost(lost.sessionId);
     });
-    this.client.folderViewCatalog.subscribe(viewIds => this.folderView?.catalogChanged(viewIds));
+    this.client.folderViewCatalog.subscribe((viewIds) => this.folderView?.catalogChanged(viewIds));
     this.client.hostLock.state.subscribe(() => this.paintOverlays());
     this.idleTimer = new IdleTimer(() => this.showScreenSaver(), document, services.idleClock);
     // Any change to the settings ends a showing screensaver: what it draws is fixed at open time.
@@ -170,18 +178,22 @@ export class Shell {
       this.hideScreenSaver();
       this.armIdleTimer();
     });
-    this.client.screenSaverRequests.subscribe(requests => {
-      if (requests > 0 && this.client.app.screen.get() === 'deck' && !this.client.hostLock.showLockScreen()) {
+    this.client.screenSaverRequests.subscribe((requests) => {
+      if (
+        requests > 0 &&
+        this.client.app.screen.get() === 'deck' &&
+        !this.client.hostLock.showLockScreen()
+      ) {
         this.hideScreenSaver();
         this.showScreenSaver();
       }
     });
     this.wasConnected = this.client.app.conditions.get().connected;
-    this.client.app.conditions.subscribe(conditions => {
+    this.client.app.conditions.subscribe((conditions) => {
       this.onConnectedChanged(conditions.connected);
       this.armIdleTimer();
     });
-    this.client.executionFeedback.failures.subscribe(failure => {
+    this.client.executionFeedback.failures.subscribe((failure) => {
       if (failure !== null) showToast(failure.message, { kind: 'error' });
     });
 
@@ -190,18 +202,23 @@ export class Shell {
       client,
       volume: {
         read: async () => {
-          if (!client.app.conditions.get().authenticated || client.hostLock.state.get().locked) throw Error('Unavailable');
-          return client.http.get<{level:number}>('/api/gv-volume');
+          if (!client.app.conditions.get().authenticated || client.hostLock.state.get().locked)
+            throw Error('Unavailable');
+          return client.http.get<{ level: number }>('/api/gv-volume');
         },
-        write: async level => {
-          if (!client.app.conditions.get().authenticated || client.hostLock.state.get().locked) throw Error('Unavailable');
-          return client.http.post<{level:number}>('/api/gv-volume', {level});
+        write: async (level) => {
+          if (!client.app.conditions.get().authenticated || client.hostLock.state.get().locked)
+            throw Error('Unavailable');
+          return client.http.post<{ level: number }>('/api/gv-volume', { level });
         },
       },
       appearance: services.appearance,
       renderingMode: services.rendering,
-      iconResolution: services.iconResolution && iconResolutionSurface(services.iconResolution,
-        () => this.client.deck.displayedWidgets.map(widget => widget.id)),
+      iconResolution:
+        services.iconResolution &&
+        iconResolutionSurface(services.iconResolution, () =>
+          this.client.deck.displayedWidgets.map((widget) => widget.id),
+        ),
       wakeLock: services.wakeLock,
       settingsButton: {
         offered: () => {
@@ -210,8 +227,8 @@ export class Shell {
         },
         connected: () => client.app.conditions.get().connected,
         get: () => client.deviceClientSettings.get().settingsButtonHidden,
-        set: hidden => client.setSettingsButtonHidden(hidden),
-        onChange: listener => {
+        set: (hidden) => client.setSettingsButtonHidden(hidden),
+        onChange: (listener) => {
           const stopSettings = client.deviceClientSettings.subscribe(() => listener());
           const stopConditions = client.app.conditions.subscribe(() => listener());
           return () => {
@@ -223,23 +240,34 @@ export class Shell {
       update: services.pwa.update,
       install: services.pwa.install,
       capabilities: services.target.capabilities,
-      openDeviceSetup: ['8293', '8294'].includes(window.location.port) ? undefined : () => this.openDeviceSetup(),
+      openDeviceSetup: ['8293', '8294'].includes(window.location.port)
+        ? undefined
+        : () => this.openDeviceSetup(),
       loadNotices: async () => {
-        const response = await client.http.fetchWithAuth('GET', '/api/system/third-party-notices.txt');
+        const response = await client.http.fetchWithAuth(
+          'GET',
+          '/api/system/third-party-notices.txt',
+        );
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.text();
       },
     });
     if (this.settings !== null) this.root.appendChild(this.settings.element);
     const settings = this.settings;
-    this.sidebar = settings === null ? null : createEdgeSidebar({
-      container: this.root,
-      translate: key => client.translate(key),
-      openSettings: () => settings.open(),
-    });
+    this.sidebar =
+      settings === null
+        ? null
+        : createEdgeSidebar({
+            container: this.root,
+            translate: (key) => client.translate(key),
+            openSettings: () => settings.open(),
+          });
     this.client.deviceClientSettings.subscribe(() => this.paintSettingsEntry());
 
-    if (services.target.capabilities.deviceSetupPrompts && !['8293', '8294'].includes(window.location.port)) {
+    if (
+      services.target.capabilities.deviceSetupPrompts &&
+      !['8293', '8294'].includes(window.location.port)
+    ) {
       this.setupBanner = createSetupBanner({
         deviceSetup: this.deviceSetup,
         localization: client.localization,
@@ -248,7 +276,7 @@ export class Shell {
       });
       this.root.appendChild(this.setupBanner.element);
       // Asked for once the client is signed in, which is the first moment the answer is meaningful.
-      this.client.app.screen.subscribe(screen => {
+      this.client.app.screen.subscribe((screen) => {
         if (screen === 'deck') void this.deviceSetup.load();
       });
     }
@@ -268,8 +296,9 @@ export class Shell {
   private paintSettingsEntry(): void {
     if (this.settings === null || this.sidebar === null) return;
     const screen = this.client.app.screen.get();
-    const hidden = (screen === 'connecting' || screen === 'deck')
-      && this.client.deviceClientSettings.get().settingsButtonHidden;
+    const hidden =
+      (screen === 'connecting' || screen === 'deck') &&
+      this.client.deviceClientSettings.get().settingsButtonHidden;
     this.settings.setButtonHidden(hidden);
     if (hidden) {
       if (this.edgeSwipe === null) {
@@ -290,14 +319,17 @@ export class Shell {
   }
 
   private edgeSwipeBlocked(): boolean {
-    return (this.screenSaver !== null && (this.screenSaver.isShowing() || this.screenSaver.isDismissing()))
-      || this.client.hostLock.showLockScreen()
-      || this.reconnectingPanel !== null
-      || this.modals.isOpen()
-      || this.notificationDialogs.isOpen()
-      || (this.wizard !== null && this.wizard.element.parentNode !== null)
-      || (this.settings !== null && this.settings.isOpen())
-      || (this.sidebar !== null && this.sidebar.isOpen());
+    return (
+      (this.screenSaver !== null &&
+        (this.screenSaver.isShowing() || this.screenSaver.isDismissing())) ||
+      this.client.hostLock.showLockScreen() ||
+      this.reconnectingPanel !== null ||
+      this.modals.isOpen() ||
+      this.notificationDialogs.isOpen() ||
+      (this.wizard !== null && this.wizard.element.parentNode !== null) ||
+      (this.settings !== null && this.settings.isOpen()) ||
+      (this.sidebar !== null && this.sidebar.isOpen())
+    );
   }
 
   resize(): void {
@@ -379,9 +411,12 @@ export class Shell {
     }
 
     this.lockScreen.textContent = '';
-    this.lockScreen.appendChild(panel(
-      this.client.translate(ClientAppStrings.WebClient.Lock.Title),
-      this.client.translate(ClientAppStrings.WebClient.Lock.Body)));
+    this.lockScreen.appendChild(
+      panel(
+        this.client.translate(ClientAppStrings.WebClient.Lock.Title),
+        this.client.translate(ClientAppStrings.WebClient.Lock.Body),
+      ),
+    );
   }
 
   private removeLockScreen(): void {
@@ -402,9 +437,12 @@ export class Shell {
     }
 
     this.reconnectingPanel.textContent = '';
-    this.reconnectingPanel.appendChild(panel(
-      this.client.translate(ClientAppStrings.WebClient.Reconnecting.Title),
-      this.client.translate(ClientAppStrings.WebClient.Reconnecting.Body)));
+    this.reconnectingPanel.appendChild(
+      panel(
+        this.client.translate(ClientAppStrings.WebClient.Reconnecting.Title),
+        this.client.translate(ClientAppStrings.WebClient.Reconnecting.Body),
+      ),
+    );
   }
 
   private removeReconnectingPanel(): void {
@@ -461,16 +499,32 @@ export class Shell {
     if (this.changingProfile) return;
     this.changingProfile = true;
     try {
-      const result = await this.client.adjacentProfile(step, () =>
-        gesturesEnabled() && this.client.app.screen.get() === 'deck' &&
-        this.client.deck.currentFolder?.id === folderId && !this.edgeSwipeBlocked());
+      const result = await this.client.adjacentProfile(
+        step,
+        () =>
+          gesturesEnabled() &&
+          this.client.app.screen.get() === 'deck' &&
+          this.client.deck.currentFolder?.id === folderId &&
+          !this.edgeSwipeBlocked(),
+      );
       if (!result) return;
-      if (result === 'only') showToast(gestureText('Solo hay un perfil.', 'Only one profile.', 'Há apenas um perfil.'));
-      else if (result === 'boundary') showToast(step > 0
-        ? gestureText('Último perfil.', 'Last profile.', 'Último perfil.')
-        : gestureText('Primer perfil.', 'First profile.', 'Primeiro perfil.'));
-      else if (result === 'failed') showToast(gestureText(
-        'No se pudo cambiar de perfil.', 'Could not switch profiles.', 'Não foi possível mudar de perfil.'), { kind: 'error' });
+      if (result === 'only')
+        showToast(gestureText('Solo hay un perfil.', 'Only one profile.', 'Há apenas um perfil.'));
+      else if (result === 'boundary')
+        showToast(
+          step > 0
+            ? gestureText('Último perfil.', 'Last profile.', 'Último perfil.')
+            : gestureText('Primer perfil.', 'First profile.', 'Primeiro perfil.'),
+        );
+      else if (result === 'failed')
+        showToast(
+          gestureText(
+            'No se pudo cambiar de perfil.',
+            'Could not switch profiles.',
+            'Não foi possível mudar de perfil.',
+          ),
+          { kind: 'error' },
+        );
       else showToast(result.name);
     } finally {
       this.changingProfile = false;
@@ -485,12 +539,20 @@ export class Shell {
       // GV Deck: begin on unoccupied space only. A tile owns its entire touch sequence.
       let start: { x: number; y: number; at: number; id: string; finger: number } | null = null;
       let second: Touch | null = null;
-      const occupied = '.deck-grid-tile-surface,button,input,a,textarea,select,[contenteditable],[role="button"],[role="slider"]';
+      const occupied =
+        '.deck-grid-tile-surface,button,input,a,textarea,select,[contenteditable],[role="button"],[role="slider"]';
       // Capture extra contacts even when a tile stops propagation. Never take over a tile's gesture.
       const extra = (event: TouchEvent) => {
         const target = event.target;
-        if (!start || second || Date.now() - start.at > 200 || event.touches.length !== 2 ||
-            !(target instanceof Element) || !this.deckHost?.contains(target) || target.closest(occupied)) {
+        if (
+          !start ||
+          second ||
+          Date.now() - start.at > 200 ||
+          event.touches.length !== 2 ||
+          !(target instanceof Element) ||
+          !this.deckHost?.contains(target) ||
+          target.closest(occupied)
+        ) {
           reset();
           return;
         }
@@ -502,59 +564,96 @@ export class Shell {
         second = null;
         document.removeEventListener('touchstart', extra, true);
       };
-      this.deckHost.addEventListener('touchstart', event => {
-        if (second) return;
-        reset();
-        const current = this.client.deck.currentFolder;
-        if (!gesturesEnabled() || !current || event.touches.length !== 1 || this.edgeSwipeBlocked()) return;
-        if (!(event.target instanceof Element) || event.target.closest(occupied)) return;
-        const point = event.touches[0];
-        if (this.edgeSwipe && point.clientX < 60) return;
-        document.addEventListener('touchstart', extra, { capture: true, passive: true });
-        start = {x: point.clientX, y: point.clientY, at: Date.now(), id: current.id, finger: point.identifier};
-      }, { passive: true });
-      this.deckHost.addEventListener('touchmove', event => {
-        if (event.touches.length !== (second ? 2 : 1)) reset();
-      }, { passive: true });
+      this.deckHost.addEventListener(
+        'touchstart',
+        (event) => {
+          if (second) return;
+          reset();
+          const current = this.client.deck.currentFolder;
+          if (
+            !gesturesEnabled() ||
+            !current ||
+            event.touches.length !== 1 ||
+            this.edgeSwipeBlocked()
+          )
+            return;
+          if (!(event.target instanceof Element) || event.target.closest(occupied)) return;
+          const point = event.touches[0];
+          if (this.edgeSwipe && point.clientX < 60) return;
+          document.addEventListener('touchstart', extra, { capture: true, passive: true });
+          start = {
+            x: point.clientX,
+            y: point.clientY,
+            at: Date.now(),
+            id: current.id,
+            finger: point.identifier,
+          };
+        },
+        { passive: true },
+      );
+      this.deckHost.addEventListener(
+        'touchmove',
+        (event) => {
+          if (event.touches.length !== (second ? 2 : 1)) reset();
+        },
+        { passive: true },
+      );
       this.deckHost.addEventListener('touchcancel', reset);
-      this.deckHost.addEventListener('touchend', event => {
-        const from = start;
-        const other = second;
-        reset();
-        const deck = this.client.deck;
-        const current = deck.currentFolder;
-        if (!from || !current || from.id !== current.id || Date.now() - from.at > 700 ||
-            !gesturesEnabled() || this.edgeSwipeBlocked()) return;
-        if (other) {
-          const points = Array.from(event.changedTouches).concat(Array.from(event.touches));
-          const a = points.find(t => t.identifier === from.finger);
-          const b = points.find(t => t.identifier === other.identifier);
-          if (!a || !b || points.length !== 2) return;
-          const dx = a.clientX - from.x, dx2 = b.clientX - other.clientX;
-          if (dx * dx2 > 0 && Math.min(Math.abs(dx), Math.abs(dx2)) >= 65 &&
+      this.deckHost.addEventListener(
+        'touchend',
+        (event) => {
+          const from = start;
+          const other = second;
+          reset();
+          const deck = this.client.deck;
+          const current = deck.currentFolder;
+          if (
+            !from ||
+            !current ||
+            from.id !== current.id ||
+            Date.now() - from.at > 700 ||
+            !gesturesEnabled() ||
+            this.edgeSwipeBlocked()
+          )
+            return;
+          if (other) {
+            const points = Array.from(event.changedTouches).concat(Array.from(event.touches));
+            const a = points.find((t) => t.identifier === from.finger);
+            const b = points.find((t) => t.identifier === other.identifier);
+            if (!a || !b || points.length !== 2) return;
+            const dx = a.clientX - from.x,
+              dx2 = b.clientX - other.clientX;
+            if (
+              dx * dx2 > 0 &&
+              Math.min(Math.abs(dx), Math.abs(dx2)) >= 65 &&
               Math.abs(dx) >= 2 * Math.abs(a.clientY - from.y) &&
-              Math.abs(dx2) >= 2 * Math.abs(b.clientY - other.clientY))
-            void this.stepProfile(dx < 0 ? 1 : -1, current.id);
-          return;
-        }
-        if (event.touches.length || event.changedTouches.length !== 1) return;
-        const end = event.changedTouches[0];
-        if (end.identifier !== from.finger) return;
-        const dx = end.clientX - from.x;
-        const dy = end.clientY - from.y;
-        if (Math.abs(dy) >= 65 && Math.abs(dy) >= Math.abs(dx) * 2) {
-          void this.stepProfile(dy < 0 ? 1 : -1, current.id);
-          return;
-        }
-        if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(end.clientY - from.y) * 2) return;
-        const peers = deck.folders.get().filter(f => f.parentId === current.parentId)
-          .sort((a, b) => a.order - b.order);
-        const next = peers[peers.findIndex(f => f.id === current.id) + (dx < 0 ? 1 : -1)];
-        if (!next) return;
-        const history = deck.location.get().history;
-        if (history[history.length - 1] === next.id) deck.back();
-        else deck.openFolder(next.id);
-      }, { passive: true });
+              Math.abs(dx2) >= 2 * Math.abs(b.clientY - other.clientY)
+            )
+              void this.stepProfile(dx < 0 ? 1 : -1, current.id);
+            return;
+          }
+          if (event.touches.length || event.changedTouches.length !== 1) return;
+          const end = event.changedTouches[0];
+          if (end.identifier !== from.finger) return;
+          const dx = end.clientX - from.x;
+          const dy = end.clientY - from.y;
+          if (Math.abs(dy) >= 65 && Math.abs(dy) >= Math.abs(dx) * 2) {
+            void this.stepProfile(dy < 0 ? 1 : -1, current.id);
+            return;
+          }
+          if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(end.clientY - from.y) * 2) return;
+          const peers = deck.folders
+            .get()
+            .filter((f) => f.parentId === current.parentId)
+            .sort((a, b) => a.order - b.order);
+          const next = peers[peers.findIndex((f) => f.id === current.id) + (dx < 0 ? 1 : -1)];
+          if (!next) return;
+          const history = deck.location.get().history;
+          if (history[history.length - 1] === next.id) deck.back();
+          else deck.openFolder(next.id);
+        },
+        { passive: true },
+      );
     }
     return this.deckHost;
   }
@@ -611,9 +710,9 @@ export class Shell {
     this.root.style.background = folder && folder.background ? folder.background : '';
     this.grid.setFocusedWidget(this.deckInput.focusedWidgetId());
 
-    this.grid.update(
-      this.client.deck.displayedWidgets,
-      widgetId => this.client.widgetSessions.treeFor(widgetId));
+    this.grid.update(this.client.deck.displayedWidgets, (widgetId) =>
+      this.client.widgetSessions.treeFor(widgetId),
+    );
   }
 
   private activateFromInput(widgetId: string): boolean {
@@ -630,7 +729,11 @@ export class Shell {
       sessions.sendEvent(widgetId, node.id, activation.name, activation.payload);
       return true;
     }
-    for (const name of [UiComponentEvents.PressStart, UiComponentEvents.PressEnd, UiComponentEvents.Press]) {
+    for (const name of [
+      UiComponentEvents.PressStart,
+      UiComponentEvents.PressEnd,
+      UiComponentEvents.Press,
+    ]) {
       if (emitsEvent(node, name)) sessions.sendEvent(widgetId, node.id, name);
     }
     return true;
@@ -673,9 +776,10 @@ export class Shell {
 
   private armIdleTimer(): void {
     const settings = this.client.deviceScreenSaver.get();
-    const canShow = this.client.app.screen.get() === 'deck'
-      && this.client.app.conditions.get().connected
-      && !this.client.hostLock.showLockScreen();
+    const canShow =
+      this.client.app.screen.get() === 'deck' &&
+      this.client.app.conditions.get().connected &&
+      !this.client.hostLock.showLockScreen();
 
     if (!canShow) {
       this.idleTimer.configure(null);
@@ -725,7 +829,6 @@ export class Shell {
     client.surface('deck').setHidden(reason, hidden);
     client.surface('modal').setHidden(reason, hidden);
   }
-
 }
 
 function panel(title: string, detail: string): HTMLElement {
@@ -751,11 +854,14 @@ function panel(title: string, detail: string): HTMLElement {
   return element;
 }
 
-function iconResolutionSurface(store: IconResolutionStore, displayedWidgetIds: () => string[]): IconResolutionSurface {
+function iconResolutionSurface(
+  store: IconResolutionStore,
+  displayedWidgetIds: () => string[],
+): IconResolutionSurface {
   return {
     get: () => store.get(),
-    set: resolution => store.set(resolution),
-    onChange: listener => {
+    set: (resolution) => store.set(resolution),
+    onChange: (listener) => {
       const offPreference = store.onChange(listener);
       const offObserved = store.onObservedChange(listener);
       return () => {

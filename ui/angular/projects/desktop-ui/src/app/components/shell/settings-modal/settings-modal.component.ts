@@ -1,6 +1,21 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ViewChild, computed, effect, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ViewChild,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
 import { AppStrings, Strings } from '@macro-deck/runtime';
-import { ButtonComponent, ModalComponent, LocalizationService, TranslatePipe, dismissModal } from '@shared';
+import {
+  ButtonComponent,
+  ModalComponent,
+  LocalizationService,
+  TranslatePipe,
+  dismissModal,
+} from '@shared';
 import { LoadingStateComponent } from '../../feedback/loading-state/loading-state.component';
 import { TooltipDirective } from '../../overlay/tooltip/tooltip.directive';
 import { SettingsNavComponent } from '../../settings/settings-nav/settings-nav.component';
@@ -52,8 +67,7 @@ function readPersistedRailCollapsed(): boolean {
 function writePersistedRailCollapsed(collapsed: boolean): void {
   try {
     localStorage.setItem(SETTINGS_RAIL_COLLAPSED_KEY, collapsed ? '1' : '0');
-  } catch {
-  }
+  } catch {}
 }
 
 const PINNED_CATEGORY_LABEL_KEYS: Partial<Record<SettingsCategory, string>> = {
@@ -63,15 +77,33 @@ const PINNED_CATEGORY_LABEL_KEYS: Partial<Record<SettingsCategory, string>> = {
 @Component({
   selector: 'app-settings-modal',
   standalone: true,
-  imports: [ModalComponent, ButtonComponent, LoadingStateComponent, SettingsNavComponent,
-    TooltipDirective, TranslatePipe,
-    AccountSettingsComponent, AppearanceSettingsComponent,
-    StartupSettingsComponent, LanguageSettingsComponent,
-    SecuritySettingsComponent, NetworkSettingsComponent, DevicesSettingsComponent, AdbSettingsComponent,
+  imports: [
+    ModalComponent,
+    ButtonComponent,
+    LoadingStateComponent,
+    SettingsNavComponent,
+    TooltipDirective,
+    TranslatePipe,
+    AccountSettingsComponent,
+    AppearanceSettingsComponent,
+    StartupSettingsComponent,
+    LanguageSettingsComponent,
+    SecuritySettingsComponent,
+    NetworkSettingsComponent,
+    DevicesSettingsComponent,
+    AdbSettingsComponent,
     UsbSettingsComponent,
-    CompanionAppSettingsComponent, AiClientsSettingsComponent,
-    BackupsSettingsComponent, MigrationSettingsComponent,
-    HttpSettingsComponent, LoggingSettingsComponent, DeveloperSettingsComponent, ExperimentsSettingsComponent, ExtensionsSettingsComponent, AboutSettingsComponent],
+    CompanionAppSettingsComponent,
+    AiClientsSettingsComponent,
+    BackupsSettingsComponent,
+    MigrationSettingsComponent,
+    HttpSettingsComponent,
+    LoggingSettingsComponent,
+    DeveloperSettingsComponent,
+    ExperimentsSettingsComponent,
+    ExtensionsSettingsComponent,
+    AboutSettingsComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './settings-modal.component.html',
   styleUrls: ['./settings-modal.component.scss'],
@@ -99,7 +131,13 @@ export class SettingsModalComponent {
   readonly categoryGroups = computed<SettingsCategoryGroup[]>(() => {
     const text = (key: string): string => this.localization.translateKey(key);
     const experiments: SettingsCategoryItem[] = this.developerMode.enabled()
-      ? [{ id: 'experiments', label: text(AppStrings.Settings.Experiments.Heading), icon: 'sparkles' }]
+      ? [
+          {
+            id: 'experiments',
+            label: text(AppStrings.Settings.Experiments.Heading),
+            icon: 'sparkles',
+          },
+        ]
       : [];
 
     return [
@@ -122,9 +160,7 @@ export class SettingsModalComponent {
 
       {
         label: text(Strings.Settings.PrivacyAndSecurity),
-        items: [
-          { id: 'security', label: text(Strings.Settings.Security), icon: 'lock' },
-        ],
+        items: [{ id: 'security', label: text(Strings.Settings.Security), icon: 'lock' }],
       },
       {
         label: text(Strings.Settings.BackupAndData),
@@ -150,16 +186,19 @@ export class SettingsModalComponent {
 
   readonly activeLabel = computed(() => {
     const id = this.activeCategory();
-    const items = this.categoryGroups().flatMap(group => group.items);
+    const items = this.categoryGroups().flatMap((group) => group.items);
     const pinnedKey = PINNED_CATEGORY_LABEL_KEYS[id];
     if (pinnedKey) {
       return this.localization.translateKey(pinnedKey);
     }
-    return items.find(category => category.id === id)?.label ?? '';
+    return items.find((category) => category.id === id)?.label ?? '';
   });
 
-  readonly accountName = computed(() =>
-    this.connect.session()?.account?.displayName ?? this.localization.translateKey(AppStrings.Settings.Modal.AccountDefaultName));
+  readonly accountName = computed(
+    () =>
+      this.connect.session()?.account?.displayName ??
+      this.localization.translateKey(AppStrings.Settings.Modal.AccountDefaultName),
+  );
 
   constructor() {
     void this.restartNotice.refresh();

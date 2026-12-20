@@ -68,14 +68,27 @@ writeFileSync(
 );
 // A personal build carries the public identity, never a fixed address or private key.
 const personal = process.argv.includes('--personal');
-const pin = personal ? createHash('sha256').update(new X509Certificate(
-  readFileSync(join(process.env.APPDATA!, 'GVDeck/keys/public-tls.crt.pem'))
-).raw).digest('base64') : '';
-writeFileSync(join(values, 'wifi.xml'),
+const pin = personal
+  ? createHash('sha256')
+      .update(
+        new X509Certificate(
+          readFileSync(join(process.env.APPDATA!, 'GVDeck/keys/public-tls.crt.pem')),
+        ).raw,
+      )
+      .digest('base64')
+  : '';
+writeFileSync(
+  join(values, 'wifi.xml'),
   '<resources><string name="wifi_origin"></string><string name="pc_pin" translatable="false">' +
-  pin + '</string><string name="wake_mac" translatable="false">' + wakeMac(personal ? process.env.GV_WIFI_ADAPTER_IP ?? '' : '') + '</string></resources>');
-writeFileSync(join(xml, 'network_security_config.xml'),
-  '<network-security-config><base-config cleartextTrafficPermitted="false"/></network-security-config>');
+    pin +
+    '</string><string name="wake_mac" translatable="false">' +
+    wakeMac(personal ? (process.env.GV_WIFI_ADAPTER_IP ?? '') : '') +
+    '</string></resources>',
+);
+writeFileSync(
+  join(xml, 'network_security_config.xml'),
+  '<network-security-config><base-config cleartextTrafficPermitted="false"/></network-security-config>',
+);
 mkdirSync(drawable, { recursive: true });
 copyFileSync('gv.png', join(drawable, 'gv.png'));
 cpSync('res', join(tmp, 'res'), { recursive: true });

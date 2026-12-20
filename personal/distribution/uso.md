@@ -1,10 +1,13 @@
 # GV Deck · Guía de uso
 
-En Store podés instalar el paquete local de Lucide o importar iconos compatibles de otros catálogos. Las extensiones de otros fabricantes requieren una integración propia.
+En Store podés instalar el paquete local de Lucide o importar iconos compatibles de otros catálogos.
+Las extensiones de otros fabricantes requieren una integración propia.
 
-Abrí Vivo para comprobar el transporte y la respuesta de la PC. Activá Controles desde la PC solo si querés que Windows pueda ajustar la pantalla del teléfono mientras el panel esté visible.
+Abrí Vivo para comprobar el transporte y la respuesta de la PC. Activá Controles desde la PC solo si
+querés que Windows pueda ajustar la pantalla del teléfono mientras el panel esté visible.
 
-En 1.9, vinculá el Samsung u otro Android con el QR de Windows. Wi-Fi descubre la PC en la red local y USB usa el túnel de ADB. Ambos verifican el certificado por HTTPS.
+En 1.9, vinculá el Samsung u otro Android con el QR de Windows. Wi-Fi descubre la PC en la red local
+y USB usa el túnel de ADB. Ambos verifican el certificado por HTTPS.
 
 ## Comprobar si el panel está listo
 

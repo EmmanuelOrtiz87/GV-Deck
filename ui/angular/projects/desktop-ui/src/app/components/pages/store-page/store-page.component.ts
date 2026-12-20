@@ -1,25 +1,63 @@
 import { IconPackService } from '../../../services/icon-pack.service';
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, Injector, OnDestroy, OnInit, afterNextRender, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  OnDestroy,
+  OnInit,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
-import { AppStrings, StoreCatalogItemBody, StoreCatalogSection, StoreExtensionKind } from '@macro-deck/runtime';
-import { ApiService, ButtonComponent, ErrorBannerComponent, InputComponent, LocalizationService, ToastService, TranslatePipe } from '@shared';
+import {
+  AppStrings,
+  StoreCatalogItemBody,
+  StoreCatalogSection,
+  StoreExtensionKind,
+} from '@macro-deck/runtime';
+import {
+  ApiService,
+  ButtonComponent,
+  ErrorBannerComponent,
+  InputComponent,
+  LocalizationService,
+  ToastService,
+  TranslatePipe,
+} from '@shared';
 import { EmptyStateComponent } from '../../feedback/empty-state/empty-state.component';
 import { SelectComponent, SelectOption } from '../../forms/select/select.component';
 import { ConfirmationModalComponent } from '../../overlay/confirmation-modal/confirmation-modal.component';
 import { StoreCommunityNoticeComponent } from '../../store/store-community-notice.component';
 import { StoreFooterComponent } from '../../store/store-footer.component';
 import { StorePageHeaderComponent } from '../../store/store-page-header.component';
-import { StoreSectionComponent, StoreUnsignedInstallRequest } from '../../store/store-section.component';
-import { StoreBrowseStateService, isHistoryNavigation, isStoreDetailUrl } from '../../../services/store-browse-state.service';
+import {
+  StoreSectionComponent,
+  StoreUnsignedInstallRequest,
+} from '../../store/store-section.component';
+import {
+  StoreBrowseStateService,
+  isHistoryNavigation,
+  isStoreDetailUrl,
+} from '../../../services/store-browse-state.service';
 import { StoreCatalogService } from '../../../services/store-catalog.service';
 import { StoreCategoryService, storeCategoryName } from '../../../services/store-category.service';
 import { StoreOperationService } from '../../../services/store-operation.service';
 import { StoreRatingsService } from '../../../services/store-ratings.service';
 import { UpdateModalService } from '../../../services/update-modal.service';
 import { UpdateService } from '../../../services/update.service';
-import { storeKindIcon, storeUninstallErrorKey, storeUninstallMessageKey } from '../../../util/store-operation-display';
+import {
+  storeKindIcon,
+  storeUninstallErrorKey,
+  storeUninstallMessageKey,
+} from '../../../util/store-operation-display';
 
 type KindFilter = 'all' | StoreExtensionKind;
 
@@ -34,7 +72,11 @@ const BROWSE_KINDS: StoreExtensionKind[] = ['Plugin', 'IconPack'];
 const KIND_OPTIONS: KindOption[] = [
   { value: 'all', icon: 'grid', labelKey: AppStrings.Store.Page.KindAll },
   { value: 'Plugin', icon: storeKindIcon('Plugin'), labelKey: AppStrings.Store.Page.KindPlugins },
-  { value: 'IconPack', icon: storeKindIcon('IconPack'), labelKey: AppStrings.Store.Page.KindIconPacks },
+  {
+    value: 'IconPack',
+    icon: storeKindIcon('IconPack'),
+    labelKey: AppStrings.Store.Page.KindIconPacks,
+  },
 ];
 
 const DISCOVERY_TAKE = 6;
@@ -45,7 +87,13 @@ const FEATURED_TAKE = 50;
 
 const DEFAULT_SORT: StoreCatalogSection = 'popular';
 
-const SORT_SECTIONS: readonly StoreCatalogSection[] = ['all', 'popular', 'name', 'newest', 'recentlyUpdated'];
+const SORT_SECTIONS: readonly StoreCatalogSection[] = [
+  'all',
+  'popular',
+  'name',
+  'newest',
+  'recentlyUpdated',
+];
 const BEST_MATCH_SORT: StoreCatalogSection = 'all';
 
 export const STORE_SUPPORTED_ONLY_STORAGE_KEY = 'macrodeck.store.supportedOnly';
@@ -107,9 +155,32 @@ export class StorePageComponent implements OnInit, OnDestroy {
   protected readonly importError = signal(false);
   protected readonly resources = computed(() => {
     const language = this.localization.culture().toLowerCase().split('-')[0];
-    if (language === 'es') return ['Iconos para GV Deck', 'Instalar 32 iconos de Lucide', 'Importar paquete', 'No se pudo importar. Revisá el archivo y volvé a intentar.', 'Catálogos externos', 'Usá paquetes de iconos con licencia. Los plugins de otras plataformas requieren su propia aplicación.'];
-    if (language === 'pt') return ['Ícones para GV Deck', 'Instalar 32 ícones do Lucide', 'Importar pacote', 'Falha ao importar. Confira o arquivo e tente novamente.', 'Catálogos externos', 'Use pacotes de ícones licenciados. Plugins de outras plataformas precisam do aplicativo original.'];
-    return ['Icons for GV Deck', 'Install 32 Lucide icons', 'Import pack', 'Import failed. Check the file and try again.', 'External catalogs', 'Use licensed icon packs. Plugins for other platforms require their own application.'];
+    if (language === 'es')
+      return [
+        'Iconos para GV Deck',
+        'Instalar 32 iconos de Lucide',
+        'Importar paquete',
+        'No se pudo importar. Revisá el archivo y volvé a intentar.',
+        'Catálogos externos',
+        'Usá paquetes de iconos con licencia. Los plugins de otras plataformas requieren su propia aplicación.',
+      ];
+    if (language === 'pt')
+      return [
+        'Ícones para GV Deck',
+        'Instalar 32 ícones do Lucide',
+        'Importar pacote',
+        'Falha ao importar. Confira o arquivo e tente novamente.',
+        'Catálogos externos',
+        'Use pacotes de ícones licenciados. Plugins de outras plataformas precisam do aplicativo original.',
+      ];
+    return [
+      'Icons for GV Deck',
+      'Install 32 Lucide icons',
+      'Import pack',
+      'Import failed. Check the file and try again.',
+      'External catalogs',
+      'Use licensed icon packs. Plugins for other platforms require their own application.',
+    ];
   });
 
   protected async importResources(input?: HTMLInputElement): Promise<void> {
@@ -123,7 +194,7 @@ export class StorePageComponent implements OnInit, OnDestroy {
         if (!response.ok) throw new Error('Lucide package unavailable');
         files.push(new File([await response.blob()], 'GV Lucide.zip', { type: 'application/zip' }));
       }
-      if (!await this.injector.get(IconPackService).importPacks(files)) {
+      if (!(await this.injector.get(IconPackService).importPacks(files))) {
         this.importError.set(true);
         return;
       }
@@ -136,18 +207,21 @@ export class StorePageComponent implements OnInit, OnDestroy {
     }
   }
 
-  protected readonly kindOptions = computed(() => KIND_OPTIONS.map(option => ({
-    ...option,
-    label: this.localization.translateKey(option.labelKey),
-    count: this.kindCounts().get(option.value) ?? null,
-  })));
+  protected readonly kindOptions = computed(() =>
+    KIND_OPTIONS.map((option) => ({
+      ...option,
+      label: this.localization.translateKey(option.labelKey),
+      count: this.kindCounts().get(option.value) ?? null,
+    })),
+  );
 
   protected readonly categoryOptions = computed(() => {
     const culture = this.localization.culture();
     const active = this.tag();
-    return this.categories.categories()
-      .filter(category => category.count > 0 || category.id === active)
-      .map(category => ({
+    return this.categories
+      .categories()
+      .filter((category) => category.count > 0 || category.id === active)
+      .map((category) => ({
         id: category.id,
         label: storeCategoryName(category, culture),
         active: category.id === active,
@@ -156,12 +230,20 @@ export class StorePageComponent implements OnInit, OnDestroy {
 
   protected readonly sortOptions = computed<SelectOption[]>(() => [
     ...(this.searching()
-      ? [{ value: BEST_MATCH_SORT, label: this.localization.translateKey(AppStrings.Store.Page.SortBestMatch) }]
+      ? [
+          {
+            value: BEST_MATCH_SORT,
+            label: this.localization.translateKey(AppStrings.Store.Page.SortBestMatch),
+          },
+        ]
       : []),
     { value: 'popular', label: this.localization.translateKey(AppStrings.Store.Page.SortPopular) },
     { value: 'name', label: this.localization.translateKey(AppStrings.Store.Page.SortName) },
     { value: 'newest', label: this.localization.translateKey(AppStrings.Store.Page.SortNewest) },
-    { value: 'recentlyUpdated', label: this.localization.translateKey(AppStrings.Store.Page.SortRecentlyUpdated) },
+    {
+      value: 'recentlyUpdated',
+      label: this.localization.translateKey(AppStrings.Store.Page.SortRecentlyUpdated),
+    },
   ]);
 
   protected readonly featuredItems = signal<StoreCatalogItemBody[]>([]);
@@ -169,8 +251,9 @@ export class StorePageComponent implements OnInit, OnDestroy {
   private readonly newestItems = signal<StoreCatalogItemBody[]>([]);
   private readonly recentlyUpdatedItems = signal<StoreCatalogItemBody[]>([]);
 
-  protected readonly featuredKeys = computed<ReadonlySet<string>>(() =>
-    new Set(this.featuredItems().map(key)));
+  protected readonly featuredKeys = computed<ReadonlySet<string>>(
+    () => new Set(this.featuredItems().map(key)),
+  );
 
   // The rows are this page's own snapshot, so they need the supersede rule the catalog cache has:
   // two discovery loads racing a filter change could otherwise leave the rows on the older filter
@@ -178,8 +261,9 @@ export class StorePageComponent implements OnInit, OnDestroy {
   private discoveryGeneration = 0;
   private countGeneration = 0;
 
-  protected readonly showRows = computed(() =>
-    !this.searching() && !this.narrowed() && this.catalog.total() >= ROWS_MIN_CATALOG);
+  protected readonly showRows = computed(
+    () => !this.searching() && !this.narrowed() && this.catalog.total() >= ROWS_MIN_CATALOG,
+  );
 
   protected readonly featuredRow = computed(() => this.featuredItems().slice(0, DISCOVERY_TAKE));
 
@@ -187,7 +271,7 @@ export class StorePageComponent implements OnInit, OnDestroy {
     const installs = this.ratings.installs();
     const shown = new Set(this.featuredRow().map(key));
     return this.popularCandidates()
-      .filter(item => !shown.has(key(item)) && (installs.get(item.id) ?? 0) > 0)
+      .filter((item) => !shown.has(key(item)) && (installs.get(item.id) ?? 0) > 0)
       .slice(0, DISCOVERY_TAKE);
   });
 
@@ -201,17 +285,32 @@ export class StorePageComponent implements OnInit, OnDestroy {
     return registry !== null && !registry.hasCatalog;
   });
 
-  protected readonly showEmptyCatalog = computed(() =>
-    !this.showUnavailable() && !this.catalog.isLoading() && !this.catalog.loadError()
-    && this.catalog.items().length === 0 && !this.searching() && !this.narrowed() && this.kind() === 'all'
-    && (this.unfilteredTotal() ?? 0) === 0);
+  protected readonly showEmptyCatalog = computed(
+    () =>
+      !this.showUnavailable() &&
+      !this.catalog.isLoading() &&
+      !this.catalog.loadError() &&
+      this.catalog.items().length === 0 &&
+      !this.searching() &&
+      !this.narrowed() &&
+      this.kind() === 'all' &&
+      (this.unfilteredTotal() ?? 0) === 0,
+  );
 
-  protected readonly showEmptyResults = computed(() =>
-    !this.showUnavailable() && !this.showEmptyCatalog() && !this.catalog.isLoading()
-    && !this.catalog.loadError() && this.catalog.items().length === 0);
+  protected readonly showEmptyResults = computed(
+    () =>
+      !this.showUnavailable() &&
+      !this.showEmptyCatalog() &&
+      !this.catalog.isLoading() &&
+      !this.catalog.loadError() &&
+      this.catalog.items().length === 0,
+  );
 
   protected readonly resultCount = computed(() =>
-    this.localization.translateKey(AppStrings.Store.Page.ResultCount, { count: this.catalog.total() }));
+    this.localization.translateKey(AppStrings.Store.Page.ResultCount, {
+      count: this.catalog.total(),
+    }),
+  );
 
   protected readonly hiddenCount = computed(() => {
     const unfiltered = this.unfilteredTotal();
@@ -222,11 +321,16 @@ export class StorePageComponent implements OnInit, OnDestroy {
   });
 
   protected readonly hiddenMessage = computed(() =>
-    this.localization.translateKey(AppStrings.Store.Page.HiddenUnsupported, { count: this.hiddenCount() }));
+    this.localization.translateKey(AppStrings.Store.Page.HiddenUnsupported, {
+      count: this.hiddenCount(),
+    }),
+  );
 
   protected readonly pendingUninstall = signal<StoreCatalogItemBody | null>(null);
 
-  protected readonly uninstallHeading = computed(() => this.localization.translateKey(AppStrings.Store.UninstallHeading));
+  protected readonly uninstallHeading = computed(() =>
+    this.localization.translateKey(AppStrings.Store.UninstallHeading),
+  );
 
   protected readonly uninstallMessage = computed(() => {
     const item = this.pendingUninstall();
@@ -251,21 +355,29 @@ export class StorePageComponent implements OnInit, OnDestroy {
       return this.localization.translateKey(AppStrings.Store.Page.PublisherHeading, { publisher });
     }
     if (this.searching()) {
-      return this.localization.translateKey(AppStrings.Store.Page.SearchResultsFor, { query: this.search().trim() });
+      return this.localization.translateKey(AppStrings.Store.Page.SearchResultsFor, {
+        query: this.search().trim(),
+      });
     }
     switch (this.kind()) {
-      case 'Plugin': return this.localization.translateKey(AppStrings.Store.Page.KindPlugins);
-      case 'IconPack': return this.localization.translateKey(AppStrings.Store.Page.KindIconPacks);
-      default: return this.localization.translateKey(AppStrings.Store.Page.AllSectionHeading);
+      case 'Plugin':
+        return this.localization.translateKey(AppStrings.Store.Page.KindPlugins);
+      case 'IconPack':
+        return this.localization.translateKey(AppStrings.Store.Page.KindIconPacks);
+      default:
+        return this.localization.translateKey(AppStrings.Store.Page.AllSectionHeading);
     }
   });
 
   constructor() {
     effect(() => {
       const ids = [
-        ...this.featuredItems(), ...this.popularCandidates(), ...this.newestItems(),
-        ...this.recentlyUpdatedItems(), ...this.catalog.items(),
-      ].map(item => item.id);
+        ...this.featuredItems(),
+        ...this.popularCandidates(),
+        ...this.newestItems(),
+        ...this.recentlyUpdatedItems(),
+        ...this.catalog.items(),
+      ].map((item) => item.id);
       this.ratings.ratings();
       untracked(() => void this.ratings.ensure(ids));
     });
@@ -273,7 +385,8 @@ export class StorePageComponent implements OnInit, OnDestroy {
     // catalog.items() reloads on this event through StoreCatalogService, but the discovery rows are
     // this page's own snapshot, filled only by loadDiscovery() - so without this they go stale after
     // any install/uninstall and disagree with the grid on install state.
-    this.api.onNotification('StoreCatalogChangedEvent')
+    this.api
+      .onNotification('StoreCatalogChangedEvent')
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
         if (!this.searching()) {
@@ -284,16 +397,28 @@ export class StorePageComponent implements OnInit, OnDestroy {
   }
 
   async ngOnInit(): Promise<void> {
-    const returning = isHistoryNavigation(this.router.currentNavigation() ?? this.router.lastSuccessfulNavigation());
+    const returning = isHistoryNavigation(
+      this.router.currentNavigation() ?? this.router.lastSuccessfulNavigation(),
+    );
     this.applyParams(this.route.snapshot.queryParamMap);
     await this.runQuery();
     if (returning) {
       await this.restoreBrowsePosition();
     }
 
-    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       // An address this page wrote itself lags behind typing; only an outside change is applied.
-      if (this.writtenParams.has(paramsKey(params.get('q'), params.get('kind'), params.get('sort'), params.get('publisher'), params.get('tag')))) {
+      if (
+        this.writtenParams.has(
+          paramsKey(
+            params.get('q'),
+            params.get('kind'),
+            params.get('sort'),
+            params.get('publisher'),
+            params.get('tag'),
+          ),
+        )
+      ) {
         return;
       }
       if (this.applyParams(params)) {
@@ -454,16 +579,24 @@ export class StorePageComponent implements OnInit, OnDestroy {
       });
     }
     const kindParam = params.get('kind');
-    const kind: KindFilter = kindParam && KIND_OPTIONS.some(option => option.value === kindParam)
-      ? kindParam as KindFilter
-      : 'all';
+    const kind: KindFilter =
+      kindParam && KIND_OPTIONS.some((option) => option.value === kindParam)
+        ? (kindParam as KindFilter)
+        : 'all';
     const sortParam = params.get('sort');
-    const sort: StoreCatalogSection = sortParam && SORT_SECTIONS.includes(sortParam as StoreCatalogSection)
-      ? sortParam as StoreCatalogSection
-      : search.trim() ? BEST_MATCH_SORT : DEFAULT_SORT;
+    const sort: StoreCatalogSection =
+      sortParam && SORT_SECTIONS.includes(sortParam as StoreCatalogSection)
+        ? (sortParam as StoreCatalogSection)
+        : search.trim()
+          ? BEST_MATCH_SORT
+          : DEFAULT_SORT;
 
-    const changed = search !== this.search() || publisher !== this.publisher() || tag !== this.tag()
-      || kind !== this.kind() || sort !== this.sort();
+    const changed =
+      search !== this.search() ||
+      publisher !== this.publisher() ||
+      tag !== this.tag() ||
+      kind !== this.kind() ||
+      sort !== this.sort();
     this.search.set(search);
     this.publisher.set(publisher);
     this.tag.set(tag);
@@ -487,12 +620,14 @@ export class StorePageComponent implements OnInit, OnDestroy {
         this.writtenParams.delete(written);
       }
     };
-    void Promise.resolve(this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { q, kind, sort },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    })).finally(release);
+    void Promise.resolve(
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { q, kind, sort },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      }),
+    ).finally(release);
   }
 
   private scroller(): HTMLElement | null {
@@ -508,7 +643,12 @@ export class StorePageComponent implements OnInit, OnDestroy {
     if (!snapshot) {
       return;
     }
-    while (!this.destroyed && this.catalog.items().length < snapshot.itemCount && this.catalog.hasMore() && !this.catalog.loadError()) {
+    while (
+      !this.destroyed &&
+      this.catalog.items().length < snapshot.itemCount &&
+      this.catalog.hasMore() &&
+      !this.catalog.loadError()
+    ) {
       const before = this.catalog.items().length;
       await this.catalog.loadMore();
       if (this.catalog.items().length === before) {
@@ -518,12 +658,15 @@ export class StorePageComponent implements OnInit, OnDestroy {
     if (this.destroyed) {
       return;
     }
-    afterNextRender(() => {
-      const scroller = this.scroller();
-      if (scroller) {
-        scroller.scrollTop = snapshot.scrollTop;
-      }
-    }, { injector: this.injector });
+    afterNextRender(
+      () => {
+        const scroller = this.scroller();
+        if (scroller) {
+          scroller.scrollTop = snapshot.scrollTop;
+        }
+      },
+      { injector: this.injector },
+    );
   }
 
   private effectiveKinds(): StoreExtensionKind[] {
@@ -558,13 +701,14 @@ export class StorePageComponent implements OnInit, OnDestroy {
     const publisher = this.publisher() ?? undefined;
     const tag = this.tag() ?? undefined;
     const count = (kinds: StoreExtensionKind[], onlySupported: boolean | undefined) =>
-      this.api.getStoreCatalog({ kinds, search, publisher, tag, supportedOnly: onlySupported, take: 1 })
-        .then(response => response.total ?? 0)
+      this.api
+        .getStoreCatalog({ kinds, search, publisher, tag, supportedOnly: onlySupported, take: 1 })
+        .then((response) => response.total ?? 0)
         .catch(() => null);
 
     const [all, ...perKind] = await Promise.all([
       count(BROWSE_KINDS, supportedOnly),
-      ...BROWSE_KINDS.map(kind => count([kind], supportedOnly)),
+      ...BROWSE_KINDS.map((kind) => count([kind], supportedOnly)),
     ]);
     const unfiltered = supportedOnly ? await count(this.effectiveKinds(), undefined) : null;
     if (generation !== this.countGeneration) {
@@ -590,8 +734,9 @@ export class StorePageComponent implements OnInit, OnDestroy {
     const supportedOnly = this.supportedOnly() || undefined;
     const generation = ++this.discoveryGeneration;
     const query = (section: StoreCatalogSection, take: number) =>
-      this.api.getStoreCatalog({ kinds, section, take, supportedOnly })
-        .then(response => response.items ?? [])
+      this.api
+        .getStoreCatalog({ kinds, section, take, supportedOnly })
+        .then((response) => response.items ?? [])
         .catch(() => [] as StoreCatalogItemBody[]);
 
     const [featured, popular, newest, recentlyUpdated] = await Promise.all([
@@ -612,7 +757,7 @@ export class StorePageComponent implements OnInit, OnDestroy {
 }
 
 function paramsKey(...values: (string | null | undefined)[]): string {
-  return JSON.stringify(values.map(value => value || null));
+  return JSON.stringify(values.map((value) => value || null));
 }
 
 function key(item: StoreCatalogItemBody): string {
@@ -635,9 +780,11 @@ function writeSupportedOnly(value: boolean): void {
   }
 }
 
-function mergeFresh(newest: StoreCatalogItemBody[],
+function mergeFresh(
+  newest: StoreCatalogItemBody[],
   recentlyUpdated: StoreCatalogItemBody[],
-  excluded: ReadonlySet<string>): StoreCatalogItemBody[] {
+  excluded: ReadonlySet<string>,
+): StoreCatalogItemBody[] {
   const merged = new Map<string, StoreCatalogItemBody>();
   for (const item of [...newest, ...recentlyUpdated]) {
     const id = key(item);

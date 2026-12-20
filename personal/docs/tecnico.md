@@ -1,8 +1,13 @@
 # GV Deck 1.9.0 · Referencia técnica
 
-El modo Wi-Fi se activa con `%LOCALAPPDATA%\GVDeck\wifi-auto.enabled` y se aplica al reiniciar GV Deck. Permití TCP 8294 entrante solo al ejecutable GVDeckHost.exe por interfaz inalámbrica desde la subred local. Si cambia la ruta del ejecutable, actualizá la regla. Para usar solo USB, desactivá Wi-Fi en GV Deck y reinicialo. Nunca reenvíes el puerto privado del editor.
+El modo Wi-Fi se activa con `%LOCALAPPDATA%\GVDeck\wifi-auto.enabled` y se aplica al reiniciar GV
+Deck. Permití TCP 8294 entrante solo al ejecutable GVDeckHost.exe por interfaz inalámbrica desde la
+subred local. Si cambia la ruta del ejecutable, actualizá la regla. Para usar solo USB, desactivá
+Wi-Fi en GV Deck y reinicialo. Nunca reenvíes el puerto privado del editor.
 
-Android busca `_gvdeck._tcp` y verifica la huella del certificado de la PC antes de usar la sesión. Un cambio de dirección no requiere volver a compilar. USB usa `adb reverse tcp:8294 tcp:8294`. El servicio web de 8293 queda en loopback.
+Android busca `_gvdeck._tcp` y verifica la huella del certificado de la PC antes de usar la sesión.
+Un cambio de dirección no requiere volver a compilar. USB usa `adb reverse tcp:8294 tcp:8294`. El
+servicio web de 8293 queda en loopback.
 
 ## Historial hasta 1.8
 

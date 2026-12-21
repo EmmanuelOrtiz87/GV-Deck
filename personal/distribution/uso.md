@@ -2,20 +2,20 @@
 
 ## Novedades de GV Deck 2.4
 
-Usá Windows 2.4 para ver nombres e iconos en el navegador. En Android entrá en
-**Vivo → Mezcla**. Abrí **Historial y dial** para ver hasta 30 lecturas de CPU y RAM. Tocá
-**Ampliar** o arrastrá el dial verticalmente. Los botones de Spotify, Discord y OBS muestran el
-foco o la presencia de una sesión de audio de Windows. Si hay una sesión, podés saltar a su volumen.
-El indicador de audio no distingue una llamada de una canción.
+Usá Windows 2.4 para ver nombres e iconos en el navegador. En Android entrá en **Vivo → Mezcla**.
+Abrí **Historial y dial** para ver hasta 30 lecturas de CPU y RAM. Tocá **Ampliar** o arrastrá el
+dial verticalmente. Los botones de Spotify, Discord y OBS muestran el foco o la presencia de una
+sesión de audio de Windows. Si hay una sesión, podés saltar a su volumen. El indicador de audio no
+distingue una llamada de una canción.
 
-En **Secuencia**, elegí espera, condición, volumen y salida por cada paso. Agregá hasta seis pasos
-y confirmá con **Ejecutar**. Si falla la conexión, desaparece la salida, se incumple una condición
-o salís del panel, se cancelan los próximos pasos. **Detener** conserva el volumen ya aplicado.
-Las secuencias duran hasta cerrar el panel. Usá un nivel bajo para la primera prueba.
+En **Secuencia**, elegí espera, condición, volumen y salida por cada paso. Agregá hasta seis pasos y
+confirmá con **Ejecutar**. Si falla la conexión, desaparece la salida, se incumple una condición o
+salís del panel, se cancelan los próximos pasos. **Detener** conserva el volumen ya aplicado. Las
+secuencias duran hasta cerrar el panel. Usá un nivel bajo para la primera prueba.
 
-En el cliente web, **Tablero** permite elegir una botonera y confirmar pulsaciones cortas.
-Se bloquean el cierre de ventanas y las teclas que no se pueden identificar. Las carpetas sin teclas, los
-gestos largos y los diseños personalizados siguen disponibles en sus clientes originales según
+En el cliente web, **Tablero** permite elegir una botonera y confirmar pulsaciones cortas. Se
+bloquean el cierre de ventanas y las teclas que no se pueden identificar. Las carpetas sin teclas,
+los gestos largos y los diseños personalizados siguen disponibles en sus clientes originales según
 el perfil. OBS y Home Assistant admiten consultas opcionales de solo lectura desde el cliente web.
 
 ## Novedades de GV Deck 2.3

@@ -3,8 +3,8 @@
 ## Control web local · 2.4
 
 En **Tablero** elegí una carpeta y confirmá cada pulsación. La vista usa las dimensiones de Windows
-y muestra títulos e iconos disponibles. No admite gestos largos, cierre de ventanas, teclas sin identificar ni carpetas
-vacías. Abrí **Secuencia** para encadenar volúmenes, condiciones y esperas.
+y muestra títulos e iconos disponibles. No admite gestos largos, cierre de ventanas, teclas sin
+identificar ni carpetas vacías. Abrí **Secuencia** para encadenar volúmenes, condiciones y esperas.
 
 Para conservar el origen al instalar el sitio desde un navegador compatible, configurá
 **GV_PANEL_PORT** con un puerto local libre entre 1024 y 65535. Al iniciar desde el icono, pegá el
@@ -16,10 +16,10 @@ Servicios opcionales de solo lectura en el equipo que ejecuta Node
 - **OBS Studio** con WebSocket 5 local en 4455. Definí **GV_OBS** en 1 y proporcioná
   **GV_OBS_PASSWORD** en el entorno del proceso para consultar el estado de grabación.
 - **Home Assistant** requiere **GV_HA_ORIGIN** (origen HTTPS con certificado válido),
-  **GV_HA_ENTITY** (por ejemplo, sensor.temperatura) y **GV_HA_TOKEN** en el entorno.
-  Usá una cuenta de permisos mínimos. Mantené los secretos fuera del código y del historial.
-- **Spotify y Discord** usan las sesiones de audio y el foco de Windows. No requieren permisos
-  de cuenta. No hay control directo de listas ni canales de voz.
+  **GV_HA_ENTITY** (por ejemplo, sensor.temperatura) y **GV_HA_TOKEN** en el entorno. Usá una cuenta
+  de permisos mínimos. Mantené los secretos fuera del código y del historial.
+- **Spotify y Discord** usan las sesiones de audio y el foco de Windows. No requieren permisos de
+  cuenta. No hay control directo de listas ni canales de voz.
 
 ### Cómo conectar
 

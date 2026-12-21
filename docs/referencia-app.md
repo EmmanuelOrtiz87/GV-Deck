@@ -8,17 +8,10 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Android · 2 (`AndroidManifest.xml`, `LivePanel.java`)
-- Aplicación de escritorio · 3 (`GVDeck.Viewer.csproj`, `GVDeck.csproj`, …)
-- Documentación · 5 (`README.md`, `UPGRADE.md`, …)
-- Interfaz y recursos · 2 (`guia.html`, `mixer.html`)
-- Otros componentes · 4 (`Installer.nsi`, `control.ts`, …)
-- Pruebas · 2 (`GvLiveTests.cs`, `control.test.ts`)
-- Declaración afectada · `GvLiveTests`
-- Declaración afectada · `ResponseData`
-- Declaración afectada · `startPanel`
+- Documentación · 4 (`README.md`, `uso.md`, …)
+- Interfaz y recursos · 1 (`guia.html`)
 
-Árbol de referencia · 556630bb644e54e0
+Árbol de referencia · 64c36db536b92750
 
 ## Temas del manual
 

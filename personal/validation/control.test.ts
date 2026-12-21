@@ -119,7 +119,7 @@ for (const engine of [chromium, webkit])
             digest: 'a'.repeat(64),
             label: 'Home · tecla',
             window: x ? 'close' : '',
-            artwork: { Title },
+            artwork: { Title: '', ActionTitle: Title },
             x,
             y: 0,
             width: 1,

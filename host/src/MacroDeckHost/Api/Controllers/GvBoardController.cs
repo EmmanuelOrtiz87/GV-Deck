@@ -27,7 +27,66 @@ public sealed class GvBoardController(IFolderCache folders, IProfileCache profil
 	DeviceConnectionTracker connections, WebSocketUiTransport transport, IApplicationFocusCoordinator focus,
 	DeckClientTracker clients, IIconService icons) : ControllerBase
 {
-	private sealed record Artwork(string Title, Guid? Icon);
+	private sealed record Artwork(string Title, Guid? Icon, string ActionTitle);
+	internal static string ActionTitle(JsonElement root)
+	{
+		try
+		{
+			if (!root.TryGetProperty("flows", out var raw)) return "";
+			using var flows = JsonDocument.Parse(raw.GetString() ?? "[]");
+			if (flows.RootElement.GetArrayLength() != 1) return "";
+			var steps = flows.RootElement[0].GetProperty("children");
+			if (steps.GetArrayLength() != 1) return "";
+			var action = steps[0];
+			JsonElement Parameter(string name)
+			{
+				foreach (var p in action.GetProperty("parameters").EnumerateArray())
+					if (p.GetProperty("name").GetString() == name) return p.GetProperty("value");
+				return default;
+			}
+			string Text(string name) => Parameter(name) is { ValueKind: JsonValueKind.String } v ? v.GetString() ?? "" : "";
+			string Safe(string value) => value.Length is > 0 and <= 64 &&
+				value.All(c => char.IsAsciiLetterOrDigit(c) || " .+-_".Contains(c)) ? value : "";
+			switch (action.GetProperty("actionId").GetString())
+			{
+				case "launch-application":
+					var file = Path.GetFileNameWithoutExtension(Text("path").Replace('\\','/'));
+					if (file.Equals("explorer", StringComparison.OrdinalIgnoreCase))
+					{
+						var args = Text("arguments");
+						if (args.Length == 0) return "Explorador";
+						if (!args.StartsWith(@"shell:AppsFolder\", StringComparison.OrdinalIgnoreCase)) return "";
+						var package = args.Split('\\').Last().Split('_')[0];
+						return Safe(package.Split('.').Last());
+					}
+					return Safe(file);
+				case "open-website":
+					return Uri.TryCreate(Text("url"), UriKind.Absolute, out var url) && url.Scheme is "https" or "http" ? Safe(url.IdnHost) : "";
+				case "press-key":
+					var combo = Parameter("combo");
+					var key = combo.GetProperty("key").GetString();
+					var parts = combo.GetProperty("modifiers").EnumerateArray().Select(m => m.GetString()).Append(key);
+					return Safe(string.Join(" + ", parts)) switch
+					{
+						"MediaTrackPrevious" => "Pista anterior",
+						"MediaTrackNext" => "Pista siguiente",
+						"MediaPlayPause" => "Reproducir o pausar",
+						var other => other
+					};
+				case "increase-volume": return "Subir volumen";
+				case "decrease-volume": return "Bajar volumen";
+				case "mute-volume": return "Alternar silencio";
+				case "gv-window-next": return "Ventana siguiente";
+				case "gv-window-previous": return "Ventana anterior";
+				case "gv-window-minimize": return "Minimizar";
+				case "gv-window-maximize": return "Maximizar";
+				case "gv-window-close": return "Cerrar ventana";
+				default: return "";
+			}
+		}
+		catch (Exception e) when (e is JsonException or InvalidOperationException or KeyNotFoundException or UriFormatException) { return ""; }
+	}
+
 	private static Artwork? Details(string data)
 	{
 		try
@@ -40,7 +99,7 @@ public sealed class GvBoardController(IFolderCache folders, IProfileCache profil
 			Guid? id = root.TryGetProperty("icon", out var icon) && icon.ValueKind == JsonValueKind.Object &&
 				icon.TryGetProperty("reference", out var reference) && reference.ValueKind == JsonValueKind.String &&
 				reference.TryGetGuid(out var guid) ? guid : null;
-			return new Artwork(title[..Math.Min(80,title.Length)], id);
+			return new Artwork(title[..Math.Min(80,title.Length)], id, ActionTitle(root));
 		}
 		catch (JsonException) { return null; }
 	}

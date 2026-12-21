@@ -10,7 +10,7 @@ Wi-Fi o USB. La conexión es local y funciona sin cuenta ni instalación de Macr
 [Instalación](#instalación) · [Primeros pasos](#primeros-pasos) ·
 [Recorrido visual](#recorrido-visual) · [Guía de uso](personal/docs/uso.md) · [Ayuda](#ayuda)
 
-**Versión estable 2.3.0** · Windows x64 · Android 10 o posterior · [Licencia Apache 2.0](LICENSE)
+**Versión estable 2.4.0** · Windows x64 · Android 10 o posterior · [Licencia Apache 2.0](LICENSE)
 
 ## Qué podés hacer
 
@@ -32,8 +32,8 @@ archivo de tu plataforma. Para usar la aplicación no necesitás clonar el códi
 | Teléfono | APK para Android 10 o posterior. Para escanear el QR, permití el acceso a la cámara cuando la aplicación lo solicite.        |
 
 Si venís de una edición anterior, revisá las notas de la versión que vas a instalar. La
-[guía de compilación](personal/HOST.md) detalla los requisitos. La versión 2.3 admite
-actualizaciones de Windows desde 1.6.0 hasta 2.2.0. Cerrá GV Deck desde **Ayuda → Salir de GV
+[guía de compilación](personal/HOST.md) detalla los requisitos. La versión 2.4 admite
+actualizaciones de Windows desde 1.6.0 hasta 2.3.0. Cerrá GV Deck desde **Ayuda → Salir de GV
 Deck**. Usá `/RESTORE` con el mismo instalador para recuperar la versión respaldada.
 
 ## Primeros pasos
@@ -101,9 +101,9 @@ En ambas plataformas podés previsualizar combinaciones sin modificar las accion
 ejemplos de [Boreal en el Samsung](docs/screenshots/store-android.png) y
 [Órbita en Windows](docs/screenshots/store-windows.png).
 
-## Vista previa de GV Deck 2.4
+## Novedades de GV Deck 2.4
 
-La beta de Android y el cliente web funcionan con el servidor 2.3. En Android entrá en
+Usá Windows 2.4 para ver nombres e iconos en el navegador. En Android entrá en
 **Vivo → Mezcla**. Abrí **Historial y dial** para ver hasta 30 lecturas de CPU y RAM. Tocá
 **Ampliar** o arrastrá el dial verticalmente. Los botones de Spotify, Discord y OBS muestran el
 foco o la presencia de una sesión de audio de Windows. Si hay una sesión, podés saltar a su volumen.
@@ -115,7 +115,7 @@ o salís del panel, se cancelan los próximos pasos. **Detener** conserva el vol
 Las secuencias duran hasta cerrar el panel. Usá un nivel bajo para la primera prueba.
 
 En el cliente web, **Tablero** permite elegir una botonera y confirmar pulsaciones cortas.
-Las teclas sin título y el cierre de ventanas quedan bloqueados. Las carpetas sin teclas, los
+Se bloquean el cierre de ventanas y las teclas que no se pueden identificar. Las carpetas sin teclas, los
 gestos largos y los diseños personalizados siguen disponibles en sus clientes originales según
 el perfil. OBS y Home Assistant admiten consultas opcionales de solo lectura desde el cliente web.
 
@@ -246,7 +246,7 @@ el archivo, pero no identifica al editor ante Windows.
 
 ## Documentación y código
 
-La distribución 2.3 incluye el servidor para Windows y el cliente para Android. El **Estudio
+La distribución 2.4 incluye el servidor para Windows y el cliente para Android. El **Estudio
 portátil** de la release abre perfiles JSON y diseños .gvstyle en un navegador y descarga el diseño
 sin enviar datos a una PC. Abrí el HTML con JavaScript habilitado. Para editar teclas individuales,
 cargá primero tu perfil. El [editor experimental de perfiles](personal/portable/README.md) permite

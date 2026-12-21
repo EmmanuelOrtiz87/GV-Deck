@@ -320,7 +320,17 @@ final class LivePanel {
         settings.setAllowContentAccess(false);
         settings.setAllowFileAccess(false);
         settings.setJavaScriptEnabled(true);
-        view.setWebChromeClient(new android.webkit.WebChromeClient());
+        view.setWebChromeClient(new android.webkit.WebChromeClient(){
+            @Override public boolean onJsConfirm(android.webkit.WebView source,String url,String message,android.webkit.JsResult result){
+                if(closed || !app.isResumedForBoard()){result.cancel();return true;}
+                app.dialog().setTitle(t("Secuencia de audio","Audio sequence","Sequência de áudio"))
+                    .setMessage(message)
+                    .setPositiveButton(t("Ejecutar","Run","Executar"),(d,i)->result.confirm())
+                    .setNegativeButton(android.R.string.cancel,(d,i)->result.cancel())
+                    .setOnCancelListener(d->result.cancel()).show();
+                return true;
+            }
+        });
         view.setWebViewClient(new android.webkit.WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView w,android.webkit.WebResourceRequest r){return true;}
         });

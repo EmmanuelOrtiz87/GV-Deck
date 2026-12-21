@@ -159,11 +159,12 @@ interface ResponseData {
   media?: string;
   folder?: string;
   client?: string;
+  art?: Record<string, string>;
   entries?: {
     key: string;
     digest: string;
     label: string;
-    artwork?: { Title: string };
+    artwork?: { Title: string; ActionTitle?: string; Icon?: string };
     window?: string;
     columns: number;
     rows: number;
@@ -277,9 +278,12 @@ export async function startPanel(
           columns = Math.max(columns, e.columns || 0, e.x + e.width);
           rows = Math.max(rows, e.rows || 0, e.y + e.height);
           const ref = randomBytes(16).toString('hex');
-          const title = e.artwork?.Title || e.label;
-          const blocked =
-            e.window === 'close' || !e.artwork?.Title || !/^[a-f0-9]{64}$/.test(e.digest);
+          const name = e.artwork?.Title?.trim() || e.artwork?.ActionTitle;
+          const title = name || e.label;
+          const image = e.artwork?.Icon ? board.art?.[e.artwork.Icon] : undefined;
+          const icon =
+            image && /^(iVBOR|[/]9j[/]|UklGR)[a-zA-Z0-9+/=]+$/.test(image) ? image : undefined;
+          const blocked = e.window === 'close' || !name || !/^[a-f0-9]{64}$/.test(e.digest);
           if (!blocked)
             refs.set(ref, {
               folderId: group,
@@ -288,7 +292,16 @@ export async function startPanel(
               triggerType: 'onShortPress',
               clientId: board.client,
             });
-          buttons.push({ title, ref, blocked, x: e.x, y: e.y, width: e.width, height: e.height });
+          buttons.push({
+            icon,
+            title,
+            ref,
+            blocked,
+            x: e.x,
+            y: e.y,
+            width: e.width,
+            height: e.height,
+          });
         }
         return res.end(
           JSON.stringify({ folder: board.folder, folders: [...folders], buttons, columns, rows }),

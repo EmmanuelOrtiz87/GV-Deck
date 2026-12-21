@@ -9,7 +9,19 @@ namespace MacroDeckHost.Tests.UnitTests.Api;
 
 public class GvLiveTests
 {
-	private sealed class Lock(bool locked) : IHostLockState
+	[TestCase("launch-application","path","C:/private/Editor.exe","Editor")]
+ [TestCase("open-website","url","https://example.org/private?token=abc","example.org")]
+ [TestCase("open-website","url","file:///private","")]
+ [TestCase("unknown","url","https://example.org","")]
+ public void BoardTitleDoesNotExportArguments(string actionId,string name,string value,string expected)
+ {
+ var action=new {actionId,parameters=new[]{new {name,value}}};
+ var flows=global::System.Text.Json.JsonSerializer.Serialize(new[]{new {children=new[]{action}}});
+ var root=global::System.Text.Json.JsonSerializer.SerializeToElement(new {flows});
+ Assert.That(GvBoardController.ActionTitle(root),Is.EqualTo(expected));
+ }
+
+ private sealed class Lock(bool locked) : IHostLockState
 	{
 		public bool IsLocked => locked;
 		public bool IsSupported => true;

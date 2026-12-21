@@ -4,7 +4,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
   />
   <title>GV Deck · Mezclador</title>
   <style>
@@ -481,6 +481,23 @@
         for (const item of board.buttons) {
           const b = document.createElement('button');
           b.textContent = item.title;
+          if (item.icon) {
+            const img = document.createElement('img');
+            img.alt = '';
+            img.style.cssText =
+              'display:block;margin:0 auto 5px;max-width:100%;height:32px;object-fit:contain';
+            img.src =
+              'data:image/' +
+              (item.icon.startsWith('iVBOR')
+                ? 'png'
+                : item.icon.startsWith('UklGR')
+                  ? 'webp'
+                  : 'jpeg') +
+              ';base64,' +
+              item.icon;
+            b.prepend(img);
+          }
+          if (item.blocked) b.title = 'Esta tecla requiere el cliente nativo';
           b.style.gridColumn = item.x + 1 + ' / span ' + item.width;
           b.style.gridRow = item.y + 1 + ' / span ' + item.height;
           b.disabled = item.blocked;

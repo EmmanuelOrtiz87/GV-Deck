@@ -1,9 +1,9 @@
 # GV Deck · Editor portátil de perfiles
 
-## Control web local · 2.4 beta
+## Control web local · 2.4
 
 En **Tablero** elegí una carpeta y confirmá cada pulsación. La vista usa las dimensiones de Windows
-y muestra títulos. No admite gestos largos, cierre de ventanas, teclas sin título ni carpetas
+y muestra títulos e iconos disponibles. No admite gestos largos, cierre de ventanas, teclas sin identificar ni carpetas
 vacías. Abrí **Secuencia** para encadenar volúmenes, condiciones y esperas.
 
 Para conservar el origen al instalar el sitio desde un navegador compatible, configurá

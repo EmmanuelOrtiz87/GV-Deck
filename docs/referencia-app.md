@@ -9,20 +9,16 @@ Edición independiente.
 ## Último ajuste registrado
 
 - Android · 2 (`AndroidManifest.xml`, `LivePanel.java`)
-- Documentación · 4 (`README.md`, `uso.md`, …)
+- Aplicación de escritorio · 3 (`GVDeck.Viewer.csproj`, `GVDeck.csproj`, …)
+- Documentación · 5 (`README.md`, `UPGRADE.md`, …)
 - Interfaz y recursos · 2 (`guia.html`, `mixer.html`)
-- Otros componentes · 1 (`control.ts`)
-- Pruebas · 1 (`control.test.ts`)
-- Escenario de prueba · `Secuencias, dial y tablero ·`
-- Escenario de prueba · `Servicios de solo lectura`
-- Escenario de prueba · `Una tecla caduca al actualizar y no se repite tras un fallo`
+- Otros componentes · 4 (`Installer.nsi`, `control.ts`, …)
+- Pruebas · 2 (`GvLiveTests.cs`, `control.test.ts`)
+- Declaración afectada · `GvLiveTests`
 - Declaración afectada · `ResponseData`
-- Declaración afectada · `connectPanel`
-- Declaración afectada · `end`
-- Declaración afectada · `homeState`
-- Declaración afectada · `integrations`
+- Declaración afectada · `startPanel`
 
-Árbol de referencia · fe544b14c22bb666
+Árbol de referencia · 556630bb644e54e0
 
 ## Temas del manual
 
@@ -32,12 +28,12 @@ Edición independiente.
 - `Instalación`
 - `Licencia y procedencia`
 - `Novedades de GV Deck 2.3`
+- `Novedades de GV Deck 2.4`
 - `Novedades de la versión 2.2`
 - `Personalizar y sincronizar`
 - `Primeros pasos`
 - `Qué podés hacer`
 - `Recorrido visual`
-- `Vista previa de GV Deck 2.4`
 
 ## Tareas de Make
 

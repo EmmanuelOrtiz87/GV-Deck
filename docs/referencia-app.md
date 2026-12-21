@@ -8,10 +8,9 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Documentación · 11 (`CHANGELOG.md`, `HOST.md`, …)
-- Interfaz y recursos · 1 (`guia.html`)
+- Documentación · 2 (`package-lock.json`, `package.json`)
 
-Árbol de referencia · 9b3ccbbacf74585b
+Árbol de referencia · 4ddb37676d2a48c6
 
 ## Temas del manual
 

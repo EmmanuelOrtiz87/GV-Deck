@@ -4,7 +4,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta
     http-equiv="Content-Security-Policy"
-    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
   />
   <title>GV Deck · Mezclador</title>
   <style>
@@ -107,26 +107,401 @@
         margin-left: auto;
       }
     }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    [aria-pressed='true'],
+    #run {
+      color: #08182b;
+      background: #74edda;
+    }
+    select {
+      max-width: 100%;
+    }
+    select,
+    summary {
+      padding: 10px;
+      border-radius: 12px;
+      background: #202c47;
+      color: inherit;
+      border: 1px solid #415071;
+    }
+    #grid {
+      display: grid;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    #grid button {
+      overflow-wrap: anywhere;
+      padding: 4px;
+      border-radius: 10px;
+      background: linear-gradient(#2e4264, #182139);
+      box-shadow: inset 0 -4px #0d1627;
+    }
+    canvas {
+      width: 65%;
+      background: #111b32;
+      border-radius: 10px;
+    }
+    canvas.large {
+      width: 100%;
+    }
+    #dial {
+      width: 82px;
+      height: 82px;
+      touch-action: none;
+      border-radius: 50%;
+      background:
+        radial-gradient(closest-side, #17243a 83%, transparent 87%),
+        conic-gradient(#74edda var(--level), #35415a 0);
+    }
+    #state {
+      margin: 12px 0;
+    }
+    [hidden] {
+      display: none !important;
+    }
   </style>
   <header>
-    <h1>GV Deck · Mezclador</h1>
+    <h1>GV Deck · En vivo</h1>
     <button id="reload">Actualizar</button><button id="exit">Cerrar</button>
   </header>
-  <section id="meters"></section>
+  <nav>
+    <button id="sound" aria-pressed="true">Mezcla</button>
+    <button id="automation">Secuencia</button>
+    <button id="deck" hidden>Tablero</button>
+  </nav>
+  <div id="soundPage">
+    <section id="meters"></section>
+    <details>
+      <summary>Historial y dial</summary>
+      <section>
+        <button id="size">Ampliar</button
+        ><canvas id="plot" width="600" height="112" aria-label="Historial de CPU y RAM"></canvas>
+        <small>CPU en verde · RAM en violeta · últimas 30 lecturas</small>
+        <button disabled id="dial" aria-label="Volumen general"></button
+        ><small>Arrastrá hacia arriba o abajo y soltá para ajustar el volumen.</small>
+      </section>
+    </details>
+    <section id="apps"></section>
+    <main></main>
+    <small>Salida predeterminada de Windows · Los cambios se aplican al soltar.</small>
+  </div>
+  <div id="sequence" hidden>
+    <p>
+      Creá una secuencia de volumen para esta sesión. Se detiene si falla una condición o salís del
+      panel.
+    </p>
+    <div id="steps"></div>
+    <section>
+      <button id="add">Añadir paso</button><button id="run">Ejecutar</button
+      ><button id="stop" disabled>Detener</button>
+    </section>
+    <p id="progress" role="status"></p>
+  </div>
+  <div id="boards" hidden>
+    <section id="folders"></section>
+    <div id="grid"></div>
+  </div>
   <div role="status" id="state"></div>
-  <main></main>
-  <small
-    >Salida predeterminada de Windows · Los cambios se aplican al soltar. Una app puede tener varias
-    sesiones.</small
-  >
   <script>
     const $ = (id) => document.getElementById(id),
       root = document.querySelector('main');
-    const bridge = window.GVMix,
-      secret = location.hash.slice(1);
-    if (!bridge) history.replaceState(null, '', location.pathname);
+    const bridge = window.GVMix;
+    let secret = location.hash.slice(1);
+    if (!bridge) {
+      history.replaceState(null, '', location.pathname);
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = '/manifest.webmanifest';
+      document.head.append(link);
+      if (!secret) {
+        const link = prompt('Pegá el enlace temporal de GV Deck para iniciar esta sesión.');
+        let address;
+        try {
+          address = new URL(link);
+        } catch {}
+        if (address?.origin !== location.origin || !/^#[0-9a-f]{64}$/.test(address.hash)) {
+          document.body.textContent =
+            'Abrí el enlace temporal de la terminal para conectar GV Deck.';
+          throw Error('Sesión requerida');
+        }
+        secret = address.hash.slice(1);
+      }
+    }
     let busy = false,
       active = false;
+    let last,
+      generation = 0,
+      running = false,
+      pending,
+      startY,
+      initial;
+    const historyData = [],
+      dial = $('dial');
+    function refresh(live, sessions) {
+      last = live;
+      historyData.push([live.cpu, live.ram]);
+      if (historyData.length > 30) historyData.shift();
+      const ctx = $('plot').getContext('2d');
+      ctx.clearRect(0, 0, 600, 112);
+      ['#74edda', '#b3a4ff'].forEach((color, i) => {
+        ctx.beginPath();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 4;
+        historyData.forEach((pair, n) => {
+          if (pair[i] != null) ctx.lineTo(6 + n * 20, 106 - pair[i]);
+        });
+        ctx.stroke();
+      });
+      showDial(live.volume);
+      $('apps').replaceChildren();
+      for (const name of ['Spotify', 'Discord', 'obs64']) {
+        const match = sessions.filter(
+          (s) => s.name.toLowerCase().replace(/\.exe$/, '') === name.toLowerCase(),
+        );
+        const focused = live.app?.toLowerCase().replace(/\.exe$/, '') === name.toLowerCase();
+        const b = document.createElement('button');
+        b.textContent =
+          (name === 'obs64' ? 'OBS' : name) +
+          ' · ' +
+          (focused
+            ? 'En foco'
+            : match.length
+              ? match.every((s) => s.muted)
+                ? 'Silenciado'
+                : 'Audio'
+              : 'Sin sesión');
+        b.disabled = !match.length;
+        b.onclick = () =>
+          Array.from(root.querySelectorAll('input'))
+            .find((x) => x.getAttribute('aria-label') === match[0].name)
+            ?.focus();
+        $('apps').append(b);
+      }
+    }
+    function showDial(n) {
+      dial.disabled = n == null;
+      dial.textContent = n == null ? '—' : n + '%';
+      dial.style.setProperty('--level', (n || 0) + '%');
+    }
+    $('size').onclick = () => {
+      $('size').textContent = $('plot').classList.toggle('large') ? 'Reducir' : 'Ampliar';
+    };
+    dial.onpointerdown = (e) => {
+      if (active || busy || running) return;
+      dial.setPointerCapture(e.pointerId);
+      active = true;
+      startY = e.clientY;
+      initial = last.volume;
+    };
+    function level(e) {
+      return Math.min(100, Math.max(0, initial + Math.round((startY - e.clientY) / 2)));
+    }
+    dial.onpointermove = (e) => {
+      if (dial.hasPointerCapture(e.pointerId)) showDial(level(e));
+    };
+    dial.onpointerup = (e) => {
+      if (dial.hasPointerCapture(e.pointerId)) {
+        active = false;
+        send('volume:' + level(e));
+      }
+    };
+    dial.onpointercancel = () => {
+      active = false;
+      showDial(last.volume);
+    };
+    dial.onkeydown = (e) => {
+      if (!busy && ['ArrowUp', 'ArrowDown'].includes(e.key)) {
+        e.preventDefault();
+        send('volume:' + Math.min(100, Math.max(0, last.volume + (e.key === 'ArrowUp' ? 1 : -1))));
+      }
+    };
+    let channels = [];
+    function targets(el) {
+      const previous = el.value;
+      el.replaceChildren(new Option('General', ''));
+      for (const [i, s] of channels.entries()) el.add(new Option(s.name + ' · ' + (i + 1), s.key));
+      if (previous) {
+        if (!channels.some((s) => s.key === previous))
+          el.add(new Option('Sesión finalizada', previous));
+        el.value = previous;
+      }
+    }
+    function addStep() {
+      if (running) return;
+      if ($('steps').children.length >= 6) {
+        $('progress').textContent = 'Máximo de seis pasos.';
+        return;
+      }
+      const row = document.createElement('section');
+      for (const [title, items] of [
+        ['Esperar', ['Ahora', '1 s', '3 s', '5 s', '10 s']],
+        [
+          'Condición',
+          ['Siempre', 'Si reproduce', 'Si está en silencio', 'Si hay sonido habilitado'],
+        ],
+        ['Volumen', Array.from({ length: 21 }, (_, n) => n * 5 + '%')],
+      ]) {
+        const select = document.createElement('select');
+        select.setAttribute('aria-label', title);
+        for (const text of items) select.add(new Option(text, text));
+        if (title === 'Volumen') select.selectedIndex = 6;
+        row.append(select);
+      }
+      const target = document.createElement('select');
+      target.className = 'target';
+      target.setAttribute('aria-label', 'Salida');
+      targets(target);
+      row.append(target);
+      const remove = document.createElement('button');
+      remove.textContent = 'Quitar';
+      remove.onclick = () => row.remove();
+      row.append(remove);
+      $('steps').append(row);
+    }
+    $('add').onclick = addStep;
+    addStep();
+    function finish(message) {
+      generation++;
+      running = false;
+      $('reload').disabled = busy;
+      $('progress').textContent = message;
+      $('sequence')
+        .querySelectorAll('button,select')
+        .forEach((el) => (el.disabled = false));
+      $('stop').disabled = true;
+    }
+    $('stop').onclick = () => finish('Detenida. Los cambios aplicados se conservan.');
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && running) $('stop').click();
+    });
+    window.addEventListener('pagehide', () => {
+      if (running) $('stop').click();
+    });
+    $('run').onclick = async () => {
+      const steps = Array.from($('steps').children, (row) =>
+        Array.from(row.querySelectorAll('select'), (s, i) => (i === 3 ? s.value : s.selectedIndex)),
+      );
+      if (!steps.length) {
+        $('progress').textContent = 'Añadí un paso para empezar.';
+        return;
+      }
+      if (
+        busy ||
+        running ||
+        !confirm(
+          '¿Aplicar estos volúmenes en la PC? ' +
+            steps
+              .map(
+                (x, i) =>
+                  $('steps').children[i].querySelector('.target').selectedOptions[0].text +
+                  ' ' +
+                  x[2] * 5 +
+                  '%',
+              )
+              .join(' → '),
+        )
+      )
+        return;
+      running = true;
+      $('reload').disabled = true;
+      const id = ++generation;
+      $('sequence')
+        .querySelectorAll('button,select')
+        .forEach((el) => (el.disabled = true));
+      $('stop').disabled = false;
+      for (const [i, [delay, condition, n, key]] of steps.entries()) {
+        $('progress').textContent = 'Paso ' + (i + 1) + ' de ' + steps.length;
+        await new Promise((r) => setTimeout(r, [0, 1, 3, 5, 10][delay] * 1000));
+        if (id !== generation) return;
+        if (document.hidden) return finish('Panel oculto.');
+        const ok = await send('mixer');
+        if (id !== generation || document.hidden) return;
+        const output = () => (key ? channels.find((s) => s.key === key) : last);
+        if (!ok || output()?.volume == null) return finish('Sin conexión o volumen disponible.');
+        if (
+          ![true, last.media?.startsWith('▶'), output().muted === true, output().muted === false][
+            condition
+          ]
+        )
+          return finish('Condición incumplida. Secuencia detenida.');
+        const applied = await send((key ? 'mix:' + key + ':' : 'volume:') + n * 5);
+        if (id !== generation) return;
+        if (!applied || output()?.volume !== n * 5)
+          return finish('Cambio sin confirmar. Secuencia detenida.');
+      }
+      finish('Secuencia completada.');
+    };
+    for (const [tab, page] of [
+      ['sound', 'soundPage'],
+      ['automation', 'sequence'],
+      ['deck', 'boards'],
+    ]) {
+      $(tab).onclick = () => {
+        if (running) $('stop').click();
+        for (const name of ['soundPage', 'sequence', 'boards']) $(name).hidden = name !== page;
+        document
+          .querySelectorAll('nav button')
+          .forEach((b) => b.setAttribute('aria-pressed', String(b.id === tab)));
+        if (tab === 'deck') loadBoard();
+      };
+    }
+    if (!bridge) $('deck').hidden = false;
+    async function boardRequest(body) {
+      const r = await fetch('/board', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + secret },
+        body: JSON.stringify(body),
+        redirect: 'error',
+      });
+      if (!r.ok) throw Error();
+      return r.json();
+    }
+    let viewId = 0;
+    async function loadBoard(folder) {
+      const id = ++viewId;
+      $('grid').replaceChildren();
+      $('folders').replaceChildren();
+      try {
+        const board = await boardRequest({ folder });
+        if (id !== viewId) return;
+        for (const [key, title] of board.folders) {
+          const b = document.createElement('button');
+          b.textContent = title;
+          b.setAttribute('aria-pressed', String(key === board.folder));
+          b.onclick = () => loadBoard(key);
+          $('folders').append(b);
+        }
+        $('grid').style.gridTemplateColumns = 'repeat(' + board.columns + ',minmax(0,1fr))';
+        $('grid').style.gridTemplateRows = 'repeat(' + board.rows + ',minmax(62px,auto))';
+        for (const item of board.buttons) {
+          const b = document.createElement('button');
+          b.textContent = item.title;
+          b.style.gridColumn = item.x + 1 + ' / span ' + item.width;
+          b.style.gridRow = item.y + 1 + ' / span ' + item.height;
+          b.disabled = item.blocked;
+          b.onclick = async () => {
+            if (b.disabled || !confirm('¿Ejecutar en Windows? ' + item.title)) return;
+            b.disabled = true;
+            try {
+              await boardRequest({ press: item.ref });
+              $('state').textContent = 'Acción enviada.';
+            } catch {
+              $('state').textContent = 'Sin confirmar. Actualizá el tablero.';
+            } finally {
+              if (id === viewId) await loadBoard(board.folder);
+            }
+          };
+          $('grid').append(b);
+        }
+      } catch {
+        $('state').textContent = 'Tablero no disponible. Volvé a abrir esta pestaña.';
+      }
+    }
     function row(name, volume, key, muted) {
       const label = document.createElement('label'),
         title = document.createElement('b'),
@@ -147,14 +522,29 @@
     }
     function receive(result) {
       busy = false;
-      $('reload').disabled = false;
+      pending?.(!!result?.live);
+      pending = null;
+      $('reload').disabled = running;
       if (!result || !result.live) {
         $('state').textContent = 'Sin confirmar. Verificá la conexión y actualizá.';
         root.replaceChildren();
         $('meters').replaceChildren();
+        $('apps').replaceChildren();
+        showDial(null);
+        last = null;
+        channels = [];
+        document.querySelectorAll('.target').forEach(targets);
         return;
       }
       const { live, sessions } = result;
+      channels = sessions;
+      document.querySelectorAll('.target').forEach(targets);
+      refresh(live, sessions);
+      for (const service of result.services || []) {
+        const text = document.createElement('span');
+        text.textContent = service;
+        $('apps').append(text);
+      }
       $('meters').replaceChildren();
       for (const [label, val] of [
         ['CPU', live.cpu],
@@ -177,14 +567,16 @@
       for (const s of sessions) row(s.name, s.volume, s.key, s.muted);
     }
     async function send(action) {
-      if (busy) return;
+      if (busy || document.hidden) return false;
+      const done = new Promise((resolve) => (pending = resolve));
       busy = true;
       $('reload').disabled = true;
+      dial.disabled = true;
       root.querySelectorAll('input').forEach((i) => (i.disabled = true));
       $('state').textContent = 'Actualizando…';
       if (bridge) {
         bridge.post(action);
-        return;
+        return done;
       }
       try {
         const r = await fetch('/mix', {
@@ -197,8 +589,10 @@
       } catch {
         receive(null);
       }
+      return done;
     }
     $('exit').onclick = () => {
+      if (running) $('stop').click();
       if (bridge) bridge.post('close');
       else {
         fetch('/close', { method: 'POST', headers: { Authorization: 'Bearer ' + secret } }).catch(
@@ -207,10 +601,17 @@
         document.body.textContent = 'Panel cerrado.';
       }
     };
-    $('reload').onclick = () => send('mixer');
+    $('reload').onclick = () => ($('boards').hidden ? send('mixer') : loadBoard());
     send('mixer');
     setInterval(() => {
-      if (!document.hidden && !busy && !active && !root.contains(document.activeElement))
+      if (
+        !$('soundPage').hidden &&
+        !document.hidden &&
+        !running &&
+        !busy &&
+        !active &&
+        !root.contains(document.activeElement)
+      )
         send('mixer');
     }, 8000);
   </script>

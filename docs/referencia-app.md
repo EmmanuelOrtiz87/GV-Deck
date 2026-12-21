@@ -8,10 +8,21 @@ Edición independiente.
 
 ## Último ajuste registrado
 
+- Android · 2 (`AndroidManifest.xml`, `LivePanel.java`)
+- Documentación · 4 (`README.md`, `uso.md`, …)
+- Interfaz y recursos · 2 (`guia.html`, `mixer.html`)
 - Otros componentes · 1 (`control.ts`)
+- Pruebas · 1 (`control.test.ts`)
+- Escenario de prueba · `Secuencias, dial y tablero ·`
+- Escenario de prueba · `Servicios de solo lectura`
+- Escenario de prueba · `Una tecla caduca al actualizar y no se repite tras un fallo`
+- Declaración afectada · `ResponseData`
 - Declaración afectada · `connectPanel`
+- Declaración afectada · `end`
+- Declaración afectada · `homeState`
+- Declaración afectada · `integrations`
 
-Árbol de referencia · 448d84f6537e1dc9
+Árbol de referencia · fe544b14c22bb666
 
 ## Temas del manual
 
@@ -26,6 +37,7 @@ Edición independiente.
 - `Primeros pasos`
 - `Qué podés hacer`
 - `Recorrido visual`
+- `Vista previa de GV Deck 2.4`
 
 ## Tareas de Make
 
@@ -83,7 +95,7 @@ Son escenarios declarados. El resultado se comprueba al ejecutar las pruebas.
 - `Delete opens a confirmation naming the number of selected widgets`
 - `Delete then confirm issues ONE batch delete request listing all ids, not N requests`
 
-Se muestran 15 de 6664 entradas.
+Se muestran 15 de 6667 entradas.
 
 ## Documentos relacionados
 

@@ -320,6 +320,7 @@ final class LivePanel {
         settings.setAllowContentAccess(false);
         settings.setAllowFileAccess(false);
         settings.setJavaScriptEnabled(true);
+        view.setWebChromeClient(new android.webkit.WebChromeClient());
         view.setWebViewClient(new android.webkit.WebViewClient(){
             @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView w,android.webkit.WebResourceRequest r){return true;}
         });

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
-import { parsePair, startPanel } from '../portable/control.ts';
+import { homeState, obsState, parsePair, startPanel } from '../portable/control.ts';
 test('Solo QR nuevos de una red local con huella', () => {
   const qr =
     'GVD2|https://192.168.1.4:8294|' +
@@ -64,3 +64,204 @@ for (const engine of [chromium, webkit])
       panel.stop();
     }
   });
+test('Servicios de solo lectura', async () => {
+  await assert.rejects(homeState('http://home.local', 'test', 'sensor.temp'));
+  assert.equal(
+    await homeState('https://home.local', 'test', 'sensor.temp', async (url, init) => {
+      assert.equal(url, 'https://home.local/api/states/sensor.temp');
+      assert.equal(init?.redirect, 'error');
+      return Response.json({ state: '19' });
+    }),
+    '19',
+  );
+  const socket = {
+    onmessage: null as null | ((event: { data: string }) => void),
+    close() {},
+    send(data: string) {
+      const { op, d } = JSON.parse(data);
+      queueMicrotask(() =>
+        socket.onmessage?.({
+          data: JSON.stringify(
+            op === 1
+              ? { op: 2 }
+              : {
+                  op: 7,
+                  d: {
+                    requestId: d.requestId,
+                    requestStatus: { result: d.requestType === 'GetRecordStatus' },
+                    responseData: { outputActive: true },
+                  },
+                },
+          ),
+        }),
+      );
+    },
+  };
+  const status = obsState('test', () => socket as unknown as WebSocket);
+  socket.onmessage?.({
+    data: JSON.stringify({ op: 0, d: { authentication: { salt: 'a', challenge: 'b' } } }),
+  });
+  assert.equal(await status, 'Grabando');
+});
+for (const engine of [chromium, webkit])
+  test('Secuencias, dial y tablero · ' + engine.name(), async () => {
+    let channel = 40,
+      volume = 42,
+      presses = 0;
+    const writes: number[] = [];
+    const panel = await startPanel(async (path, body) => {
+      if (path === '/api/gv-board')
+        return {
+          folder: 'home',
+          client: 'test',
+          entries: ['Abrir', 'Cerrar'].map((Title, x) => ({
+            key: 'b/home/' + x,
+            digest: 'a'.repeat(64),
+            label: 'Home · tecla',
+            window: x ? 'close' : '',
+            artwork: { Title },
+            x,
+            y: 0,
+            width: 1,
+            height: 1,
+            columns: 5,
+            rows: 3,
+          })),
+        };
+      if (path === '/api/actions/widget') {
+        assert.equal(body.widgetId, '0');
+        presses++;
+        return { success: true };
+      }
+      if (body.action === 'mix:' + 'A'.repeat(64) + ':30') {
+        channel = 30;
+        return { success: true };
+      }
+      if (body.action === 'mixer')
+        return { sessions: [{ name: 'Discord', volume: channel, key: 'A'.repeat(64) }] };
+      if (body.action?.startsWith('volume:')) {
+        volume = Number(body.action.split(':')[1]);
+        writes.push(volume);
+        return { success: true };
+      }
+      return { volume, cpu: 10, ram: 20, muted: false };
+    }, 60000);
+    const browser = await engine.launch(
+      engine === webkit && process.env.GV_WEBKIT ? { executablePath: process.env.GV_WEBKIT } : {},
+    );
+    try {
+      const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+      page.setDefaultTimeout(4500);
+      page.on('dialog', (d) => d.accept());
+      await page.goto(panel.url);
+      await page.getByText('Discord · Audio').waitFor();
+      await page.locator('summary').click();
+      await page.locator('#dial').press('ArrowUp');
+      await page.getByText('43%', { exact: true }).first().waitFor();
+      await page.click('#automation');
+      await page.click('#add');
+      await page.locator('#steps select').nth(5).selectOption({ index: 2 });
+      await page.click('#run');
+      await page.getByText(/Condición incumplida/).waitFor();
+      assert.deepEqual(writes, [43, 30]);
+      await page.locator('#steps select').first().selectOption({ index: 1 });
+      await page.click('#run');
+      await page.click('#stop');
+      await page.waitForTimeout(1100);
+      assert.deepEqual(writes, [43, 30]);
+      await page.getByText('Quitar').last().click();
+      await page.locator('#steps select').first().selectOption({ index: 0 });
+      await page.locator('.target').selectOption({ index: 1 });
+      await page.click('#run');
+      await page.getByText('Secuencia completada.').waitFor();
+      assert.equal(channel, 30);
+      assert.deepEqual(writes, [43, 30]);
+      await page.click('#deck');
+      await page.getByText('Abrir', { exact: true }).waitFor();
+      assert.equal(
+        await page
+          .locator('#grid')
+          .evaluate((el) => getComputedStyle(el).gridTemplateRows.split(' ').length),
+        3,
+      );
+      assert.ok(await page.getByText('Cerrar', { exact: true }).last().isDisabled());
+      await page.click('#grid button:first-child');
+      await page.getByText('Acción enviada.').waitFor();
+      assert.equal(presses, 1);
+    } finally {
+      await browser.close();
+      panel.stop();
+    }
+  });
+test('Una tecla caduca al actualizar y no se repite tras un fallo', async () => {
+  let count = 0;
+  const panel = await startPanel(async (path) => {
+    if (path === '/api/actions/widget') {
+      count++;
+      throw Error('interrupción');
+    }
+    return {
+      folder: 'home',
+      client: 'client',
+      entries: [
+        {
+          key: 'b/home/key',
+          digest: 'b'.repeat(64),
+          label: 'Home · 1',
+          artwork: { Title: 'Editor' },
+          x: 0,
+          y: 0,
+          width: 1,
+          height: 1,
+          columns: 5,
+          rows: 3,
+        },
+      ],
+    };
+  }, 15000);
+  try {
+    const { origin, hash } = new URL(panel.url);
+    const post = (body: object) =>
+      fetch(origin + '/board', {
+        method: 'POST',
+        headers: { origin, authorization: 'Bearer ' + hash.slice(1) },
+        body: JSON.stringify(body),
+      });
+    const get = async () =>
+      ((await (await post({})).json()) as { buttons: { ref: string }[] }).buttons[0]!.ref;
+    const old = await get(),
+      fresh = await get();
+    assert.equal((await post({ press: old })).status, 409);
+    assert.equal((await post({ press: fresh })).status, 503);
+    assert.equal((await post({ press: fresh })).status, 409);
+    assert.equal(count, 1);
+    const manifest = await (await fetch(origin + '/manifest.webmanifest')).text();
+    assert.equal(JSON.parse(manifest).start_url, '/');
+    assert.ok(!manifest.includes(hash.slice(1)));
+  } finally {
+    panel.stop();
+  }
+});
+test('Puente móvil simulado · una sesión cerrada no cambia el volumen general', async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 710, height: 330 } });
+    page.setDefaultTimeout(3500);
+    const calls: string[] = [];
+    page.on('dialog', (d) => d.accept());
+    await page.exposeFunction('note', (s: string) => calls.push(s));
+    await page.addInitScript(`let reads=0;window.GVMix={post(action){
+ window.note(action);setTimeout(()=>receive({live:{volume:41},route:'USB',sessions:reads++===0?[{key:'A'.repeat(64),name:'Spotify',volume:55}]:[]}),10)
+ }}`);
+    await page.goto(new URL('../design/mixer.html', import.meta.url).href);
+    await page.getByText('Spotify · Audio').waitFor();
+    assert.ok(await page.locator('#deck').isHidden());
+    await page.click('#automation');
+    await page.locator('.target').selectOption({ index: 1 });
+    await page.click('#run');
+    await page.getByText(/Sin conexión o volumen disponible/).waitFor();
+    assert.deepEqual(calls, ['mixer', 'mixer']);
+  } finally {
+    await browser.close();
+  }
+});

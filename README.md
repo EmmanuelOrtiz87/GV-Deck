@@ -101,6 +101,24 @@ En ambas plataformas podés previsualizar combinaciones sin modificar las accion
 ejemplos de [Boreal en el Samsung](docs/screenshots/store-android.png) y
 [Órbita en Windows](docs/screenshots/store-windows.png).
 
+## Vista previa de GV Deck 2.4
+
+La beta de Android y el cliente web funcionan con el servidor 2.3. En Android entrá en
+**Vivo → Mezcla**. Abrí **Historial y dial** para ver hasta 30 lecturas de CPU y RAM. Tocá
+**Ampliar** o arrastrá el dial verticalmente. Los botones de Spotify, Discord y OBS muestran el
+foco o la presencia de una sesión de audio de Windows. Si hay una sesión, podés saltar a su volumen.
+El indicador de audio no distingue una llamada de una canción.
+
+En **Secuencia**, elegí espera, condición, volumen y salida por cada paso. Agregá hasta seis pasos
+y confirmá con **Ejecutar**. Si falla la conexión, desaparece la salida, se incumple una condición
+o salís del panel, se cancelan los próximos pasos. **Detener** conserva el volumen ya aplicado.
+Las secuencias duran hasta cerrar el panel. Usá un nivel bajo para la primera prueba.
+
+En el cliente web, **Tablero** permite elegir una botonera y confirmar pulsaciones cortas.
+Las teclas sin título y el cierre de ventanas quedan bloqueados. Las carpetas sin teclas, los
+gestos largos y los diseños personalizados siguen disponibles en sus clientes originales según
+el perfil. OBS y Home Assistant admiten consultas opcionales de solo lectura desde el cliente web.
+
 ## Novedades de GV Deck 2.3
 
 - En **Diseño → Widgets en vivo**, elegí una tecla, una botonera o todo el perfil. Podés ver CPU,

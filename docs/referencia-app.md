@@ -8,9 +8,10 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Documentación · 2 (`package-lock.json`, `package.json`)
+- Documentación · 6 (`board-android.png`, `home-android.png`, …)
+- Otros componentes · 1 (`cover.png`)
 
-Árbol de referencia · 4ddb37676d2a48c6
+Árbol de referencia · fbdfdcceef13203b
 
 ## Temas del manual
 

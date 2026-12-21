@@ -22,16 +22,16 @@ el plazo, repetí la operación. Usá las dos aplicaciones 2.0 para esta funció
 
 ## Comparación en 1.9.1
 
-| Área            | GV Deck                                                                      | Diferencia o límite                                                                             |
-| --------------- | ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Identidad       | Vinculación local por código de un uso, certificado y sesión por dispositivo | Sin registro en Connect ni sincronización de cuentas                                            |
-| Wi-Fi y USB     | mDNS, HTTPS y túnel ADB, con QR distintos                                    | Una red que bloquee multicast puede exigir Buscar o un nuevo QR                                 |
-| Control         | Teclas, volumen, aplicaciones, escritorio virtual y ventanas activas         | Las acciones nuevas de ventana son de Windows. Cerrar respeta los diálogos de guardado          |
-| Panel           | Android nativo, temas, relieve opcional, gestos y widgets                    | Los gestos, las automatizaciones y los plugins heredados no tienen paridad completa certificada |
-| Recursos        | 89 iconos incluidos, paquetes compatibles y catálogo remoto opcional         | Importar un paquete de iconos de Elgato o Touch Portal no ejecuta sus plugins                   |
-| Actualizaciones | Paquetes GV Deck y revisión manual del código abierto original               | La licencia de Companion y los servicios comerciales de terceros son independientes             |
-| Plataformas     | Windows x64 con WebView2 y Android 10 o posterior                            | Linux, macOS e iOS quedan sin soporte certificado                                               |
-| Verificación    | Pruebas automatizadas del perfil, instalador y vínculo de laboratorio        | Segundo teléfono físico, reasignación DHCP y NFC físico requieren otra prueba                   |
+| Área            | GV Deck                                                                      | Diferencia o límite                                                                              |
+| --------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Identidad       | Vinculación local por código de un uso, certificado y sesión por dispositivo | Sin registro en Connect ni sincronización de cuentas                                             |
+| Wi-Fi y USB     | mDNS, HTTPS y túnel ADB, con QR distintos                                    | Una red que bloquee multicast puede exigir Buscar o un nuevo QR                                  |
+| Control         | Teclas, volumen, aplicaciones, escritorio virtual y ventanas activas         | Las acciones nuevas de ventana son de Windows. Cerrar respeta los diálogos de guardado           |
+| Panel           | Android nativo, temas, relieve opcional, gestos y widgets                    | Los gestos, las automatizaciones y los plugins heredados no tienen paridad completa certificada  |
+| Recursos        | 89 iconos incluidos, paquetes compatibles y catálogo remoto opcional         | Importar un paquete de iconos de Elgato o Touch Portal no ejecuta sus plugins                    |
+| Actualizaciones | Paquetes GV Deck y revisión manual de dependencias                           | La licencia de la aplicación anterior y los servicios comerciales de terceros son independientes |
+| Plataformas     | Windows x64 con WebView2 y Android 10 o posterior                            | Linux, macOS e iOS quedan sin soporte certificado                                                |
+| Verificación    | Pruebas automatizadas del perfil, instalador y vínculo de laboratorio        | Segundo teléfono físico, reasignación DHCP y NFC físico requieren otra prueba                    |
 
 ## Propuesta original de 1.9.1
 
@@ -49,7 +49,7 @@ Las secciones siguientes describen versiones anteriores.
 
 La aplicación suma indicadores del equipo, diagnóstico, orden local y efectos por tecla, además de
 actualización privada desde Windows. NFC sigue en fase experimental sin validación física. Estas
-pruebas no certifican equivalencia completa con Companion.
+pruebas no certifican equivalencia completa con la aplicación anterior.
 
 ## Versión 1.0
 
@@ -67,8 +67,9 @@ todavía dependen de WebView. Las pruebas de navegación contextual usan perfile
 
 ## Actualización de la comparación
 
-La edición 0.8 incorpora Estudio, Pulso, Luz y control de volumen. La comparación con Companion
-sigue referida a la versión examinada, sin presuponer equivalencia con versiones posteriores.
+La edición 0.8 incorpora Estudio, Pulso, Luz y control de volumen. La comparación con la aplicación
+anterior sigue referida a la versión examinada, sin presuponer equivalencia con versiones
+posteriores.
 
 En 0.7.2 se probaron los seis accesos directos desde el inicio de Samsung, con aceptación de Windows
 y retorno a la pantalla de inicio. Los enlaces externos conservan la confirmación.
@@ -94,22 +95,17 @@ acciones y detectar diferencias antes de retirar la aplicación anterior.
 
 ## Qué se comparó
 
-REA identificó en el Samsung los paquetes instalados app.macrodeck.companion 26.4.6 y
-app.gentlevanguard.deck 0.5.0. Android registra en Companion componentes para cinco mosaicos de
-scripts, tres de encendido, widgets de equipo y scripts, arranque, accesibilidad y NFC. La
-declaración de un componente no demuestra que esté habilitado, configurado o incluido en la licencia
-de esa cuenta.
+En el Samsung se verificaron dos clientes instalados. Android registra en la aplicación anterior
+componentes para cinco mosaicos de scripts, tres de encendido, widgets de equipo y scripts,
+arranque, accesibilidad y NFC. La declaración de un componente no demuestra que esté habilitado,
+configurado o incluido en la licencia de esa cuenta.
 
-El comportamiento esperado procede de la
-[guía de Companion del motor 3.1.2](https://github.com/Macro-Deck-App/Macro-Deck/blob/v3.1.2/docs/src/content/docs/guide/companion-app/index.mdx).
-La
-[guía de licencia](https://github.com/Macro-Deck-App/Macro-Deck/blob/v3.1.2/docs/src/content/docs/guide/companion-app/license.md)
-describe una prueba de siete días y una compra única. La instalación por sí sola no acredita una
-renovación ni una compra. Ninguna prueba cambia la licencia.
+Las condiciones de licencia del otro cliente son independientes. Las pruebas locales no acreditan
+compras ni renovaciones.
 
 ## Capacidades
 
-| Función                   | Companion                                                                        | GV Deck 0.6                                                                                    | Evidencia y límite                                                                                                                                         |
+| Función                   | la aplicación anterior                                                           | GV Deck 0.6                                                                                    | Evidencia y límite                                                                                                                                         |
 | ------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Panel y macros            | Perfiles, carpetas, botones y widgets                                            | Disponibles                                                                                    | Samsung con 15 + 7 botones en 0.5. Los 22 flujos se probaron con efectos simulados.                                                                        |
 | Wi-Fi y USB               | Equipos guardados, elección automática de dirección y USB                        | HTTPS anclado a la PC y USB por ADB. Reintento al abrir y opción de reconexión USB en Windows  | Probado en 0.5 con un segundo servidor vacío. No hay selección automática entre varias redes de un equipo.                                                 |
@@ -123,29 +119,22 @@ renovación ni una compra. Ninguna prueba cambia la licencia.
 | Control del teléfono      | Incluye acceso remoto, captura y acciones de pantalla con permisos               | Canal opcional en primer plano para brillo, giro, vibración y batería                          | Sin captura del teléfono, accesibilidad ni superposición sobre otras apps.                                                                                 |
 | Inicio y energía          | Arranque con Android, conexión en segundo plano y Wake-on-LAN del equipo         | Apertura Wi-Fi y servicio opcional con notificación y botón Detener                            | Sin inicio tras reinicio ni encendido del host desde Android.                                                                                              |
 | Conexión y automatización | Cámara para QR, enlaces de scripts, Tasker y MacroDroid                          | Código manual, búsqueda local y enlaces de conexión                                            | Sin lector QR ni ejecución externa de scripts.                                                                                                             |
-| Idiomas                   | Catálogo ampliado de Companion                                                   | Español, portugués e inglés en controles nativos. El panel usa el catálogo del servidor        | La cobertura lingüística es parcial.                                                                                                                       |
+| Idiomas                   | Catálogo ampliado de la aplicación anterior                                      | Español, portugués e inglés en controles nativos. El panel usa el catálogo del servidor        | La cobertura lingüística es parcial.                                                                                                                       |
 
 ## Prioridad para decidir la migración
 
 1. Probar los ajustes nuevos y la reconexión con el perfil habitual. Comprobar las macros de forma
-   controlada en aplicaciones de prueba antes de depender exclusivamente del fork.
+   controlada en aplicaciones de prueba antes de depender exclusivamente de GV Deck.
 2. Si se usan scripts desde fuera del panel, priorizar el selector de scripts y una confirmación con
    el equipo desbloqueado. Separar esa autorización de los enlaces de conexión.
 3. Evaluar por separado las conexiones simultáneas, el encendido del equipo y el consumo de batería.
    No habilitar accesibilidad o captura por defecto.
 
-Fuentes de contraste adicionales:
-[Android](https://github.com/Macro-Deck-App/Macro-Deck/blob/v3.1.2/docs/src/content/docs/guide/companion-app/android.md),
-[ajustes](https://github.com/Macro-Deck-App/Macro-Deck/blob/v3.1.2/docs/src/content/docs/guide/companion-app/settings.md),
-[panel](https://github.com/Macro-Deck-App/Macro-Deck/blob/v3.1.2/docs/src/content/docs/guide/companion-app/deck.md)
-y
-[automatización](https://github.com/Macro-Deck-App/Macro-Deck/blob/v3.1.2/docs/src/content/docs/guide/companion-app/automation.md).
-
 ## Ajustes observados
 
-En el Samsung, Companion mostraba siete días de prueba. No se consultó la facturación. Estaban
-activos el tema del sistema, giro automático del inicio, panel horizontal, gestos, vibración del
-sistema, pantalla activa durante el panel, detección USB, búsqueda de equipos, conexión al abrir
+En el Samsung, la aplicación anterior mostraba siete días de prueba. No se consultó la facturación.
+Estaban activos el tema del sistema, giro automático del inicio, panel horizontal, gestos, vibración
+del sistema, pantalla activa durante el panel, detección USB, búsqueda de equipos, conexión al abrir
 para la PC guardada, segundo plano y superposición. Estaban desactivados la duración fija, la
 atenuación, el inicio al reiniciar Android, la batería sin restricciones, el apagado de pantalla, la
 accesibilidad, la captura, la lectura del nombre de Wi-Fi y la automatización. GV Deck conserva sus

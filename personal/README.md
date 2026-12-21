@@ -28,7 +28,7 @@ En **Ayuda → Estado, copias e historial** revisá los respaldos. Mantené priv
 claves y los archivos de diseño. Una exportación `.gvstyle` conserva estilos e imágenes. Para
 recuperar acciones, conservá también el perfil de Windows.
 
-En 2.1 se comprobó la sincronización en ambos sentidos y el cambio de botonera por aplicación con un
+Se comprobó la sincronización en ambos sentidos y el cambio de botonera por aplicación con un
 Samsung por Wi-Fi y USB. Las [pruebas de flujos](validation/README.md) comparan órdenes sin ejecutar
 los programas. No sustituyen una prueba física de cada acción en la PC de destino.
 

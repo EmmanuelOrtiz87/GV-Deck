@@ -1,6 +1,6 @@
 # GV Deck · Editor portátil de perfiles
 
-## Control web · 2.5
+## Control web
 
 En **Tablero** elegí una carpeta y confirmá cada pulsación. La vista usa las dimensiones de Windows
 y muestra títulos e iconos disponibles. No admite gestos largos, cierre de ventanas, teclas sin
@@ -48,8 +48,8 @@ independiente requiere Node y un navegador en el mismo equipo. No hay cliente na
 
 ## Edición de perfiles
 
-La versión 2.3 permite organizar una copia local de un perfil JSON en una matriz de botones. El
-editor usa Avalonia y .NET 10. Funciona sin iniciar un servidor ni ejecutar las acciones.
+El editor permite organizar una copia local de un perfil JSON en una matriz de botones. El editor
+usa Avalonia y .NET 10. Funciona sin iniciar un servidor ni ejecutar las acciones.
 
 1. Elegí **Abrir perfil**. En Windows, los perfiles están en `%APPDATA%\GVDeck\data\profiles`.
 2. Seleccioná una carpeta y una tecla. Tocá una posición vacía para moverla u otra tecla para

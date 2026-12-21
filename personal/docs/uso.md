@@ -218,8 +218,8 @@ En **Store** elegí Lucide (32 iconos) o Tabler (57 iconos). Ambos paquetes est�
 importan sin Internet. Consultá las licencias disponibles en la misma sección. El catálogo remoto es
 opcional. Los complementos de otros fabricantes requieren integración propia.
 
-El instalador de Windows 2.0 incluye .NET y funciona sin instalar Macro Deck. Para usar USB, instalá
-Android Platform Tools y autorizá la PC en el teléfono.
+El instalador de Windows incluye .NET y el servidor. Para usar USB, instalá Android Platform Tools y
+autorizá la PC en el teléfono.
 
 En Store podés instalar el paquete local de Lucide o importar iconos compatibles de otros catálogos.
 Las extensiones de otros fabricantes requieren una integración propia.
@@ -236,7 +236,7 @@ Si Android rechaza un QR de Wi-Fi, comprobá que indique la dirección de la PC 
 el teléfono, `127.0.0.1` corresponde al propio teléfono. Volvé a generar el QR desde Windows.
 
 Abrí GV Deck en Windows y elegí **Vincular teléfono**. En Android usá **Escanear QR** para asociar
-la PC. El vínculo es local. No hace falta una cuenta de Macro Deck.
+la PC. El vínculo es local. No necesitás una cuenta.
 
 - **Wi-Fi** busca la PC por mDNS en la misma red inalámbrica. Usá **Buscar** si cambia la dirección.
   Si el router aísla clientes o filtra multicast, probá un QR nuevo o USB.

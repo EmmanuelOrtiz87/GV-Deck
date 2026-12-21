@@ -143,11 +143,10 @@ ambigüedad queda la asignación manual. Las asignaciones guardadas prevalecen a
 
 ## Componentes y límites
 
-El fork personal parte de Macro Deck 3.1.2 (f2b90f7). El editor de Windows usa WinForms, WebView2 y
-la interfaz Angular compilada desde este repositorio. El ejecutable GVDeck.exe administra el ciclo
-de vida de GVDeckHost.exe. La interfaz de Android combina una actividad Java con un WebView para el
-panel. El cliente y el servidor deben compilarse desde el mismo commit. La versión 3.1.2 que aparece
-en el editor identifica el motor.
+El editor de Windows usa WinForms, WebView2 y la interfaz Angular compilada desde este repositorio.
+El ejecutable GVDeck.exe administra el ciclo de vida de GVDeckHost.exe. La interfaz de Android
+combina una actividad Java con un WebView para el panel. El cliente y el servidor deben compilarse
+desde el mismo commit. La versión 3.1.2 que aparece en el editor identifica el motor.
 
 | Canal                   | Uso                     | Límite                                                                                                                                                                       |
 | ----------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -279,12 +278,9 @@ Se verificó el alta inicial del servidor vacío en Android y la vuelta al panel
 mediante un evento NDEF simulado con confirmación. Android reconoce las cuatro URI previstas y
 descarta un destino desconocido. Esta prueba cubre el software con NFC apagado.
 
-El [repositorio original](https://github.com/Macro-Deck-App/Macro-Deck) publica
-[versiones](https://github.com/Macro-Deck-App/Macro-Deck/releases). El monitor semanal de
-GentleVanguard compara la última estable con la referencia registrada bajo
-`macro-deck-published-release`. Los cambios requieren revisión manual de notas, compatibilidad de
-perfiles, seguridad, licencias y pruebas del fork. No hay descarga automática de ejecutables ni
-fusión automática.
+GentleVanguard revisa semanalmente las publicaciones que pueden afectar a GV Deck. Antes de adoptar
+cambios, comprobá la compatibilidad de perfiles y acciones, las licencias, la seguridad y las
+pruebas de Windows y Android. Las actualizaciones requieren revisión manual.
 
 El APK incluye LICENSE, NOTICE y THIRD-PARTY-NOTICES en assets/legal. En Windows están en host. La
 marca y los iconos son propios. Las dos integraciones de Discord quedan sin registrar y se desactiva

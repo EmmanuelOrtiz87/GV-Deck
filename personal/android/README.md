@@ -4,7 +4,7 @@ Cliente nativo para Android 10 o posterior.
 [Descargá la APK y vinculá el teléfono](../../README.md#instalación) o consultá las
 [instrucciones de compilación](#compilación).
 
-## Novedades de GV Deck 2.3
+## Audio, indicadores y automatizaciones
 
 - **Vivo → Mezcla** muestra las sesiones de la salida predeterminada de Windows. El deslizador
   aplica el cambio al soltar. Para usarlo actualizá también la PC.
@@ -14,7 +14,7 @@ Cliente nativo para Android 10 o posterior.
 - **Automatizaciones** aplica condiciones y hasta dos pasos temporizados mientras la aplicación
   elegida esté al frente. Al perder el foco se restaura el panel anterior.
 
-## Novedades de GV Deck 2.2
+## Reconexión y controles
 
 - **Reconexión automática.** En Ajustes, activá «Reconectar el tablero» y «Alternar Wi-Fi y USB al
   perder conexión». La vía elegida se mantiene mientras responda. Para USB hace falta el túnel de
@@ -56,8 +56,8 @@ el APK, verifica su firma y lo deja en `out/GV-Deck.apk`.
 
 Guardá una copia privada y cifrada de `signing/` para firmar actualizaciones. Contiene la clave
 personal y su contraseña en archivos separados, excluidos de Git. Sin la misma firma Android exige
-desinstalar para cambiar de clave. El paquete general permite vincular por QR desde la versión 1.6.
-Consultá la [guía de uso](../docs/uso.md).
+desinstalar para cambiar de clave. El paquete general permite vincular por QR. Consultá la
+[guía de uso](../docs/uso.md).
 
 Para incluir ajustes propios de fábrica, usá `node build.ts --personal` en la PC previamente
 configurada con Wi-Fi y certificado local. El resultado `out/GV-Deck-personal.apk` puede incluir la
@@ -86,7 +86,7 @@ PC** desactivado, la aplicación no envía estos datos al servidor.
   dirigida a `app.gentlevanguard.deck`. El enlace `gvdeck://settings` abre la configuración. El
   enlace exacto `gvdeck://open` pide confirmación antes de abrir la dirección guardada. Si no hay
   una dirección guardada se muestra la configuración.
-- Los enlaces de conexión solo abren destinos conocidos. Los enlaces de acción de 0.7 solicitan
+- Los enlaces de conexión solo abren destinos conocidos. Los enlaces de acción solicitan
   confirmación para un botón o script guardado. Las etiquetas requieren NFC habilitado y
   compatibilidad con el esquema de URI en el teléfono.
 
@@ -95,15 +95,15 @@ de la ventana, giro y vibración con permiso local en Wi-Fi. El gesto vertical r
 En los ajustes nativos, deslizá sobre Conexión para elegir otro destino. Los enlaces gvdeck://wifi y
 gvdeck://usb solo permiten los destinos integrados. Los scripts deben existir previamente en la PC.
 
-## Acciones y emparejamiento de 0.7
+## Acciones y emparejamiento
 
 La [guía de uso](../docs/uso.md) explica las seis posiciones, el widget, el permiso de cámara y los
 efectos. Los enlaces gvdeck://action/1 hasta gvdeck://action/6 no admiten argumentos. Para probarlos
 sin generar efectos, cancelá en la confirmación. Un QR con el texto gvdeck://test comprueba la
 lectura sin cambiar la sesión.
 
-Para verificar el contrato del QR de Windows con Android, ejecutá desde la raíz del fork después de
-compilar el APK y con el SDK de .NET 10 disponible.
+Para verificar el contrato del QR de Windows con Android, ejecutá desde la raíz del proyecto después
+de compilar el APK y con el SDK de .NET 10 disponible.
 
 ```powershell
 $qr = Join-Path $env:TEMP ("gv-test-" + [guid]::NewGuid() + ".png")
@@ -125,7 +125,7 @@ javac --release 11 -cp $classes -d out DeviceTest.java
 java -cp "out;$classes" app.gentlevanguard.deck.DeviceTest
 ```
 
-### Estado de PC · 1.4
+### Estado de PC
 
 En Ajustes → Conexión → Actualización del widget de PC, «Solo con el panel» conserva el
 funcionamiento anterior. Los intervalos de 15, 30 y 60 minutos son aproximados. La consulta

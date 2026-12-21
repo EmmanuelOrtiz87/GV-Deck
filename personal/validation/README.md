@@ -1,19 +1,11 @@
 # Validación de los botones locales
 
-Desde la raíz del repositorio, en PowerShell con .NET SDK 10.0.405 disponible en PATH, ejecutar el
-siguiente bloque. El perfil se lee en memoria desde el directorio habitual de GV Deck. No se guarda
-una copia en el repositorio.
+Consultá los [comandos de verificación](../docs/tecnico.md#verificación-reproducible) y ejecutá la
+prueba del perfil desde la raíz de GV Deck. El perfil se lee en memoria. No guardes una copia en el
+proyecto.
 
-```powershell
-$previous = $env:GVDECK_VALIDATE_LOCAL
-try {
-  $env:GVDECK_VALIDATE_LOCAL = '1'
-  dotnet test host/tests/MacroDeckHost.Tests.UnitTests -c Release -p:BuildChannel=Production -p:Version=3.1.2 --filter FullyQualifiedName~GvDeckProfileTests
-  if ($LASTEXITCODE -ne 0) { throw 'Revisar las pruebas del perfil' }
-} finally {
-  $env:GVDECK_VALIDATE_LOCAL = $previous
-}
-```
+Activá `GVDECK_VALIDATE_LOCAL` solo para esa prueba. En PowerShell, usá una terminal nueva y cerrala
+al terminar para descartar el cambio de entorno.
 
 Se esperan 25 pruebas aprobadas, sin omisiones. Sin activación explícita se omite la lectura local.
 El conjunto supone un perfil con dos carpetas y 25 botones distintos, cada uno con una acción de

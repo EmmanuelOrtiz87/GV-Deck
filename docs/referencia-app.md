@@ -8,20 +8,10 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Android · 3 (`AndroidManifest.xml`, `NativeBoard.java`, …)
-- Aplicación de escritorio · 2 (`GVDeck.Viewer.csproj`, `GVDeck.csproj`)
-- Documentación · 6 (`README.md`, `UPGRADE.md`, …)
-- Interfaz y recursos · 3 (`guia.html`, `mixer.html`, …)
-- Otros componentes · 4 (`Installer.nsi`, `control.ts`, …)
-- Pruebas · 2 (`control.test.ts`, `studio.test.ts`)
-- Escenario de prueba · `Panel privado y luz habilitada`
-- Declaración afectada · `connectPanel`
-- Declaración afectada · `homeState`
-- Declaración afectada · `main`
-- Declaración afectada · `obsState`
-- Declaración afectada · `panelTLS`
+- Documentación · 11 (`CHANGELOG.md`, `HOST.md`, …)
+- Interfaz y recursos · 1 (`guia.html`)
 
-Árbol de referencia · e39ae6710e501dd8
+Árbol de referencia · 9b3ccbbacf74585b
 
 ## Temas del manual
 
@@ -29,11 +19,8 @@ Edición independiente.
 - `Documentación y código`
 - `Ejecución con un toque`
 - `Instalación`
-- `Licencia y procedencia`
-- `Novedades de GV Deck 2.3`
-- `Novedades de GV Deck 2.4`
-- `Novedades de GV Deck 2.5`
-- `Novedades de la versión 2.2`
+- `Licencia`
+- `Macros y controles de audio`
 - `Personalizar y sincronizar`
 - `Primeros pasos`
 - `Qué podés hacer`

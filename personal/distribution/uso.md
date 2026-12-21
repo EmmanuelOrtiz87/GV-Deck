@@ -221,8 +221,8 @@ opcional. Los complementos de otros fabricantes requieren integración propia.
 Si Android rechaza un QR de Wi-Fi, comprobá que indique la dirección de la PC en tu red privada. En
 el teléfono, `127.0.0.1` corresponde al propio teléfono. Volvé a generar el QR desde Windows.
 
-El instalador de Windows 2.0 incluye .NET y funciona sin instalar Macro Deck. Para usar USB, instalá
-Android Platform Tools y autorizá la PC en el teléfono.
+El instalador de Windows incluye .NET y el servidor. Para usar USB, instalá Android Platform Tools y
+autorizá la PC en el teléfono.
 
 En Store podés instalar el paquete local de Lucide o importar iconos compatibles de otros catálogos.
 Las extensiones de otros fabricantes requieren una integración propia.

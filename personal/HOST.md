@@ -1,10 +1,9 @@
 # Compilación de GV Deck para Windows x64
 
-El fork deriva de Macro Deck 3.1.2, revisión f2b90f7, bajo Apache 2.0. El editor WinForms usa
-WebView2. El servidor y el panel del teléfono se compilan desde la misma revisión. El paquete
-incorpora los entornos de .NET y ASP.NET Core desde el SDK x64. Conservá LICENSE, NOTICE y
-THIRD-PARTY-NOTICES. La compilación para Windows y Android no incluye la imagen opcional de Car
-Thing ni el actualizador de Macro Deck.
+El editor WinForms usa WebView2. El servidor y el panel del teléfono se compilan desde la misma
+revisión. El paquete incorpora los entornos de .NET y ASP.NET Core desde el SDK x64. Conservá
+LICENSE, NOTICE y THIRD-PARTY-NOTICES. La compilación para Windows y Android no incluye la imagen
+opcional de Car Thing ni un actualizador externo.
 
 ## Compilar
 

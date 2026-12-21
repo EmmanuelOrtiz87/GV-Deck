@@ -8,7 +8,7 @@ final class BoardDesign {
         {0xff200e22,0xff391625,0xff672946,0xff411931,0xffffb292},
         {0xffedf3ff,0xffdce7f7,0xff536985,0xff30425b,0xff135d77}
     };
-    static final String[] METRICS={"","cpu","ram","battery","volume"};
+    static final String[] METRICS={"","cpu","ram","battery","volume","media","app","route"};
     static String metric(int index) {
         return index>0 && index<METRICS.length ? METRICS[index] : "";
     }
@@ -22,6 +22,18 @@ final class BoardDesign {
         if(code<0 || code>=400) return fallback;
         BoardDesign design=new BoardDesign(code/100,(code/10)%10,code%10);
         return design.pack()==code?design:fallback;
+    }
+    static final class Sequence {
+        private String id="";
+        private long since;
+        int step(String key,boolean matches,int wait,int after,long now){
+            if(!matches || key.isEmpty()){id="";return 0;}
+            if(!id.equals(key)){id=key;since=now;}
+            long elapsed=now-since-1000L*Math.max(0,Math.min(30,wait));
+            if(elapsed<0)return 0;
+            return after>0 && after<=60 && elapsed>=after*1000L?2:1;
+        }
+        void reset(){id="";}
     }
     static int accent(String metric,int value) {
         if(value<0 || value>100) return 0xffccd5e4;

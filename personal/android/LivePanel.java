@@ -57,6 +57,14 @@ final class LivePanel {
             b.setOnClickListener(v->select(target));
             nav.addView(b,new LinearLayout.LayoutParams(0,dp(48),1));
         }
+        Button mixer=new Button(app);
+        mixer.setText(t("Mezcla","Mixer","Mixagem"));
+        mixer.setAllCaps(false);
+        mixer.setPadding(0,0,0,0);
+        mixer.setTextSize(14);
+        mixer.setFilterTouchesWhenObscured(true);
+        mixer.setOnClickListener(v->openMixer());
+        nav.addView(mixer,new LinearLayout.LayoutParams(0,dp(48),1));
         root.addView(nav,-1,-2);
         status=text(13,muted);
         status.setPadding(dp(6),dp(5),dp(6),dp(6));
@@ -302,6 +310,60 @@ final class LivePanel {
             card(t("En primer plano","Foreground","Em primeiro plano"),value("app"));
         }
         while(grid.getChildCount()>index)grid.removeViewAt(grid.getChildCount()-1);
+    }
+    private void openMixer(){
+        if(closed || busy || !app.isResumedForBoard())return;
+        android.webkit.WebView view=new android.webkit.WebView(app);
+        view.setFilterTouchesWhenObscured(true);
+        android.webkit.WebSettings settings=view.getSettings();
+        settings.setBlockNetworkLoads(true);
+        settings.setAllowContentAccess(false);
+        settings.setAllowFileAccess(false);
+        settings.setJavaScriptEnabled(true);
+        view.setWebViewClient(new android.webkit.WebViewClient(){
+            @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView w,android.webkit.WebResourceRequest r){return true;}
+        });
+        AlertDialog popup=app.dialog().setView(view).create();
+        prompt=popup;
+        popup.setOnDismissListener(d->view.destroy());
+        view.addJavascriptInterface(new Object(){
+            @android.webkit.JavascriptInterface public void post(String action){
+                main.post(()->{
+                    if(closed || !popup.isShowing())return;
+                    if("close".equals(action)){popup.dismiss();return;}
+                    if(action==null || !action.matches("mixer|(?:mix:[A-F0-9]{64}|volume):(?:100|[0-9]{1,2})")
+                        || busy || !app.isResumedForBoard()){
+                        view.evaluateJavascript("receive(null)",null);return;
+                    }
+                    busy=true;
+                    commands.execute(()->{
+                        JSONObject result=null;
+                        try{
+                            if(!action.equals("mixer") && !transport.live(action).optBoolean("success"))throw new IOException();
+                            JSONObject channels=transport.live("mixer");
+                            result=new JSONObject().put("sessions",channels.getJSONArray("sessions"))
+                                .put("live",transport.live(null)).put("route",Connections.USB.equals(transport.route())?"USB":"Wi-Fi");
+                        }catch(IOException|JSONException|RuntimeException unavailable){result=null;}
+                        String json=result==null?"null":result.toString();
+                        main.post(()->{
+                            busy=false;
+                            if(!closed && popup.isShowing())view.evaluateJavascript("receive(JSON.parse("+JSONObject.quote(json)+"))",null);
+                        });
+                    });
+                });
+            }
+        },"GVMix");
+        try(java.io.InputStream in=app.getAssets().open("mixer.html");
+            java.util.Scanner reader=new java.util.Scanner(in,"UTF-8")){
+            String html=reader.useDelimiter("\\A").next();
+            popup.show();
+            popup.getWindow().setLayout((int)(app.getResources().getDisplayMetrics().widthPixels*.97),
+                (int)(app.getResources().getDisplayMetrics().heightPixels*.94));
+            view.loadDataWithBaseURL("https://mixer.invalid/",html,"text/html","UTF-8",null);
+        }catch(IOException|RuntimeException bad){
+            if(popup.isShowing())popup.dismiss();else view.destroy();
+            Toast.makeText(app,t("Mezclador no disponible","Mixer unavailable","Mixagem indisponível"),Toast.LENGTH_SHORT).show();
+        }
     }
     private void media(){
         if(closed || busy || data==null || !app.isResumedForBoard())return;

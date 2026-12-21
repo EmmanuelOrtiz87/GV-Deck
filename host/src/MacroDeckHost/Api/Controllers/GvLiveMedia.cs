@@ -31,11 +31,20 @@ public sealed partial class GvLiveController
 		if (request.Id != "media" || request.Action is not { Length: > 0 and <= 160 }) return BadRequest();
 		var args = request.Action.Split(':');
 		var level = VolumeLevel(args);
-		if (level is null && args is not (["info"] or ["play" or "pause" or "next" or "previous", _] or ["device", _, _]))
+		var mix = args is ["mix", { Length: 64 }, var raw] ? VolumeLevel(["volume", raw]) : null;
+		if (level is null && mix is null && args is not ["mixer"] && args is not (["info"] or ["play" or "pause" or "next" or "previous", _] or ["device", _, _]))
 			return BadRequest();
 		if (!await MediaGate.WaitAsync(0, ct)) return StatusCode(429);
 		try
 		{
+			if (mix.HasValue || args is ["mixer"])
+			{
+				if (!OperatingSystem.IsWindows()) return StatusCode(501);
+				if (Denied() is { } refusal) return refusal;
+				var sessions = GvMixer.Visit(mix.HasValue ? args[1] : null, mix);
+				if (mix.HasValue && sessions.Count == 0) return Conflict();
+				return Denied() ?? Ok(new { success = true, sessions });
+			}
 			if (level is int percent)
 			{
 				if (!volume.IsSupported) return Conflict();

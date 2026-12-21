@@ -177,13 +177,27 @@ final class NativeBoard extends LinearLayout {
         p.screenBrightness=value==0?previousLight:LocalAction.brightness(value);
         w.setAttributes(p);
     }
+    private final BoardDesign.Sequence sequence=new BoardDesign.Sequence();
     private void focus(JSONObject data) {
-        if(data==null || data.isNull("app") || touching || sending || draftOrder!=null
+        if(data==null || data.isNull("app"))sequence.reset();
+        if(touching || sending || draftOrder!=null
             || !hasWindowFocus() || (prompt!=null && prompt.isShowing())) return;
-        String process=BoardDesign.process(data.optString("app"));
+        String process=data==null || data.isNull("app")?"":BoardDesign.process(data.optString("app"));
         JSONObject automation=studio.automation(process);
         String dest=automation.optString("folder");
-        if(!groups.containsKey(dest))dest="";
+        boolean matches=false;
+        if(data!=null)switch(automation.optInt("condition")){
+            case 0: matches=true;break;
+            case 1: matches=data.optBoolean("muted");break;
+            case 2: matches=!data.isNull("muted") && !data.optBoolean("muted");break;
+            case 3: matches=data.optString("media").startsWith("▶");break;
+            case 4: matches=data.optInt("cpu")>=80;break;
+            case 5: matches=data.optInt("ram")>=80;break;
+        }
+        int step=sequence.step(process+"|"+automation.toString(),matches && groups.containsKey(dest),
+            automation.optInt("delay"),automation.optInt("after"),android.os.SystemClock.elapsedRealtime());
+        if(step==0)dest="";
+        else if(step==2 && groups.containsKey(automation.optString("then")))dest=automation.optString("then");
         int light=automation.optInt("light"),feedback=automation.optInt("feedback");
         setTemporaryLight(!dest.isEmpty() && light>=5 && light<=100?light:0);
         int before=temporaryPress;
@@ -292,7 +306,7 @@ final class NativeBoard extends LinearLayout {
                     focus(snapshot);
                     if(worker!=sampler) return;
                     postDelayed(expire,12000);
-                    postDelayed(this,snapshot==null?10000:5000);
+                    postDelayed(this,snapshot==null?5000:studio.hasProfiles()?1250:3000);
                 });
             });
         }
@@ -303,7 +317,10 @@ final class NativeBoard extends LinearLayout {
             String title=metric.equals("battery")?"▰":metric.equals("volume")?"♪":metric.toUpperCase(Locale.ROOT);
             String reading=value<0 || value>100?"—":value+"%";
             if(metric.equals("volume") && data!=null && data.optBoolean("muted")) reading=t("Mudo","Mute","Mudo");
-            badge.setText(title+" "+reading);
+            if(metric.equals("media")){title="";reading=data==null||data.isNull("media")?"—":data.optString("media").startsWith("▶")?"▶ Play":"Ⅱ";}
+            if(metric.equals("app")){title="";reading=data==null||data.isNull("app")?"—":data.optString("app");}
+            if(metric.equals("route")){title="";reading=data==null?"—":Connections.USB.equals(route())?"USB":"Wi-Fi";}
+            badge.setText((title+" "+reading).trim());
             GradientDrawable fill=new GradientDrawable();
             fill.setColor(BoardDesign.accent(metric,value));
             fill.setCornerRadius(dp(10));
@@ -313,13 +330,14 @@ final class NativeBoard extends LinearLayout {
         });
     }
     private String[] metricLabels() {
-        return new String[]{t("Ninguno","None","Nenhum"),"CPU","RAM",t("Batería PC","PC battery","Bateria PC"),t("Volumen","Volume","Volume")};
+        return new String[]{t("Ninguno","None","Nenhum"),"CPU","RAM",t("Batería PC","PC battery","Bateria PC"),t("Volumen","Volume","Volume"),t("Reproducción","Playback","Reprodução"),"App",t("Conexión","Connection","Conexão")};
     }
     private void addIndicator(FrameLayout cell,String key,View tile) {
-        String metric=BoardDesign.metric(styles.getInt("metric:"+key,0));
+        int chosen=studio.resolve(folder,key).optInt("metric",0);
+        String metric=BoardDesign.metric(chosen==0?styles.getInt("metric:"+key,0):chosen);
         if(metric.isEmpty()) return;
         TextView badge=new TextView(app);
-        badge.setTag(tile.getContentDescription());
+        badge.setTag(tile.getContentDescription());badge.setSingleLine(true);badge.setEllipsize(android.text.TextUtils.TruncateAt.END);badge.setMaxWidth(dp(99));
         badge.setTextSize(10);
         badge.setTextColor(0xff09172a);
         badge.setTypeface(Typeface.DEFAULT_BOLD);
@@ -340,7 +358,7 @@ final class NativeBoard extends LinearLayout {
     }
     void stop() {
         setTemporaryLight(0);temporaryPress=0;
-        studio.pause();clearIndicators();
+        studio.pause();sequence.reset();clearIndicators();
         session++;
         cancelOrder();
         dismissPrompt();
@@ -722,7 +740,21 @@ final class NativeBoard extends LinearLayout {
             b.setTextColor("close".equals(action)?0xffffb4bb:Color.WHITE);
             tile=b;
         } else if(dynamic!=null || (id!=0 && (art==null || !art.isNull("Icon")))) {
-            ImageButton image=new ImageButton(app);
+            int animation=design.motion==2?0:studio.resolve(folder,key).optInt("anim");
+            ImageButton image=new ImageButton(app){
+                @Override protected void onDraw(Canvas canvas){
+                    if((animation!=1 && animation!=2) || !isShown() || !hasWindowFocus()
+                        || !android.animation.ValueAnimator.areAnimatorsEnabled()){super.onDraw(canvas);return;}
+                    double phase=android.os.SystemClock.uptimeMillis()%3000*Math.PI/1500;
+                    float wave=(float)Math.sin(phase);
+                    int save=canvas.save();
+                    if(animation==1)canvas.translate(0,wave*getHeight()*.035f);
+                    else canvas.rotate(6f*wave,getWidth()/2f,getHeight()/2f);
+                    super.onDraw(canvas);canvas.restoreToCount(save);
+                    postInvalidateDelayed(40);
+                }
+                @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(focused)invalidate();}
+            };
             image.setScaleType(ImageView.ScaleType.FIT_CENTER);
             if(dynamic!=null)image.setImageBitmap(dynamic);else image.setImageResource(id);
             image.setAdjustViewBounds(true);

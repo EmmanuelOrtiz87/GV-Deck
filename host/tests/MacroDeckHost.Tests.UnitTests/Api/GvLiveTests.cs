@@ -36,10 +36,11 @@ public class GvLiveTests
 		context.Request.Headers.Authorization = "Bearer synthetic";
 		Assert.That(await api.Read(default), Is.TypeOf<ForbidResult>());
 		context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(AuthDefaults.DeviceClaim, Guid.NewGuid().ToString())], "test"));
-		foreach (var invalid in new[] { "start", "exec:bad", "device", "next:key:extra", "device:key", "volume:101", "volume:-1" })
+		foreach (var invalid in new[] { "mix", "mixer:1", "mix:bad:5", "mix:" + new string('A',64) + ":101", "start", "exec:bad", "device", "next:key:extra", "device:key", "volume:101", "volume:-1" })
 			Assert.That(await api.Media(new("media", invalid), null!, null!, default), Is.TypeOf<BadRequestResult>());
 		var locked = new GvLiveController(new Lock(true), null!, null!) { ControllerContext = api.ControllerContext };
 		Assert.That((await locked.Media(new("media", "play:key"), null!, null!, default) as StatusCodeResult)?.StatusCode, Is.EqualTo(423));
+		Assert.That((await locked.Media(new("media", "mixer"), null!, null!, default) as StatusCodeResult)?.StatusCode, Is.EqualTo(423));
 		Assert.That((await locked.Read(default) as StatusCodeResult)?.StatusCode, Is.EqualTo(423));
 		context.Request.Headers.Clear();
 		Assert.That(await api.Read(default), Is.TypeOf<ForbidResult>());

@@ -1,6 +1,33 @@
 # GV Deck · Editor portátil de perfiles
 
-La versión 2.2 permite organizar una copia local de un perfil JSON en una matriz de botones. El
+## Control web local · 2.3 experimental
+
+Desde Windows, Linux o macOS con **Node.js 24** y el código de esta versión, abrí una terminal
+privada en la raíz del repositorio y ejecutá lo siguiente.
+
+```sh
+node personal/portable/control.ts
+```
+
+1. En GV Deck de Windows pulsá **Vincular teléfono** para generar un QR nuevo. Cada cliente necesita
+   su propio código.
+2. Usá un lector local de confianza para copiar el texto completo del QR Wi-Fi. Pegalo en la entrada
+   de la terminal. El cliente acepta direcciones IPv4 privadas y verifica el certificado del QR. El
+   QR USB apunta al bucle local y necesita que el servidor sea accesible en esa ruta.
+3. Abrí el enlace temporal solo en el mismo equipo que ejecuta Node. El mezclador permite ver CPU,
+   RAM y batería y cambiar el volumen general o el de una sesión de audio. El enlace es privado. No
+   lo compartas ni lo guardes.
+4. Elegí **Cerrar** o terminá el proceso. Al cerrar la pestaña, el proceso puede seguir activo hasta
+   que caduque el acceso, con un máximo de 15 minutos. No se persisten credenciales de sesión.
+   Windows puede conservar el registro del dispositivo. Para volver a usarlo generá otro QR.
+
+El servidor de control sigue en Windows. El cliente local solo escucha en 127.0.0.1 y no expone
+acciones del perfil. En Android, **Vivo → Mezcla** usa la vinculación existente. La página
+independiente requiere Node y un navegador en el mismo equipo. No hay cliente nativo para iOS.
+
+## Edición de perfiles
+
+La versión 2.3 permite organizar una copia local de un perfil JSON en una matriz de botones. El
 editor usa Avalonia y .NET 10. Funciona sin iniciar un servidor ni ejecutar las acciones.
 
 1. Elegí **Abrir perfil**. En Windows, los perfiles están en `%APPDATA%\GVDeck\data\profiles`.

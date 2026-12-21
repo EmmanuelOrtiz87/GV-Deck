@@ -8,20 +8,21 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Android · 8 (`AndroidManifest.xml`, `BoardTransport.java`, …)
-- Aplicación de escritorio · 3 (`GVDeck.Viewer.csproj`, `GVDeck.csproj`, …)
+- Android · 6 (`AndroidManifest.xml`, `BoardDesign.java`, …)
+- Aplicación de escritorio · 4 (`GVDeck.Viewer.csproj`, `GVDeck.csproj`, …)
 - Documentación · 6 (`README.md`, `UPGRADE.md`, …)
-- Interfaz y recursos · 2 (`guia.html`, `studio.html`)
-- Otros componentes · 3 (`Installer.nsi`, `package.ts`, …)
-- Pruebas · 3 (`GvLiveTests.cs`, `portable.test.ts`, …)
-- Escenario de prueba · `Estudio sin servidor ·`
+- Interfaz y recursos · 3 (`guia.html`, `mixer.html`, …)
+- Otros componentes · 4 (`Installer.nsi`, `control.ts`, …)
+- Pruebas · 3 (`GvLiveTests.cs`, `control.test.ts`, …)
+- Escenario de prueba · `Mezclador local ·`
+- Escenario de prueba · `Solo QR nuevos de una red local con huella`
 - Declaración afectada · `GvLiveTests`
-- Declaración afectada · `initPortable`
-- Declaración afectada · `pickLocal`
-- Declaración afectada · `portable`
-- Declaración afectada · `portableStudio`
+- Declaración afectada · `GvMixer`
+- Declaración afectada · `IDevices`
+- Declaración afectada · `IManager`
+- Declaración afectada · `IOutput`
 
-Árbol de referencia · 8ca2cefaf9cdb8ba
+Árbol de referencia · 7e9ec48707e68066
 
 ## Temas del manual
 
@@ -30,6 +31,7 @@ Edición independiente.
 - `Ejecución con un toque`
 - `Instalación`
 - `Licencia y procedencia`
+- `Novedades de GV Deck 2.3`
 - `Novedades de la versión 2.2`
 - `Personalizar y sincronizar`
 - `Primeros pasos`
@@ -92,7 +94,7 @@ Son escenarios declarados. El resultado se comprueba al ejecutar las pruebas.
 - `Delete opens a confirmation naming the number of selected widgets`
 - `Delete then confirm issues ONE batch delete request listing all ids, not N requests`
 
-Se muestran 15 de 6663 entradas.
+Se muestran 15 de 6664 entradas.
 
 ## Documentos relacionados
 

@@ -4,6 +4,16 @@ Cliente nativo para Android 10 o posterior.
 [Descargá la APK y vinculá el teléfono](../../README.md#instalación) o consultá las
 [instrucciones de compilación](#compilación).
 
+## Novedades de GV Deck 2.3
+
+- **Vivo → Mezcla** muestra las sesiones de la salida predeterminada de Windows. El deslizador
+  aplica el cambio al soltar. Para usarlo actualizá también la PC.
+- **Diseño → Widgets en vivo** muestra valores de la PC en cada tecla. Elegí **Conexión** para
+  identificar USB o Wi-Fi.
+- **Diseño → Iconos y logos** permite movimiento continuo. Para desactivarlo usá **Quieto**.
+- **Automatizaciones** aplica condiciones y hasta dos pasos temporizados mientras la aplicación
+  elegida esté al frente. Al perder el foco se restaura el panel anterior.
+
 ## Novedades de GV Deck 2.2
 
 - **Reconexión automática.** En Ajustes, activá «Reconectar el tablero» y «Alternar Wi-Fi y USB al

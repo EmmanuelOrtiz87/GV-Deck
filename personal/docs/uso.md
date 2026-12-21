@@ -1,5 +1,24 @@
 # GV Deck · Guía de uso
 
+## Novedades de GV Deck 2.3
+
+- En **Diseño → Widgets en vivo**, elegí una tecla, una botonera o todo el perfil. Podés ver CPU,
+  RAM, batería, volumen, reproducción, aplicación activa o conexión. La vista previa usa ejemplos.
+  En Android, el guion indica un dato ausente.
+- **Personalizar** incluye 16 temas y los acabados Flotante y Péndulo. En **Iconos y logos** elegí
+  Quieto para detener la animación.
+- En **Automatizaciones** elegí una aplicación de Windows, una condición y la espera inicial. Podés
+  sumar un cambio de botonera tras 5, 15 o 60 segundos. La condición se comprueba mientras el
+  tablero está visible. Al cambiar de aplicación o dejar de cumplirse se cancela la secuencia y se
+  recupera la vista anterior. Los tiempos dependen del muestreo. Las reglas solo cambian la
+  presentación.
+- En Android abrí **Vivo → Mezcla**. Ajustá el volumen general o una sesión de la salida
+  predeterminada de Windows. Los cambios se envían al soltar. Si una aplicación desaparece,
+  actualizá la lista. El sonido del sistema queda excluido.
+- El cliente web experimental permite ver indicadores y mezclar audio desde un navegador local con
+  Node 24 y un QR nuevo. Consultá personal/portable/README.md. El Estudio sin conexión sigue
+  separado.
+
 ## Novedades de GV Deck 2.2
 
 - **Reconexión automática.** En Ajustes, activá «Reconectar el tablero» y «Alternar Wi-Fi y USB al
@@ -41,19 +60,19 @@ los permisos y la conexión se conservan por separado.
 - Para evitar toques accidentales, mantené pulsada una tecla y elegí **Pedir doble toque**. Tocá dos
   veces en medio segundo. Esto conserva la autorización de la acción y la comprobación del título
   para cerrar. La pulsación larga sigue abriendo el editor.
-- **Diseño** ofrece doce temas locales. Seleccioná una tecla, tocá **Copiar estilo**, elegí otra y
-  tocá **Pegar estilo**. En Windows también podés arrastrar el estilo entre teclas. Las acciones
-  permanecen en su lugar. **Deshacer** y **Rehacer** conservan hasta 16 pasos en la sesión.
+- **Diseño** ofrece dieciséis temas locales. Seleccioná una tecla, tocá **Copiar estilo**, elegí
+  otra y tocá **Pegar estilo**. En Windows también podés arrastrar el estilo entre teclas. Las
+  acciones permanecen en su lugar. **Deshacer** y **Rehacer** conservan hasta 16 pasos en la sesión.
 - En el Estudio de Windows, el selector indica cuándo se recibió el diseño de cada móvil. Publicá
   los cambios antes de cambiar de dispositivo. La fecha corresponde al último envío del tablero y no
   garantiza que la conexión siga activa.
 
 ## Temas y biblioteca
 
-Abrí **Diseño → Personalizar** en Windows o en el tablero de Android. Elegí uno de los doce temas y
-un acabado para los iconos. **Probar en el panel** modifica la simulación del alcance seleccionado.
-Confirmá con **Aplicar** en Android o **Publicar al móvil** en Windows. Las excepciones por tecla y
-carpeta siguen teniendo prioridad.
+Abrí **Diseño → Personalizar** en Windows o en el tablero de Android. Elegí uno de los dieciséis
+temas y un acabado para los iconos. **Probar en el panel** modifica la simulación del alcance
+seleccionado. Confirmá con **Aplicar** en Android o **Publicar al móvil** en Windows. Las
+excepciones por tecla y carpeta siguen teniendo prioridad.
 
 - **Biblioteca** guarda tus combinaciones en archivos privados `.gvstyle`. Pueden incluir fotos y
   asociaciones de aplicaciones. Guardá una copia antes de probar otro diseño.

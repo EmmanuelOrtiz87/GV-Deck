@@ -10,7 +10,7 @@ Wi-Fi o USB. La conexión es local y funciona sin cuenta ni instalación de Macr
 [Instalación](#instalación) · [Primeros pasos](#primeros-pasos) ·
 [Recorrido visual](#recorrido-visual) · [Guía de uso](personal/docs/uso.md) · [Ayuda](#ayuda)
 
-**Versión estable 2.2.0** · Windows x64 · Android 10 o posterior · [Licencia Apache 2.0](LICENSE)
+**Versión estable 2.3.0** · Windows x64 · Android 10 o posterior · [Licencia Apache 2.0](LICENSE)
 
 ## Qué podés hacer
 
@@ -32,8 +32,8 @@ archivo de tu plataforma. Para usar la aplicación no necesitás clonar el códi
 | Teléfono | APK para Android 10 o posterior. Para escanear el QR, permití el acceso a la cámara cuando la aplicación lo solicite.        |
 
 Si venís de una edición anterior, revisá las notas de la versión que vas a instalar. La
-[guía de compilación](personal/HOST.md) detalla los requisitos. La versión 2.2 admite
-actualizaciones de Windows desde 1.6.0 hasta 2.1.0. Cerrá GV Deck desde **Ayuda → Salir de GV
+[guía de compilación](personal/HOST.md) detalla los requisitos. La versión 2.3 admite
+actualizaciones de Windows desde 1.6.0 hasta 2.2.0. Cerrá GV Deck desde **Ayuda → Salir de GV
 Deck**. Usá `/RESTORE` con el mismo instalador para recuperar la versión respaldada.
 
 ## Primeros pasos
@@ -101,6 +101,25 @@ En ambas plataformas podés previsualizar combinaciones sin modificar las accion
 ejemplos de [Boreal en el Samsung](docs/screenshots/store-android.png) y
 [Órbita en Windows](docs/screenshots/store-windows.png).
 
+## Novedades de GV Deck 2.3
+
+- En **Diseño → Widgets en vivo**, elegí una tecla, una botonera o todo el perfil. Podés ver CPU,
+  RAM, batería, volumen, reproducción, aplicación activa o conexión. La vista previa usa ejemplos.
+  En Android, el guion indica un dato ausente.
+- **Personalizar** incluye 16 temas y los acabados Flotante y Péndulo. En **Iconos y logos** elegí
+  Quieto para detener la animación.
+- En **Automatizaciones** elegí una aplicación de Windows, una condición y la espera inicial. Podés
+  sumar un cambio de botonera tras 5, 15 o 60 segundos. La condición se comprueba mientras el
+  tablero está visible. Al cambiar de aplicación o dejar de cumplirse se cancela la secuencia y se
+  recupera la vista anterior. Los tiempos dependen del muestreo. Las reglas solo cambian la
+  presentación.
+- En Android abrí **Vivo → Mezcla**. Ajustá el volumen general o una sesión de la salida
+  predeterminada de Windows. Los cambios se envían al soltar. Si una aplicación desaparece,
+  actualizá la lista. El sonido del sistema queda excluido.
+- El cliente web experimental permite ver indicadores y mezclar audio desde un navegador local con
+  Node 24 y un QR nuevo. Consultá la [guía del control web](personal/portable/README.md). El Estudio
+  sin conexión sigue separado.
+
 ## Novedades de la versión 2.2
 
 - **Reconexión automática.** En Ajustes, activá «Reconectar el tablero» y «Alternar Wi-Fi y USB al
@@ -131,8 +150,8 @@ Abrir diseño», seleccioná el archivo .gvstyle y revisá la vista previa. Toc�
 los permisos y la conexión se conservan por separado.
 
 En **Diseño**, copiá y pegá estilos entre teclas. En Windows también podés arrastrar el estilo. El
-historial permite deshacer y rehacer hasta 16 pasos. Personalizar incluye doce temas. En Android,
-mantené pulsada una tecla para elegir si requiere doble toque. Consultá la
+historial permite deshacer y rehacer hasta 16 pasos. Personalizar incluye dieciséis temas. En
+Android, mantené pulsada una tecla para elegir si requiere doble toque. Consultá la
 [guía de uso](personal/docs/uso.md) antes de cambiar tu perfil.
 
 ## Personalizar y sincronizar
@@ -175,7 +194,7 @@ En el tablero de Android mantené pulsado **Ajustes** o elegí **Un toque** cuan
 **¿Ejecutar en la PC?**. Revisá la lista de todas las botoneras antes de tocar **Activar**. La
 autorización no ejecuta nada. Tocá la tecla para usarla. El rayo indica acceso directo.
 
-En la versión 2.2 el rayo está oculto de forma predeterminada. Para cambiarlo, mantené pulsado
+Desde la versión 2.2 el rayo está oculto de forma predeterminada. Para cambiarlo, mantené pulsado
 **Ajustes → Mostrar rayo en teclas autorizadas** y tocá **Listo**. La visibilidad del rayo es
 independiente del permiso. Usá **Revocar** únicamente si querés volver a pedir confirmación.
 
@@ -209,7 +228,7 @@ el archivo, pero no identifica al editor ante Windows.
 
 ## Documentación y código
 
-La distribución 2.2 incluye el servidor para Windows y el cliente para Android. El **Estudio
+La distribución 2.3 incluye el servidor para Windows y el cliente para Android. El **Estudio
 portátil** de la release abre perfiles JSON y diseños .gvstyle en un navegador y descarga el diseño
 sin enviar datos a una PC. Abrí el HTML con JavaScript habilitado. Para editar teclas individuales,
 cargá primero tu perfil. El [editor experimental de perfiles](personal/portable/README.md) permite

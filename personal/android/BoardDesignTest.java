@@ -35,7 +35,15 @@ public final class BoardDesignTest {
         check(BoardDesign.swap(order,"C","A") && order.equals(initial));
         check(BoardDesign.ordered(initial,"").equals(initial));
         check(BoardDesign.span(3,1)==1 && BoardDesign.span(3,4)==2 && BoardDesign.span(2,4)==1);
-        check(BoardDesign.metric(-1).isEmpty() && BoardDesign.metric(5).isEmpty());
+        check(BoardDesign.metric(-1).isEmpty() && BoardDesign.metric(8).isEmpty());
+        check(BoardDesign.metric(7).equals("route"));
+        BoardDesign.Sequence seq=new BoardDesign.Sequence();
+        check(seq.step("editor",true,3,5,0)==0);
+        check(seq.step("editor",true,3,5,3000)==1);
+        check(seq.step("editor",true,3,5,8000)==2);
+        check(seq.step("editor",false,3,5,8200)==0);
+        check(seq.step("editor",true,3,5,8900)==0);
+        check(seq.step("other",true,0,0,9000)==1);
         check(BoardDesign.metric(3).equals("battery"));
         check(BoardDesign.accent("ram",85)!=BoardDesign.accent("ram",84));
         check(BoardDesign.accent("battery",20)!=BoardDesign.accent("battery",21));

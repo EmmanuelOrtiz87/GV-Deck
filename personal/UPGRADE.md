@@ -1,7 +1,7 @@
 # Actualización de GV Deck en Windows
 
-El instalador 2.2.0 trabaja con el usuario actual de Windows x64. Requiere Microsoft Edge WebView2.
-Admite instalaciones nuevas y actualizaciones compatibles desde 1.6.0 hasta 2.1.0. Usá la ruta
+El instalador 2.3.0 trabaja con el usuario actual de Windows x64. Requiere Microsoft Edge WebView2.
+Admite instalaciones nuevas y actualizaciones compatibles desde 1.6.0 hasta 2.2.0. Usá la ruta
 original sin enlaces de directorio. La carpeta sigue llamándose v0.2 para mantener la ubicación del
 ejecutable y su regla de red.
 
@@ -15,7 +15,7 @@ ejecutable y su regla de red.
    lo siguiente y compará el valor con SHA256SUMS.txt.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath .\GV-Deck-2.2.0-Windows-x64.exe
+Get-FileHash -Algorithm SHA256 -LiteralPath .\GV-Deck-2.3.0-Windows-x64.exe
 ```
 
 ## Actualizar
@@ -36,10 +36,10 @@ Guardá los cambios, cerrá GV Deck y abrí PowerShell en la carpeta del instala
 siguiente comando y confirmá que querés volver.
 
 ```powershell
-& .\GV-Deck-2.2.0-Windows-x64.exe /RESTORE
+& .\GV-Deck-2.3.0-Windows-x64.exe /RESTORE
 ```
 
-La recuperación requiere la copia anterior creada al actualizar. Conserva 2.2.0 en otra carpeta. No
+La recuperación requiere la copia anterior creada al actualizar. Conserva 2.3.0 en otra carpeta. No
 borra las preferencias de Android ni revierte cambios de formato en la base de datos. Si hiciste
 cambios incompatibles, revisá el respaldo de datos antes de abrir una versión anterior.
 
@@ -50,12 +50,12 @@ En **%LOCALAPPDATA%\GV Deck** las siguientes carpetas cumplen funciones distinta
 | Carpeta             | Contenido                                            |
 | ------------------- | ---------------------------------------------------- |
 | v0.2                | Instalación activa                                   |
-| previous-before-220 | Instalación original completa tras actualizar        |
-| staging-220         | Archivos preparados si se interrumpió la instalación |
-| reverted-220        | Versión 2.2 conservada tras restaurar la anterior    |
+| previous-before-230 | Instalación original completa tras actualizar        |
+| staging-230         | Archivos preparados si se interrumpió la instalación |
+| reverted-230        | Versión 2.3 conservada tras restaurar la anterior    |
 
 Si falla el segundo cambio de nombre el instalador intenta restaurar la carpeta activa de inmediato.
-Ante un corte de energía con v0.2 ausente y previous-before-220 presente, usá /RESTORE. Si queda una
+Ante un corte de energía con v0.2 ausente y previous-before-230 presente, usá /RESTORE. Si queda una
 carpeta incompleta, cerrá los programas y preservá todas las copias mientras revisás qué versión
 contiene cada una. Evitá mezclar archivos de distintas versiones.
 
@@ -65,7 +65,7 @@ Desde la raíz del repositorio, con DOTNET_ROOT configurado y NSIS instalado, el
 salida nuevo. Consultá personal/HOST.md para preparar el entorno.
 
 ```powershell
-node personal/desktop/package.ts ../gvdeck-220 --verify
+node personal/desktop/package.ts ../gvdeck-230 --verify
 node personal/validation/installer.ts
 ```
 

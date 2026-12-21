@@ -450,6 +450,37 @@
         font-size: 19px;
       }
     }
+    @keyframes drift {
+      to {
+        translate: 0 -6%;
+      }
+    }
+    @keyframes sway {
+      to {
+        rotate: 7deg;
+      }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .drift,
+      .sway {
+        animation: drift 1.5s ease-in-out infinite alternate;
+      }
+      .sway {
+        animation-name: sway;
+      }
+    }
+    .sampleWidget {
+      position: absolute;
+      bottom: 4%;
+      left: 50%;
+      transform: translateX(-50%);
+      font: 600 10px system-ui;
+      white-space: nowrap;
+      background: #86f1da;
+      color: #0b1020;
+      border-radius: 8px;
+      padding: 2px 5px;
+    }
   </style>
   <header>
     <h1><b>GV</b> Deck · Estudio visual</h1>
@@ -502,7 +533,27 @@
         <button id="inheritPress">Heredar</button>
       </div>
       <div id="surfaces"></div>
+      <h2>Widgets en vivo</h2>
+      <label for="metric">Indicador de la tecla</label>
+      <select id="metric">
+        <option>Usar ajuste local</option>
+        <option>CPU</option>
+        <option>RAM</option>
+        <option>Batería PC</option>
+        <option>Volumen</option>
+        <option>Reproducción</option>
+        <option>Aplicación activa</option>
+        <option>Conexión</option>
+        <option>Ocultar</option>
+      </select>
+      <p>La vista previa usa ejemplos. El teléfono recibe los valores reales.</p>
       <h2>Iconos y logos</h2>
+      <label for="anim">Movimiento continuo</label
+      ><select id="anim">
+        <option>Quieto</option>
+        <option>Flotar</option>
+        <option>Balanceo</option>
+      </select>
       <label>Relieve 3D<input type="checkbox" id="relief" /></label>
       <label>Halo de color<input id="glow" type="checkbox" /></label>
       <label>Animar al tocar<input id="bounce" type="checkbox" /></label>
@@ -567,7 +618,23 @@
     </p>
     <label for="process">Cuando esté al frente en Windows</label
     ><input id="process" maxlength="84" placeholder="Ej. code.exe" autocomplete="off" />
-    <label for="destination">Mostrar esta botonera</label>
+    <label for="condition">Si además se cumple</label>
+    <select id="condition">
+      <option>Siempre</option>
+      <option>Audio en silencio</option>
+      <option>Audio habilitado</option>
+      <option>Reproduciendo música</option>
+      <option>CPU ≥ 80 %</option>
+      <option>RAM ≥ 80 %</option>
+    </select>
+    <label for="delay">Esperar antes del primer paso</label
+    ><select id="delay">
+      <option value="0">Sin espera</option>
+      <option value="3">3 segundos</option>
+      <option value="10">10 segundos</option>
+      <option value="30">30 segundos</option>
+    </select>
+    <label for="destination">1 · Mostrar esta botonera</label>
     <select aria-label="Botonera asociada" id="destination"></select>
     <label for="ruleLight"
       >Brillo temporal del panel <output id="lightValue">Sin cambios</output></label
@@ -581,6 +648,14 @@
       <option>Onda y rebote</option>
       <option>Sin efecto</option>
     </select>
+    <label for="after">2 · Cambiar de botonera después de</label
+    ><select id="after">
+      <option value="0">Sin segundo paso</option>
+      <option value="5">5 segundos</option>
+      <option value="15">15 segundos</option>
+      <option value="60">1 minuto</option>
+    </select>
+    <select aria-label="Segunda botonera" id="then" hidden></select>
     <p id="rulePreview" role="status"></p>
     <div id="bindings"></div>
     <p id="ruleNote" role="status"></p>
@@ -618,6 +693,8 @@
       capture = '',
       dirty = false;
     const defaults = {
+      metric: 0,
+      anim: 0,
       size: 100,
       alpha: 100,
       zoom: 100,
@@ -653,6 +730,13 @@
           )
           .map((r) => ({
             app: r.app,
+            ...([1, 2, 3, 4, 5].includes(r.condition) ? { condition: r.condition } : {}),
+            ...([3, 10, 30].includes(r.delay) ? { delay: r.delay } : {}),
+            ...([5, 15, 60].includes(r.after) &&
+            typeof r.then === 'string' &&
+            /^[a-f0-9-]{36}$/i.test(r.then)
+              ? { after: r.after, then: r.then }
+              : {}),
             folder: r.folder,
             ...(Number.isInteger(r.light) && r.light >= 5 && r.light <= 100
               ? { light: r.light }
@@ -666,6 +750,13 @@
         let s = (result[id] = {});
         for (let [k, v] of Object.entries(obj)) {
           if (['back', 'face'].includes(k) && (image(v) || color(v))) s[k] = v;
+          if (
+            (k === 'anim' || k === 'metric') &&
+            Number.isInteger(v) &&
+            v >= 0 &&
+            v <= (k === 'anim' ? 2 : 8)
+          )
+            s[k] = v;
           if (k === 'press' && Number.isInteger(v) && v >= 0 && v <= 4) s.press = v;
           if (k === 'rgb' && color(v)) s[k] = v;
           if (
@@ -890,7 +981,24 @@
             logo.style.filter =
               (s.relief ? logo.style.filter + ' ' : '') + 'drop-shadow(0 0 6px ' + s.rgb + ')';
           k.onpointerdown = () => previewPress(k, s);
+          if (s.anim) logo.classList.add(s.anim === 1 ? 'drift' : 'sway');
           k.append(logo);
+          if (s.metric > 0 && s.metric < 8) {
+            k.style.position = 'relative';
+            let badge = document.createElement('strong');
+            badge.className = 'sampleWidget';
+            badge.textContent = [
+              '',
+              'CPU 32%',
+              'RAM 58%',
+              '▰ 84%',
+              '♪ 42%',
+              '▶ Audio',
+              'Editor',
+              'Wi-Fi',
+            ][s.metric];
+            k.append(badge);
+          }
         }
         b.append(k);
       }
@@ -907,7 +1015,7 @@
             : items.find((e) => e.key === key)?.name;
       for (let k of Object.keys(defaults)) {
         if (typeof defaults[k] === 'boolean') $(k).checked = s[k];
-        else if (k === 'finish' || k === 'press') $(k).selectedIndex = s[k];
+        else if (['finish', 'press', 'metric', 'anim'].includes(k)) $(k).selectedIndex = s[k];
         else $(k).value = s[k];
         if ($(k + 'Out')) $(k + 'Out').textContent = s[k] + '%';
       }
@@ -985,11 +1093,15 @@
       $(min > 0 && min < 100 ? 'icons' : 'crop').append(l);
       $(id).oninput = () => change(id, +$(id).value);
     }
-    for (let id of ['glow', 'bounce', 'fit', 'relief', 'pulse', 'finish', 'rgb'])
+    for (let id of ['glow', 'bounce', 'fit', 'relief', 'pulse', 'anim', 'metric', 'finish', 'rgb'])
       $(id).onchange = () =>
         change(
           id,
-          id === 'finish' ? $(id).selectedIndex : id === 'rgb' ? $(id).value : $(id).checked,
+          ['finish', 'anim', 'metric'].includes(id)
+            ? $(id).selectedIndex
+            : id === 'rgb'
+              ? $(id).value
+              : $(id).checked,
         );
     $('title').onchange = () => {
       checkpoint();
@@ -1026,6 +1138,10 @@
         'Captura real al abrir el Estudio en Android. Aplicá y volvé a enviar para actualizarla.';
     };
     const themes = [
+      ['Aurora polar', '#070d20', '#162548', '#77f8c5', 4],
+      ['Zafiro', '#060924', '#102863', '#89caff', 2],
+      ['Sakura', '#230f20', '#54243e', '#ffb8da', 3],
+      ['Titanio', '#11161a', '#262e32', '#e4ce99', 2],
       ['Boreal', '#061622', '#103349', '#64f2ef', 2],
       ['Cobre', '#20120f', '#542f23', '#ffb86d', 3],
       ['Órbita', '#100f28', '#302556', '#c5a1ff', 4],
@@ -1088,6 +1204,8 @@
       ]),
     );
     options('looks', [
+      ['Flotante', '<i style="color:#96e4fa"></i>', { anim: 1, relief: true }],
+      ['Péndulo', '<i style="color:#dfbeff"></i>', { anim: 2, glow: true }],
       ['Relieve', '<i style="color:#d7def6"></i>', { relief: true, glow: false, bounce: false }],
       ['Neón', '<i style="color:#6bfaf2"></i>', { relief: true, glow: true, bounce: true }],
       ['Pulso', '<i style="color:#e6abff"></i>', { relief: false, glow: false, bounce: true }],
@@ -1113,8 +1231,26 @@
       render();
       notify('Vista previa. Confirmá con ' + $('apply').textContent + '.');
     };
+    function timing() {
+      const t = {};
+      if ($('condition').selectedIndex) t.condition = $('condition').selectedIndex;
+      if (+$('delay').value) t.delay = +$('delay').value;
+      if (+$('after').value) {
+        t.after = +$('after').value;
+        t.then = $('then').value;
+      }
+      return t;
+    }
     function ruleSummary(r) {
       return (
+        (r.condition ? ' · ' + $('condition').options[r.condition].text : '') +
+        (r.delay ? ' · espera ' + r.delay + ' s' : '') +
+        (r.after
+          ? ' → +' +
+            r.after +
+            ' s · ' +
+            (entries.find((e) => e.folder === r.then)?.group || 'No disponible')
+          : '') +
         (r.light ? ' · ' + r.light + '%' : '') +
         (r.feedback ? ' · ' + $('ruleFeedback').options[r.feedback].text : '')
       );
@@ -1123,13 +1259,23 @@
       const light = +$('ruleLight').value,
         feedback = $('ruleFeedback').selectedIndex;
       $('lightValue').textContent = light ? light + '%' : 'Sin cambios';
+      $('then').hidden = !+$('after').value;
       $('rulePreview').textContent =
         ($('process').value.trim() || 'Aplicación') +
         ' → ' +
         ($('destination').selectedOptions[0]?.text || 'Botonera') +
-        ruleSummary({ light, feedback });
+        ruleSummary({ light, feedback, ...timing() });
     }
-    for (const id of ['process', 'ruleLight', 'ruleFeedback', 'destination'])
+    for (const id of [
+      'process',
+      'ruleLight',
+      'ruleFeedback',
+      'destination',
+      'delay',
+      'after',
+      'condition',
+      'then',
+    ])
       $(id).oninput = previewRule;
     function listProfiles() {
       $('bindings').replaceChildren();
@@ -1155,6 +1301,9 @@
         ...Array.from($('folder').options, (o) => new Option(o.text, o.value)),
       );
       $('destination').value = folder;
+      $('then').replaceChildren(
+        ...Array.from($('folder').options, (o) => new Option(o.text, o.value)),
+      );
       $('ruleNote').textContent = '';
       listProfiles();
       previewRule();
@@ -1165,7 +1314,11 @@
         .value.trim()
         .toLowerCase()
         .replace(/\.exe$/, '');
-      const rule = { app, folder: $('destination').value };
+      const rule = { app, folder: $('destination').value, ...timing() };
+      if (rule.after && rule.then === rule.folder) {
+        $('ruleNote').textContent = 'Elegí otra botonera en el segundo paso.';
+        return;
+      }
       if (+$('ruleLight').value) rule.light = +$('ruleLight').value;
       if ($('ruleFeedback').selectedIndex) rule.feedback = $('ruleFeedback').selectedIndex;
       const rest = (model.profiles || []).filter((r) => r.app !== app);

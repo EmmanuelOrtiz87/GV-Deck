@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+  />
+  <title>GV Deck · Mezclador</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 16px;
+      max-width: 900px;
+      font: 15px system-ui;
+      background: #0b0e1c;
+      color: #eef4ff;
+      color-scheme: dark;
+    }
+    header,
+    section,
+    label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    header {
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: 19px;
+      margin: 0 auto 0 0;
+    }
+    small {
+      color: #a4b4ce;
+    }
+    button {
+      border: 1px solid #49526e;
+      background: #192238;
+      color: inherit;
+      padding: 10px 14px;
+      border-radius: 18px;
+      font-weight: bold;
+    }
+    section {
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    section span {
+      background: #192238;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+    label {
+      padding: 12px 16px;
+      background: #191f35;
+      border-radius: 16px;
+      margin: 8px 0;
+      min-height: 68px;
+    }
+    label:first-child {
+      background: linear-gradient(105deg, #123644, #212743);
+    }
+    b {
+      width: 25%;
+      overflow-wrap: anywhere;
+    }
+    input {
+      flex: 1;
+      min-width: 50px;
+      height: 38px;
+      accent-color: #74edda;
+      touch-action: pan-y;
+    }
+    output {
+      width: 4em;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #84f1dd;
+    }
+    #state {
+      color: #9be5ff;
+      font-size: 14px;
+    }
+    button:disabled {
+      opacity: 0.5;
+    }
+    @media (max-width: 480px) {
+      label {
+        flex-wrap: wrap;
+        gap: 0;
+      }
+      b {
+        width: 75%;
+      }
+      input {
+        order: 3;
+        flex-basis: 100%;
+      }
+      output {
+        margin-left: auto;
+      }
+    }
+  </style>
+  <header>
+    <h1>GV Deck · Mezclador</h1>
+    <button id="reload">Actualizar</button><button id="exit">Cerrar</button>
+  </header>
+  <section id="meters"></section>
+  <div role="status" id="state"></div>
+  <main></main>
+  <small
+    >Salida predeterminada de Windows · Los cambios se aplican al soltar. Una app puede tener varias
+    sesiones.</small
+  >
+  <script>
+    const $ = (id) => document.getElementById(id),
+      root = document.querySelector('main');
+    const bridge = window.GVMix,
+      secret = location.hash.slice(1);
+    if (!bridge) history.replaceState(null, '', location.pathname);
+    let busy = false,
+      active = false;
+    function row(name, volume, key, muted) {
+      const label = document.createElement('label'),
+        title = document.createElement('b'),
+        input = document.createElement('input'),
+        value = document.createElement('output');
+      title.textContent = name + (muted ? ' · En silencio' : '');
+      input.type = 'range';
+      input.max = 100;
+      input.value = volume;
+      input.setAttribute('aria-label', name);
+      input.oninput = () => (value.textContent = input.value + '%');
+      input.oninput();
+      input.onpointerdown = () => (active = true);
+      input.onpointerup = input.onpointercancel = () => (active = false);
+      input.onchange = () => send((key ? 'mix:' + key + ':' : 'volume:') + input.value);
+      label.append(title, input, value);
+      root.append(label);
+    }
+    function receive(result) {
+      busy = false;
+      $('reload').disabled = false;
+      if (!result || !result.live) {
+        $('state').textContent = 'Sin confirmar. Verificá la conexión y actualizá.';
+        root.replaceChildren();
+        $('meters').replaceChildren();
+        return;
+      }
+      const { live, sessions } = result;
+      $('meters').replaceChildren();
+      for (const [label, val] of [
+        ['CPU', live.cpu],
+        ['RAM', live.ram],
+        ['Batería', live.battery],
+      ]) {
+        if (val == null) continue;
+        const tag = document.createElement('span');
+        tag.textContent = label + '  ' + val + '%';
+        $('meters').append(tag);
+      }
+      $('state').textContent =
+        (result.route || 'HTTPS') +
+        ' · ' +
+        (sessions.length
+          ? 'Sesiones de audio · ' + sessions.length
+          : 'Abrí una app con audio para mezclar.');
+      root.replaceChildren();
+      if (live.volume != null) row('General', live.volume, null, live.muted);
+      for (const s of sessions) row(s.name, s.volume, s.key, s.muted);
+    }
+    async function send(action) {
+      if (busy) return;
+      busy = true;
+      $('reload').disabled = true;
+      root.querySelectorAll('input').forEach((i) => (i.disabled = true));
+      $('state').textContent = 'Actualizando…';
+      if (bridge) {
+        bridge.post(action);
+        return;
+      }
+      try {
+        const r = await fetch('/mix', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + secret },
+          body: action,
+          redirect: 'error',
+        });
+        receive(r.ok ? await r.json() : null);
+      } catch {
+        receive(null);
+      }
+    }
+    $('exit').onclick = () => {
+      if (bridge) bridge.post('close');
+      else {
+        fetch('/close', { method: 'POST', headers: { Authorization: 'Bearer ' + secret } }).catch(
+          () => {},
+        );
+        document.body.textContent = 'Panel cerrado.';
+      }
+    };
+    $('reload').onclick = () => send('mixer');
+    send('mixer');
+    setInterval(() => {
+      if (!document.hidden && !busy && !active && !root.contains(document.activeElement))
+        send('mixer');
+    }, 8000);
+  </script>
+</html>

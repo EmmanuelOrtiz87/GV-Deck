@@ -512,6 +512,20 @@
         <option value="key">Botón seleccionado</option>
       </select>
       <p id="target"></p>
+      <details id="geometry">
+        <summary>Posición y tamaño</summary>
+        <p>Seleccioná una tecla. Intercambiá dos del mismo tamaño o usá las celdas libres.</p>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+          <label>Columna<select id="col" style="width: 100%"></select></label
+          ><label>Fila<select id="row" style="width: 100%"></select></label
+          ><label>Ancho<select id="wide" style="width: 100%"></select></label
+          ><label>Alto<select id="high" style="width: 100%"></select></label>
+        </div>
+        <div class="row">
+          <button id="place">Colocar tecla</button
+          ><button id="resetGrid">Restablecer grilla</button>
+        </div>
+      </details>
       <div class="row">
         <button id="undo" disabled>Deshacer</button>
         <button id="redo" disabled>Rehacer</button>
@@ -586,6 +600,23 @@
   </footer>
   <dialog id="lib">
     <h2>Biblioteca de diseños</h2>
+    <p>
+      Perfiles visuales para la selección actual. Incluyen color, acabado del icono, movimiento e
+      indicador.
+    </p>
+    <div class="row" id="visualKits"></div>
+    <p id="logoCaption"></p>
+    <div class="row" id="logoTools">
+      <label class="file"
+        >Importar icono<input
+          type="file"
+          accept="image/png,image/jpeg,image/webp"
+          hidden
+          id="newLogo" /></label
+      ><button id="originalLogo">Restaurar icono</button>
+    </div>
+    <p>Automatizaciones visuales · elegí la app y revisá la botonera de destino.</p>
+    <div class="row" id="ruleKits"></div>
     <p>
       Abrí o guardá un diseño .gvstyle con fondos, temas y efectos. Las acciones, los permisos, la
       conexión y las capturas quedan fuera del archivo.
@@ -757,6 +788,22 @@
             v <= (k === 'anim' ? 2 : 8)
           )
             s[k] = v;
+          if (
+            k === 'cell' &&
+            id.startsWith('b/') &&
+            Array.isArray(v) &&
+            v.length === 4 &&
+            v.every((n, i) => Number.isInteger(n) && n >= (i < 2 ? 0 : 1) && n <= 32)
+          )
+            s.cell = [...v];
+          if (
+            k === 'logo' &&
+            id.startsWith('b/') &&
+            typeof v === 'string' &&
+            v.length <= 180000 &&
+            /^data:image[/]png;base64,[a-zA-Z0-9+/]+=*$/.test(v)
+          )
+            s.logo = v;
           if (k === 'press' && Number.isInteger(v) && v >= 0 && v <= 4) s.press = v;
           if (k === 'rgb' && color(v)) s[k] = v;
           if (
@@ -815,6 +862,10 @@
     function paste(id, values) {
       if (!id || !values) return;
       const look = { ...values };
+      delete look.cell;
+      delete look.logo;
+      if (model[id]?.logo) look.logo = model[id].logo;
+      if (model[id]?.cell) look.cell = model[id].cell;
       if (id.startsWith('b/')) delete look.back;
       if (JSON.stringify({ ...model, [id]: look }).length > 7900000)
         return notify('El diseño supera el límite. Probá con una imagen más pequeña.');
@@ -865,6 +916,104 @@
     function notify(t) {
       $('note').textContent = t;
     }
+    function positions(items, cols, rows, custom = true) {
+      const used = new Set(),
+        placed = [];
+      for (const item of items) {
+        const [x, y, w, h] = (custom && model[item.key]?.cell) || [
+          item.x,
+          item.y,
+          item.width || 1,
+          item.height || 1,
+        ];
+        if (
+          ![x, y, w, h].every(Number.isInteger) ||
+          x < 0 ||
+          y < 0 ||
+          w < 1 ||
+          h < 1 ||
+          x + w > cols ||
+          y + h > rows
+        )
+          return null;
+        for (let j = y; j < y + h; j++)
+          for (let i = x; i < x + w; i++) {
+            const n = j * cols + i;
+            if (used.has(n)) return null;
+            used.add(n);
+          }
+        placed.push({ ...item, x, y, w, h });
+      }
+      return placed;
+    }
+    $('place').onclick = () => {
+      const items = entries.filter((e) => e.folder === folder);
+      if (!items.length || !key) return;
+      const { cols, rows } = items[0],
+        current = positions(items, cols, rows);
+      const chosen = current?.find((e) => e.key === key);
+      if (!chosen) return notify('Restablecé la grilla antes de editar.');
+      const [x, y, w, h] = ['col', 'row', 'wide', 'high'].map(
+        (id, i) => Number($(id).value) - (i < 2 ? 1 : 0),
+      );
+      const target = current.find((e) => e.x === x && e.y === y && e.key !== key);
+      const previous = model;
+      model = { ...model, [key]: { ...model[key], cell: [x, y, w, h] } };
+      if (target && w === target.w && h === target.h && chosen.w === w && chosen.h === h)
+        model[target.key] = { ...model[target.key], cell: [chosen.x, chosen.y, w, h] };
+      if (!positions(items, cols, rows)) {
+        model = previous;
+        return notify('Sin espacio. Elegí celdas libres dentro de la grilla.');
+      }
+      const next = model;
+      model = previous;
+      checkpoint();
+      model = next;
+      dirty = true;
+      render();
+      notify('Grilla actualizada. Aplicá para guardar.');
+    };
+    $('resetGrid').onclick = () => {
+      checkpoint();
+      for (const e of entries.filter((e) => e.folder === folder))
+        if (model[e.key]?.cell) {
+          const { cell, ...rest } = model[e.key];
+          model[e.key] = rest;
+        }
+      dirty = true;
+      render();
+    };
+    const profiles = [
+      ['Concentración', '#0b1223', '#172942', '#77dbff', 1, 0, 2],
+      ['Estudio de audio', '#151120', '#302448', '#ffb66e', 4, 1, 4],
+      ['Directo', '#130e19', '#382131', '#ff7e9f', 2, 2, 6],
+      ['Lectura', '#080b10', '#202733', '#f1f5fa', 0, 0, 8],
+    ];
+    for (const [name, back, face, rgb, finish, anim, metric] of profiles) {
+      const button = document.createElement('button');
+      button.textContent = name;
+      button.style.borderColor = rgb;
+      button.onclick = () => {
+        const id = scope();
+        if (!id) return;
+        checkpoint();
+        model[id] = {
+          ...model[id],
+          face,
+          rgb,
+          finish,
+          anim,
+          metric,
+          relief: !!finish,
+          ...(id === key ? {} : { back }),
+        };
+        dirty = true;
+        $('lib').close();
+        render();
+        notify('Perfil visual aplicado. Podés deshacerlo.');
+      };
+      $('visualKits').append(button);
+    }
     function render() {
       updateTools();
       const items = entries.filter((e) => e.folder === folder),
@@ -872,6 +1021,21 @@
         b = $('board'),
         cols = items[0]?.cols || 5,
         rows = items[0]?.rows || 3;
+      const custom = positions(items, cols, rows),
+        placed = custom || positions(items, cols, rows, false) || items;
+      const selected = placed.find((e) => e.key === key);
+      $('geometry').hidden = !selected;
+      if (selected) {
+        ['col', 'row', 'wide', 'high'].forEach((id, i) => {
+          const max = i % 2 ? rows : cols;
+          if ($(id).options.length !== max)
+            $(id).replaceChildren(
+              ...Array.from({ length: max }, (_, n) => new Option(String(n + 1), String(n + 1))),
+            );
+          $(id).value = [selected.x + 1, selected.y + 1, selected.w || 1, selected.h || 1][i];
+        });
+      }
+      if (!custom) notify('La grilla cambió. Se muestra la distribución de Windows.');
       b.replaceChildren();
       b.style.background = color(f.back)
         ? f.back
@@ -884,12 +1048,15 @@
       for (let i = 0; i < cols * rows; i++) {
         let x = i % cols,
           y = Math.floor(i / cols),
-          e = items.find((t) => t.x === x && t.y === y),
+          e = placed.find((t) => t.x === x && t.y === y),
           s = e ? style(e.key) : f;
         let k = document.createElement('button');
         k.className = 'key' + (e && e.key === scope() ? ' active' : '');
         k.disabled = !e;
-        k.style.gridArea = y + 1 + ' / ' + (x + 1);
+        if (!e && placed.some((t) => x >= t.x && y >= t.y && x < t.x + t.w && y < t.y + t.h))
+          continue;
+        k.style.gridArea =
+          y + 1 + ' / ' + (x + 1) + ' / span ' + (e?.h || 1) + ' / span ' + (e?.w || 1);
         k.title = e?.name || 'Libre';
         k.setAttribute('aria-label', k.title);
         if (e && !mobile) {
@@ -969,8 +1136,9 @@
         if (s.finish === 0) k.style.boxShadow = 'none';
         if (s.finish === 4) k.style.borderColor = s.rgb;
         if (e) {
-          let logo = document.createElement(e.icon ? 'img' : 'span');
-          if (e.icon && /^data:image\/png;base64,[a-z0-9+/=]+$/i.test(e.icon)) logo.src = e.icon;
+          const src = e.protected ? e.icon : s.logo || e.icon;
+          let logo = document.createElement(src ? 'img' : 'span');
+          if (src && /^data:image[/]png;base64,[a-z0-9+/=]+$/i.test(src)) logo.src = src;
           else logo.textContent = e.name;
           logo.style.opacity = s.alpha / 100;
           logo.style.transform = 'scale(' + s.size / 135 + ')';
@@ -1346,7 +1514,76 @@
       $('syncDialog').close();
     };
     $('endSync').onclick = () => $('syncDialog').close();
-    $('library').onclick = () => $('lib').showModal();
+    $('newLogo').onchange = async (ev) => {
+      const target = key;
+      try {
+        const file = ev.target.files[0];
+        if (!file) return;
+        if (file.size > 6000000 || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type))
+          throw Error();
+        const img = await createImageBitmap(file),
+          canvas = document.createElement('canvas');
+        const ratio = Math.min(1, 160 / Math.max(img.width, img.height));
+        canvas.width = Math.max(1, Math.round(img.width * ratio));
+        canvas.height = Math.max(1, Math.round(img.height * ratio));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        img.close();
+        const logo = canvas.toDataURL('image/png');
+        if (
+          target !== key ||
+          !target ||
+          logo.length > 180000 ||
+          JSON.stringify(model).length + logo.length > 7900000
+        )
+          throw Error();
+        checkpoint();
+        model[key] = { ...model[key], logo };
+        dirty = true;
+        $('lib').close();
+        render();
+        notify('Icono actualizado. Revisá la acción antes de aplicar.');
+      } catch {
+        notify('Elegí un PNG, JPEG o WebP de hasta 6 MB.');
+      } finally {
+        ev.target.value = '';
+      }
+    };
+    $('originalLogo').onclick = () => {
+      if (!key) return;
+      checkpoint();
+      model[key] = { ...model[key] };
+      delete model[key].logo;
+      dirty = true;
+      $('lib').close();
+      render();
+    };
+    for (const [app, title] of [
+      ['obs64', 'OBS'],
+      ['discord', 'Discord'],
+      ['spotify', 'Spotify'],
+    ]) {
+      const b = document.createElement('button');
+      b.textContent = title;
+      b.onclick = () => {
+        $('lib').close();
+        $('smart').click();
+        $('process').value = app;
+        $('destination').value = folder;
+        $('delay').value = '3';
+        previewRule();
+      };
+      $('ruleKits').append(b);
+    }
+    $('library').onclick = () => {
+      const entry = entries.find((e) => e.key === key);
+      $('logoTools').hidden = !entry || !!entry.protected;
+      $('logoCaption').textContent = !entry
+        ? 'Elegí una tecla para importar un icono.'
+        : entry.protected
+          ? 'El control de ventana conserva su símbolo.'
+          : 'Icono de la tecla · ' + entry.name;
+      $('lib').showModal();
+    };
     $('close').onclick = () => $('lib').close();
     for (let op of ['export', 'import'])
       $(op).onclick = () => {
@@ -1451,7 +1688,14 @@
       }
     }
     window.addEventListener('resize', () => {
-      if (entries.length) render();
+      if (entries.length) {
+        const fields = ['col', 'row', 'wide', 'high'].map($),
+          values = fields.map((el) => el.value);
+        render();
+        fields.forEach((el, i) => {
+          if (values[i]) el.value = values[i];
+        });
+      }
     });
     if (!mobile) window.chrome.webview.addEventListener('message', (e) => receive(e.data));
     send('ready');

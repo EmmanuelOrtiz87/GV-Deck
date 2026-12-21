@@ -1,5 +1,6 @@
 // Node 24+. The QR is read from stdin only. Never put it in argv, a URL or a log.
-import { createServer } from 'node:http';
+import { createServer as secureServer } from 'node:https';
+import { createServer, type RequestListener } from 'node:http';
 import { connect } from 'node:tls';
 import { createHash, randomBytes, X509Certificate } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -9,7 +10,53 @@ import { Writable } from 'node:stream';
 import { createInterface } from 'node:readline/promises';
 import { pathToFileURL } from 'node:url';
 
-// Optional, read-only services configured on the machine running the local panel.
+export function panelTLS(env: NodeJS.ProcessEnv) {
+  const address = env.GV_PANEL_IP;
+  if (!address) return undefined;
+  if (
+    !isIPv4(address) ||
+    !/^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(address) ||
+    !env.GV_PANEL_CERT ||
+    !env.GV_PANEL_KEY
+  )
+    throw Error('Se requiere IP privada, certificado y clave');
+  const cert = readFileSync(env.GV_PANEL_CERT);
+  const leaf = new X509Certificate(cert);
+  if (
+    !leaf.checkIP(address) ||
+    Date.parse(leaf.validTo) <= Date.now() ||
+    Date.parse(leaf.validFrom) > Date.now()
+  )
+    throw Error('Certificado inválido para esta dirección');
+  return { address, cert, key: readFileSync(env.GV_PANEL_KEY) };
+}
+export async function setLight(
+  url: string,
+  token: string,
+  entity: string,
+  on: boolean,
+  post = fetch,
+) {
+  const base = new URL(url);
+  if (
+    base.protocol !== 'https:' ||
+    base.username ||
+    base.password ||
+    base.href !== base.origin + '/' ||
+    !token ||
+    !/^light\.[a-z0-9_]+$/.test(entity)
+  )
+    throw Error('Luz no válida');
+  const r = await post(base.origin + '/api/services/light/' + (on ? 'turn_on' : 'turn_off'), {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ entity_id: entity }),
+    redirect: 'error',
+    signal: AbortSignal.timeout(3000),
+  });
+  if (!r.ok) throw Error('Luz no confirmada');
+}
+
 export async function homeState(url: string, token: string, entity: string, requestState = fetch) {
   const base = new URL(url);
   if (
@@ -32,7 +79,11 @@ export async function homeState(url: string, token: string, entity: string, requ
   return state;
 }
 
-export function obsState(password: string, open = () => new WebSocket('ws://127.0.0.1:4455')) {
+export function obsState(
+  password: string,
+  open = () => new WebSocket('ws://127.0.0.1:4455'),
+  scene?: string,
+) {
   return new Promise<string>((resolve, reject) => {
     const ws = open(),
       requestId = randomBytes(12).toString('hex');
@@ -70,20 +121,31 @@ export function obsState(password: string, open = () => new WebSocket('ws://127.
           );
         } else if (phase === 1 && op === 2) {
           phase = 2;
-          ws.send(JSON.stringify({ op: 6, d: { requestType: 'GetRecordStatus', requestId } }));
+          ws.send(
+            JSON.stringify({
+              op: 6,
+              d: {
+                requestType: scene ? 'SetCurrentProgramScene' : 'GetRecordStatus',
+                requestId,
+                ...(scene ? { requestData: { sceneName: scene } } : {}),
+              },
+            }),
+          );
         } else if (
           phase === 2 &&
           op === 7 &&
           d.requestId === requestId &&
           d.requestStatus.result === true &&
-          typeof d.responseData.outputActive === 'boolean'
+          (scene || typeof d.responseData.outputActive === 'boolean')
         ) {
           end(
-            !d.responseData.outputActive
-              ? 'Sin grabar'
-              : d.responseData.outputPaused
-                ? 'En pausa'
-                : 'Grabando',
+            scene
+              ? 'Escena seleccionada'
+              : !d.responseData.outputActive
+                ? 'Sin grabar'
+                : d.responseData.outputPaused
+                  ? 'En pausa'
+                  : 'Grabando',
           );
         } else end();
       } catch {
@@ -188,6 +250,7 @@ export async function startPanel(
   call: (path: string, body: Body) => Promise<ResponseData>,
   ttl: number,
   port = 0,
+  tls?: ReturnType<typeof panelTLS>,
 ) {
   const html = readFileSync(new URL('../design/mixer.html', import.meta.url));
   let boardBusy = false;
@@ -197,7 +260,19 @@ export async function startPanel(
   let origin = '',
     busy = false,
     closed = false;
-  const server = createServer({ maxHeaderSize: 4096, requestTimeout: 5000 }, async (req, res) => {
+  const scheme = tls ? 'https://' : 'http://',
+    address = tls?.address || '127.0.0.1';
+  const controls: Record<string, string> = {};
+  const env = process.env,
+    scene = env.GV_OBS_SCENE,
+    light = env.GV_HA_ENTITY;
+  if (env.GV_OBS === '1' && scene && scene.length <= 100)
+    controls.scene = 'OBS · Cambiar a ' + scene;
+  if (env.GV_HA_LIGHT_CONTROL === '1' && light && /^light[.][a-z0-9_]+$/.test(light)) {
+    controls.on = 'Encender ' + light;
+    controls.off = 'Apagar ' + light;
+  }
+  const handler: RequestListener = async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.setHeader('X-Frame-Options', 'DENY');
     res.setHeader('Referrer-Policy', 'no-referrer');
@@ -206,7 +281,7 @@ export async function startPanel(
       res.writeHead(status);
       res.end();
     };
-    if (closed || 'http://' + req.headers.host !== origin) return deny();
+    if (closed || scheme + req.headers.host !== origin) return deny();
     if (req.method === 'GET' && req.url === '/manifest.webmanifest') {
       res.setHeader('Content-Type', 'application/manifest+json');
       return res.end(
@@ -320,6 +395,11 @@ export async function startPanel(
         action += chunk;
         if (action.length > 80) return deny(400);
       }
+      if (!closed && Object.hasOwn(controls, action)) {
+        if (action === 'scene') await obsState(env.GV_OBS_PASSWORD || '', undefined, scene);
+        else await setLight(env.GV_HA_ORIGIN || '', env.GV_HA_TOKEN || '', light!, action === 'on');
+        action = 'mixer';
+      }
       if (closed || !/^(mixer|(?:mix:[A-F0-9]{64}|volume):(?:100|[0-9]{1,2}))$/.test(action))
         return deny(400);
       const media = (action: string) => call('/api/gv-media', { id: 'media', action });
@@ -339,6 +419,7 @@ export async function startPanel(
         JSON.stringify({
           sessions,
           services: await integrations(),
+          controls,
           live: { cpu, ram, battery, volume, muted, app, media: mediaState?.slice(0, 1) },
         }),
       );
@@ -347,13 +428,17 @@ export async function startPanel(
     } finally {
       busy = false;
     }
-  });
+  };
+  const options = { maxHeaderSize: 4096, requestTimeout: 5000 };
+  const server = tls
+    ? secureServer({ ...options, cert: tls.cert, key: tls.key, minVersion: 'TLSv1.2' }, handler)
+    : createServer(options, handler);
   await new Promise<void>((resolve, reject) =>
-    server.once('error', reject).listen(port, '127.0.0.1', resolve),
+    server.once('error', reject).listen(port, address, resolve),
   );
   const addr = server.address();
   if (!addr || typeof addr === 'string') throw Error('Puerto no disponible');
-  origin = 'http://127.0.0.1:' + addr.port;
+  origin = scheme + address + ':' + addr.port;
   const timer = setTimeout(stop, ttl);
   function stop() {
     closed = true;
@@ -380,11 +465,12 @@ async function main() {
   process.stdout.write('\n');
   const panel = await connectPanel(raw.trim());
   console.log(
-    'Abrí este enlace privado en el navegador local. Cerrá con Ctrl+C o Cerrar.',
+    'Abrí este enlace privado en un navegador de confianza. Cerrá con Ctrl+C o Cerrar.',
     panel.url,
   );
 }
 export async function connectPanel(raw: string) {
+  const tls = panelTLS(process.env);
   const port = Number(process.env.GV_PANEL_PORT || 0);
   if (port !== 0 && (!Number.isInteger(port) || port < 1024 || port > 65535))
     throw Error('Puerto inválido');
@@ -452,7 +538,7 @@ export async function connectPanel(raw: string) {
   if (!login.accessToken || !login.expiresInSeconds || !(login.expiresInSeconds > 0))
     throw Error('Vinculación rechazada');
   bearer = login.accessToken;
-  return startPanel(call, Math.min(900, login.expiresInSeconds) * 1000, port);
+  return startPanel(call, Math.min(900, login.expiresInSeconds) * 1000, port, tls);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
   main().catch(() => {

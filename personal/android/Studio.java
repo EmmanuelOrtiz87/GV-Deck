@@ -121,13 +121,16 @@ final class Studio {
         return value.length()==7&&value.matches("#[0-9A-Fa-f]{6}")?Color.parseColor(value):fallback;
     }
     Bitmap photo(String value){
-        if(!value.startsWith("data:image/jpeg;base64,"))return null;
+        boolean png=value.startsWith("data:image/png;base64,");
+        if(!png&&!value.startsWith("data:image/jpeg;base64,"))return null;
+        if(png&&value.length()>180000)return null;
         Bitmap b=photos.get(value);
         if(b!=null)return b;
         try{
-            byte[] bytes=Base64.decode(value.substring(23),Base64.DEFAULT);
+            byte[] bytes=Base64.decode(value.substring(png?22:23),Base64.DEFAULT);
             BitmapFactory.Options o=new BitmapFactory.Options();o.inJustDecodeBounds=true;
             BitmapFactory.decodeByteArray(bytes,0,bytes.length,o);
+            if(png&&(o.outWidth>192||o.outHeight>192))return null;
             if(o.outWidth<=0 || o.outHeight<=0 || o.outWidth>1800 || o.outHeight>1800)return null;
             o.inJustDecodeBounds=false;
             b=BitmapFactory.decodeByteArray(bytes,0,bytes.length,o);

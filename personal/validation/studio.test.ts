@@ -175,6 +175,18 @@ test('Estudio visual conserva la herencia y exporta solo estilos', async () => {
     assert.equal(published.op, 'publish');
     assert.equal(published.data[layout[1]!.key].face, '#0000ff');
     assert.equal(published.data[layout[1]!.key].action, undefined);
+    await cells.first().click();
+    await desktop.click('#geometry summary');
+    await desktop.selectOption('#wide', '2');
+    await desktop.click('#place');
+    assert.match(await desktop.innerText('#note'), /Sin espacio/);
+    await desktop.selectOption('#row', '2');
+    await desktop.click('#place');
+    await desktop.click('#library');
+    await desktop.locator('#visualKits button').first().click();
+    await desktop.click('#apply');
+    const updated = await desktop.evaluate(() => Reflect.get(window, 'last'));
+    assert.deepEqual(updated.data[layout[0]!.key].cell, [0, 1, 2, 1]);
     await desktop.close();
   } finally {
     await browser.close();

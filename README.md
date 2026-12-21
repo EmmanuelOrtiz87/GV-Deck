@@ -10,7 +10,7 @@ Wi-Fi o USB. La conexión es local y funciona sin cuenta ni instalación de Macr
 [Instalación](#instalación) · [Primeros pasos](#primeros-pasos) ·
 [Recorrido visual](#recorrido-visual) · [Guía de uso](personal/docs/uso.md) · [Ayuda](#ayuda)
 
-**Versión estable 2.4.0** · Windows x64 · Android 10 o posterior · [Licencia Apache 2.0](LICENSE)
+**Versión estable 2.5.0** · Windows x64 · Android 10 o posterior · [Licencia Apache 2.0](LICENSE)
 
 ## Qué podés hacer
 
@@ -32,8 +32,8 @@ archivo de tu plataforma. Para usar la aplicación no necesitás clonar el códi
 | Teléfono | APK para Android 10 o posterior. Para escanear el QR, permití el acceso a la cámara cuando la aplicación lo solicite.        |
 
 Si venís de una edición anterior, revisá las notas de la versión que vas a instalar. La
-[guía de compilación](personal/HOST.md) detalla los requisitos. La versión 2.4 admite
-actualizaciones de Windows desde 1.6.0 hasta 2.3.0. Cerrá GV Deck desde **Ayuda → Salir de GV
+[guía de compilación](personal/HOST.md) detalla los requisitos. La versión 2.5 admite
+actualizaciones de Windows desde 1.6.0 hasta 2.4.0. Cerrá GV Deck desde **Ayuda → Salir de GV
 Deck**. Usá `/RESTORE` con el mismo instalador para recuperar la versión respaldada.
 
 ## Primeros pasos
@@ -100,6 +100,29 @@ está apagada, en Android tocá **Traer de Windows → Aplicar**.
 En ambas plataformas podés previsualizar combinaciones sin modificar las acciones. Consultá los
 ejemplos de [Boreal en el Samsung](docs/screenshots/store-android.png) y
 [Órbita en Windows](docs/screenshots/store-windows.png).
+
+## Novedades de GV Deck 2.5
+
+[Roadmap y criterios para decidir la próxima versión](personal/docs/roadmap.md)
+
+- **Macros en Android.** En el tablero, abrí **Macros → + Paso**. Elegí hasta seis teclas de la
+  botonera actual con «Un toque» autorizado. Podés combinar atajos, aplicaciones, sitios y controles
+  del sistema. **Guardar** conserva una secuencia por PC y botonera. Para borrarla, quitá todos los
+  pasos y guardá. **Ejecutar** espera la aceptación de Windows y deja un segundo entre pasos. No
+  espera a que una aplicación termine de arrancar. Revisá qué ventana recibirá el teclado.
+  **Detener** cancela los próximos pasos. Cerrar ventana mantiene su confirmación independiente.
+- **Grilla.** En el Estudio de Windows o Android, elegí una tecla y abrí **Posición y tamaño**.
+  Elegí fila, columna, ancho y alto. Intercambiá teclas del mismo tamaño o agrandá una sobre celdas
+  libres. Usá **Colocar tecla** y después **Aplicar** o **Publicar al móvil**. El diseño se usa en
+  la vista que respeta la matriz de Windows. El perfil original de Windows se conserva.
+- **Biblioteca.** Elegí Concentración, Estudio de audio, Directo o Lectura. Importá un PNG, JPEG o
+  WebP de hasta 6 MB como icono o prepará una regla visual para OBS, Spotify o Discord. Guardá el
+  diseño como .gvstyle. Las macros ejecutables y los permisos quedan en el dispositivo.
+- **Mezcla.** Cuando Spotify, Discord u OBS tienen una sola sesión de audio, podés atenuarla y
+  restaurarla durante la sesión del panel. Restaurá el volumen antes de cerrar.
+- **Control web.** El cliente Node 24 admite acceso HTTPS opcional desde otro equipo y controles
+  limitados de escena en OBS y luz en Home Assistant. Las variables de configuración se explican en
+  el README incluido en el ZIP web. El servidor de acciones sigue siendo Windows.
 
 ## Novedades de GV Deck 2.4
 
@@ -246,7 +269,7 @@ el archivo, pero no identifica al editor ante Windows.
 
 ## Documentación y código
 
-La distribución 2.4 incluye el servidor para Windows y el cliente para Android. El **Estudio
+La distribución 2.5 incluye el servidor para Windows y el cliente para Android. El **Estudio
 portátil** de la release abre perfiles JSON y diseños .gvstyle en un navegador y descarga el diseño
 sin enviar datos a una PC. Abrí el HTML con JavaScript habilitado. Para editar teclas individuales,
 cargá primero tu perfil. El [editor experimental de perfiles](personal/portable/README.md) permite

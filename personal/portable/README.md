@@ -1,6 +1,6 @@
 # GV Deck · Editor portátil de perfiles
 
-## Control web local · 2.4
+## Control web · 2.5
 
 En **Tablero** elegí una carpeta y confirmá cada pulsación. La vista usa las dimensiones de Windows
 y muestra títulos e iconos disponibles. No admite gestos largos, cierre de ventanas, teclas sin
@@ -11,7 +11,7 @@ Para conservar el origen al instalar el sitio desde un navegador compatible, con
 enlace temporal de la terminal. La app requiere conexión y un enlace vigente. Sin esa variable se
 elige un puerto aleatorio. El manifiesto no incluye el enlace privado.
 
-Servicios opcionales de solo lectura en el equipo que ejecuta Node
+Servicios opcionales de lectura en el equipo que ejecuta Node
 
 - **OBS Studio** con WebSocket 5 local en 4455. Definí **GV_OBS** en 1 y proporcioná
   **GV_OBS_PASSWORD** en el entorno del proceso para consultar el estado de grabación.
@@ -95,3 +95,27 @@ ejecutá `node personal/portable/web.ts GV-Deck-Estudio.html` desde la raíz. Us
 El Estudio funciona localmente y no envía órdenes al servidor. Probado con Chromium y WebKit en
 Windows. Falta verificar Safari en macOS y iOS. Algunos visores de archivos móviles bloquean los
 scripts en HTML. Esta edición no incluye una app nativa para iPhone.
+
+## Acceso HTTPS opcional desde otra pantalla
+
+Por defecto el panel solo escucha en el equipo que ejecuta Node 24. Para usar Safari en iOS u otro
+navegador en la misma red de confianza, configurá **GV_PANEL_IP** con una IPv4 privada de esa
+máquina y **GV_PANEL_PORT** con un puerto estable entre 1024 y 65535. Indicá en **GV_PANEL_CERT** y
+**GV_PANEL_KEY** las rutas del certificado PEM y de su clave privada. El certificado debe incluir
+esa IP y ser de confianza para el dispositivo. No desactives las verificaciones del navegador ni
+expongas el puerto a Internet. El panel no cambia el firewall.
+
+Generá un QR en Windows y vinculá el cliente Node. Abrí el enlace temporal únicamente en tu
+dispositivo. En Safari elegí Compartir y Agregar a inicio. En Chromium usá Instalar si el navegador
+lo ofrece. Cada sesión necesita un enlace vigente. El acceso directo guarda solo el origen. No hay
+control sin conexión. La clave TLS, la contraseña de OBS y el token de Home Assistant se quedan en
+el equipo que corre Node.
+
+## Controles opcionales
+
+- Con **GV_OBS=1**, **GV_OBS_PASSWORD** y **GV_OBS_SCENE** podés seleccionar únicamente la escena
+  indicada. El cambio afecta la salida en directo. Probá primero sin emitir.
+- Con Home Assistant, configurá una entidad **light** en **GV_HA_ENTITY** y activá
+  **GV_HA_LIGHT_CONTROL=1** para encender o apagar solo esa luz. Usá HTTPS y permisos mínimos.
+- Cada control requiere confirmación. Si la respuesta falla, verificá el estado antes de volver a
+  pulsar. Retirá las variables de control y reiniciá Node para volver a solo lectura.

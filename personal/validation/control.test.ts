@@ -1,7 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
-import { homeState, obsState, parsePair, startPanel } from '../portable/control.ts';
+import {
+  panelTLS,
+  setLight,
+  homeState,
+  obsState,
+  parsePair,
+  startPanel,
+} from '../portable/control.ts';
 test('Solo QR nuevos de una red local con huella', () => {
   const qr =
     'GVD2|https://192.168.1.4:8294|' +
@@ -88,7 +95,12 @@ test('Servicios de solo lectura', async () => {
                   op: 7,
                   d: {
                     requestId: d.requestId,
-                    requestStatus: { result: d.requestType === 'GetRecordStatus' },
+                    requestStatus: {
+                      result:
+                        d.requestType === 'GetRecordStatus' ||
+                        (d.requestType === 'SetCurrentProgramScene' &&
+                          d.requestData.sceneName === 'Estudio'),
+                    },
                     responseData: { outputActive: true },
                   },
                 },
@@ -102,6 +114,23 @@ test('Servicios de solo lectura', async () => {
     data: JSON.stringify({ op: 0, d: { authentication: { salt: 'a', challenge: 'b' } } }),
   });
   assert.equal(await status, 'Grabando');
+  const change = obsState('test', () => socket as unknown as WebSocket, 'Estudio');
+  socket.onmessage?.({
+    data: JSON.stringify({ op: 0, d: { authentication: { salt: 'a', challenge: 'b' } } }),
+  });
+  assert.equal(await change, 'Escena seleccionada');
+});
+test('Panel privado y luz habilitada', async () => {
+  assert.equal(panelTLS({}), undefined);
+  for (const GV_PANEL_IP of ['1.1.1.1', '192.168.1.4'])
+    assert.throws(() => panelTLS({ GV_PANEL_IP }), /certificado/);
+  await assert.rejects(setLight('https://ha.invalid', 'test', 'lock.front', true), /no válida/);
+  await setLight('https://ha.invalid', 'test', 'light.deck', false, async (url, init) => {
+    assert.equal(url, 'https://ha.invalid/api/services/light/turn_off');
+    assert.equal(init?.method, 'POST');
+    assert.equal(init?.body, JSON.stringify({ entity_id: 'light.deck' }));
+    return new Response('[]');
+  });
 });
 for (const engine of [chromium, webkit])
   test('Secuencias, dial y tablero · ' + engine.name(), async () => {

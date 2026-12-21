@@ -8,10 +8,20 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Documentación · 4 (`README.md`, `uso.md`, …)
-- Interfaz y recursos · 1 (`guia.html`)
+- Android · 3 (`AndroidManifest.xml`, `NativeBoard.java`, …)
+- Aplicación de escritorio · 2 (`GVDeck.Viewer.csproj`, `GVDeck.csproj`)
+- Documentación · 6 (`README.md`, `UPGRADE.md`, …)
+- Interfaz y recursos · 3 (`guia.html`, `mixer.html`, …)
+- Otros componentes · 4 (`Installer.nsi`, `control.ts`, …)
+- Pruebas · 2 (`control.test.ts`, `studio.test.ts`)
+- Escenario de prueba · `Panel privado y luz habilitada`
+- Declaración afectada · `connectPanel`
+- Declaración afectada · `homeState`
+- Declaración afectada · `main`
+- Declaración afectada · `obsState`
+- Declaración afectada · `panelTLS`
 
-Árbol de referencia · 64c36db536b92750
+Árbol de referencia · e39ae6710e501dd8
 
 ## Temas del manual
 
@@ -22,6 +32,7 @@ Edición independiente.
 - `Licencia y procedencia`
 - `Novedades de GV Deck 2.3`
 - `Novedades de GV Deck 2.4`
+- `Novedades de GV Deck 2.5`
 - `Novedades de la versión 2.2`
 - `Personalizar y sincronizar`
 - `Primeros pasos`
@@ -84,7 +95,7 @@ Son escenarios declarados. El resultado se comprueba al ejecutar las pruebas.
 - `Delete opens a confirmation naming the number of selected widgets`
 - `Delete then confirm issues ONE batch delete request listing all ids, not N requests`
 
-Se muestran 15 de 6667 entradas.
+Se muestran 15 de 6668 entradas.
 
 ## Documentos relacionados
 

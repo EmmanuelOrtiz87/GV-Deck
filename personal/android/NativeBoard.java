@@ -125,7 +125,7 @@ final class NativeBoard extends LinearLayout {
                     NativeBoard.this.catalog.toString().equals(entries.toString())) return;
                 if(!Objects.equals(current,lastHostFolder)) folder=lastHostFolder=current;
                 cancelOrder();
-                NativeBoard.this.catalog=entries;
+                stopMacro();NativeBoard.this.catalog=entries;
                 dismissPrompt();
                 redraw();
                 if(pendingDesign && catalog!=null) {
@@ -135,12 +135,17 @@ final class NativeBoard extends LinearLayout {
             }
             public void offline(String message) {
                 if(!active()) return;
-                if(sending) result(false);
+                stopMacro();if(sending) result(false);
                 status(message);
             }
             public void result(boolean ok) {
                 if(!active()) return;
                 sending=false;
+                if(playing!=null){
+                    List<JSONObject> run=playing;
+                    if(ok){postDelayed(()->macroStep(run),nextStep==run.size()?50:1000);return;}
+                    stopMacro();
+                }
                 Toast.makeText(app,ok ? t("Solicitud aceptada","Request accepted","Solicitação aceita")
                     : t("Sin confirmar. Revisá la PC.","Unconfirmed. Check the PC.","Sem confirmação. Verifique o PC."),
                     Toast.LENGTH_SHORT).show();
@@ -357,6 +362,7 @@ final class NativeBoard extends LinearLayout {
         prompt=null;
     }
     void stop() {
+        stopMacro();
         setTemporaryLight(0);temporaryPress=0;
         studio.pause();sequence.reset();clearIndicators();
         session++;
@@ -526,6 +532,110 @@ final class NativeBoard extends LinearLayout {
         if(draftOrder==null && (!rules().isEmpty() || studio.hasProfiles() || !matched.isEmpty())) startSampler();
     }
 
+    // A macro is a local list of already approved keys, never a list of commands.
+    private AlertDialog runningMacro;
+    private List<JSONObject> playing;
+    private int nextStep;
+    private String runRoute;
+    private void stopMacro(){
+        playing=null;
+        AlertDialog old=runningMacro;
+        runningMacro=null;
+        if(old!=null)old.dismiss();
+    }
+    private String macroName(JSONObject entry){
+        JSONObject art=entry.optJSONObject("artwork");
+        String name=art==null?"":art.optString("ActionTitle","");
+        if(name.isEmpty() && art!=null)name=art.optString("Title","");
+        return name;
+    }
+    private boolean allowedStep(JSONObject entry){
+        String key=entry.optString("key"),action=entry.optString("window");
+        return key.startsWith("b/"+folder+"/") && !macroName(entry).isEmpty() &&
+            !"close".equals(action) && direct(key,entry.optString("digest"),action);
+    }
+    private String macroId(){return "macro25:"+PcSession.fingerprint(app)+":"+folder;}
+    private void macros(){
+        if(closed||sending||catalog==null||playing!=null)return;
+        List<JSONObject> steps=new ArrayList<>();
+        String saved=styles.getString(macroId(),"");
+        if(!saved.isEmpty()){
+            for(String pair:saved.split(",")){
+                JSONObject found=null;
+                for(JSONObject e:groups.get(folder))
+                    if(allowedStep(e)&&pair.equals(e.optString("key")+"@"+e.optString("digest")))found=e;
+                if(found==null || steps.size()>=6){
+                    Toast.makeText(app,"Revisá las teclas y sus permisos. La macro guardada cambió.",Toast.LENGTH_LONG).show();
+                    steps.clear();break;
+                }
+                steps.add(found);
+            }
+        }
+        macroEditor(steps);
+    }
+    private void macroEditor(List<JSONObject> steps){
+        List<JSONObject> choices=new ArrayList<>();
+        List<String> labels=new ArrayList<>();
+        for(JSONObject entry:groups.get(folder))if(allowedStep(entry)){
+            choices.add(entry);labels.add(macroName(entry));
+        }
+        LinearLayout body=new LinearLayout(app);
+        body.setOrientation(VERTICAL);body.setPadding(dp(18),dp(5),dp(18),0);
+        TextView list=new TextView(app.dialog().getContext());
+        list.setTextSize(15);
+        StringBuilder summary=new StringBuilder();
+        for(JSONObject item:steps)summary.append(summary.length()==0?"":" → ").append(macroName(item));
+        list.setText(steps.isEmpty()?"Elegí hasta seis teclas con Un toque. Se ejecutarán en orden, con un segundo entre pasos.":summary.toString());
+
+        body.addView(list);
+        LinearLayout tools=new LinearLayout(app);
+        Button add=control("+ Paso"),undo=control("Quitar último"),save=control("Guardar");
+        for(Button b:new Button[]{add,undo,save})tools.addView(b,new LayoutParams(0,dp(46),1));
+        body.addView(tools);
+        AlertDialog editor=prompt=app.dialog().setTitle("Macros · "+names.get(folder)).setView(body)
+            .setNegativeButton(android.R.string.cancel,null)
+            .setPositiveButton("Ejecutar",(d,i)->{
+                if(steps.isEmpty()||closed||sending||transport==null||playing!=null)return;
+                playing=new ArrayList<>(steps);nextStep=0;runRoute=route();
+                runningMacro=app.dialog().setTitle("Macro en curso").setMessage("Preparando…")
+                    .setNegativeButton("Detener",(cancel,which)->stopMacro())
+                    .setOnCancelListener(cancel->stopMacro()).show();
+                List<JSONObject> run=playing;postDelayed(()->macroStep(run),350);
+            }).show();
+        Button run=editor.getButton(AlertDialog.BUTTON_POSITIVE);
+        run.setFilterTouchesWhenObscured(true);
+        run.setEnabled(!steps.isEmpty());
+        add.setEnabled(!choices.isEmpty()&&steps.size()<6);
+        add.setOnClickListener(v->{
+            editor.dismiss();
+            prompt=app.dialog().setTitle("Agregar paso").setItems(labels.toArray(new String[0]),(d,i)->{
+                steps.add(choices.get(i));macroEditor(steps);
+            }).setNegativeButton(android.R.string.cancel,(d,i)->macroEditor(steps)).show();
+        });
+        undo.setEnabled(!steps.isEmpty());
+        undo.setOnClickListener(v->{editor.dismiss();steps.remove(steps.size()-1);macroEditor(steps);});
+        save.setOnClickListener(v->{
+            List<String> ids=new ArrayList<>();
+            for(JSONObject e:steps)ids.add(e.optString("key")+"@"+e.optString("digest"));
+            styles.edit().putString(macroId(),String.join(",",ids)).apply();
+            editor.dismiss();Toast.makeText(app,steps.isEmpty()?"Macro eliminada":"Macro guardada para esta botonera",Toast.LENGTH_SHORT).show();
+        });
+    }
+    private void macroStep(List<JSONObject> run){
+        if(playing!=run)return;
+        if(nextStep>=run.size()){stopMacro();Toast.makeText(app,"Macro completada",Toast.LENGTH_SHORT).show();return;}
+        JSONObject step=run.get(nextStep);
+        if(closed||sending||transport==null||!Objects.equals(runRoute,route())||
+           !app.isResumedForBoard()||!runningMacro.isShowing()||!runningMacro.getWindow().getDecorView().hasWindowFocus()||
+           !allowedStep(step)||!groups.get(folder).contains(step)){
+            stopMacro();return;
+        }
+        nextStep++;
+        runningMacro.setMessage(nextStep+" / "+run.size()+" · "+macroName(step));
+        press(step.optString("key"),step.optString("digest"));
+        if(!sending)stopMacro();
+    }
+
     private void addControls(LinearLayout bar) {
         Button select=control((activeRule.isEmpty()?"":activeRule+" · ")+names.get(folder)+"  ▾");
         bar.addView(select,new LayoutParams(0,-1,1));
@@ -535,6 +645,9 @@ final class NativeBoard extends LinearLayout {
                 choose(ids[i]);
             }).show();
         });
+        Button macros=control("Macros");
+        macros.setOnClickListener(v->macros());
+        bar.addView(macros,-2,-1);
         Button live=control(t("Vivo","Live","Ao vivo"));
         live.setContentDescription(t("Indicadores en vivo","Live indicators","Indicadores ao vivo"));
         GradientDrawable pill=new GradientDrawable();
@@ -570,10 +683,11 @@ final class NativeBoard extends LinearLayout {
                 if(parts.length!=3||!names.containsKey(parts[1]))continue;
                 JSONObject art=e.optJSONObject("artwork");
                 String title=art==null?"":art.optString("Title","");
+                if(title.isEmpty()&&art!=null)title=art.optString("ActionTitle","");
                 if(title.isEmpty())title=e.optString("window","");
                 if(title.isEmpty())title=e.getString("label");
                 JSONObject item=new JSONObject().put("key",key).put("name",title).put("group",names.get(parts[1]))
-                    .put("x",e.optInt("x")).put("y",e.optInt("y")).put("cols",e.optInt("columns",5)).put("rows",e.optInt("rows",3));
+                    .put("protected",java.util.Arrays.asList("close","minimize","maximize").contains(e.optString("window"))).put("width",e.optInt("width",1)).put("height",e.optInt("height",1)).put("x",e.optInt("x")).put("y",e.optInt("y")).put("cols",e.optInt("columns",5)).put("rows",e.optInt("rows",3));
                 int id=getResources().getIdentifier("board_"+parts[2].replace("-","").toLowerCase(Locale.ROOT),"drawable",app.getPackageName());
                 Bitmap dynamic=art==null?null:transport.icon(art.optString("Icon",""));
                 if((dynamic!=null||id!=0)&&budget>0){
@@ -640,7 +754,24 @@ final class NativeBoard extends LinearLayout {
         addView(scroll,-1,-1);
         if(mirrored){
             matrix=new MatrixGrid(cols,rows);
-            for(JSONObject e:entries)matrix.place(tile(e),e.getInt("x"),e.getInt("y"),e.optInt("width",1),e.optInt("height",1));
+            boolean[] custom=new boolean[cols*rows];
+            List<int[]> cells=new ArrayList<>();
+            for(JSONObject e:entries){
+                JSONArray cell=studio.resolve(folder,e.getString("key")).optJSONArray("cell");
+                int x=e.getInt("x"),y=e.getInt("y"),w=e.optInt("width",1),h=e.optInt("height",1);
+                if(cell!=null){
+                    if(cell.length()!=4)break;
+                    x=cell.optInt(0,-1);y=cell.optInt(1,-1);w=cell.optInt(2,-1);h=cell.optInt(3,-1);
+                }
+                if(!BoardDesign.reserve(custom,cols,x,y,w,h))break;
+                cells.add(new int[]{x,y,w,h});
+            }
+            for(int i=0;i<entries.size();i++){
+                JSONObject e=entries.get(i);
+                if(cells.size()==entries.size()){
+                    int[] r=cells.get(i);matrix.place(tile(e),r[0],r[1],r[2],r[3]);
+                } else matrix.place(tile(e),e.getInt("x"),e.getInt("y"),e.optInt("width",1),e.optInt("height",1));
+            }
         }else{
             cols=design.count(getResources().getConfiguration().screenWidthDp);
             Map<String,JSONObject> keys=new LinkedHashMap<>();
@@ -727,6 +858,8 @@ final class NativeBoard extends LinearLayout {
         JSONObject art=entry.optJSONObject("artwork");
         String title=art==null?"":art.optString("Title","");
         Bitmap dynamic=art==null?null:transport.icon(art.optString("Icon",""));
+        Bitmap customLogo=studio.photo(studio.resolve(folder,key).optString("logo",""));
+        if(customLogo!=null)dynamic=customLogo;
         String action=entry.optString("window","");
         String caption="minimize".equals(action)?t("Minimizar","Minimize","Minimizar"):
             "maximize".equals(action)?t("Maximizar","Maximize","Maximizar"):

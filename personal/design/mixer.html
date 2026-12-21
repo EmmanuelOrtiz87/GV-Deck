@@ -242,7 +242,9 @@
       initial;
     const historyData = [],
       dial = $('dial');
+    const levels = new Map();
     function refresh(live, sessions) {
+      for (const id of levels.keys()) if (!sessions.some((s) => s.key === id)) levels.delete(id);
       last = live;
       historyData.push([live.cpu, live.ram]);
       if (historyData.length > 30) historyData.shift();
@@ -281,6 +283,24 @@
             .find((x) => x.getAttribute('aria-label') === match[0].name)
             ?.focus();
         $('apps').append(b);
+        if (match.length === 1) {
+          const channel = match[0],
+            saved = levels.get(channel.key);
+          const quick = document.createElement('button');
+          quick.textContent = (saved == null ? 'Atenuar ' : 'Restaurar ') + channel.name;
+          quick.onclick = async () => {
+            if (busy || running) return;
+            const target = saved ?? Math.round(channel.volume / 3);
+            if (!confirm(channel.name + ' · ¿Aplicar ' + target + '%?')) return;
+            if (saved == null) levels.set(channel.key, channel.volume);
+            const ok = await send('mix:' + channel.key + ':' + target);
+            if (saved != null && ok) {
+              levels.delete(channel.key);
+              await send('mixer');
+            }
+          };
+          $('apps').append(quick);
+        }
       }
     }
     function showDial(n) {
@@ -557,6 +577,15 @@
       channels = sessions;
       document.querySelectorAll('.target').forEach(targets);
       refresh(live, sessions);
+      if (!bridge)
+        for (const [id, label] of Object.entries(result.controls || {})) {
+          const button = document.createElement('button');
+          button.textContent = label;
+          button.onclick = () => {
+            if (!running && !busy && confirm('¿Ejecutar? ' + label)) send(id);
+          };
+          $('apps').append(button);
+        }
       for (const service of result.services || []) {
         const text = document.createElement('span');
         text.textContent = service;

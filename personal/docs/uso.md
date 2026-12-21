@@ -1,5 +1,26 @@
 # GV Deck · Guía de uso
 
+## Novedades de GV Deck 2.5
+
+- **Macros en Android.** En el tablero, abrí **Macros → + Paso**. Elegí hasta seis teclas de la
+  botonera actual con «Un toque» autorizado. Podés combinar atajos, aplicaciones, sitios y controles
+  del sistema. **Guardar** conserva una secuencia por PC y botonera. Para borrarla, quitá todos los
+  pasos y guardá. **Ejecutar** espera la aceptación de Windows y deja un segundo entre pasos. No
+  espera a que una aplicación termine de arrancar. Revisá qué ventana recibirá el teclado.
+  **Detener** cancela los próximos pasos. Cerrar ventana mantiene su confirmación independiente.
+- **Grilla.** En el Estudio de Windows o Android, elegí una tecla y abrí **Posición y tamaño**.
+  Elegí fila, columna, ancho y alto. Intercambiá teclas del mismo tamaño o agrandá una sobre celdas
+  libres. Usá **Colocar tecla** y después **Aplicar** o **Publicar al móvil**. El diseño se usa en
+  la vista que respeta la matriz de Windows. El perfil original de Windows se conserva.
+- **Biblioteca.** Elegí Concentración, Estudio de audio, Directo o Lectura. Importá un PNG, JPEG o
+  WebP de hasta 6 MB como icono o prepará una regla visual para OBS, Spotify o Discord. Guardá el
+  diseño como .gvstyle. Las macros ejecutables y los permisos quedan en el dispositivo.
+- **Mezcla.** Cuando Spotify, Discord u OBS tienen una sola sesión de audio, podés atenuarla y
+  restaurarla durante la sesión del panel. Restaurá el volumen antes de cerrar.
+- **Control web.** El cliente Node 24 admite acceso HTTPS opcional desde otro equipo y controles
+  limitados de escena en OBS y luz en Home Assistant. Las variables de configuración se explican en
+  el README incluido en el ZIP web. El servidor de acciones sigue siendo Windows.
+
 ## Novedades de GV Deck 2.4
 
 Usá Windows 2.4 para ver nombres e iconos en el navegador. En Android entrá en **Vivo → Mezcla**.

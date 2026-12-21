@@ -8,21 +8,10 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Android · 6 (`AndroidManifest.xml`, `BoardDesign.java`, …)
-- Aplicación de escritorio · 4 (`GVDeck.Viewer.csproj`, `GVDeck.csproj`, …)
-- Documentación · 6 (`README.md`, `UPGRADE.md`, …)
-- Interfaz y recursos · 3 (`guia.html`, `mixer.html`, …)
-- Otros componentes · 4 (`Installer.nsi`, `control.ts`, …)
-- Pruebas · 3 (`GvLiveTests.cs`, `control.test.ts`, …)
-- Escenario de prueba · `Mezclador local ·`
-- Escenario de prueba · `Solo QR nuevos de una red local con huella`
-- Declaración afectada · `GvLiveTests`
-- Declaración afectada · `GvMixer`
-- Declaración afectada · `IDevices`
-- Declaración afectada · `IManager`
-- Declaración afectada · `IOutput`
+- Otros componentes · 1 (`control.ts`)
+- Declaración afectada · `connectPanel`
 
-Árbol de referencia · 7e9ec48707e68066
+Árbol de referencia · 448d84f6537e1dc9
 
 ## Temas del manual
 

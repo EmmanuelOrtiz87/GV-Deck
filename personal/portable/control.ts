@@ -167,6 +167,9 @@ export async function connectPanel(raw: string) {
           port: 8294,
           path,
           ca,
+          // Windows can issue the pinned leaf from a private CA. Trust only that
+          // exact leaf as a partial chain, with validity and identity checks intact.
+          allowPartialTrustChain: true,
           agent: false,
           method: 'POST',
           minVersion: 'TLSv1.2',

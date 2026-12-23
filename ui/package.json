@@ -34,6 +34,7 @@
     },
     "rimraf": {
       "glob": "file:glob-compat"
-    }
+    },
+    "domutils": "4.1.0"
   }
 }

@@ -8,12 +8,9 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Documentación · 4 (`README.md`, `roadmap.md`, …)
 - Interfaz y recursos · 1 (`guia.html`)
-- Otros componentes · 1 (`action-picker.component.ts`)
-- Declaración afectada · `ActionPickerComponent`
 
-Árbol de referencia · 085db74b40668fcd
+Árbol de referencia · 604e53c40bc4a6b3
 
 ## Temas del manual
 

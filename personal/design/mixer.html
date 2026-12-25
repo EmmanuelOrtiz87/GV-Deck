@@ -179,9 +179,11 @@
     <details>
       <summary>Historial y dial</summary>
       <section>
-        <button id="size">Ampliar</button
-        ><canvas id="plot" width="600" height="112" aria-label="Historial de CPU y RAM"></canvas>
-        <small>CPU en verde · RAM en violeta · últimas 30 lecturas</small>
+        <button id="size">Ampliar</button>
+        <button id="system" aria-pressed="true">Sistema</button>
+        <button id="network" aria-pressed="false">Red</button>
+        <canvas id="plot" width="600" height="112" aria-labelledby="legend"></canvas>
+        <small id="legend"></small>
         <button disabled id="dial" aria-label="Volumen general"></button
         ><small>Arrastrá hacia arriba o abajo y soltá para ajustar el volumen.</small>
       </section>
@@ -243,22 +245,69 @@
     const historyData = [],
       dial = $('dial');
     const levels = new Map();
-    function refresh(live, sessions) {
-      for (const id of levels.keys()) if (!sessions.some((s) => s.key === id)) levels.delete(id);
-      last = live;
-      historyData.push([live.cpu, live.ram]);
-      if (historyData.length > 30) historyData.shift();
+    let network = false,
+      expiry;
+    function drawHistory() {
+      const keys = network ? ['rxMbps', 'txMbps'] : ['cpu', 'ram', 'disk'];
+      const peak = network
+        ? Math.max(1, ...historyData.flatMap((row) => keys.map((k) => row[k] ?? 0)))
+        : 100;
+      $('legend').textContent =
+        (network
+          ? 'Entrada en verde · salida en violeta · escala 0–' + peak + ' Mb/s'
+          : 'CPU en verde · RAM en violeta · disco en naranja · escala 0–100 %') +
+        ' · últimas 30 lecturas';
       const ctx = $('plot').getContext('2d');
       ctx.clearRect(0, 0, 600, 112);
-      ['#74edda', '#b3a4ff'].forEach((color, i) => {
+      ctx.fillStyle = '#263652';
+      for (const y of [6, 31, 56, 81, 106]) ctx.fillRect(6, y, 580, 1);
+      keys.forEach((key, i) => {
         ctx.beginPath();
-        ctx.strokeStyle = color;
+        ctx.strokeStyle = ctx.fillStyle = ['#74edda', '#b3a4ff', '#ffb891'][i];
         ctx.lineWidth = 4;
-        historyData.forEach((pair, n) => {
-          if (pair[i] != null) ctx.lineTo(6 + n * 20, 106 - pair[i]);
+        let connected = false;
+        historyData.forEach((row, n) => {
+          if (!Number.isFinite(row[key])) {
+            connected = false;
+            return;
+          }
+          const x = 6 + n * 20,
+            y = 106 - (100 * row[key]) / peak;
+          if (connected) ctx.lineTo(x, y);
+          else {
+            ctx.moveTo(x, y);
+            ctx.fillRect(x - 2, y - 2, 4, 4);
+          }
+          connected = true;
         });
         ctx.stroke();
       });
+    }
+    function selectGraph(showNetwork) {
+      network = showNetwork;
+      $('system').setAttribute('aria-pressed', String(!network));
+      $('network').setAttribute('aria-pressed', String(network));
+      drawHistory();
+    }
+    $('network').onclick = () => selectGraph(true);
+    $('system').onclick = () => selectGraph(false);
+    function clearTelemetry() {
+      historyData.length = 0;
+      $('meters').replaceChildren();
+      drawHistory();
+    }
+    function refresh(live, sessions) {
+      for (const id of levels.keys()) if (!sessions.some((s) => s.key === id)) levels.delete(id);
+      last = live;
+      const { cpu, ram, disk, rxMbps, txMbps } = live;
+      historyData.push({ cpu, ram, disk, rxMbps, txMbps });
+      if (historyData.length > 30) historyData.shift();
+      clearTimeout(expiry);
+      expiry = setTimeout(() => {
+        clearTelemetry();
+        $('meters').textContent = 'Datos vencidos · Actualizá el panel';
+      }, 16000);
+      drawHistory();
       showDial(live.volume);
       $('apps').replaceChildren();
       for (const name of ['Spotify', 'Discord', 'obs64']) {
@@ -563,9 +612,10 @@
       pending = null;
       $('reload').disabled = running;
       if (!result || !result.live) {
+        clearTimeout(expiry);
+        clearTelemetry();
         $('state').textContent = 'Sin confirmar. Verificá la conexión y actualizá.';
         root.replaceChildren();
-        $('meters').replaceChildren();
         $('apps').replaceChildren();
         showDial(null);
         last = null;
@@ -595,11 +645,21 @@
       for (const [label, val] of [
         ['CPU', live.cpu],
         ['RAM', live.ram],
+        ['Disco', live.disk],
         ['Batería', live.battery],
       ]) {
         if (val == null) continue;
         const tag = document.createElement('span');
         tag.textContent = label + '  ' + val + '%';
+        $('meters').append(tag);
+      }
+      for (const [label, rate] of [
+        ['↓ Entrada', live.rxMbps],
+        ['↑ Salida', live.txMbps],
+      ]) {
+        if (rate === undefined) continue;
+        const tag = document.createElement('span');
+        tag.textContent = label + ' ' + (Number.isFinite(rate) ? rate + ' Mb/s' : '—');
         $('meters').append(tag);
       }
       $('state').textContent =

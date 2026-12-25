@@ -8,7 +8,29 @@ final class BoardDesign {
         {0xff200e22,0xff391625,0xff672946,0xff411931,0xffffb292},
         {0xffedf3ff,0xffdce7f7,0xff536985,0xff30425b,0xff135d77}
     };
-    static final String[] METRICS={"","cpu","ram","battery","volume","media","app","route"};
+    // Position 8 is the Studio's explicit "hide" override, including in saved 2.5 styles.
+    static final String[] METRICS={"","cpu","ram","battery","volume","media","app","route","","disk","rxMbps","txMbps"};
+    static String rate(double value) {
+        if(!Double.isFinite(value) || value<0) return "—";
+        return String.format(java.util.Locale.ROOT,value<10?"%.2f":"%.1f",value)+" Mb/s";
+    }
+    static final class Trend {
+        private final double[] samples=new double[30];
+        private int cursor,count;
+        void add(double value){
+            samples[cursor]=Double.isFinite(value) && value>=0?value:Double.NaN;
+            cursor=(cursor+1)%samples.length;
+            count=Math.min(count+1,samples.length);
+        }
+        void clear(){cursor=count=0;}
+        int size(){return count;}
+        double at(int index){return samples[(cursor+samples.length-count+index)%samples.length];}
+        double peak(){
+            double top=1;
+            for(int i=0;i<count;i++)if(Double.isFinite(at(i)))top=Math.max(top,at(i));
+            return top;
+        }
+    }
     static String metric(int index) {
         return index>0 && index<METRICS.length ? METRICS[index] : "";
     }
@@ -38,7 +60,7 @@ final class BoardDesign {
     static int accent(String metric,int value) {
         if(value<0 || value>100) return 0xffccd5e4;
         boolean warning="battery".equals(metric) ? value<=20 :
-            ("cpu".equals(metric) || "ram".equals(metric)) && value>=85;
+            ("cpu".equals(metric) || "ram".equals(metric) || "disk".equals(metric)) && value>=85;
         return warning ? 0xffffb891 : 0xff78f5d7;
     }
     static final int[] PROFILES={151,40,332,230};

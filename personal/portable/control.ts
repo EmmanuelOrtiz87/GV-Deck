@@ -240,6 +240,9 @@ interface ResponseData {
   success?: boolean;
   sessions?: { name: string; key: string; volume: number; muted?: boolean }[];
   cpu?: number | null;
+  disk?: number | null;
+  rxMbps?: number | null;
+  txMbps?: number | null;
   ram?: number | null;
   battery?: number | null;
   volume?: number | null;
@@ -407,6 +410,9 @@ export async function startPanel(
       const { sessions } = await media('mixer');
       const {
         cpu,
+        disk,
+        rxMbps,
+        txMbps,
         ram,
         battery,
         volume,
@@ -420,7 +426,18 @@ export async function startPanel(
           sessions,
           services: await integrations(),
           controls,
-          live: { cpu, ram, battery, volume, muted, app, media: mediaState?.slice(0, 1) },
+          live: {
+            cpu,
+            ram,
+            disk,
+            rxMbps,
+            txMbps,
+            battery,
+            volume,
+            muted,
+            app,
+            media: mediaState?.slice(0, 1),
+          },
         }),
       );
     } catch {

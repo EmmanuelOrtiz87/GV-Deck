@@ -1,3 +1,5 @@
+using MacroDeckHost.Api.Controllers;
+
 // Run with dotnet run --project personal/desktop/tests. All ADB calls are simulated.
 // For an offline round trip, use --test-qr <fresh PNG path>. Compile QrDataTest, Endpoint and
 // QrData with ZXing on the JVM classpath. Pass the PNG path to app.gentlevanguard.deck.QrDataTest.
@@ -8,6 +10,19 @@ if (args is ["--test-qr", var output]) {
 }
 await ReleaseChecks.Run(args.Contains("--check-release"));
 ConnectionChecks.Run();
+var baseline = new Dictionary<string, GvTelemetry.Counter> { ["a"] = new(0, 100), ["b"] = new(100, 0) };
+var next = new Dictionary<string, GvTelemetry.Counter> { ["a"] = new(1000000, 100), ["b"] = new(1000100, 250000) };
+if (GvTelemetry.Calculate(50, baseline, next, 2000) != new GvTelemetry.Snapshot(50, 8, 1)
+    || GvTelemetry.Calculate(null, baseline, baseline, 3000) != new GvTelemetry.Snapshot(null, 0, 0))
+    throw new InvalidOperationException("Network rates");
+foreach (var sample in new[] {
+    GvTelemetry.Calculate(55, next, baseline, 2000), GvTelemetry.Calculate(55, null, next, 2000),
+    GvTelemetry.Calculate(55, baseline, next, 12001), GvTelemetry.Calculate(55, baseline, null, 2000),
+    GvTelemetry.Calculate(55, baseline, new() { ["b"] = new(110, 0) }, 1000) })
+    if (sample != new GvTelemetry.Snapshot(55, null, null)) throw new InvalidOperationException("Stale telemetry");
+if (OperatingSystem.IsWindows() && GvTelemetry.Read().Disk is not (>= 0 and <= 100))
+    throw new InvalidOperationException("System volume");
+Console.WriteLine("OK disk and network sampling");
 if (OperatingSystem.IsWindows()) {
     var exe = Path.Combine(Environment.SystemDirectory, "notepad.exe");
     if (!ApplicationDrop.IsLocalExecutable(exe)) throw new InvalidOperationException("Valid executable rejected");

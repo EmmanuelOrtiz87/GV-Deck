@@ -126,6 +126,13 @@ test('Estudio visual conserva la herencia y exporta solo estilos', async () => {
     ]);
     assert.equal(result[b].anim, 1);
     assert.equal(result[b].metric, 7);
+    for (const index of [8, 9, 10, 11]) {
+      await page.selectOption('#metric', { index });
+      await page.click('#apply');
+      const next = await page.evaluate(() => JSON.parse(Reflect.get(window, 'message')).data);
+      assert.equal(next[b].metric, index);
+      assert.equal(next[b].face, result[b].face);
+    }
     assert.equal(result[b].bounce, true);
     assert.equal(result[b].face, '#103349');
     assert.equal(result.auto, undefined);

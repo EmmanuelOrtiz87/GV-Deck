@@ -8,11 +8,20 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Aplicación de escritorio · 2 (`Drop.csproj`, `Program.cs`)
+- Android · 4 (`BoardDesign.java`, `BoardDesignTest.java`, …)
+- Aplicación de escritorio · 2 (`GvLiveController.cs`, `GvTelemetry.cs`)
 - Documentación · 5 (`HOST.md`, `README.md`, …)
-- Interfaz y recursos · 1 (`guia.html`)
+- Interfaz y recursos · 3 (`guia.html`, `mixer.html`, …)
+- Otros componentes · 2 (`control.ts`, `telemetry-preview.ts`)
+- Pruebas · 4 (`Program.cs`, `UsbChecks.csproj`, …)
+- Escenario de prueba · `Vista previa de telemetría sin conexión ni perfil`
+- Declaración afectada · `GvStats`
+- Declaración afectada · `GvTelemetry`
+- Declaración afectada · `ResponseData`
+- Declaración afectada · `startPanel`
+- Declaración afectada · `telemetryPreview`
 
-Árbol de referencia · b7f1bc1892859f46
+Árbol de referencia · 396e2be11b19b669
 
 ## Temas del manual
 
@@ -83,7 +92,7 @@ Son escenarios declarados. El resultado se comprueba al ejecutar las pruebas.
 - `Delete opens a confirmation naming the number of selected widgets`
 - `Delete then confirm issues ONE batch delete request listing all ids, not N requests`
 
-Se muestran 15 de 6676 entradas.
+Se muestran 15 de 6678 entradas.
 
 ## Documentos relacionados
 

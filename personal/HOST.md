@@ -41,6 +41,10 @@ Para repetir la prueba de arrastre en Windows, ejecutá
 arrastre de dos ejecutables de Windows, con y sin icono, y verifica la vista previa, la cancelación
 y la confirmación sin abrir los programas.
 
+Para generar una vista previa sin conexión de los gráficos de 2.7, ejecutá
+`node personal/validation/telemetry-preview.ts ejemplo.html`. Usá un destino nuevo. La página usa el
+gráfico del mezclador con datos simulados y bloquea conexiones de red.
+
 ## Operación
 
 - Usar la carpeta del ejecutable como directorio de trabajo. El archivo vacío `.macro-deck-packaged`

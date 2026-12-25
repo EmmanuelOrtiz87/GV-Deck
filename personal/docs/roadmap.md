@@ -50,6 +50,8 @@ sus propios datos y puertos. Nunca usar el perfil personal como caso de prueba.
       instalación limpia de 2.6 y comprobar que la reversión recupera el contenido anterior. Repetir
       según [la guía de compilación](../HOST.md).
 - [x] Compilar Android 2.6 en modo `--verify-only` con recursos genéricos y sin firma.
+- [x] Generar los candidatos de escritorio, Android, Estudio y control web por separado del
+      desarrollo de 2.7. Verificar que el APK general 2.6 utiliza la misma firma que el APK 2.5.
 - [ ] Validar el recorrido con Android físico. Comprobar la edición de los atajos y su efecto en
       Windows.
 
@@ -75,8 +77,19 @@ antes de guardar. Ningún archivo arrastrado obtiene permisos de ejecución auto
 
 ## 2.7 · Paneles que siguen siendo útiles en reposo
 
-- Ampliar los indicadores de CPU, RAM, batería, volumen y reproducción con GPU, temperaturas, discos
-  y red. Mostrar cuándo falta un sensor o caducó la lectura.
+### Primer bloque en desarrollo
+
+- [x] Medir la ocupación del volumen de Windows y las tasas agregadas de entrada y salida de
+      Ethernet y Wi-Fi a pedido. Descartar intervalos inválidos y reinicios de contadores.
+- [x] Graficar hasta 30 lecturas en Vivo y en el mezclador. Mantener el historial en memoria.
+      Integrar los tres indicadores nuevos en el Estudio y las teclas de Android, sin reasignar los
+      valores de diseños anteriores.
+- [ ] Validar el comportamiento en Android físico, el consumo y el retorno tras suspensión.
+
+### Próximos bloques
+
+- Incorporar GPU, temperaturas y otros volúmenes. Mostrar cuándo falta un sensor o caducó la
+  lectura.
 - Componer widgets redimensionables con gráficos, relojes, temporizador, tareas, clima opcional,
   carátula y espectro de audio. Ofrecer reproducción de YouTube como panel multimedia.
 - Incorporar modo nocturno y rotación por inactividad. Pausar la rotación al tocar el panel y

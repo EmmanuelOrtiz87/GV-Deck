@@ -559,6 +559,9 @@
         <option>Aplicación activa</option>
         <option>Conexión</option>
         <option>Ocultar</option>
+        <option>Disco del sistema</option>
+        <option>Red · entrada</option>
+        <option>Red · salida</option>
       </select>
       <p>La vista previa usa ejemplos. El teléfono recibe los valores reales.</p>
       <h2>Iconos y logos</h2>
@@ -785,7 +788,7 @@
             (k === 'anim' || k === 'metric') &&
             Number.isInteger(v) &&
             v >= 0 &&
-            v <= (k === 'anim' ? 2 : 8)
+            v <= (k === 'anim' ? 2 : 11)
           )
             s[k] = v;
           if (
@@ -1151,7 +1154,7 @@
           k.onpointerdown = () => previewPress(k, s);
           if (s.anim) logo.classList.add(s.anim === 1 ? 'drift' : 'sway');
           k.append(logo);
-          if (s.metric > 0 && s.metric < 8) {
+          if (s.metric > 0 && s.metric !== 8 && s.metric <= 11) {
             k.style.position = 'relative';
             let badge = document.createElement('strong');
             badge.className = 'sampleWidget';
@@ -1164,6 +1167,10 @@
               '▶ Audio',
               'Editor',
               'Wi-Fi',
+              '',
+              'Disco 63%',
+              '↓ 8.20 Mb/s',
+              '↑ 1.40 Mb/s',
             ][s.metric];
             k.append(badge);
           }

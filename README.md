@@ -34,6 +34,10 @@ nombre y buscala en **Favoritos**.
 
 La [guía de compilación](personal/HOST.md) incluye la prueba aislada de arrastre en WebView2.
 
+**En desarrollo para 2.7.** En **Vivo**, tocá CPU, RAM, disco o red para ampliar el gráfico. Desde
+**Mezcla → Historial y dial**, elegí **Sistema** o **Red**. Las teclas pueden mostrar el espacio
+ocupado del disco del sistema y el tráfico de entrada o salida.
+
 ## Instalación
 
 Abrí la página de descargas con una cuenta que tenga acceso al repositorio. En **Assets** elegí el

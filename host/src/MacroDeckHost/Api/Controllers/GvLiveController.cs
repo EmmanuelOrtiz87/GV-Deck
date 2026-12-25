@@ -48,7 +48,9 @@ public sealed partial class GvLiveController(IHostLockState host, IVolumeService
 			&& track.IndexOfAny(['/', '\\', ':']) < 0) media += " " + track;
 		var app = OperatingSystem.IsWindows() ? new WindowsKeyboardInputProvider().GetForegroundProcessName() : null;
 		var (cpu, ram, battery) = GvStats.Sample();
+		var telemetry = GvTelemetry.Read();
 		return Denied() ?? Ok(new {
+			disk = telemetry.Disk, rxMbps = telemetry.RxMbps, txMbps = telemetry.TxMbps,
 			cpu, ram, battery, muted, media, app, design = GvDesign.Read(),
 			volume = level is null ? (int?)null : Math.Clamp((int)MathF.Round(level.Value * 100), 0, 100)
 		});
@@ -60,6 +62,7 @@ internal static class GvStats
 	private static readonly object Sync = new();
 	private static ulong _lastIdle, _lastTotal;
 	private static int? _usage;
+	private static long _lastTick;
 
 	internal static (int? Cpu, int? Ram, int? Battery) Sample()
 	{
@@ -68,11 +71,20 @@ internal static class GvStats
 		{
 			if (GetSystemTimes(out var idle, out var kernel, out var user))
 			{
+				var now = Environment.TickCount64;
 				var total = kernel + user;
-				if (_lastTotal > 0 && total > _lastTotal && idle >= _lastIdle)
+				if (now - _lastTick > 12000 || total < _lastTotal || idle < _lastIdle)
+					_usage = null;
+				else if (_lastTotal > 0 && total > _lastTotal)
 					_usage = Math.Clamp((int)Math.Round(100 - 100d * (idle - _lastIdle) / (total - _lastTotal)), 0, 100);
+				_lastTick = now;
 				_lastIdle = idle;
 				_lastTotal = total;
+			}
+			else
+			{
+				_lastTotal = 0;
+				_usage = null;
 			}
 			var memory = new Memory { Length = 64 };
 			int? ram = GlobalMemoryStatusEx(ref memory) ? memory.Load : null;

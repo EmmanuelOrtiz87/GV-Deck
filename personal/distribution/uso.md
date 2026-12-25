@@ -1,5 +1,23 @@
 # GV Deck · Guía de uso
 
+## Paneles en desarrollo para 2.7
+
+**En desarrollo para 2.7.** En **Vivo**, tocá CPU, RAM, disco o red para ampliar el gráfico. Desde
+**Mezcla → Historial y dial**, elegí **Sistema** o **Red**. Las teclas pueden mostrar el espacio
+ocupado del disco del sistema y el tráfico de entrada o salida.
+
+En el Estudio, seleccioná **Indicador de la tecla** y elegí **Disco del sistema**, **Red · entrada**
+o **Red · salida**. Para conservar el indicador definido en el teléfono, dejá **Usar ajuste local**.
+El valor **Ocultar** sigue ocultando el indicador.
+
+El disco muestra el porcentaje ocupado del volumen de Windows. La red suma el tráfico de las
+interfaces Ethernet y Wi-Fi activas en megabits por segundo, incluido el tráfico local. Después de
+un cambio de conexión hacen falta dos lecturas. Una raya indica que falta una medición.
+
+Los gráficos guardan hasta 30 lecturas en memoria. El panel Vivo descarta datos sin actualizar
+después de 12 segundos y el mezclador después de 16. La escala de red se adapta al tráfico visible.
+Para recibir las nuevas mediciones se necesita también el host en desarrollo de 2.7.
+
 ## En desarrollo para Windows 2.6
 
 ### Crear una carpeta con tres teclas

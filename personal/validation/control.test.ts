@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
+import { telemetryPreview } from './telemetry-preview.ts';
 import {
   panelTLS,
   setLight,
@@ -32,7 +33,7 @@ for (const engine of [chromium, webkit])
     const key = 'A'.repeat(64);
     const panel = await startPanel(async (_, body) => {
       calls.push(body.action || 'live');
-      if (!body.action) return { volume: 42, cpu: 11, ram: 19 };
+      if (!body.action) return { volume: 42, cpu: 11, ram: 19, disk: 63, rxMbps: 8.25, txMbps: 0 };
       if (body.action === 'mixer') return { sessions: [{ name: 'Editor <b>', key, volume: 50 }] };
       return { success: true };
     }, 60000);
@@ -61,6 +62,20 @@ for (const engine of [chromium, webkit])
       await page.getByRole('slider', { name: 'Editor <b>' }).press('ArrowRight');
       await page.waitForFunction(() => document.querySelector('input:enabled') !== null);
       assert.deepEqual(calls, ['mixer', 'live', 'mix:' + key + ':51', 'mixer', 'live']);
+      await page.click('summary');
+      assert.match(await page.innerText('#meters'), /Disco\s+63%/);
+      assert.match(await page.innerText('#meters'), /Salida 0 Mb\/s/);
+      await page.click('#network');
+      assert.match(await page.innerText('#legend'), /8.25 Mb\/s/);
+      assert.equal(await page.locator('#network').getAttribute('aria-pressed'), 'true');
+      await page.click('#size');
+      assert.equal(
+        await page.locator('#plot').evaluate((c) => c.classList.contains('large')),
+        true,
+      );
+      await page.evaluate(() => Reflect.get(window, 'receive')(null));
+      assert.equal(await page.innerText('#meters'), '');
+      assert.doesNotMatch(await page.innerText('#legend'), /8.25/);
       assert.ok(!page.url().includes(hash));
       assert.equal(
         await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
@@ -71,6 +86,53 @@ for (const engine of [chromium, webkit])
       panel.stop();
     }
   });
+test('El historial descarta muestras antiguas y caduca aunque la PC deje de responder', async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    await page.clock.install();
+    await page.addInitScript('window.GVMix={post(){}}');
+    await page.goto(new URL('../design/mixer.html', import.meta.url).href);
+    await page.evaluate(() => {
+      for (let i = 0; i <= 30; i++) {
+        Reflect.get(
+          window,
+          'receive',
+        )({ live: { rxMbps: i === 0 ? 999 : 6, txMbps: null }, sessions: [] });
+      }
+    });
+    await page.click('summary');
+    await page.click('#network');
+    assert.match(await page.innerText('#legend'), /0–6 Mb\/s/);
+    assert.match(await page.innerText('#meters'), /Salida —/);
+    await page.clock.fastForward(17000);
+    assert.match(await page.innerText('#meters'), /Datos vencidos/);
+    assert.doesNotMatch(await page.innerText('#legend'), /0–6 Mb\/s/);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('Vista previa de telemetría sin conexión ni perfil', async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 360, height: 740 } });
+    const requests: string[] = [];
+    page.on('request', (request) => requests.push(request.url()));
+    await page.setContent(telemetryPreview());
+    const before = await page.innerText('#meters');
+    assert.match(before, /Disco\s+68%/);
+    await page.click('#network');
+    await page.click('#reload');
+    assert.notEqual(before, await page.innerText('#meters'));
+    await page.click('#system');
+    assert.match(await page.innerText('#legend'), /CPU/);
+    assert.deepEqual(requests, []);
+  } finally {
+    await browser.close();
+  }
+});
+
 test('Servicios de solo lectura', async () => {
   await assert.rejects(homeState('http://home.local', 'test', 'sensor.temp'));
   assert.equal(

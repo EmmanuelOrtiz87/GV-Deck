@@ -149,6 +149,34 @@
     canvas.large {
       width: 100%;
     }
+    #timePanel {
+      padding: 12px;
+      border-radius: 14px;
+      background: linear-gradient(110deg, #123644, #212743);
+    }
+    #clock,
+    #remaining {
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+      font-size: clamp(22px, 4vw, 32px);
+    }
+    #clock {
+      margin-right: auto;
+    }
+    #remaining {
+      color: #74edda;
+    }
+    #timePanel.large #remaining {
+      flex-basis: 100%;
+      text-align: center;
+      font-size: clamp(40px, 12vw, 80px);
+    }
+    body.night {
+      background: #030508;
+    }
+    body.night #soundPage {
+      filter: brightness(0.7);
+    }
     #dial {
       width: 82px;
       height: 82px;
@@ -178,6 +206,25 @@
     <section id="meters"></section>
     <details>
       <summary>Historial y dial</summary>
+      <section id="timePanel">
+        <time id="clock" aria-label="Hora local"></time>
+        <span id="remaining" role="timer"></span>
+        <select id="minutes" aria-label="Duración en minutos">
+          <option value="1">1 min</option>
+          <option value="5">5 min</option>
+          <option value="15">15 min</option>
+          <option value="25" selected>25 min</option>
+          <option value="50">50 min</option>
+        </select>
+        <button id="countdown">Iniciar</button>
+        <button id="resetTime">Reiniciar</button>
+        <button id="zoomTime" aria-pressed="false">Tiempo grande</button>
+        <small id="timeStatus" role="status">Aviso visual mientras el panel esté abierto.</small>
+      </section>
+      <section>
+        <button id="night" aria-pressed="false">Modo nocturno</button>
+        <button id="rotate" aria-pressed="false">Rotar gráficos cada 15 s</button>
+      </section>
       <section>
         <button id="size">Ampliar</button>
         <button id="system" aria-pressed="true">Sistema</button>
@@ -305,13 +352,95 @@
         ctx.stroke();
       });
     }
-    for (const id of Object.keys(plots))
-      $(id).onclick = () => {
-        graph = id;
-        for (const key of Object.keys(plots))
-          $(key).setAttribute('aria-pressed', String(key === id));
-        drawHistory();
-      };
+    function selectPlot(id) {
+      graph = id;
+      for (const key of Object.keys(plots)) $(key).setAttribute('aria-pressed', String(key === id));
+      drawHistory();
+    }
+    const plotIds = Object.keys(plots);
+    for (const id of plotIds) $(id).onclick = () => selectPlot(id);
+    const historyPanel = $('timePanel').closest('details');
+    const duration = () => Number($('minutes').value) * 60000;
+    let remaining = duration(),
+      deadline = 0,
+      rotation = 0,
+      tick;
+    const pad = (n) => String(n).padStart(2, '0');
+    function paintTime() {
+      const now = new Date();
+      $('clock').textContent = pad(now.getHours()) + ':' + pad(now.getMinutes());
+      if (deadline) {
+        remaining = Math.max(0, deadline - now.getTime());
+        if (!remaining) {
+          deadline = 0;
+          $('timeStatus').textContent = 'Tiempo cumplido';
+          $('minutes').disabled = false;
+          $('countdown').textContent = 'Iniciar';
+        }
+      }
+      const seconds = Math.ceil(remaining / 1000);
+      $('remaining').textContent = pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60);
+      if (rotation && now.getTime() >= rotation) {
+        selectPlot(plotIds[(plotIds.indexOf(graph) + 1) % plotIds.length]);
+        rotation = now.getTime() + 15000;
+      }
+    }
+    function scheduleTime() {
+      clearInterval(tick);
+      if (document.hidden || $('soundPage').hidden || !historyPanel.open) return;
+      paintTime();
+      tick = setInterval(paintTime, 1000);
+    }
+    historyPanel.addEventListener('toggle', scheduleTime);
+    new MutationObserver(scheduleTime).observe($('soundPage'), {
+      attributes: true,
+      attributeFilter: ['hidden'],
+    });
+    document.addEventListener('visibilitychange', scheduleTime);
+    window.addEventListener('pageshow', scheduleTime);
+    window.addEventListener('pagehide', () => clearInterval(tick));
+    scheduleTime();
+    $('countdown').onclick = () => {
+      paintTime();
+      if (deadline) {
+        deadline = 0;
+        $('countdown').textContent = 'Continuar';
+        $('timeStatus').textContent = 'En pausa';
+      } else {
+        if (!remaining) remaining = duration();
+        deadline = Date.now() + remaining;
+        $('minutes').disabled = true;
+        $('countdown').textContent = 'Pausar';
+        $('timeStatus').textContent = 'En curso';
+        paintTime();
+      }
+    };
+    $('minutes').onchange = $('resetTime').onclick = () => {
+      deadline = 0;
+      remaining = duration();
+      $('minutes').disabled = false;
+      $('countdown').textContent = 'Iniciar';
+      $('timeStatus').textContent = 'Aviso visual mientras el panel esté abierto.';
+      paintTime();
+    };
+    $('night').onclick = () =>
+      $('night').setAttribute('aria-pressed', String(document.body.classList.toggle('night')));
+    $('zoomTime').onclick = () =>
+      $('zoomTime').setAttribute('aria-pressed', String($('timePanel').classList.toggle('large')));
+    function setRotation(enabled) {
+      rotation = enabled ? Date.now() + 15000 : 0;
+      $('rotate').setAttribute('aria-pressed', String(enabled));
+      $('rotate').textContent = enabled ? 'Detener rotación' : 'Rotar gráficos cada 15 s';
+    }
+    $('rotate').onclick = () => setRotation(!rotation);
+    for (const event of ['pointerdown', 'keydown', 'click'])
+      document.addEventListener(
+        event,
+        (e) => {
+          if (rotation && e.target !== $('rotate')) setRotation(false);
+        },
+        true,
+      );
     function clearTelemetry() {
       historyData.length = 0;
       $('meters').replaceChildren();
@@ -722,6 +851,7 @@
       return done;
     }
     $('exit').onclick = () => {
+      clearInterval(tick);
       if (running) $('stop').click();
       if (bridge) bridge.post('close');
       else {

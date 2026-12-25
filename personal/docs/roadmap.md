@@ -92,10 +92,12 @@ antes de guardar. Ningún archivo arrastrado obtiene permisos de ejecución auto
       ocupación máxima de los otros volúmenes fijos. Mostrar una raya si falta la lectura.
 - [ ] Contrastar la temperatura con un adaptador compatible y el máximo de discos con varios
       volúmenes físicos. Evaluar sensores de CPU cuando el fabricante identifique el origen.
+- [x] Agregar al mezclador un reloj local y una cuenta regresiva ampliable con pausa y reinicio.
+- [x] Atenuar el panel y rotar sus gráficos cada 15 segundos a pedido. Frenar al interactuar.
 - Componer widgets redimensionables con gráficos, relojes, temporizador, tareas, clima opcional,
   carátula y espectro de audio. Ofrecer reproducción de YouTube como panel multimedia.
-- Incorporar modo nocturno y rotación por inactividad. Pausar la rotación al tocar el panel y
-  respetar las preferencias de brillo y reposo del dispositivo.
+- Extender el modo nocturno y la rotación por inactividad al tablero nativo. Respetar las
+  preferencias de brillo y reposo del dispositivo.
 - Completar plantillas de productividad, desarrollo, streaming, multimedia, juegos, hogar y
   GentleVanguard. Cada una debe funcionar con datos de ejemplo antes de pedir acceso a servicios.
 - Validar el cliente web en teléfonos antiguos. Mantener confirmación para acciones sensibles y

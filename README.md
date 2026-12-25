@@ -34,6 +34,12 @@ nombre y buscala en **Favoritos**.
 
 La [guía de compilación](personal/HOST.md) incluye la prueba aislada de arrastre en WebView2.
 
+**Reloj y temporizador de 2.7.** En **Mezcla → Historial y dial**, elegí de 1 a 50 minutos y tocá
+**Iniciar**. Podés pausar, continuar, reiniciar y ampliar la cuenta. Al volver al panel se recalcula
+el tiempo. El aviso es visual y se pierde si cerrás la sesión. El modo nocturno atenúa el panel sin
+cambiar el brillo del teléfono. La rotación cambia el gráfico cada 15 segundos y se detiene al tocar
+otro control.
+
 **Sensores de 2.7 en desarrollo.** En el Estudio también podés elegir **GPU**, **Temperatura de
 GPU** y **Otros discos · máximo**. La carga corresponde al motor gráfico más ocupado. La temperatura
 es la mayor que informan los adaptadores compatibles. Otros discos muestra la ocupación más alta de

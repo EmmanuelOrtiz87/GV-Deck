@@ -132,6 +132,53 @@ test('El historial descarta muestras antiguas y caduca aunque la PC deje de resp
   }
 });
 
+test('Reloj, pausa, vuelta al panel y rotación sin enviar acciones', async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 360, height: 740 } });
+    await page.clock.install();
+    await page.addInitScript('window.calls=[];window.GVMix={post(action){calls.push(action)}}');
+    await page.goto(new URL('../design/mixer.html', import.meta.url).href);
+    await page.click('summary');
+    await page.selectOption('#minutes', '1');
+    await page.click('#countdown');
+    await page.clock.fastForward(10000);
+    await page.click('#countdown');
+    assert.equal(await page.innerText('#remaining'), '00:50');
+    await page.clock.fastForward(20000);
+    assert.equal(await page.innerText('#remaining'), '00:50');
+    await page.click('#countdown');
+    await page.click('summary');
+    await page.clock.fastForward(51000);
+    await page.click('summary');
+    await page.waitForFunction(
+      () => document.getElementById('timeStatus')?.textContent === 'Tiempo cumplido',
+    );
+    await page.click('#resetTime');
+    assert.equal(await page.innerText('#remaining'), '01:00');
+    await page.click('#zoomTime');
+    await page.click('#night');
+    await page.click('#rotate');
+    await page.clock.fastForward(16000);
+    assert.equal(await page.getAttribute('#network', 'aria-pressed'), 'true');
+    await page.click('#hardware');
+    await page.clock.fastForward(16000);
+    assert.equal(await page.getAttribute('#hardware', 'aria-pressed'), 'true');
+    assert.equal(await page.getAttribute('#rotate', 'aria-pressed'), 'false');
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+      false,
+    );
+    assert.ok(
+      await page.evaluate(() =>
+        Reflect.get(window, 'calls').every((action: string) => action === 'mixer'),
+      ),
+    );
+  } finally {
+    await browser.close();
+  }
+});
+
 test('Vista previa de telemetría sin conexión ni perfil', async () => {
   const browser = await chromium.launch();
   try {

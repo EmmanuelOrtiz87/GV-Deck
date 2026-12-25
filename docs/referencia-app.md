@@ -8,19 +8,12 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Android · 4 (`BoardDesign.java`, `BoardDesignTest.java`, …)
-- Aplicación de escritorio · 3 (`GvHardware.cs`, `GvLiveController.cs`, …)
 - Documentación · 4 (`README.md`, `roadmap.md`, …)
-- Interfaz y recursos · 3 (`guia.html`, `mixer.html`, …)
-- Otros componentes · 2 (`control.ts`, `telemetry-preview.ts`)
-- Pruebas · 4 (`Program.cs`, `UsbChecks.csproj`, …)
-- Declaración afectada · `AdapterList`
-- Declaración afectada · `AdapterQuery`
-- Declaración afectada · `GvHardware`
-- Declaración afectada · `GvTelemetry`
-- Declaración afectada · `ResponseData`
+- Interfaz y recursos · 2 (`guia.html`, `mixer.html`)
+- Pruebas · 1 (`control.test.ts`)
+- Escenario de prueba · `Reloj, pausa, vuelta al panel y rotación sin enviar acciones`
 
-Árbol de referencia · 1f6382f7e9242199
+Árbol de referencia · b677ecb5c2d9bf7f
 
 ## Temas del manual
 
@@ -91,7 +84,7 @@ Son escenarios declarados. El resultado se comprueba al ejecutar las pruebas.
 - `Delete opens a confirmation naming the number of selected widgets`
 - `Delete then confirm issues ONE batch delete request listing all ids, not N requests`
 
-Se muestran 15 de 6678 entradas.
+Se muestran 15 de 6679 entradas.
 
 ## Documentos relacionados
 

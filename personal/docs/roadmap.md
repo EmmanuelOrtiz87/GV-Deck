@@ -2,22 +2,21 @@
 
 Actualizado el 25 de diciembre de 2026. Windows y Android siguen siendo las plataformas principales.
 La versión instalada es 2.5. La 2.6 está en desarrollo. Las siguientes etapas no tienen fecha de
-publicación. Las casillas indican trabajo verificado en código, pendiente de distribuir salvo que
-el historial de cambios diga lo contrario.
+publicación. Las casillas indican trabajo verificado en código, pendiente de distribuir salvo que el
+historial de cambios diga lo contrario.
 
 ## Qué queremos simplificar
 
-Al abrir GV Deck por primera vez, la persona debería poder conectar el teléfono, preparar una
-tecla y comprobar su resultado sin recorrer varios menús. Quien ya tiene una botonera debe
-encontrarla intacta. El plan organiza el trabajo en cuatro áreas que pueden compartir el editor
-actual.
+Al abrir GV Deck por primera vez, la persona debería poder conectar el teléfono, preparar una tecla
+y comprobar su resultado sin recorrer varios menús. Quien ya tiene una botonera debe encontrarla
+intacta. El plan organiza el trabajo en cuatro áreas que pueden compartir el editor actual.
 
-| Área | Tarea principal | Medida de éxito |
-| --- | --- | --- |
-| Tableros | Crear, ordenar y usar teclas y carpetas | Tiempo hasta la primera acción correcta |
-| Paneles | Consultar información sin tocar la pantalla | Datos vigentes y consumo en reposo |
-| Automatizaciones | Coordinar acciones y reaccionar a eventos | Pasos completados una sola vez y en orden |
-| Biblioteca | Encontrar y reutilizar acciones, diseños e integraciones | Búsquedas resueltas y tiempo de preparación |
+| Área             | Tarea principal                                          | Medida de éxito                             |
+| ---------------- | -------------------------------------------------------- | ------------------------------------------- |
+| Tableros         | Crear, ordenar y usar teclas y carpetas                  | Tiempo hasta la primera acción correcta     |
+| Paneles          | Consultar información sin tocar la pantalla              | Datos vigentes y consumo en reposo          |
+| Automatizaciones | Coordinar acciones y reaccionar a eventos                | Pasos completados una sola vez y en orden   |
+| Biblioteca       | Encontrar y reutilizar acciones, diseños e integraciones | Búsquedas resueltas y tiempo de preparación |
 
 ## 2.5.x · Continuidad
 
@@ -28,34 +27,34 @@ sus propios datos y puertos. Nunca usar el perfil personal como caso de prueba.
 
 ## 2.6 · Menos pasos para configurar el tablero
 
-| Orden | Entrega | Criterio de aceptación |
-| --- | --- | --- |
-| 1 | Diagnóstico USB y convivencia con otras herramientas | Identificar desconexión, autorización, ambigüedad y puerto ocupado. Conservar túneles ajenos y cancelar sin alertas. |
-| 2 | Buscador del catálogo | Encontrar acciones por palabras de la etiqueta y categoría sin exigir tildes ni orden. Respetar filtros, permisos y acciones exclusivas de bucles. |
-| 3 | Creación rápida en Windows | Soltar un ejecutable local en una celda libre propone nombre, icono e **Iniciar o enfocar**. Cancelar deja la grilla intacta. Nunca ejecutar durante la edición. |
-| 4 | Conexión guiada | Mostrar USB, QR Wi-Fi y navegador con requisitos, estado y siguiente paso. Recuperar solo el equipo autorizado, con opción de pausa. |
-| 5 | Plantillas iniciales y catálogo unificado | Buscar favoritos y acciones de aplicaciones, teclado, ventanas, sistema, audio e integraciones. Previsualizar una plantilla y crear una carpeta nueva sin alterar las existentes. |
+| Orden | Entrega                                              | Criterio de aceptación                                                                                                                                                            |
+| ----- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | Diagnóstico USB y convivencia con otras herramientas | Identificar desconexión, autorización, ambigüedad y puerto ocupado. Conservar túneles ajenos y cancelar sin alertas.                                                              |
+| 2     | Buscador del catálogo                                | Encontrar acciones por palabras de la etiqueta y categoría sin exigir tildes ni orden. Respetar filtros, permisos y acciones exclusivas de bucles.                                |
+| 3     | Creación rápida en Windows                           | Soltar un ejecutable local en una celda libre propone nombre, icono e **Iniciar o enfocar**. Cancelar deja la grilla intacta. Nunca ejecutar durante la edición.                  |
+| 4     | Conexión guiada                                      | Mostrar USB, QR Wi-Fi y navegador con requisitos, estado y siguiente paso. Recuperar solo el equipo autorizado, con opción de pausa.                                              |
+| 5     | Plantillas iniciales y catálogo unificado            | Buscar favoritos y acciones de aplicaciones, teclado, ventanas, sistema, audio e integraciones. Previsualizar una plantilla y crear una carpeta nueva sin alterar las existentes. |
 
 ### Avance del primer corte
 
 - [x] En Windows, mostrar orientación al conectar por USB y al consultar el estado durante la
-  reconexión. Probar con ADB simulado, incluidos los puertos 8294 y 8765.
+      reconexión. Probar con ADB simulado, incluidos los puertos 8294 y 8765.
 - [x] En el selector de acciones, combinar palabras de la categoría y del nombre. Por ejemplo,
-  «aplicacion sistema» encuentra «Abrir aplicación» dentro de «Sistema». Pruebas en español,
-  inglés y portugués con filtros de categoría y restricciones de bucle.
+      «aplicacion sistema» encuentra «Abrir aplicación» dentro de «Sistema». Pruebas en español,
+      inglés y portugués con filtros de categoría y restricciones de bucle.
 - [ ] Probar en Android real con GV solo y con Xerife abierto. Comprobar que siguen disponibles
-  ambos túneles después de desconectar el cable, reconectar y cambiar de transporte.
+      ambos túneles después de desconectar el cable, reconectar y cambiar de transporte.
 - [ ] Medir la creación del primer botón y la vinculación frente a 2.5, en el mismo equipo.
 
 En la creación rápida, ampliar por etapas a accesos directos con destino verificable, carpetas,
 documentos, sitios, imágenes y lotes con vista previa. Ante una celda ocupada, ofrecer otra o
-cancelar. Si falla la extracción de iconos, permitir elegir uno local. Revisar comandos y
-argumentos antes de guardar. Ningún archivo arrastrado obtiene permisos de ejecución automática.
+cancelar. Si falla la extracción de iconos, permitir elegir uno local. Revisar comandos y argumentos
+antes de guardar. Ningún archivo arrastrado obtiene permisos de ejecución automática.
 
 ## 2.7 · Paneles que siguen siendo útiles en reposo
 
-- Ampliar los indicadores de CPU, RAM, batería, volumen y reproducción con GPU, temperaturas,
-  discos y red. Mostrar cuándo falta un sensor o caducó la lectura.
+- Ampliar los indicadores de CPU, RAM, batería, volumen y reproducción con GPU, temperaturas, discos
+  y red. Mostrar cuándo falta un sensor o caducó la lectura.
 - Componer widgets redimensionables con gráficos, relojes, temporizador, tareas, clima opcional,
   carátula y espectro de audio. Ofrecer reproducción de YouTube como panel multimedia.
 - Incorporar modo nocturno y rotación por inactividad. Pausar la rotación al tocar el panel y
@@ -66,16 +65,16 @@ argumentos antes de guardar. Ningún archivo arrastrado obtiene permisos de ejec
   estudiar permisos revocables por dispositivo para las de bajo riesgo.
 
 **Salida.** Comparar batería, memoria y tráfico con 2.5 durante una jornada. Comprobar orientación,
-suspensión, pérdida de red y retorno sin acciones duplicadas. Probar OBS y Home Assistant en
-equipos reales antes de ampliar permisos en 2.8.
+suspensión, pérdida de red y retorno sin acciones duplicadas. Probar OBS y Home Assistant en equipos
+reales antes de ampliar permisos en 2.8.
 
 ## 2.8 · Automatización e integraciones
 
 - Admitir macros con nombre, edición de pasos, condiciones, eventos, variables, cancelación visible
   y esperas por estado con tiempo máximo. Conservar las secuencias anteriores. Si OBS no arranca,
   detener el flujo antes de modificar el audio o iniciar una grabación.
-- Ampliar escenas de OBS y luces de Home Assistant. Evaluar Spotify y Discord cuando el mezclador
-  de Windows resulte insuficiente. Incorporar métricas sociales solo con consentimiento revocable.
+- Ampliar escenas de OBS y luces de Home Assistant. Evaluar Spotify y Discord cuando el mezclador de
+  Windows resulte insuficiente. Incorporar métricas sociales solo con consentimiento revocable.
 - Ofrecer un panel de desarrollo con estado de Command Center, pruebas, Git y sesiones de IA según
   las fuentes disponibles. Omitir mensajes, claves y títulos de ventanas.
 - Importar páginas de Xerife como carpetas nuevas. Mostrar equivalencias y omisiones antes de
@@ -93,9 +92,9 @@ antes y después de una importación cancelada. Probar la recuperación ante un 
   para capturar audio, señal visible durante la transmisión y restauración del volumen al terminar.
 - Definir una biblioteca extensible de integraciones con permisos mínimos, compatibilidad de
   versiones y desinstalación limpia. Mantener una experiencia coherente en Windows, Android y web.
-- Si el uso web en otro sistema supera dos sesiones semanales y hay un bloqueo reproducible,
-  evaluar Linux en hardware real. Para macOS e iOS contemplar firma, permisos y Safari en equipos
-  físicos antes de comprometer soporte.
+- Si el uso web en otro sistema supera dos sesiones semanales y hay un bloqueo reproducible, evaluar
+  Linux en hardware real. Para macOS e iOS contemplar firma, permisos y Safari en equipos físicos
+  antes de comprometer soporte.
 
 ## Validación y reversión de cada versión
 
@@ -106,15 +105,15 @@ antes y después de una importación cancelada. Probar la recuperación ante un 
 3. En diez jornadas registrar tiempo de preparación, repeticiones y minutos ahorrados. Hacer cinco
    cambios USB → Wi-Fi y cinco en sentido inverso. Anotar solo resultados y transporte.
 4. Comparar el mismo recorrido antes y después. Si se pierde una acción, se duplica, cambia un
-   permiso o se altera un perfil sin consentimiento, detener la entrega y volver al último
-   artefacto verificado. Probar la reversión antes de distribuir.
+   permiso o se altera un perfil sin consentimiento, detener la entrega y volver al último artefacto
+   verificado. Probar la reversión antes de distribuir.
 5. Revisar el balance mensual de tiempo ahorrado y mantenimiento. Si una mejora agrega trabajo,
    simplificar el recorrido antes de extenderla.
 
 ## Referencias de producto
 
-[Demostración de Xerife](https://www.youtube.com/watch?v=VEIT8F3DUa4) para la conexión y los paneles,
-[Touch Portal](https://www.touch-portal.com/) para automatizaciones,
+[Demostración de Xerife](https://www.youtube.com/watch?v=VEIT8F3DUa4) para la conexión y los
+paneles, [Touch Portal](https://www.touch-portal.com/) para automatizaciones,
 [PhoneBox](https://github.com/ersinkoc/phonebox) para telemetría y desarrollo,
 [Stream Deck Mobile](https://www.elgato.com/us/en/s/stream-deck-mobile) para el catálogo y
 [Nookdeck](https://github.com/howznguyen/nookdeck) para el acceso web.

@@ -8,18 +8,12 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Aplicación de escritorio · 3 (`Toolbar.cs`, `UsbControls.cs`, …)
 - Documentación · 4 (`README.md`, `roadmap.md`, …)
 - Interfaz y recursos · 1 (`guia.html`)
 - Otros componentes · 1 (`action-picker.component.ts`)
-- Pruebas · 2 (`Program.cs`)
-- Escenario de prueba · `keeps category and loop restrictions for blank and matching queries`
-- Escenario de prueba · `matches all words across label and category in any order`
 - Declaración afectada · `ActionPickerComponent`
-- Declaración afectada · `UsbTunnel`
-- Declaración afectada · `searchText`
 
-Árbol de referencia · 7aad6136788c8804
+Árbol de referencia · 085db74b40668fcd
 
 ## Temas del manual
 

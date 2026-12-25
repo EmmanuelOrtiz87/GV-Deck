@@ -13,7 +13,13 @@ import {
 import { FormsModule } from '@angular/forms';
 
 import { AppStrings, isListInsideLoop } from '@macro-deck/runtime';
-import { ApiService, InputComponent, LocalizationService, ModalComponent, dismissModal } from '@shared';
+import {
+  ApiService,
+  InputComponent,
+  LocalizationService,
+  ModalComponent,
+  dismissModal,
+} from '@shared';
 import type { ActionBlockDefinition } from '@macro-deck/runtime';
 import { ActionFlowStore } from '../services/action-flow.store';
 import { IntegrationService } from '../../../services/integration.service';
@@ -63,13 +69,17 @@ export class ActionPickerComponent {
   private readonly localization = inject(LocalizationService);
 
   protected readonly heading = computed(() =>
-    this.localization.translateKey(AppStrings.ActionBuilder.Picker.Heading));
+    this.localization.translateKey(AppStrings.ActionBuilder.Picker.Heading),
+  );
   protected readonly allSourcesLabel = computed(() =>
-    this.localization.translateKey(AppStrings.ActionBuilder.Picker.AllSources));
+    this.localization.translateKey(AppStrings.ActionBuilder.Picker.AllSources),
+  );
   protected readonly searchPlaceholder = computed(() =>
-    this.localization.translateKey(AppStrings.ActionBuilder.Picker.SearchPlaceholder));
+    this.localization.translateKey(AppStrings.ActionBuilder.Picker.SearchPlaceholder),
+  );
   protected readonly noResultsMessage = computed(() =>
-    this.localization.translateKey(AppStrings.ActionBuilder.Picker.NoResults));
+    this.localization.translateKey(AppStrings.ActionBuilder.Picker.NoResults),
+  );
 
   @ViewChild(ModalComponent) private modal?: ModalComponent;
 
@@ -88,9 +98,8 @@ export class ActionPickerComponent {
         map.set(def.category, {
           name: def.category,
           iconUrl: this.iconUrlFor(def.integrationId),
-          fallbackIcon: def.icon
-            ?? ActionPickerComponent.CategoryGlyphs[def.categoryId ?? '']
-            ?? 'icon-puzzle',
+          fallbackIcon:
+            def.icon ?? ActionPickerComponent.CategoryGlyphs[def.categoryId ?? ''] ?? 'icon-puzzle',
           count: 1,
         });
       }
@@ -102,15 +111,13 @@ export class ActionPickerComponent {
     const terms = searchText(this.search()).split(/\s+/).filter(Boolean);
     const category = this.category();
     const targetListId = this.store?.pickerOpenForList() ?? null;
-    const insideLoop = targetListId
-      ? isListInsideLoop(this.store!.flows(), targetListId)
-      : false;
-    return this.definitionsInput().filter(def => {
+    const insideLoop = targetListId ? isListInsideLoop(this.store!.flows(), targetListId) : false;
+    return this.definitionsInput().filter((def) => {
       if (category && def.category !== category) return false;
       if (def.loopOnly && !insideLoop) return false;
       if (!terms.length) return true;
       const text = searchText(`${def.label} ${def.category}`);
-      return terms.every(term => text.includes(term));
+      return terms.every((term) => text.includes(term));
     });
   });
 
@@ -120,8 +127,10 @@ export class ActionPickerComponent {
 
   iconUrlFor(integrationId?: string): string | null {
     if (!integrationId) return null;
-    const integration = this.integrationService.integrations().find(i => i.id === integrationId);
-    return integration?.hasIcon ? this.api.getIntegrationIconUrl(integrationId, integration.iconVersion) : null;
+    const integration = this.integrationService.integrations().find((i) => i.id === integrationId);
+    return integration?.hasIcon
+      ? this.api.getIntegrationIconUrl(integrationId, integration.iconVersion)
+      : null;
   }
 
   colorClass(def: ActionBlockDefinition): string {
@@ -156,11 +165,11 @@ export class ActionPickerComponent {
     switch (event.key) {
       case 'ArrowDown':
         event.preventDefault();
-        this.highlightIndex.update(i => Math.min(i + 1, items.length - 1));
+        this.highlightIndex.update((i) => Math.min(i + 1, items.length - 1));
         break;
       case 'ArrowUp':
         event.preventDefault();
-        this.highlightIndex.update(i => Math.max(i - 1, 0));
+        this.highlightIndex.update((i) => Math.max(i - 1, 0));
         break;
       case 'Enter': {
         event.preventDefault();

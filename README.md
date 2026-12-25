@@ -34,9 +34,15 @@ nombre y buscala en **Favoritos**.
 
 La [guía de compilación](personal/HOST.md) incluye la prueba aislada de arrastre en WebView2.
 
-**En desarrollo para 2.7.** En **Vivo**, tocá CPU, RAM, disco o red para ampliar el gráfico. Desde
-**Mezcla → Historial y dial**, elegí **Sistema** o **Red**. Las teclas pueden mostrar el espacio
-ocupado del disco del sistema y el tráfico de entrada o salida.
+**Sensores de 2.7 en desarrollo.** En el Estudio también podés elegir **GPU**, **Temperatura de
+GPU** y **Otros discos · máximo**. La carga corresponde al motor gráfico más ocupado. La temperatura
+es la mayor que informan los adaptadores compatibles. Otros discos muestra la ocupación más alta de
+los volúmenes fijos adicionales. Las lecturas pueden tardar dos actualizaciones. Si falta una
+medición, aparece una raya. Los gráficos no guardan datos en disco.
+
+**En desarrollo para 2.7.** En **Vivo**, tocá CPU, RAM, GPU, disco o red para ampliar el gráfico.
+Desde **Mezcla → Historial y dial**, elegí **Sistema**, **Red**, **GPU y discos** o **Temperatura**.
+Las teclas pueden mostrar el espacio ocupado del disco del sistema y el tráfico de entrada o salida.
 
 ## Instalación
 

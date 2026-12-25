@@ -126,7 +126,7 @@ test('Estudio visual conserva la herencia y exporta solo estilos', async () => {
     ]);
     assert.equal(result[b].anim, 1);
     assert.equal(result[b].metric, 7);
-    for (const index of [8, 9, 10, 11]) {
+    for (const index of [8, 9, 10, 11, 12, 13, 14]) {
       await page.selectOption('#metric', { index });
       await page.click('#apply');
       const next = await page.evaluate(() => JSON.parse(Reflect.get(window, 'message')).data);

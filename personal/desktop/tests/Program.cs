@@ -9,6 +9,16 @@ if (args is ["--test-qr", var output]) {
     return;
 }
 await ReleaseChecks.Run(args.Contains("--check-release"));
+if (GvHardware.Peak([("pid_1_luid_a_eng_0_engtype_3D", 30), ("pid_2_luid_a_eng_0_engtype_3D", 25),
+    ("pid_1_luid_b_eng_0_engtype_3D", 50), ("pid_1_luid_a_eng_1_engtype_Copy", 12)]) != 55
+    || GvHardware.Peak([]) != null || GvHardware.Peak([("luid_b_eng_0_engtype_Copy", 0)]) != 0
+    || GvHardware.Celsius(0) != null || GvHardware.Celsius(582) != 58 || GvHardware.Celsius(65535) != null)
+    throw new InvalidOperationException("GPU counters");
+if (args.Contains("--sensors") && OperatingSystem.IsWindows() && Environment.Is64BitProcess) {
+    Console.WriteLine("OK warmup " + GvHardware.Collect(true));
+    await Task.Delay(2100);
+    Console.WriteLine("OK sensors " + GvHardware.Collect(false));
+}
 ConnectionChecks.Run();
 var baseline = new Dictionary<string, GvTelemetry.Counter> { ["a"] = new(0, 100), ["b"] = new(100, 0) };
 var next = new Dictionary<string, GvTelemetry.Counter> { ["a"] = new(1000000, 100), ["b"] = new(1000100, 250000) };

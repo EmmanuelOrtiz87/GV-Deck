@@ -33,7 +33,18 @@ for (const engine of [chromium, webkit])
     const key = 'A'.repeat(64);
     const panel = await startPanel(async (_, body) => {
       calls.push(body.action || 'live');
-      if (!body.action) return { volume: 42, cpu: 11, ram: 19, disk: 63, rxMbps: 8.25, txMbps: 0 };
+      if (!body.action)
+        return {
+          volume: 42,
+          cpu: 11,
+          ram: 19,
+          disk: 63,
+          rxMbps: 8.25,
+          txMbps: 0,
+          gpu: 0,
+          gpuC: 58,
+          otherDisk: 72,
+        };
       if (body.action === 'mixer') return { sessions: [{ name: 'Editor <b>', key, volume: 50 }] };
       return { success: true };
     }, 60000);
@@ -64,6 +75,12 @@ for (const engine of [chromium, webkit])
       assert.deepEqual(calls, ['mixer', 'live', 'mix:' + key + ':51', 'mixer', 'live']);
       await page.click('summary');
       assert.match(await page.innerText('#meters'), /Disco\s+63%/);
+      assert.match(await page.innerText('#meters'), /GPU 0%/);
+      assert.match(await page.innerText('#meters'), /GPU 58 °C/);
+      await page.click('#hardware');
+      assert.match(await page.innerText('#legend'), /otros discos/);
+      await page.click('#thermal');
+      assert.match(await page.innerText('#legend'), /150 °C/);
       assert.match(await page.innerText('#meters'), /Salida 0 Mb\/s/);
       await page.click('#network');
       assert.match(await page.innerText('#legend'), /8.25 Mb\/s/);
@@ -105,6 +122,8 @@ test('El historial descarta muestras antiguas y caduca aunque la PC deje de resp
     await page.click('#network');
     assert.match(await page.innerText('#legend'), /0–6 Mb\/s/);
     assert.match(await page.innerText('#meters'), /Salida —/);
+    await page.click('#thermal');
+    assert.match(await page.innerText('#legend'), /Sin lectura actual/);
     await page.clock.fastForward(17000);
     assert.match(await page.innerText('#meters'), /Datos vencidos/);
     assert.doesNotMatch(await page.innerText('#legend'), /0–6 Mb\/s/);

@@ -562,6 +562,9 @@
         <option>Disco del sistema</option>
         <option>Red · entrada</option>
         <option>Red · salida</option>
+        <option>GPU</option>
+        <option>Temperatura de GPU</option>
+        <option>Otros discos · máximo</option>
       </select>
       <p>La vista previa usa ejemplos. El teléfono recibe los valores reales.</p>
       <h2>Iconos y logos</h2>
@@ -788,7 +791,7 @@
             (k === 'anim' || k === 'metric') &&
             Number.isInteger(v) &&
             v >= 0 &&
-            v <= (k === 'anim' ? 2 : 11)
+            v <= (k === 'anim' ? 2 : 14)
           )
             s[k] = v;
           if (
@@ -1154,7 +1157,7 @@
           k.onpointerdown = () => previewPress(k, s);
           if (s.anim) logo.classList.add(s.anim === 1 ? 'drift' : 'sway');
           k.append(logo);
-          if (s.metric > 0 && s.metric !== 8 && s.metric <= 11) {
+          if (s.metric > 0 && s.metric !== 8 && s.metric <= 14) {
             k.style.position = 'relative';
             let badge = document.createElement('strong');
             badge.className = 'sampleWidget';
@@ -1171,6 +1174,9 @@
               'Disco 63%',
               '↓ 8.20 Mb/s',
               '↑ 1.40 Mb/s',
+              'GPU 42%',
+              'GPU 58 °C',
+              'Otros 76%',
             ][s.metric];
             k.append(badge);
           }

@@ -5,6 +5,7 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../../host/src/MacroDeckHost/Api/Controllers/GvHardware.cs" Link="GvHardware.cs" />
     <PackageReference Include="QRCoder" Version="1.9.0" />
     <Compile Include="../Updates.cs" Link="Updates.cs" />
     <Compile Include="../PairQr.cs" Link="PairQr.cs" />

@@ -9,7 +9,8 @@ final class BoardDesign {
         {0xffedf3ff,0xffdce7f7,0xff536985,0xff30425b,0xff135d77}
     };
     // Position 8 is the Studio's explicit "hide" override, including in saved 2.5 styles.
-    static final String[] METRICS={"","cpu","ram","battery","volume","media","app","route","","disk","rxMbps","txMbps"};
+    static final String[] METRICS={"","cpu","ram","battery","volume","media","app","route","","disk","rxMbps","txMbps","gpu","gpuC","otherDisk"};
+    static String temperature(int value){return value>0 && value<=150 ? value+" °C" : "—";}
     static String rate(double value) {
         if(!Double.isFinite(value) || value<0) return "—";
         return String.format(java.util.Locale.ROOT,value<10?"%.2f":"%.1f",value)+" Mb/s";

@@ -9,19 +9,18 @@ Edición independiente.
 ## Último ajuste registrado
 
 - Android · 4 (`BoardDesign.java`, `BoardDesignTest.java`, …)
-- Aplicación de escritorio · 2 (`GvLiveController.cs`, `GvTelemetry.cs`)
-- Documentación · 5 (`HOST.md`, `README.md`, …)
+- Aplicación de escritorio · 3 (`GvHardware.cs`, `GvLiveController.cs`, …)
+- Documentación · 4 (`README.md`, `roadmap.md`, …)
 - Interfaz y recursos · 3 (`guia.html`, `mixer.html`, …)
 - Otros componentes · 2 (`control.ts`, `telemetry-preview.ts`)
 - Pruebas · 4 (`Program.cs`, `UsbChecks.csproj`, …)
-- Escenario de prueba · `Vista previa de telemetría sin conexión ni perfil`
-- Declaración afectada · `GvStats`
+- Declaración afectada · `AdapterList`
+- Declaración afectada · `AdapterQuery`
+- Declaración afectada · `GvHardware`
 - Declaración afectada · `GvTelemetry`
 - Declaración afectada · `ResponseData`
-- Declaración afectada · `startPanel`
-- Declaración afectada · `telemetryPreview`
 
-Árbol de referencia · 396e2be11b19b669
+Árbol de referencia · 1f6382f7e9242199
 
 ## Temas del manual
 

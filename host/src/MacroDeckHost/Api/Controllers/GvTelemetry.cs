@@ -66,13 +66,13 @@ internal static class GvTelemetry
 		}
 	}
 
-	private static int? DiskUsage()
+	internal static int? DiskUsage(DriveInfo? drive = null)
 	{
 		try
 		{
 			var root = Path.GetPathRoot(Environment.SystemDirectory);
 			if (string.IsNullOrEmpty(root)) return null;
-			var drive = new DriveInfo(root);
+			drive ??= new DriveInfo(root);
 			var total = drive.TotalSize;
 			return total > 0 ? Math.Clamp((int)Math.Round(100d * (total - drive.TotalFreeSpace) / total), 0, 100) : null;
 		}

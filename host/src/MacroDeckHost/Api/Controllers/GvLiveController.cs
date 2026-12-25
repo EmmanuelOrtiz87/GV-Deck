@@ -49,7 +49,9 @@ public sealed partial class GvLiveController(IHostLockState host, IVolumeService
 		var app = OperatingSystem.IsWindows() ? new WindowsKeyboardInputProvider().GetForegroundProcessName() : null;
 		var (cpu, ram, battery) = GvStats.Sample();
 		var telemetry = GvTelemetry.Read();
+		var hardware = GvHardware.Read();
 		return Denied() ?? Ok(new {
+			gpu = hardware.Gpu, gpuC = hardware.GpuC, otherDisk = hardware.OtherDisk,
 			disk = telemetry.Disk, rxMbps = telemetry.RxMbps, txMbps = telemetry.TxMbps,
 			cpu, ram, battery, muted, media, app, design = GvDesign.Read(),
 			volume = level is null ? (int?)null : Math.Clamp((int)MathF.Round(level.Value * 100), 0, 100)

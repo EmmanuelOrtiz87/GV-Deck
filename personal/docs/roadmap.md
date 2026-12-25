@@ -88,8 +88,10 @@ antes de guardar. Ningún archivo arrastrado obtiene permisos de ejecución auto
 
 ### Próximos bloques
 
-- Incorporar GPU, temperaturas y otros volúmenes. Mostrar cuándo falta un sensor o caducó la
-  lectura.
+- [x] Incorporar la carga del motor de GPU más ocupado, la temperatura máxima que informa WDDM y la
+      ocupación máxima de los otros volúmenes fijos. Mostrar una raya si falta la lectura.
+- [ ] Contrastar la temperatura con un adaptador compatible y el máximo de discos con varios
+      volúmenes físicos. Evaluar sensores de CPU cuando el fabricante identifique el origen.
 - Componer widgets redimensionables con gráficos, relojes, temporizador, tareas, clima opcional,
   carátula y espectro de audio. Ofrecer reproducción de YouTube como panel multimedia.
 - Incorporar modo nocturno y rotación por inactividad. Pausar la rotación al tocar el panel y

@@ -36,6 +36,7 @@ export function telemetryPreview() {
             cpu:Math.round(28+12*Math.sin(x)+x%4*5),
             ram:Math.round(53+3*Math.cos(x/4)),disk:68,
             rxMbps:Math.round(80+40*Math.cos(x)+x%3*10)/10,
+            gpu:Math.round(48+22*Math.cos(x)),gpuC:Math.round(55+6*Math.sin(x)),otherDisk:72,
             txMbps:Math.round(21+12*Math.sin(x))/10
           }});
         }

@@ -182,6 +182,8 @@
         <button id="size">Ampliar</button>
         <button id="system" aria-pressed="true">Sistema</button>
         <button id="network" aria-pressed="false">Red</button>
+        <button id="hardware" aria-pressed="false">GPU y discos</button>
+        <button id="thermal" aria-pressed="false">Temperatura</button>
         <canvas id="plot" width="600" height="112" aria-labelledby="legend"></canvas>
         <small id="legend"></small>
         <button disabled id="dial" aria-label="Volumen general"></button
@@ -245,18 +247,38 @@
     const historyData = [],
       dial = $('dial');
     const levels = new Map();
-    let network = false,
+    let graph = 'system',
       expiry;
+    const plots = {
+      system: [
+        ['cpu', 'ram', 'disk'],
+        'CPU en verde · RAM en violeta · disco en naranja',
+        100,
+        '%',
+      ],
+      network: [['rxMbps', 'txMbps'], 'Entrada en verde · salida en violeta', 0, 'Mb/s'],
+      hardware: [
+        ['gpu', 'disk', 'otherDisk'],
+        'GPU en verde · disco del sistema en violeta · otros discos (máximo) en naranja',
+        100,
+        '%',
+      ],
+      thermal: [['gpuC'], 'Temperatura máxima de GPU', 150, '°C'],
+    };
     function drawHistory() {
-      const keys = network ? ['rxMbps', 'txMbps'] : ['cpu', 'ram', 'disk'];
-      const peak = network
-        ? Math.max(1, ...historyData.flatMap((row) => keys.map((k) => row[k] ?? 0)))
-        : 100;
+      const [keys, label, limit, unit] = plots[graph];
+      const peak =
+        limit || Math.max(1, ...historyData.flatMap((row) => keys.map((k) => row[k] ?? 0)));
       $('legend').textContent =
-        (network
-          ? 'Entrada en verde · salida en violeta · escala 0–' + peak + ' Mb/s'
-          : 'CPU en verde · RAM en violeta · disco en naranja · escala 0–100 %') +
-        ' · últimas 30 lecturas';
+        label +
+        ' · escala 0–' +
+        peak +
+        ' ' +
+        unit +
+        ' · últimas 30 lecturas' +
+        (graph === 'thermal' && !Number.isFinite(historyData.at(-1)?.gpuC)
+          ? ' · Sin lectura actual'
+          : '');
       const ctx = $('plot').getContext('2d');
       ctx.clearRect(0, 0, 600, 112);
       ctx.fillStyle = '#263652';
@@ -283,14 +305,13 @@
         ctx.stroke();
       });
     }
-    function selectGraph(showNetwork) {
-      network = showNetwork;
-      $('system').setAttribute('aria-pressed', String(!network));
-      $('network').setAttribute('aria-pressed', String(network));
-      drawHistory();
-    }
-    $('network').onclick = () => selectGraph(true);
-    $('system').onclick = () => selectGraph(false);
+    for (const id of Object.keys(plots))
+      $(id).onclick = () => {
+        graph = id;
+        for (const key of Object.keys(plots))
+          $(key).setAttribute('aria-pressed', String(key === id));
+        drawHistory();
+      };
     function clearTelemetry() {
       historyData.length = 0;
       $('meters').replaceChildren();
@@ -299,8 +320,8 @@
     function refresh(live, sessions) {
       for (const id of levels.keys()) if (!sessions.some((s) => s.key === id)) levels.delete(id);
       last = live;
-      const { cpu, ram, disk, rxMbps, txMbps } = live;
-      historyData.push({ cpu, ram, disk, rxMbps, txMbps });
+      const { cpu, ram, disk, rxMbps, txMbps, gpu, gpuC, otherDisk } = live;
+      historyData.push({ cpu, ram, disk, rxMbps, txMbps, gpu, gpuC, otherDisk });
       if (historyData.length > 30) historyData.shift();
       clearTimeout(expiry);
       expiry = setTimeout(() => {
@@ -653,13 +674,16 @@
         tag.textContent = label + '  ' + val + '%';
         $('meters').append(tag);
       }
-      for (const [label, rate] of [
+      for (const [label, rate, unit = ' Mb/s'] of [
+        ['GPU', live.gpu, '%'],
+        ['GPU', live.gpuC, ' °C'],
+        ['Otros discos · máx.', live.otherDisk, '%'],
         ['↓ Entrada', live.rxMbps],
         ['↑ Salida', live.txMbps],
       ]) {
         if (rate === undefined) continue;
         const tag = document.createElement('span');
-        tag.textContent = label + ' ' + (Number.isFinite(rate) ? rate + ' Mb/s' : '—');
+        tag.textContent = label + ' ' + (Number.isFinite(rate) ? rate + unit : '—');
         $('meters').append(tag);
       }
       $('state').textContent =

@@ -243,6 +243,9 @@ interface ResponseData {
   disk?: number | null;
   rxMbps?: number | null;
   txMbps?: number | null;
+  gpu?: number | null;
+  gpuC?: number | null;
+  otherDisk?: number | null;
   ram?: number | null;
   battery?: number | null;
   volume?: number | null;
@@ -413,6 +416,9 @@ export async function startPanel(
         disk,
         rxMbps,
         txMbps,
+        gpu,
+        gpuC,
+        otherDisk,
         ram,
         battery,
         volume,
@@ -432,6 +438,9 @@ export async function startPanel(
             disk,
             rxMbps,
             txMbps,
+            gpu,
+            gpuC,
+            otherDisk,
             battery,
             volume,
             muted,

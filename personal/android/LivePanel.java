@@ -171,7 +171,7 @@ final class LivePanel {
                 main.removeCallbacks(expire);
                 if(frame==null) history.clear();
                 else {
-                    for(String key:new String[]{"cpu","ram","disk","rxMbps","txMbps"})
+                    for(String key:new String[]{"cpu","ram","disk","rxMbps","txMbps","gpu","gpuC","otherDisk"})
                         history.computeIfAbsent(key,k->new BoardDesign.Trend()).add(frame.optDouble(key,Double.NaN));
                     main.postDelayed(expire,12000);
                 }
@@ -187,6 +187,7 @@ final class LivePanel {
     private void metricCard(String title,String key){
         boolean rate=key.endsWith("Mbps");
         String value=rate?BoardDesign.rate(data.optDouble(key,Double.NaN)):pct(key);
+        if(key.equals("gpuC")) value=BoardDesign.temperature(data.optInt(key,-1));
         card(title,value);
         LinearLayout box=(LinearLayout)grid.getChildAt(index-1);
         if(box.getChildCount()==2){
@@ -195,7 +196,7 @@ final class LivePanel {
                 @Override protected void onDraw(android.graphics.Canvas canvas){
                     BoardDesign.Trend series=history.get(key);
                     if(series==null)return;
-                    double scale=rate?series.peak():100;
+                    double scale=rate?series.peak():key.equals("gpuC")?150:100;
                     line.setColor(app.accent);
                     line.setStrokeWidth(dp(2));
                     line.setStrokeCap(android.graphics.Paint.Cap.ROUND);
@@ -358,6 +359,9 @@ final class LivePanel {
             metricCard(t("Disco del sistema","System disk","Disco do sistema"),"disk");
             metricCard(t("↓ Entrada","↓ Incoming","↓ Entrada"),"rxMbps");
             metricCard(t("↑ Salida","↑ Outgoing","↑ Saída"),"txMbps");
+            metricCard("GPU","gpu");
+            metricCard("GPU °C","gpuC");
+            metricCard(t("Otros discos · máximo","Other disks · highest","Outros discos · máximo"),"otherDisk");
         }
         while(grid.getChildCount()>index)grid.removeViewAt(grid.getChildCount()-1);
     }

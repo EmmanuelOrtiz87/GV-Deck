@@ -60,7 +60,8 @@ public class FolderService : IFolderService
 		string name,
 		Guid? parentId,
 		string? folderViewId = null,
-		string? folderViewConfiguration = null)
+		string? folderViewConfiguration = null,
+		IReadOnlyList<string>? starterButtons = null)
 	{
 		if (string.IsNullOrWhiteSpace(name))
 		{
@@ -113,6 +114,34 @@ public class FolderService : IFolderService
 		var effectiveRows = GridInheritance.ResolveRows(folder, profileFolders, profile.DefaultRows);
 		var effectiveColumns = GridInheritance.ResolveColumns(folder, profileFolders, profile.DefaultColumns);
 		PinnedWidgetLayout.GrowToFitPinned(folder, profileFolders, effectiveColumns, effectiveRows);
+
+		if (starterButtons is not null)
+		{
+			var columns = folder.Columns ?? effectiveColumns;
+			var rows = folder.Rows ?? effectiveRows;
+			var pinned = PinnedWidgetLayout.PinnedWidgetsOutside(folder, profileFolders).ToArray();
+			for (var y = 0; y < rows && folder.Widgets.Count < starterButtons.Count; y++)
+			{
+				for (var x = 0; x < columns && folder.Widgets.Count < starterButtons.Count; x++)
+				{
+					var button = new WidgetEntity
+					{
+						Id = Guid.NewGuid(), FolderId = folder.Id, PositionX = x, PositionY = y,
+						Data = starterButtons[folder.Widgets.Count], CreatedAt = folder.CreatedAt
+					};
+					if (!pinned.Any(pin => PinnedWidgetLayout.Overlaps(pin, button)))
+					{
+						folder.Widgets.Add(button);
+					}
+				}
+			}
+
+			if (folder.ViewId is not null || folder.Widgets.Count != starterButtons.Count)
+			{
+				return Result.Fail<FolderEntity, FolderError>(FolderError.GridTooSmall,
+					"Starter buttons need three free cells in a widget grid.");
+			}
+		}
 
 		await _folderCache.AddOrUpdate(folder, Approval);
 		lease.Dispose();

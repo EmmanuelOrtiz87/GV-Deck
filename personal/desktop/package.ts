@@ -2,9 +2,17 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, renameSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
+import { readFileSync, lstatSync } from 'node:fs';
+import assert from 'node:assert/strict';
 
 const dest = process.argv[2];
+const previousIndex = process.argv.indexOf('--upgrade-from');
+if (
+  previousIndex !== -1 &&
+  (!process.argv.includes('--verify') || !process.argv[previousIndex + 1])
+)
+  throw Error('Use --verify --upgrade-from <previous isolated v0.2>');
 const sdk = process.env.DOTNET_ROOT;
 if (!dest || !sdk || process.platform !== 'win32')
   throw Error('Windows x64, DOTNET_ROOT and a fresh output directory required');
@@ -73,7 +81,7 @@ const make = (name: string, ...opts: string[]) =>
     ...opts,
     'personal/desktop/Installer.nsi',
   );
-make('GV-Deck-2.5.0-Windows-x64');
+make('GV-Deck-2.6.0-Windows-x64');
 if (process.argv.includes('--verify')) {
   const lab = join(out, 'isolated');
   for (const dir of ['menu', 'desktop']) mkdirSync(join(lab, dir), { recursive: true });
@@ -90,4 +98,40 @@ if (process.argv.includes('--verify')) {
     if (!existsSync(join(lab, 'test/v0.2', file))) throw Error(file);
   }
   console.log('Clean installation OK');
+  if (previousIndex !== -1) {
+    const source = resolve(process.argv[previousIndex + 1]!);
+    if (!existsSync(join(source, 'host/.macro-deck-packaged')))
+      throw Error('Missing packaged host');
+    const lab = join(out, 'upgrade');
+    const active = join(lab, 'test/v0.2');
+    const fingerprint = (dir: string) => {
+      const hash = createHash('sha256');
+      for (const file of readdirSync(dir, { recursive: true, encoding: 'utf8' }).sort()) {
+        const path = join(dir, file);
+        const stat = lstatSync(path);
+        if (stat.isSymbolicLink()) throw Error('Unexpected link in fixture');
+        if (stat.isFile())
+          hash
+            .update(file)
+            .update('\0')
+            .update(createHash('sha256').update(readFileSync(path)).digest());
+      }
+      return hash.digest('hex');
+    };
+    const before = fingerprint(source);
+    for (const dir of ['menu', 'desktop']) mkdirSync(join(lab, dir), { recursive: true });
+    copy(source, active);
+    const marker = join(lab, 'test/private.json');
+    writeFileSync(marker, '{"fixture":true}', { flag: 'wx' });
+    make('test-upgrade', '/DFIXTURE=' + lab, '/DFIXTURE_ID=' + randomUUID());
+    const fixture = join(out, 'test-upgrade.exe');
+    run(fixture, '/S');
+    assert.equal(fingerprint(active), fingerprint(join(out, 'isolated/test/v0.2')));
+    assert.equal(fingerprint(join(lab, 'test/previous-before-260')), before);
+    assert.equal(readFileSync(marker, 'utf8'), '{"fixture":true}');
+    run(fixture, '/S', '/RESTORE');
+    assert.equal(fingerprint(active), before);
+    assert.equal(readFileSync(marker, 'utf8'), '{"fixture":true}');
+    console.log('Full upgrade and restore OK');
+  }
 }

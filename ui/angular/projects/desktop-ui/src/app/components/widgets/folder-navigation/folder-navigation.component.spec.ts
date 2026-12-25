@@ -72,6 +72,43 @@ describe('FolderNavigationComponent export/import', () => {
     toasts = jasmine.createSpyObj<ToastService>('ToastService', ['show']);
   });
 
+  it('previews without writing and submits the selected template once', async () => {
+    folderStub['createFolder'] = jasmine.createSpy('createFolder').and.resolveTo({ success: true });
+    const component = createComponent();
+    component.createRootFolder();
+    component.starter.set('code');
+    expect(component.preview()?.keys).toEqual(['Ctrl+P', 'Ctrl+Shift+P', 'Ctrl+Shift+F']);
+    expect(folderStub['createFolder']).not.toHaveBeenCalled();
+    await Promise.all([component.confirmCreate(), component.confirmCreate()]);
+    expect(folderStub['createFolder']).toHaveBeenCalledOnceWith('VS Code', null, component.gridView, null, 'code');
+  });
+
+  it('does not write into a switched or locked profile', async () => {
+    folderStub['createFolder'] = jasmine.createSpy('createFolder');
+    const component = createComponent();
+    const profiles = TestBed.inject(ProfileService);
+    component.createRootFolder();
+    component.starter.set('code');
+    const selected = spyOn(profiles, 'selectedProfileId').and.returnValue('other');
+    await component.confirmCreate();
+    selected.and.returnValue('pid');
+    component.createRootFolder();
+    spyOn(profiles, 'isCurrentProfileLocked').and.returnValue(true);
+    await component.confirmCreate();
+    expect(folderStub['createFolder']).not.toHaveBeenCalled();
+  });
+
+  it('discards a canceled preview and excludes custom views', () => {
+    const component = createComponent();
+    component.createRootFolder();
+    component.starter.set('media');
+    component.createViewId.set('other');
+    expect(component.preview()).toBeUndefined();
+    component.cancelCreate();
+    component.createRootFolder();
+    expect(component.starter()).toBe('');
+  });
+
   const moveActions: Array<[FolderContextMenuAction, FolderMoveDirection]> = [
     ['move-up', 'up'],
     ['move-down', 'down'],

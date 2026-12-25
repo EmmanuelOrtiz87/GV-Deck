@@ -51,7 +51,14 @@ internal sealed partial class Desktop
         layout.Controls.Add(wifiHelp);
         layout.Controls.Add(Actions(wifiQr, configure));
         layout.Controls.Add(Line("Si ya vinculaste esta PC, podés cambiar de conexión sin pedir otro código. Para recuperar el túnel, usá Reconectar USB en la barra principal.", 9, Muted));
-        var footer = Actions(close);
+        var browser = ActionButton("Usar navegador");
+        browser.Click += (_, _) => MessageBox.Show(dialog,
+            "El cliente web es opcional. Abrí el paquete web de GV Deck con Node.js 24 en una PC de confianza.\n\n" +
+            "Ejecutá el control según el README del paquete y entregale el contenido de un QR nuevo por USB o Wi-Fi. " +
+            "Abrí el enlace privado que genera en esa misma PC. Para otro equipo necesitás HTTPS configurado.\n\n" +
+            "El QR de vinculación no es una dirección web. No compartas el código ni el enlace.",
+            "Control desde el navegador", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        var footer = Actions(close, browser);
         footer.FlowDirection = FlowDirection.RightToLeft;
         layout.Controls.Add(footer);
         dialog.Controls.Add(layout);

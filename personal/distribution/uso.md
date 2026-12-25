@@ -2,6 +2,29 @@
 
 ## En desarrollo para Windows 2.6
 
+### Crear una carpeta con tres teclas
+
+En una grilla editable, elegí **Nueva carpeta → Plantilla**. Revisá los atajos y, si querés, escribí
+otro nombre. **Crear** usa tres celdas libres de la nueva carpeta y respeta las teclas fijadas. Si
+no hay espacio suficiente, no se guarda ninguna tecla. **Cancelar** descarta la vista previa. **Sin
+plantilla** conserva la creación habitual.
+
+- **Edición** copia, pega y deshace. Revisá qué ventana está activa antes de pulsar.
+- **Navegador** enfoca la dirección, abre una pestaña y recupera la última cerrada.
+- **VS Code** busca archivos, abre la paleta de comandos y busca texto en el proyecto.
+- **Multimedia** retrocede, alterna reproducción y pausa o avanza una pista.
+
+Los tres botones son independientes. Necesitan la integración de teclado disponible y usan los
+atajos predeterminados de Windows. La plantilla no concede permisos ni inicia aplicaciones.
+
+### Guardar acciones frecuentes
+
+Marcá la estrella de una acción y abrí **Favoritos**. Buscá por nombre, categoría, descripción o
+identificador de integración. Volvé a pulsar la estrella para quitarla. La lista se guarda en el
+editor local y es común a sus perfiles. Para ver las demás acciones, elegí todas las fuentes.
+
+En **Vincular teléfono → Usar navegador** podés consultar los requisitos del paquete web opcional.
+
 ### Crear un botón desde el Explorador
 
 1. Abrí una botonera editable en la grilla de Windows. Arrastrá un único archivo `.exe` de un disco

@@ -15,6 +15,9 @@ import { widgetDefaults } from './widget.ts';
 import { wakeMac } from './wake.ts';
 import { qrJar, qrLicense } from './qr.ts';
 process.chdir(import.meta.dirname);
+const verifyOnly = process.argv.includes('--verify-only');
+if (verifyOnly && process.argv.includes('--personal'))
+  throw Error('La verificación aislada requiere recursos genéricos.');
 const qr = qrJar();
 // SDK 34's D8 8.2 crashes on ZXing's stripped source attributes.
 const d8 = resolve('out/r8-8.9.35.jar');
@@ -223,6 +226,11 @@ for (const file of ['LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES']) {
 }
 run('jar', 'uf', apk, '-C', tmp, 'classes.dex', '-C', tmp, 'assets');
 run(tool('zipalign'), '4', apk, join(tmp, 'aligned.apk'));
+if (verifyOnly) {
+  run(tool('zipalign'), '-c', '4', join(tmp, 'aligned.apk'));
+  console.log('Android verificado sin firmar ni instalar.', tmp);
+  process.exit(0);
+}
 mkdirSync('signing', { recursive: true, mode: 0o700 });
 const key = 'signing/gv-deck.p12';
 const pass = 'signing/password';

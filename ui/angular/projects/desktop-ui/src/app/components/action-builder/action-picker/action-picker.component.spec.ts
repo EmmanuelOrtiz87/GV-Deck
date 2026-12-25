@@ -62,6 +62,24 @@ describe('ActionPickerComponent category glyphs', () => {
     component = TestBed.createComponent(ActionPickerComponent).componentInstance;
   });
 
+  it('persists only ids and filters favorites by search and loop availability', () => {
+    const item = builtIn('Audio', { description: 'Sesión de música' });
+    component.definitions = [item, builtIn('Logic', { loopOnly: true })];
+    component.toggleFavorite(item.blockType);
+    component.toggleFavorite('Logic.block');
+    const reopened = TestBed.createComponent(ActionPickerComponent).componentInstance;
+    reopened.definitions = [item, builtIn('Logic', { loopOnly: true })];
+    reopened.showFavorites();
+    expect(reopened.filtered()).toEqual([item]);
+    reopened.onSearchChange('musica audio');
+    expect(reopened.filtered()).toEqual([item]);
+    reopened.toggleFavorite(item.blockType);
+    expect(reopened.filtered()).toEqual([]);
+    reopened.toggleFavorite('Logic.block');
+    reopened.selectCategory(null);
+    expect(reopened.filtered()).toEqual([item]);
+  });
+
   it('matches all words across label and category in any order', () => {
     const launch = builtIn('Sistema', { label: 'Abrir aplicación' });
     const audio = builtIn('Áudio', { label: 'Reprodução atual' });

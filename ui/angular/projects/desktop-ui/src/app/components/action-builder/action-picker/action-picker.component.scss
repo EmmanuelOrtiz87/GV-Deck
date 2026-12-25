@@ -95,7 +95,28 @@
   padding: 0.125rem;
 }
 
+.picker-row {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+.picker-star {
+  background: transparent;
+  border: 0;
+  font-size: 1.25rem;
+  min-width: 2.25rem;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+
+  &:hover, &[aria-pressed='true'] {
+    color: var(--color-accent);
+  }
+}
+
 .picker-item {
+  flex: 1;
+  min-width: 0;
   position: relative;
   display: flex;
   align-items: center;

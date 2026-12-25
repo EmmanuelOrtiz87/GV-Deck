@@ -29,6 +29,18 @@ function searchText(value: string): string {
   return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
 }
 
+const favoritesKey = 'gv.deck.action-favorites.v1';
+
+function loadFavorites(): Set<string> {
+  try {
+    const ids: unknown = JSON.parse(localStorage.getItem(favoritesKey) ?? '[]');
+    if (Array.isArray(ids)) return new Set(ids.filter((id) => typeof id === 'string'));
+  } catch (error) {
+    console.warn('Could not read action favorites', error);
+  }
+  return new Set();
+}
+
 interface PickerCategory {
   name: string;
   iconUrl: string | null;
@@ -87,6 +99,30 @@ export class ActionPickerComponent {
   readonly search = signal('');
   readonly category = signal<string | null>(null);
   readonly highlightIndex = signal(0);
+  readonly favorites = signal(loadFavorites());
+  readonly favoritesOnly = signal(false);
+  readonly favoritesLabel = computed(() => {
+    const language = this.localization.culture().slice(0, 2);
+    return language === 'es' || language === 'pt' ? 'Favoritos' : 'Favorites';
+  });
+
+  showFavorites(): void {
+    this.selectCategory(null);
+    this.favoritesOnly.set(true);
+  }
+
+  toggleFavorite(id: string): void {
+    const next = new Set(this.favorites());
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    this.favorites.set(next);
+    this.highlightIndex.set(0);
+    try {
+      localStorage.setItem(favoritesKey, JSON.stringify([...next]));
+    } catch (error) {
+      console.warn('Action favorites are available for this dialog only', error);
+    }
+  }
 
   readonly categories = computed<PickerCategory[]>(() => {
     const map = new Map<string, PickerCategory>();
@@ -114,9 +150,12 @@ export class ActionPickerComponent {
     const insideLoop = targetListId ? isListInsideLoop(this.store!.flows(), targetListId) : false;
     return this.definitionsInput().filter((def) => {
       if (category && def.category !== category) return false;
+      if (this.favoritesOnly() && !this.favorites().has(def.blockType)) return false;
       if (def.loopOnly && !insideLoop) return false;
       if (!terms.length) return true;
-      const text = searchText(`${def.label} ${def.category}`);
+      const text = searchText(
+        `${def.label} ${def.category} ${def.description ?? ''} ${def.integrationId ?? ''}`,
+      );
       return terms.every((term) => text.includes(term));
     });
   });
@@ -155,6 +194,7 @@ export class ActionPickerComponent {
   }
 
   selectCategory(category: string | null): void {
+    this.favoritesOnly.set(false);
     this.category.set(category);
     this.highlightIndex.set(0);
   }

@@ -28,6 +28,10 @@ selector permite buscar por nombre y categoría. Windows ofrece ayuda específic
 USB. Consultá el [plan de versiones](personal/docs/roadmap.md) para distinguir las pruebas
 pendientes de las funciones publicadas.
 
+En **Nueva carpeta → Plantilla**, elegí Edición, Navegador, VS Code o Multimedia y revisá las tres
+teclas antes de crear la carpeta. Para guardar una acción frecuente, marcá la estrella junto a su
+nombre y buscala en **Favoritos**.
+
 ## Instalación
 
 Abrí la página de descargas con una cuenta que tenga acceso al repositorio. En **Assets** elegí el

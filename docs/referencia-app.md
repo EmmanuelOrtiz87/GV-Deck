@@ -8,13 +8,22 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Aplicación de escritorio · 5 (`ConnectionGuide.cs`, `ConnectionWizard.cs`, …)
-- Documentación · 4 (`README.md`, `roadmap.md`, …)
-- Interfaz y recursos · 1 (`guia.html`)
-- Pruebas · 3 (`ConnectionChecks.cs`, `Program.cs`, …)
-- Declaración afectada · `ConnectionChecks`
+- Android · 2 (`AndroidManifest.xml`, `build.ts`)
+- Aplicación de escritorio · 7 (`ConnectionWizard.cs`, `CreateFolderRequest.cs`, …)
+- Documentación · 7 (`HOST.md`, `README.md`, …)
+- Interfaz y recursos · 3 (`action-picker.component.html`, `guia.html`, …)
+- Otros componentes · 9 (`Installer.nsi`, `action-picker.component.scss`, …)
+- Pruebas · 4
+- Escenario de prueba · `discards a canceled preview and excludes custom views`
+- Escenario de prueba · `does not write into a switched or locked profile`
+- Escenario de prueba · `previews without writing and submits the selected template once`
+- Declaración afectada · `ActionPickerComponent`
+- Declaración afectada · `CreateFolderRequest`
+- Declaración afectada · `CreateFolderRequestMessageHandler`
+- Declaración afectada · `FolderLoad`
+- Declaración afectada · `FolderNavigationComponent`
 
-Árbol de referencia · d3555d092b46c1ea
+Árbol de referencia · 78219c6ee1b2fd63
 
 ## Temas del manual
 
@@ -85,7 +94,7 @@ Son escenarios declarados. El resultado se comprueba al ejecutar las pruebas.
 - `Delete opens a confirmation naming the number of selected widgets`
 - `Delete then confirm issues ONE batch delete request listing all ids, not N requests`
 
-Se muestran 15 de 6672 entradas.
+Se muestran 15 de 6676 entradas.
 
 ## Documentos relacionados
 

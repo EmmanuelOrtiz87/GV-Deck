@@ -39,7 +39,19 @@ sus propios datos y puertos. Nunca usar el perfil personal como caso de prueba.
 
 - [x] Reunir USB y Wi-Fi en **Vincular teléfono** con indicaciones por estado, cancelación y código
       a pedido. Conservar los accesos directos. Verificar el diálogo con conexiones simuladas.
-- [ ] Validar el recorrido con Android físico y evaluar el acceso del navegador por separado.
+- [x] Incorporar **Favoritos** al catálogo y buscar también en la descripción y el identificador de
+      integración. Conservar las restricciones de cada acción.
+- [x] Previsualizar y crear Edición, Navegador, VS Code y Multimedia en una carpeta nueva. Verificar
+      que se respetan las teclas fijadas y que una grilla insuficiente queda intacta.
+- [x] Explicar la conexión web en el asistente y probar el cliente en Chromium y WebKit con datos
+      simulados. El paquete web se inicia por separado.
+- [x] Probar instalación, actualización desde 2.5 y reversión con archivos sintéticos en NSIS.
+- [x] Actualizar una instalación completa de laboratorio de 2.5. Comparar todos los archivos con una
+      instalación limpia de 2.6 y comprobar que la reversión recupera el contenido anterior. Repetir
+      según [la guía de compilación](../HOST.md).
+- [x] Compilar Android 2.6 en modo `--verify-only` con recursos genéricos y sin firma.
+- [ ] Validar el recorrido con Android físico. Comprobar la edición de los atajos y su efecto en
+      Windows.
 
 - [x] En Windows, mostrar orientación al conectar por USB y al consultar el estado durante la
       reconexión. Probar con ADB simulado, incluidos los puertos 8294 y 8765.

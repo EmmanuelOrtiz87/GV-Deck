@@ -4,6 +4,10 @@ Cliente nativo para Android 10 o posterior.
 [Descargá la APK y vinculá el teléfono](../../README.md#instalación) o consultá las
 [instrucciones de compilación](#compilación).
 
+Para validar el cliente 2.6 desde esta carpeta, ejecutá `node build.ts --verify-only`. Compila con
+recursos genéricos, ejecuta las pruebas y verifica la alineación del APK temporal. Termina antes de
+acceder a la firma o reemplazar el APK de salida. No admite `--personal`.
+
 ## Audio, indicadores y automatizaciones
 
 - **Vivo → Mezcla** muestra las sesiones de la salida predeterminada de Windows. El deslizador

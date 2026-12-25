@@ -24,6 +24,7 @@ export interface IpcFolder {
 export interface GetFoldersRequest {}
 
 export interface CreateFolderRequest {
+  starterTemplate?: string;
   profileId: string;
   name: string;
   parentId?: string;

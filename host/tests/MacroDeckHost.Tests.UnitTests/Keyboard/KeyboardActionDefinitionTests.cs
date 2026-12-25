@@ -1,3 +1,6 @@
+using System.Text.Json;
+using MacroDeckHost.Application.Ui.Handlers;
+using MacroDeckHost.Tests.UnitTests.TestSupport;
 using MacroDeckHost.Integrations.Keyboard;
 using MacroDeck.Sdk.Actions;
 
@@ -5,6 +8,34 @@ namespace MacroDeckHost.Tests.UnitTests.Keyboard;
 
 public class KeyboardActionDefinitionTests
 {
+	[TestCase("edit", "Ctrl+C,Ctrl+V,Ctrl+Z")]
+	[TestCase("browser", "Ctrl+L,Ctrl+T,Ctrl+Shift+T")]
+	[TestCase("code", "Ctrl+P,Ctrl+Shift+P,Ctrl+Shift+F")]
+	[TestCase("media", "MediaTrackPrevious,MediaPlayPause,MediaTrackNext")]
+	public void Starter_RoundTripsKeyboardParameters(string template, string expected)
+	{
+		var action = new KeyboardInputIntegration().Actions.Single(a => a.Id == "press-key");
+		var keys = CreateFolderRequestMessageHandler.StarterKeys(template);
+		Assert.That(string.Join(",", keys), Is.EqualTo(expected));
+		Assert.That(CreateFolderRequestMessageHandler.StarterKeys("unknown"), Is.Empty);
+		foreach (var shortcut in keys)
+		{
+			var data = CreateFolderRequestMessageHandler.BuildButton(shortcut, action, TestLocalization.Resolver, "es");
+			using var button = JsonDocument.Parse(data);
+			using var flows = JsonDocument.Parse(button.RootElement.GetProperty("flows").GetString()!);
+			var block = flows.RootElement[0].GetProperty("children")[0];
+			Assert.That(block.GetProperty("blockType").GetString(), Is.EqualTo("app.macro-deck.keyboard.press-key"));
+			var combo = block.GetProperty("parameters").EnumerateArray()
+				.Single(p => p.GetProperty("name").GetString() == "combo").GetProperty("value");
+			Assert.That(combo.ValueKind, Is.EqualTo(JsonValueKind.Object));
+			Assert.That(combo.GetProperty("modifiers").ValueKind, Is.EqualTo(JsonValueKind.Array));
+			Assert.That(combo.GetProperty("key").GetString(), Is.Not.Empty);
+			var (modifiers, key) = MacroDeckHost.Integrations.Keyboard.Actions.KeyboardActionValues.ReadHotkey(
+				new Dictionary<string, object> { ["combo"] = combo.GetRawText() }, "combo");
+			Assert.That(string.Join("+", modifiers.Append(key)), Is.EqualTo(shortcut));
+		}
+	}
+
 	[TestCase("press-key")]
 	[TestCase("type-text")]
 	[TestCase("run-sequence")]

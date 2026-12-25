@@ -2,6 +2,23 @@
 
 ## En desarrollo para Windows 2.6
 
+### Crear un botón desde el Explorador
+
+1. Abrí una botonera editable en la grilla de Windows. Arrastrá un único archivo `.exe` de un disco
+   local a una celda libre. Si el escritorio contiene un acceso directo, usá **Abrir la ubicación
+   del archivo** para buscar el ejecutable original.
+2. Verificá la ruta, la fila y la columna. El nombre sale del archivo sin su extensión. Si el
+   programa tiene un icono compatible, GV Deck lo incorpora. Si falla la extracción, podés
+   personalizar el botón después.
+3. Elegí **Crear botón** para guardar una tecla de 1 × 1 o **Cancelar** para salir sin cambios. La
+   aplicación solo se abre al usar la tecla. **Iniciar o enfocar** recupera la ventana si ya está
+   abierta.
+
+Si la carpeta cambia o la celda se ocupa durante la revisión, repetí el arrastre en una celda libre.
+Los scripts, accesos directos, archivos de red y lotes quedan fuera de esta opción.
+
+### Buscar y conectar
+
 - **Buscar una acción.** En el selector, escribí palabras del nombre y la categoría en cualquier
   orden. Podés omitir las tildes. Si faltan resultados, revisá la categoría seleccionada.
 - **Conectar USB.** Si falla el intento manual, seguí la indicación de Windows. Durante la

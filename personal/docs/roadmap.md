@@ -35,13 +35,17 @@ sus propios datos y puertos. Nunca usar el perfil personal como caso de prueba.
 | 4     | Conexión guiada                                      | Mostrar USB, QR Wi-Fi y navegador con requisitos, estado y siguiente paso. Recuperar solo el equipo autorizado, con opción de pausa.                                              |
 | 5     | Plantillas iniciales y catálogo unificado            | Buscar favoritos y acciones de aplicaciones, teclado, ventanas, sistema, audio e integraciones. Previsualizar una plantilla y crear una carpeta nueva sin alterar las existentes. |
 
-### Avance del primer corte
+### Avance de la versión
 
 - [x] En Windows, mostrar orientación al conectar por USB y al consultar el estado durante la
       reconexión. Probar con ADB simulado, incluidos los puertos 8294 y 8765.
 - [x] En el selector de acciones, combinar palabras de la categoría y del nombre. Por ejemplo,
       «aplicacion sistema» encuentra «Abrir aplicación» dentro de «Sistema». Pruebas en español,
       inglés y portugués con filtros de categoría y restricciones de bucle.
+- [x] Crear un botón desde un ejecutable local con nombre e icono automáticos, confirmación y
+      protección de celdas ocupadas. Probar el paso de un archivo real por WebView2 en aislamiento.
+- [ ] Probar el gesto desde el Explorador en el editor empaquetado, con y sin icono. Comprobar que
+      Android recibe la tecla y que una segunda pulsación recupera la ventana abierta.
 - [ ] Probar en Android real con GV solo y con Xerife abierto. Comprobar que siguen disponibles
       ambos túneles después de desconectar el cable, reconectar y cambiar de transporte.
 - [ ] Medir la creación del primer botón y la vinculación frente a 2.5, en el mismo equipo.

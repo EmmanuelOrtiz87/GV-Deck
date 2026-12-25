@@ -164,6 +164,9 @@ internal sealed partial class Desktop : Form
             switch (message.WebMessageAsJson) {
                 case "\"gv-light\"": ApplyTheme(true); break;
                 case "\"gv-dark\"": ApplyTheme(false); break;
+                default:
+                    ReceiveApplicationDrop(message, source);
+                    break;
             }
         };
         await editor.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync("""

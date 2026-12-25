@@ -22,9 +22,11 @@ Wi-Fi o USB. La conexión es local y funciona sin crear una cuenta.
 | Personalizar el panel                    | Elegí un tema, repartí una foto entre las teclas o combiná colores y logos en relieve.                |
 | Consultar el estado de la PC             | Abrí **Vivo** para ver CPU, memoria y conexión. En Android también podés agregar un widget de inicio. |
 
-**En desarrollo para 2.6.** El selector permite buscar por nombre y categoría. Windows ofrece ayuda
-específica si falla la conexión USB. Consultá el [plan de versiones](personal/docs/roadmap.md) para
-distinguir las pruebas pendientes de las funciones publicadas.
+**En desarrollo para 2.6.** Arrastrá un archivo `.exe` local desde el Explorador hasta una celda
+vacía del editor de Windows. Revisá la vista previa y elegí **Crear botón** o **Cancelar**. El
+selector permite buscar por nombre y categoría. Windows ofrece ayuda específica si falla la conexión
+USB. Consultá el [plan de versiones](personal/docs/roadmap.md) para distinguir las pruebas
+pendientes de las funciones publicadas.
 
 ## Instalación
 

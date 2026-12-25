@@ -9,5 +9,6 @@
     <Compile Include="../Updates.cs" Link="Updates.cs" />
     <Compile Include="../PairQr.cs" Link="PairQr.cs" />
     <Compile Include="../UsbTunnel.cs" Link="UsbTunnel.cs" />
+    <Compile Include="../ApplicationDrop.cs" Link="ApplicationDrop.cs" />
   </ItemGroup>
 </Project>

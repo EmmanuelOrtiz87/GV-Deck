@@ -8,9 +8,20 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Interfaz y recursos · 1 (`guia.html`)
+- Aplicación de escritorio · 4 (`ApplicationDrop.cs`, `ApplicationPreview.cs`, …)
+- Documentación · 4 (`README.md`, `roadmap.md`, …)
+- Interfaz y recursos · 2 (`deck-page.component.html`, `guia.html`)
+- Otros componentes · 2 (`application-drop.ts`, `deck-page.component.ts`)
+- Pruebas · 4 (`Program.cs`, `UsbChecks.csproj`, …)
+- Escenario de prueba · `leaves the profile untouched on`
+- Escenario de prueba · `waits for native consent and saves exactly once at the original cell`
+- Declaración afectada · `ApplicationDrop`
+- Declaración afectada · `DeckPageComponent`
+- Declaración afectada · `DropBridge`
+- Declaración afectada · `confirmDrop`
+- Declaración afectada · `drop`
 
-Árbol de referencia · 604e53c40bc4a6b3
+Árbol de referencia · 4e6842a8b97106eb
 
 ## Temas del manual
 
@@ -81,7 +92,7 @@ Son escenarios declarados. El resultado se comprueba al ejecutar las pruebas.
 - `Delete opens a confirmation naming the number of selected widgets`
 - `Delete then confirm issues ONE batch delete request listing all ids, not N requests`
 
-Se muestran 15 de 6670 entradas.
+Se muestran 15 de 6672 entradas.
 
 ## Documentos relacionados
 

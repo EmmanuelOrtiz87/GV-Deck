@@ -7,6 +7,14 @@ if (args is ["--test-qr", var output]) {
     return;
 }
 await ReleaseChecks.Run(args.Contains("--check-release"));
+if (OperatingSystem.IsWindows()) {
+    var exe = Path.Combine(Environment.SystemDirectory, "notepad.exe");
+    if (!ApplicationDrop.IsLocalExecutable(exe)) throw new InvalidOperationException("Valid executable rejected");
+    foreach (var invalid in new[] { "", @"\\host\app.exe", @"C:\app.exe:stream.exe", "app.exe",
+        exe + ".lnk", @"C:\folder\..\app.exe", exe + " --flag", "https://example.org/app.exe" })
+        if (ApplicationDrop.IsLocalExecutable(invalid)) throw new InvalidOperationException("Unsafe executable");
+    Console.WriteLine("OK local executable drop");
+}
 const string devices = "List of devices attached\nabc device model:android transport_id:42\n";
 await Check("manual", expected: null, add: true);
 await Check("reconnect", add: true);

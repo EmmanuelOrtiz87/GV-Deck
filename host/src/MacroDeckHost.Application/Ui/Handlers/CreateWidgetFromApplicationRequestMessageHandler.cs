@@ -97,6 +97,12 @@ public class CreateWidgetFromApplicationRequestMessageHandler
 		var culture = (await _preferences.GetLocalization()).Culture;
 
 		var values = new Dictionary<string, string>(StringComparer.Ordinal) { ["path"] = application.Path };
+		if (OperatingSystem.IsWindows() && application.Path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+			&& string.IsNullOrWhiteSpace(application.Arguments))
+		{
+			values["mode"] = "start-focus";
+		}
+
 		if (!string.IsNullOrWhiteSpace(application.Arguments))
 		{
 			values["arguments"] = application.Arguments;

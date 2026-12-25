@@ -17,6 +17,24 @@
 Si la carpeta cambia o la celda se ocupa durante la revisión, repetí el arrastre en una celda libre.
 Los scripts, accesos directos, archivos de red y lotes quedan fuera de esta opción.
 
+### Vincular teléfono
+
+El asistente muestra el estado del servidor y las opciones para Android. Abrirlo no genera un
+código, no inicia una conexión USB y no modifica el firewall. Si ya ves el tablero, conservá el
+vínculo actual.
+
+- **Por cable.** Conectá un cable de datos, desbloqueá el teléfono y autorizá la depuración USB solo
+  en tu PC. Elegí **Conectar USB**. Podés cancelar el intento. Cuando se verifique el túnel, tocá
+  **USB** en Android. Si pide vinculación, elegí **Ver QR USB**. Para pausar la reconexión
+  automática, desmarcá **Reconectar USB** en la barra principal.
+- **Por Wi-Fi.** Conectá ambos equipos a la misma red privada. Si ya vinculaste la PC, tocá
+  **Buscar** en Android. Para la primera vinculación, elegí **Ver QR Wi-Fi** y comprobá la dirección
+  antes de aceptar. Usá **Configurar Wi-Fi** solo para cambiar el acceso inalámbrico. El cambio
+  requiere volver a abrir GV Deck.
+
+Si la dirección cambia o vence el código, cerrá el QR y pedí otro del mismo tipo. Un túnel preparado
+todavía requiere abrir el panel en el teléfono.
+
 ### Buscar y conectar
 
 - **Buscar una acción.** En el selector, escribí palabras del nombre y la categoría en cualquier
@@ -288,10 +306,11 @@ Si cambió la red, conectá ambos dispositivos a la misma red de confianza y toc
 ## Vinculación por Wi-Fi
 
 1. Conectá la PC y el teléfono a la misma red Wi-Fi privada.
-2. En Windows, abrí **Vincular teléfono → Configurar Wi-Fi**. Activá la conexión inalámbrica, elegí
-   Ayuda → Salir de GV Deck y volvé a abrirlo.
-3. Abrí **Vincular teléfono**. En el APK general tocá **Escanear QR** y confirmá la dirección que
-   muestra tu PC. Se abre el panel nativo. Si el código venció, generá otro.
+2. En Windows, abrí **Vincular teléfono**. Si Wi-Fi está desactivado, usá **Configurar Wi-Fi**,
+   elegí Ayuda → Salir de GV Deck y volvé a abrirlo.
+3. Volvé a **Vincular teléfono**. En 2.6 elegí **Ver QR Wi-Fi**. En el APK general tocá **Escanear
+   QR** y confirmá la dirección que muestra tu PC. Se abre el panel nativo. Si el código venció,
+   generá otro.
 4. Si cambia una IP, esperá la reconexión o tocá Buscar. Revisá que la red permita la comunicación
    entre dispositivos y que Windows permita GV Deck en la red privada por TCP 8294.
 
@@ -450,10 +469,10 @@ Deck.
 
 ## Primera conexión por Wi-Fi
 
-Para usar la cámara, pulsá **Vincular teléfono** en Windows. En la pantalla inicial de GV Deck en
-Android tocá **Escanear QR**, autorizá la cámara, apuntá al código temporal y confirmá la dirección.
-Usá únicamente el QR de tu propia pantalla. Si ya ves tus botones, conservá la sesión. El QR de
-diagnóstico solo verifica la cámara.
+Para usar la cámara, pulsá **Vincular teléfono** en Windows y, en 2.6, **Ver QR Wi-Fi**. En la
+pantalla inicial de GV Deck en Android tocá **Escanear QR**, autorizá la cámara, apuntá al código
+temporal y confirmá la dirección. Usá únicamente el QR de tu propia pantalla. Si ya ves tus botones,
+conservá la sesión. El QR de diagnóstico solo verifica la cámara.
 
 ### Alternativa manual
 
@@ -461,8 +480,8 @@ diagnóstico solo verifica la cámara.
    la dirección de Wi-Fi con el puerto 8294.
 2. En Android, tocá **Wi-Fi**. Si el botón no aparece, escribí la dirección de la barra con el
    prefijo **https://** y tocá **Abrir panel**.
-3. Si aparece la pantalla de ingreso, pulsá **Vincular teléfono** en Windows. Escribí los seis
-   dígitos en **Pairing code** y tocá **Sign in** en el teléfono.
+3. Si aparece la pantalla de ingreso, pulsá **Vincular teléfono** en Windows y, en 2.6, **Ver QR
+   Wi-Fi**. Escribí los seis dígitos en **Pairing code** y tocá **Sign in** en el teléfono.
 4. Esperá a que aparezcan tus botones. En Windows, verificá que la barra indique un dispositivo
    conectado. El estado puede tardar unos segundos en actualizarse.
 
@@ -475,8 +494,8 @@ volvé a pulsar **Vincular teléfono**. No compartas el código ni capturas dond
    desarrollador. Autorizá únicamente tu PC.
 2. En Windows, pulsá **Conectar USB**. Esperá el aviso **Túnel USB creado**.
 3. En Android, tocá **USB**. El destino del túnel es **https://127.0.0.1:8294**.
-4. Si te pide un código, generá uno nuevo con **Vincular teléfono**. USB y Wi-Fi comparten el
-   vínculo con la misma PC.
+4. Si te pide un código, elegí **Ayuda → Vincular por QR USB** o, en 2.6, **Ver QR USB** en el
+   asistente. USB y Wi-Fi comparten el vínculo con la misma PC.
 
 Una vez conectado, marcá **Reconectar** debajo de **Conectar USB** para recuperar el túnel si se
 corta. Solo funciona con ese teléfono durante esta sesión de Windows. Desmarcar la casilla pausa los

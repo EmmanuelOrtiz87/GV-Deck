@@ -68,7 +68,7 @@ internal sealed partial class Desktop
         reconnect.Enabled = !closing && authorizedSerial != null && (automatic || usbAttempt == null);
     }
 
-    async Task RunUsb(bool automatic)
+    async Task RunUsb(bool automatic, bool inlineErrors = false)
     {
         if (closing || IsDisposed || !localReady || usbAttempt != null || host is not { HasExited: false }) return;
         if (automatic && (!reconnect.Checked || authorizedSerial == null)) return;
@@ -94,7 +94,7 @@ internal sealed partial class Desktop
                 IOException => e.Message,
                 _ => "No se pudo iniciar ADB. Revisá los permisos de Android Platform Tools."
             };
-            if (!automatic && !closing && !IsDisposed && usbHint != null)
+            if (!automatic && !inlineErrors && !closing && !IsDisposed && usbHint != null)
                 MessageBox.Show(this, usbHint, "GV Deck · USB");
         } finally {
             nextUsbCheck = DateTime.UtcNow.AddSeconds(7);

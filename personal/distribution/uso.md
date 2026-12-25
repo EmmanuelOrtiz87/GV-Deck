@@ -17,6 +17,24 @@
 Si la carpeta cambia o la celda se ocupa durante la revisión, repetí el arrastre en una celda libre.
 Los scripts, accesos directos, archivos de red y lotes quedan fuera de esta opción.
 
+### Vincular teléfono
+
+El asistente muestra el estado del servidor y las opciones para Android. Abrirlo no genera un
+código, no inicia una conexión USB y no modifica el firewall. Si ya ves el tablero, conservá el
+vínculo actual.
+
+- **Por cable.** Conectá un cable de datos, desbloqueá el teléfono y autorizá la depuración USB solo
+  en tu PC. Elegí **Conectar USB**. Podés cancelar el intento. Cuando se verifique el túnel, tocá
+  **USB** en Android. Si pide vinculación, elegí **Ver QR USB**. Para pausar la reconexión
+  automática, desmarcá **Reconectar USB** en la barra principal.
+- **Por Wi-Fi.** Conectá ambos equipos a la misma red privada. Si ya vinculaste la PC, tocá
+  **Buscar** en Android. Para la primera vinculación, elegí **Ver QR Wi-Fi** y comprobá la dirección
+  antes de aceptar. Usá **Configurar Wi-Fi** solo para cambiar el acceso inalámbrico. El cambio
+  requiere volver a abrir GV Deck.
+
+Si la dirección cambia o vence el código, cerrá el QR y pedí otro del mismo tipo. Un túnel preparado
+todavía requiere abrir el panel en el teléfono.
+
 ### Buscar y conectar
 
 - **Buscar una acción.** En el selector, escribí palabras del nombre y la categoría en cualquier
@@ -269,11 +287,11 @@ Si cambió la red, conectá ambos dispositivos a la misma red de confianza y toc
 ## Primeros pasos
 
 1. Abrí GV Deck en Windows. Creá tu perfil local y agregá botones a la cuadrícula.
-2. Conectá la PC y el teléfono a la misma red privada. En Windows elegí Vincular teléfono →
-   Configurar Wi-Fi. Activá el acceso a la subred local.
+2. Conectá la PC y el teléfono a la misma red privada. En Windows elegí Vincular teléfono. Solo si
+   Wi-Fi está desactivado, elegí Configurar Wi-Fi y activá el acceso a la subred local.
 3. Si cambiaste la configuración, elegí Ayuda → Salir de GV Deck y volvé a abrirlo.
-4. En Windows elegí Vincular teléfono. En Android tocá Escanear QR, comprobá la dirección de la PC y
-   confirmá. Si el código vence, generá otro. Mantené el QR en privado.
+4. En Windows elegí Vincular teléfono y, en 2.6, Ver QR Wi-Fi. En Android tocá Escanear QR, comprobá
+   la dirección de la PC y confirmá. Si el código vence, generá otro. Mantené el QR en privado.
 
 ## Diseños y botones
 

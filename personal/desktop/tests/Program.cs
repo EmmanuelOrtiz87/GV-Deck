@@ -7,6 +7,7 @@ if (args is ["--test-qr", var output]) {
     return;
 }
 await ReleaseChecks.Run(args.Contains("--check-release"));
+ConnectionChecks.Run();
 if (OperatingSystem.IsWindows()) {
     var exe = Path.Combine(Environment.SystemDirectory, "notepad.exe");
     if (!ApplicationDrop.IsLocalExecutable(exe)) throw new InvalidOperationException("Valid executable rejected");

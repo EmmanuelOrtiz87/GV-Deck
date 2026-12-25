@@ -102,7 +102,8 @@ internal sealed partial class Desktop : Form
         start.Environment["MACRO_DECK_HTTPS_PORT"] = "8294";
         start.Environment.Remove("GVDECK_WIFI_IP");
         start.Environment.Remove("GVDECK_PHONE_IP");
-        start.Environment["GVDECK_WIFI"] = File.Exists(WifiMode) ? "1" : "0";
+        wifiAtLaunch = File.Exists(WifiMode);
+        start.Environment["GVDECK_WIFI"] = wifiAtLaunch ? "1" : "0";
         if (closing || IsDisposed) return;
         host = Process.Start(start) ?? throw new IOException("No se pudo iniciar GVDeckHost.");
         var file = Path.Combine(Path.GetTempPath(),"gv-deck-host.port");

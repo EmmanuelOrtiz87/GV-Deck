@@ -37,6 +37,10 @@ sus propios datos y puertos. Nunca usar el perfil personal como caso de prueba.
 
 ### Avance de la versión
 
+- [x] Reunir USB y Wi-Fi en **Vincular teléfono** con indicaciones por estado, cancelación y código
+      a pedido. Conservar los accesos directos. Verificar el diálogo con conexiones simuladas.
+- [ ] Validar el recorrido con Android físico y evaluar el acceso del navegador por separado.
+
 - [x] En Windows, mostrar orientación al conectar por USB y al consultar el estado durante la
       reconexión. Probar con ADB simulado, incluidos los puertos 8294 y 8765.
 - [x] En el selector de acciones, combinar palabras de la categoría y del nombre. Por ejemplo,

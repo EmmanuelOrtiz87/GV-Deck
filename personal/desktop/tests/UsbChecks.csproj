@@ -10,5 +10,6 @@
     <Compile Include="../PairQr.cs" Link="PairQr.cs" />
     <Compile Include="../UsbTunnel.cs" Link="UsbTunnel.cs" />
     <Compile Include="../ApplicationDrop.cs" Link="ApplicationDrop.cs" />
+    <Compile Include="../ConnectionGuide.cs" Link="ConnectionGuide.cs" />
   </ItemGroup>
 </Project>

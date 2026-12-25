@@ -8,20 +8,13 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Aplicación de escritorio · 4 (`ApplicationDrop.cs`, `ApplicationPreview.cs`, …)
+- Aplicación de escritorio · 5 (`ConnectionGuide.cs`, `ConnectionWizard.cs`, …)
 - Documentación · 4 (`README.md`, `roadmap.md`, …)
-- Interfaz y recursos · 2 (`deck-page.component.html`, `guia.html`)
-- Otros componentes · 2 (`application-drop.ts`, `deck-page.component.ts`)
-- Pruebas · 4 (`Program.cs`, `UsbChecks.csproj`, …)
-- Escenario de prueba · `leaves the profile untouched on`
-- Escenario de prueba · `waits for native consent and saves exactly once at the original cell`
-- Declaración afectada · `ApplicationDrop`
-- Declaración afectada · `DeckPageComponent`
-- Declaración afectada · `DropBridge`
-- Declaración afectada · `confirmDrop`
-- Declaración afectada · `drop`
+- Interfaz y recursos · 1 (`guia.html`)
+- Pruebas · 3 (`ConnectionChecks.cs`, `Program.cs`, …)
+- Declaración afectada · `ConnectionChecks`
 
-Árbol de referencia · 4e6842a8b97106eb
+Árbol de referencia · d3555d092b46c1ea
 
 ## Temas del manual
 

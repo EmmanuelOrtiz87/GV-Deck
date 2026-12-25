@@ -49,10 +49,11 @@ Dejá el editor abierto en la PC. Podés minimizarlo. Elegí una de las dos cone
 ### Vincular por Wi-Fi
 
 1. Conectá ambos equipos a la misma red Wi-Fi privada.
-2. En Windows, elegí **Vincular teléfono → Configurar Wi-Fi**. Si activás Wi-Fi por primera vez,
-   salí desde Ayuda y volvé a abrir GV Deck.
-3. En la PC, elegí **Vincular teléfono**. En Android, tocá **Escanear QR** y comprobá que la
-   dirección coincida antes de aceptar. El código vence y solo sirve una vez. No lo compartas.
+2. En Windows, elegí **Vincular teléfono**. Solo si Wi-Fi está desactivado, usá **Configurar
+   Wi-Fi**, salí desde Ayuda y volvé a abrir GV Deck.
+3. En la PC, abrí **Vincular teléfono**. En 2.6, elegí **Ver QR Wi-Fi**. En Android, tocá **Escanear
+   QR** y comprobá que la dirección coincida antes de aceptar. El código vence y solo sirve una vez.
+   No lo compartas.
 
 ### Usar un cable USB
 
@@ -60,6 +61,9 @@ Usá un cable de datos y ADB. Activá la depuración USB únicamente para una PC
 esa PC en el teléfono. En Windows pulsá **Conectar USB**. Cuando aparezca **Túnel USB creado**, abrí
 **Ayuda → Vincular por QR USB** en Windows y escaneá el código desde Android. Elegí **USB** en el
 teléfono. **Reconectar USB** se habilita tras la conexión manual y dura hasta que cierres el editor.
+
+En 2.6 también podés usar **Vincular teléfono → Conectar USB** y, si Android pide vincular, **Ver QR
+USB**. Abrir el asistente no cambia tus ajustes ni genera códigos.
 
 ### Comprobar el primer botón
 

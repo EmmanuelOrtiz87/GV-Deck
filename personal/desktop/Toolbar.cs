@@ -251,7 +251,8 @@ internal sealed partial class Desktop
             if (reconnect.Checked) cable = local ? usbState : "USB en espera";
             var network = wifi ? "Wi-Fi disponible" : "Wi-Fi inactivo";
             status.Text = $"{network}    ·    {cable}";
-            tips.SetToolTip(status, wifi ? $"{wifiAddress}:8294  ·  {cable}" : status.Text);
+            var detail = wifi ? $"{wifiAddress}:8294  ·  {cable}" : status.Text;
+            tips.SetToolTip(status, usbHint == null ? detail : $"{detail}\n{usbHint}");
             pair.Enabled = wifi || local;
             localReady = local;
             UpdateUsbControls();

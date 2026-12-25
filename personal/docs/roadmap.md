@@ -1,34 +1,120 @@
-# GV Deck después de 2.5
+# GV Deck · Plan de versiones 2.5 a 3.0
 
-Recomiendo usar la 2.5 durante 30 días antes de abrir otra versión de funciones. Windows y Android
-son el producto principal. El panel web permite probar la demanda en otros sistemas sin mantener
-tres clientes más.
+Actualizado el 25 de diciembre de 2026. Windows y Android siguen siendo las plataformas principales.
+La versión instalada es 2.5. La 2.6 está en desarrollo. Las siguientes etapas no tienen fecha de
+publicación. Las casillas indican trabajo verificado en código, pendiente de distribuir salvo que
+el historial de cambios diga lo contrario.
 
-## Cómo decidir
+## Qué queremos simplificar
 
-Durante diez jornadas de uso, anotá localmente la tarea, cuánto tarda con y sin el deck, si hubo que
-repetirla y cuánto costó preparar el perfil. Probá cinco cambios de transporte en cada dirección.
-Evitá registrar títulos de ventanas, fotos o credenciales.
+Al abrir GV Deck por primera vez, la persona debería poder conectar el teléfono, preparar una
+tecla y comprobar su resultado sin recorrer varios menús. Quien ya tiene una botonera debe
+encontrarla intacta. El plan organiza el trabajo en cuatro áreas que pueden compartir el editor
+actual.
 
-- **2.5.x · mantenimiento.** Cualquier acción duplicada, permiso omitido o pérdida de diseño exige
-  corrección prioritaria. Si un cambio de red pide vincular otra vez, registrá el transporte y
-  repetí la prueba antes de sumar funciones.
-- **2.6 · productividad.** Si repetís dos secuencias distintas en una misma botonera tres días por
-  semana, priorizá varias macros con nombre, pasos editables y cancelación visible. Para
-  compartirlas, importá una lista inactiva, resolvé cada acción localmente y pedí permiso por tecla.
-  Hoy se comparten diseños y reglas visuales. Las secuencias quedan en el teléfono.
-- **2.7 · integraciones.** Elegí una tarea semanal concreta. Validá escenas en OBS y luces en Home
-  Assistant con hardware real antes de ampliar permisos. Para Spotify y Discord medí primero si el
-  mezclador de Windows resuelve el uso habitual. Evaluá cuentas y soporte de API solo si hace falta
-  controlar reproducción o llamadas.
-- **3.0 · otras plataformas.** Si usás el panel web en otro sistema dos veces por semana y encontrás
-  una limitación reproducible, probá primero un adaptador Linux en escritorio real. Para macOS e iOS
-  presupuestá hardware, firma, permisos y pruebas de suspensión y reconexión en Safari. WebKit en
-  Windows y WSL cubren solo parte de ese recorrido.
+| Área | Tarea principal | Medida de éxito |
+| --- | --- | --- |
+| Tableros | Crear, ordenar y usar teclas y carpetas | Tiempo hasta la primera acción correcta |
+| Paneles | Consultar información sin tocar la pantalla | Datos vigentes y consumo en reposo |
+| Automatizaciones | Coordinar acciones y reaccionar a eventos | Pasos completados una sola vez y en orden |
+| Biblioteca | Encontrar y reutilizar acciones, diseños e integraciones | Búsquedas resueltas y tiempo de preparación |
 
-## Cuándo parar
+## 2.5.x · Continuidad
 
-Compará los minutos mensuales ahorrados con los de configuración y mantenimiento. Si el saldo es
-positivo y no hay tareas frecuentes bloqueadas, conservá la 2.5 y aplicá solo correcciones y
-actualizaciones de seguridad. Si es negativo, simplificá las botoneras antes de ampliar el producto.
-Estas etapas son propuestas sin fecha comprometida.
+Corregir primero pérdidas de diseño, permisos omitidos, acciones duplicadas y revinculaciones
+innecesarias. Conservar editor, perfiles, carpetas, reglas por aplicación, macros, accesos Android,
+Wake-on-LAN, audio por sesión, historial, copias, kits visuales y cliente web. El laboratorio usa
+sus propios datos y puertos. Nunca usar el perfil personal como caso de prueba.
+
+## 2.6 · Menos pasos para configurar el tablero
+
+| Orden | Entrega | Criterio de aceptación |
+| --- | --- | --- |
+| 1 | Diagnóstico USB y convivencia con otras herramientas | Identificar desconexión, autorización, ambigüedad y puerto ocupado. Conservar túneles ajenos y cancelar sin alertas. |
+| 2 | Buscador del catálogo | Encontrar acciones por palabras de la etiqueta y categoría sin exigir tildes ni orden. Respetar filtros, permisos y acciones exclusivas de bucles. |
+| 3 | Creación rápida en Windows | Soltar un ejecutable local en una celda libre propone nombre, icono e **Iniciar o enfocar**. Cancelar deja la grilla intacta. Nunca ejecutar durante la edición. |
+| 4 | Conexión guiada | Mostrar USB, QR Wi-Fi y navegador con requisitos, estado y siguiente paso. Recuperar solo el equipo autorizado, con opción de pausa. |
+| 5 | Plantillas iniciales y catálogo unificado | Buscar favoritos y acciones de aplicaciones, teclado, ventanas, sistema, audio e integraciones. Previsualizar una plantilla y crear una carpeta nueva sin alterar las existentes. |
+
+### Avance del primer corte
+
+- [x] En Windows, mostrar orientación al conectar por USB y al consultar el estado durante la
+  reconexión. Probar con ADB simulado, incluidos los puertos 8294 y 8765.
+- [x] En el selector de acciones, combinar palabras de la categoría y del nombre. Por ejemplo,
+  «aplicacion sistema» encuentra «Abrir aplicación» dentro de «Sistema». Pruebas en español,
+  inglés y portugués con filtros de categoría y restricciones de bucle.
+- [ ] Probar en Android real con GV solo y con Xerife abierto. Comprobar que siguen disponibles
+  ambos túneles después de desconectar el cable, reconectar y cambiar de transporte.
+- [ ] Medir la creación del primer botón y la vinculación frente a 2.5, en el mismo equipo.
+
+En la creación rápida, ampliar por etapas a accesos directos con destino verificable, carpetas,
+documentos, sitios, imágenes y lotes con vista previa. Ante una celda ocupada, ofrecer otra o
+cancelar. Si falla la extracción de iconos, permitir elegir uno local. Revisar comandos y
+argumentos antes de guardar. Ningún archivo arrastrado obtiene permisos de ejecución automática.
+
+## 2.7 · Paneles que siguen siendo útiles en reposo
+
+- Ampliar los indicadores de CPU, RAM, batería, volumen y reproducción con GPU, temperaturas,
+  discos y red. Mostrar cuándo falta un sensor o caducó la lectura.
+- Componer widgets redimensionables con gráficos, relojes, temporizador, tareas, clima opcional,
+  carátula y espectro de audio. Ofrecer reproducción de YouTube como panel multimedia.
+- Incorporar modo nocturno y rotación por inactividad. Pausar la rotación al tocar el panel y
+  respetar las preferencias de brillo y reposo del dispositivo.
+- Completar plantillas de productividad, desarrollo, streaming, multimedia, juegos, hogar y
+  GentleVanguard. Cada una debe funcionar con datos de ejemplo antes de pedir acceso a servicios.
+- Validar el cliente web en teléfonos antiguos. Mantener confirmación para acciones sensibles y
+  estudiar permisos revocables por dispositivo para las de bajo riesgo.
+
+**Salida.** Comparar batería, memoria y tráfico con 2.5 durante una jornada. Comprobar orientación,
+suspensión, pérdida de red y retorno sin acciones duplicadas. Probar OBS y Home Assistant en
+equipos reales antes de ampliar permisos en 2.8.
+
+## 2.8 · Automatización e integraciones
+
+- Admitir macros con nombre, edición de pasos, condiciones, eventos, variables, cancelación visible
+  y esperas por estado con tiempo máximo. Conservar las secuencias anteriores. Si OBS no arranca,
+  detener el flujo antes de modificar el audio o iniciar una grabación.
+- Ampliar escenas de OBS y luces de Home Assistant. Evaluar Spotify y Discord cuando el mezclador
+  de Windows resulte insuficiente. Incorporar métricas sociales solo con consentimiento revocable.
+- Ofrecer un panel de desarrollo con estado de Command Center, pruebas, Git y sesiones de IA según
+  las fuentes disponibles. Omitir mensajes, claves y títulos de ventanas.
+- Importar páginas de Xerife como carpetas nuevas. Mostrar equivalencias y omisiones antes de
+  confirmar. Excluir credenciales, ajustes de conexión, comandos y permisos. Las macros compartidas
+  llegan inactivas y se autorizan localmente por tecla.
+
+**Salida.** Ensayar interrupción, reintento y revocación con datos sintéticos. Comparar perfiles
+antes y después de una importación cancelada. Probar la recuperación ante un archivo incompleto.
+
+## 3.0 · Varios equipos y audio remoto
+
+- Vincular varias PC y teléfonos con perfiles independientes, destino visible y revocación por
+  dispositivo. Verificar que una orden nunca llegue a otro equipo.
+- Evaluar el teléfono como altavoz. Medir latencia y cortes por USB y Wi-Fi. Exigir consentimiento
+  para capturar audio, señal visible durante la transmisión y restauración del volumen al terminar.
+- Definir una biblioteca extensible de integraciones con permisos mínimos, compatibilidad de
+  versiones y desinstalación limpia. Mantener una experiencia coherente en Windows, Android y web.
+- Si el uso web en otro sistema supera dos sesiones semanales y hay un bloqueo reproducible,
+  evaluar Linux en hardware real. Para macOS e iOS contemplar firma, permisos y Safari en equipos
+  físicos antes de comprometer soporte.
+
+## Validación y reversión de cada versión
+
+1. Preparar en laboratorio un perfil sintético 5 × 3 con dos carpetas, teclas ampliadas, reglas,
+   iconos y acciones autorizadas y restringidas. Conservar una copia inicial verificable.
+2. Probar instalación limpia y actualización desde 2.5. Comparar identificadores, orden, tamaños,
+   diseños, permisos y acciones. Ensayar restauración con una copia separada.
+3. En diez jornadas registrar tiempo de preparación, repeticiones y minutos ahorrados. Hacer cinco
+   cambios USB → Wi-Fi y cinco en sentido inverso. Anotar solo resultados y transporte.
+4. Comparar el mismo recorrido antes y después. Si se pierde una acción, se duplica, cambia un
+   permiso o se altera un perfil sin consentimiento, detener la entrega y volver al último
+   artefacto verificado. Probar la reversión antes de distribuir.
+5. Revisar el balance mensual de tiempo ahorrado y mantenimiento. Si una mejora agrega trabajo,
+   simplificar el recorrido antes de extenderla.
+
+## Referencias de producto
+
+[Demostración de Xerife](https://www.youtube.com/watch?v=VEIT8F3DUa4) para la conexión y los paneles,
+[Touch Portal](https://www.touch-portal.com/) para automatizaciones,
+[PhoneBox](https://github.com/ersinkoc/phonebox) para telemetría y desarrollo,
+[Stream Deck Mobile](https://www.elgato.com/us/en/s/stream-deck-mobile) para el catálogo y
+[Nookdeck](https://github.com/howznguyen/nookdeck) para el acceso web.

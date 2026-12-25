@@ -1,5 +1,13 @@
 # GV Deck · Guía de uso
 
+## En desarrollo para Windows 2.6
+
+- **Buscar una acción.** En el selector, escribí palabras del nombre y la categoría en cualquier
+  orden. Podés omitir las tildes. Si faltan resultados, revisá la categoría seleccionada.
+- **Conectar USB.** Si falla el intento manual, seguí la indicación de Windows. Durante la
+  reconexión automática, dejá el puntero sobre el estado de conexión para ver la sugerencia.
+  Si hay varios teléfonos, dejá conectado por USB solo el que querés usar.
+
 ## Novedades de GV Deck 2.5
 
 - **Macros en Android.** En el tablero, abrí **Macros → + Paso**. Elegí hasta seis teclas de la

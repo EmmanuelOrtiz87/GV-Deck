@@ -8,10 +8,18 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Configuración y dependencias · 2 (`package-lock.json`, `package.json`)
-- Documentación · 2 (`package-lock.json`, `package.json`)
+- Aplicación de escritorio · 3 (`Toolbar.cs`, `UsbControls.cs`, …)
+- Documentación · 4 (`README.md`, `roadmap.md`, …)
+- Interfaz y recursos · 1 (`guia.html`)
+- Otros componentes · 1 (`action-picker.component.ts`)
+- Pruebas · 2 (`Program.cs`)
+- Escenario de prueba · `keeps category and loop restrictions for blank and matching queries`
+- Escenario de prueba · `matches all words across label and category in any order`
+- Declaración afectada · `ActionPickerComponent`
+- Declaración afectada · `UsbTunnel`
+- Declaración afectada · `searchText`
 
-Árbol de referencia · 8af61471d739e61e
+Árbol de referencia · 7aad6136788c8804
 
 ## Temas del manual
 
@@ -82,7 +90,7 @@ Son escenarios declarados. El resultado se comprueba al ejecutar las pruebas.
 - `Delete opens a confirmation naming the number of selected widgets`
 - `Delete then confirm issues ONE batch delete request listing all ids, not N requests`
 
-Se muestran 15 de 6668 entradas.
+Se muestran 15 de 6670 entradas.
 
 ## Documentos relacionados
 

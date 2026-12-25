@@ -19,6 +19,10 @@ import { ActionFlowStore } from '../services/action-flow.store';
 import { IntegrationService } from '../../../services/integration.service';
 import { ActionCapabilitiesComponent } from './action-capabilities.component';
 
+function searchText(value: string): string {
+  return value.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+}
+
 interface PickerCategory {
   name: string;
   iconUrl: string | null;
@@ -95,7 +99,7 @@ export class ActionPickerComponent {
   });
 
   readonly filtered = computed(() => {
-    const query = this.search().toLowerCase().trim();
+    const terms = searchText(this.search()).split(/\s+/).filter(Boolean);
     const category = this.category();
     const targetListId = this.store?.pickerOpenForList() ?? null;
     const insideLoop = targetListId
@@ -103,9 +107,10 @@ export class ActionPickerComponent {
       : false;
     return this.definitionsInput().filter(def => {
       if (category && def.category !== category) return false;
-      if (query && !def.label.toLowerCase().includes(query)) return false;
       if (def.loopOnly && !insideLoop) return false;
-      return true;
+      if (!terms.length) return true;
+      const text = searchText(`${def.label} ${def.category}`);
+      return terms.every(term => text.includes(term));
     });
   });
 

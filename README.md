@@ -34,6 +34,11 @@ nombre y buscala en **Favoritos**.
 
 La [guía de compilación](personal/HOST.md) incluye la prueba aislada de arrastre en WebView2.
 
+**Servicios opcionales de 2.7.** El host consulta Open-Meteo solo cuando pedís el clima. Envía la
+ciudad indicada y usa las coordenadas de la primera coincidencia. Conserva esa consulta en memoria
+diez minutos. El espectro usa WASAPI y NAudio para analizar la salida predeterminada de Windows.
+Solo transmite 16 niveles, sin guardar audio ni acceder al micrófono. Requiere el nuevo host.
+
 **Reloj y temporizador de 2.7.** En **Mezcla → Historial y dial**, elegí de 1 a 50 minutos y tocá
 **Iniciar**. Podés pausar, continuar, reiniciar y ampliar la cuenta. Al volver al panel se recalcula
 el tiempo. El aviso es visual y se pierde si cerrás la sesión. El modo nocturno atenúa el panel sin

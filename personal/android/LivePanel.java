@@ -396,6 +396,23 @@ final class LivePanel {
                 main.post(()->{
                     if(closed || !popup.isShowing())return;
                     if("close".equals(action)){popup.dismiss();return;}
+                    if(action!=null && action.matches("info|spectrum|weather:[\\p{L} .'-]{2,48}|(?:play|pause|previous|next):[A-F0-9]{64}")){
+                        if(busy || !app.isResumedForBoard()){
+                            view.evaluateJavascript("widgetResponse(null)",null);return;
+                        }
+                        busy=true;
+                        commands.execute(()->{
+                            JSONObject response=null;
+                            try{response=transport.live(action);response.remove("devices");}
+                            catch(IOException|JSONException|RuntimeException unavailable){/* Render unavailable without retrying commands. */}
+                            String json=response==null?"null":response.toString();
+                            main.post(()->{
+                                busy=false;
+                                if(!closed && popup.isShowing())view.evaluateJavascript("widgetResponse(JSON.parse("+JSONObject.quote(json)+"))",null);
+                            });
+                        });
+                        return;
+                    }
                     if(action==null || !action.matches("mixer|(?:mix:[A-F0-9]{64}|volume):(?:100|[0-9]{1,2})")
                         || busy || !app.isResumedForBoard()){
                         view.evaluateJavascript("receive(null)",null);return;

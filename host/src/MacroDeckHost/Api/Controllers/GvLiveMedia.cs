@@ -30,6 +30,16 @@ public sealed partial class GvLiveController
 		if (Denied() is { } failure) return failure;
 		if (request.Id != "media" || request.Action is not { Length: > 0 and <= 160 }) return BadRequest();
 		var args = request.Action.Split(':');
+		if (args is ["spectrum"])
+		{
+			var bands = await GvPanels.Spectrum(ct);
+			return Denied() ?? Ok(new { bands });
+		}
+		if (args is ["weather", var city] && GvPanels.ValidCity(city))
+		{
+			var forecast = await GvPanels.Conditions(city, ct);
+			return Denied() ?? Ok(new { forecast });
+		}
 		var level = VolumeLevel(args);
 		var mix = args is ["mix", { Length: 64 }, var raw] ? VolumeLevel(["volume", raw]) : null;
 		if (level is null && mix is null && args is not ["mixer"] && args is not (["info"] or ["play" or "pause" or "next" or "previous", _] or ["device", _, _]))

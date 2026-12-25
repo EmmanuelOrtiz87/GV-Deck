@@ -9,6 +9,16 @@ if (args is ["--test-qr", var output]) {
     return;
 }
 await ReleaseChecks.Run(args.Contains("--check-release"));
+var tone = Enumerable.Range(0, GvPanels.Size).Select(i => (float)Math.Sin(2*Math.PI*1000*i/48000)).ToArray();
+var bands = GvPanels.Bands(tone, 48000);
+if (Array.IndexOf(bands, bands.Max()) != 8 || bands.Max() < 90 ||
+    GvPanels.Bands(new float[GvPanels.Size], 44100).Any(n => n != 0) ||
+    !GvPanels.ValidCity("Córdoba") || GvPanels.ValidCity("a&b") || GvPanels.ValidCity("https://test"))
+    throw new InvalidOperationException("Spectrum or city validation");
+using var weatherFixture = System.Text.Json.JsonDocument.Parse("""{"temperature_2m":0,"wind_speed_10m":4,"weather_code":3}""");
+if (GvPanels.Parse("Test",weatherFixture.RootElement).Degrees != 0) throw new InvalidOperationException("Weather parse");
+if (args.Contains("--weather")) Console.WriteLine(await GvPanels.Conditions("Madrid", CancellationToken.None));
+Console.WriteLine("OK 16 bands and weather");
 if (GvHardware.Peak([("pid_1_luid_a_eng_0_engtype_3D", 30), ("pid_2_luid_a_eng_0_engtype_3D", 25),
     ("pid_1_luid_b_eng_0_engtype_3D", 50), ("pid_1_luid_a_eng_1_engtype_Copy", 12)]) != 55
     || GvHardware.Peak([]) != null || GvHardware.Peak([("luid_b_eng_0_engtype_Copy", 0)]) != 0

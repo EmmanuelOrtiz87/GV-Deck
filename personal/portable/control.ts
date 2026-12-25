@@ -217,6 +217,14 @@ async function certificate(host: string, pin: string) {
 }
 
 interface ResponseData {
+  bands?: number[];
+  forecast?: { place: string; degrees: number; code: number; wind: number };
+  available?: boolean;
+  key?: string;
+  playing?: boolean;
+  title?: string;
+  artist?: string;
+  cover?: string;
   app?: string;
   media?: string;
   folder?: string;
@@ -396,6 +404,7 @@ export async function startPanel(
     if (req.url !== '/mix' || busy) return deny(409);
     busy = true;
     try {
+      req.setEncoding('utf8');
       let action = '';
       for await (const chunk of req) {
         action += chunk;
@@ -405,6 +414,30 @@ export async function startPanel(
         if (action === 'scene') await obsState(env.GV_OBS_PASSWORD || '', undefined, scene);
         else await setLight(env.GV_HA_ORIGIN || '', env.GV_HA_TOKEN || '', light!, action === 'on');
         action = 'mixer';
+      }
+      if (
+        !closed &&
+        /^(?:info|spectrum|weather:[\p{L} .'-]{2,48}|(?:play|pause|previous|next):[A-F0-9]{64})$/u.test(
+          action,
+        )
+      ) {
+        const { available, key, playing, title, artist, cover, forecast, bands, success } =
+          await call('/api/gv-media', { id: 'media', action });
+        res.setHeader('Content-Type', 'application/json');
+        res.end(
+          JSON.stringify({
+            available,
+            key,
+            playing,
+            title,
+            artist,
+            cover,
+            forecast,
+            bands,
+            success,
+          }),
+        );
+        return;
       }
       if (closed || !/^(mixer|(?:mix:[A-F0-9]{64}|volume):(?:100|[0-9]{1,2}))$/.test(action))
         return deny(400);

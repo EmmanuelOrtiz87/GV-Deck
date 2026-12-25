@@ -71,7 +71,7 @@ for (const engine of [chromium, webkit])
       page.setDefaultTimeout(5000);
       await page.goto(panel.url);
       await page.getByRole('slider', { name: 'Editor <b>' }).press('ArrowRight');
-      await page.waitForFunction(() => document.querySelector('input:enabled') !== null);
+      await page.waitForFunction(() => document.querySelector('main input:enabled') !== null);
       assert.deepEqual(calls, ['mixer', 'live', 'mix:' + key + ':51', 'mixer', 'live']);
       await page.click('summary');
       assert.match(await page.innerText('#meters'), /Disco\s+63%/);
@@ -178,6 +178,91 @@ test('Reloj, pausa, vuelta al panel y rotación sin enviar acciones', async () =
     await browser.close();
   }
 });
+
+for (const engine of [chromium, webkit])
+  test('Widgets de sesión · ' + engine.name(), async () => {
+    const calls: string[] = [];
+    const key = 'A'.repeat(64);
+    const panel = await startPanel(async (_, body) => {
+      const action = body.action || 'live';
+      calls.push(action);
+      if (action === 'info')
+        return {
+          available: true,
+          title: 'Prueba <b>',
+          artist: 'Artista',
+          key,
+          playing: true,
+          cover:
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+        };
+      if (action === 'spectrum') return { bands: Array(16).fill(41) };
+      if (action === 'weather:Córdoba')
+        return { forecast: { place: 'Córdoba', degrees: 0, wind: 5, code: 0 } };
+      if (action === 'mixer') return { sessions: [] };
+      return { success: true, volume: 0 };
+    }, 60000);
+    const browser = await engine.launch(
+      engine === webkit && process.env.GV_WEBKIT ? { executablePath: process.env.GV_WEBKIT } : {},
+    );
+    try {
+      const page = await browser.newPage({ viewport: { width: 360, height: 740 } });
+      page.setDefaultTimeout(4500);
+      await page.goto(panel.url);
+      await page.waitForSelector('main input');
+      assert.ok(!calls.includes('info'));
+      await page.click('#widgets');
+      await page.waitForFunction(
+        () => document.querySelector<HTMLImageElement>('#cover')?.naturalWidth === 1,
+      );
+      assert.equal(await page.innerText('#song'), 'Prueba <b>');
+      await page.click('article:first-child h2 button');
+      assert.equal(await page.locator('article.large').count(), 1);
+      const scale = page.locator('article.large .scale');
+      await scale.press('End');
+      assert.equal(await scale.inputValue(), '180');
+      assert.equal(
+        await page
+          .locator('#song')
+          .evaluate((e) => parseFloat(getComputedStyle(e).fontSize).toFixed(1)),
+        '37.8',
+      );
+      assert.equal(
+        await page.evaluate(() => document.documentElement.scrollWidth > innerWidth),
+        false,
+      );
+      await page.fill('#task', '<img> ejemplo');
+      await page.click('#addTask');
+      assert.equal(await page.locator('#tasks img').count(), 0);
+      await page.click('#tasks button:first-child');
+      assert.equal(await page.innerText('#taskCount'), 'Sin pendientes');
+      await page.click('#tasks button:last-child');
+      await page.click('#undoTask');
+      assert.equal(await page.locator('#tasks li').count(), 1);
+      assert.ok(!calls.some((a) => a.startsWith('weather:') || a === 'spectrum'));
+      await page.fill('#city', 'Córdoba');
+      await page.click('#forecast');
+      await page.waitForSelector('#weatherValue:text("0 °C")');
+      await page.click('#listen');
+      await page.waitForFunction(
+        () => document.querySelector<HTMLElement>('#bands i')?.style.height === '41%',
+      );
+      await page.click('#listen');
+      page.once('dialog', (d) => d.dismiss());
+      await page.click('#next');
+      assert.ok(!calls.includes('next:' + key));
+      page.once('dialog', (d) => d.accept());
+      await page.click('#playToggle');
+      await page.waitForSelector('#playerStatus:text("Solicitud aceptada")');
+      assert.equal(calls.filter((a) => a === 'pause:' + key).length, 1);
+      await page.click('#sound');
+      assert.equal(await page.getAttribute('#listen', 'aria-pressed'), 'false');
+      assert.ok(!calls.some((a) => a.includes('ejemplo')));
+    } finally {
+      await browser.close();
+      panel.stop();
+    }
+  });
 
 test('Vista previa de telemetría sin conexión ni perfil', async () => {
   const browser = await chromium.launch();

@@ -192,6 +192,167 @@
     [hidden] {
       display: none !important;
     }
+    #widgetsPage {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    #widgetsPage article {
+      min-width: 0;
+      border: 1px solid #303e5a;
+      background: linear-gradient(135deg, #182640, #101729);
+      border-radius: 20px;
+      padding: 16px;
+      overflow-wrap: anywhere;
+      container-type: inline-size;
+    }
+    #widgetsPage article.large {
+      grid-column: 1/-1;
+    }
+    #widgetsPage article.large .hero {
+      font-size: calc(21px * var(--zoom, 1.3));
+    }
+    #widgetsPage article.large #bands {
+      height: calc(120px * var(--zoom, 1.3));
+    }
+    #widgetsPage article.large #art {
+      width: min(46%, calc(110px * var(--zoom, 1.3)));
+      max-width: none;
+    }
+    #widgetsPage article.large #tasks {
+      max-height: calc(250px * var(--zoom, 1.3));
+    }
+    #widgetsPage article.large #tasks button {
+      font-size: calc(14px * var(--zoom, 1.3));
+    }
+    #widgetsPage article.large small {
+      font-size: calc(13px * var(--zoom, 1.3));
+    }
+    #widgetsPage input.scale {
+      touch-action: pan-y;
+      padding: 0;
+      margin-bottom: 8px;
+    }
+    #widgetsPage h2 {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+    #widgetsPage h2 button {
+      background: transparent;
+      color: #b7cadf;
+      font-size: 12px;
+      padding: 9px;
+    }
+    #widgetsPage input {
+      border: 1px solid #526482;
+      border-radius: 12px;
+      background: #0b1426;
+      padding: 10px;
+      color: inherit;
+      width: 100%;
+      font-size: 16px;
+      touch-action: auto;
+    }
+    #widgetsPage small {
+      display: block;
+      line-height: 1.45;
+    }
+    #widgetsPage .hero {
+      display: block;
+      font-weight: 650;
+      font-size: 21px;
+      line-height: 1.2;
+      margin: 6px 0;
+    }
+    #widgetsPage button {
+      min-height: 40px;
+      cursor: pointer;
+    }
+    #widgetsPage button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    #track {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      min-height: 92px;
+    }
+    #art {
+      width: 30%;
+      max-width: 144px;
+      aspect-ratio: 1;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #6762bb, #1e365b);
+      overflow: hidden;
+      font-size: 36px;
+    }
+    #cover {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    #trackText {
+      min-width: 0;
+    }
+    #weatherValue {
+      color: #ffcd98;
+    }
+    #bands {
+      height: 100px;
+      display: flex;
+      align-items: end;
+      gap: 1.5%;
+      background: #0c1528;
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .large #bands {
+      height: 165px;
+    }
+    #bands i {
+      flex: 1;
+      min-height: 3px;
+      border-radius: 4px;
+      background: linear-gradient(#88f5dd, #5176de);
+      transition: height 0.18s linear;
+    }
+    #tasks {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-height: 180px;
+      overflow: auto;
+    }
+    .large #tasks {
+      max-height: 360px;
+    }
+    #tasks li {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    #tasks li button:first-child {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    #tasks [aria-pressed='true'] {
+      text-decoration: line-through;
+    }
+    @media (max-width: 670px) {
+      #widgetsPage {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
   </style>
   <header>
     <h1>GV Deck · En vivo</h1>
@@ -199,6 +360,7 @@
   </header>
   <nav>
     <button id="sound" aria-pressed="true">Mezcla</button>
+    <button id="widgets" aria-pressed="false">Widgets</button>
     <button id="automation">Secuencia</button>
     <button id="deck" hidden>Tablero</button>
   </nav>
@@ -241,6 +403,65 @@
     <main></main>
     <small>Salida predeterminada de Windows · Los cambios se aplican al soltar.</small>
   </div>
+  <div id="widgetsPage" hidden>
+    <article>
+      <h2>Multimedia</h2>
+      <div id="track">
+        <div id="art"><span id="musicNote">♪</span><img hidden id="cover" alt="Carátula" /></div>
+        <div id="trackText">
+          <strong class="hero" id="song">Sin reproductor</strong><small id="artist"></small>
+        </div>
+      </div>
+      <section>
+        <button id="previous" disabled>Anterior</button>
+        <button id="playToggle" disabled>Reproducir</button>
+        <button id="next" disabled>Siguiente</button>
+      </section>
+      <small id="playerStatus" role="status"></small>
+    </article>
+    <article>
+      <h2>Espectro de audio</h2>
+      <div id="bands" aria-label="16 bandas de graves a agudos"></div>
+      <section>
+        <button id="listen" aria-pressed="false">Activar espectro</button>
+        <small id="audioStatus">31 Hz – 16 kHz</small>
+      </section>
+      <small>Salida de Windows · Solo se transmiten niveles.</small>
+    </article>
+    <article>
+      <h2>Clima</h2>
+      <strong id="weatherValue" class="hero">Elegí una ciudad</strong>
+      <small id="weatherDetail" role="status">Open-Meteo recibe la ciudad al consultar.</small>
+      <section>
+        <input
+          id="city"
+          aria-label="Ciudad"
+          placeholder="Ciudad"
+          maxlength="48"
+          autocomplete="off"
+        />
+        <button id="forecast">Consultar</button>
+      </section>
+      <small>Datos de Open-Meteo · open-meteo.com · CC BY 4.0</small>
+    </article>
+    <article>
+      <h2>Tareas</h2>
+      <strong id="taskCount" class="hero">Sin pendientes</strong>
+      <section>
+        <input
+          id="task"
+          aria-label="Nueva tarea"
+          maxlength="120"
+          placeholder="Nueva tarea"
+          autocomplete="off"
+        />
+        <button id="addTask">Añadir</button>
+      </section>
+      <ul id="tasks"></ul>
+      <button hidden id="undoTask">Deshacer eliminación</button>
+      <small>Solo en esta sesión. Al cerrar el panel se borra la lista.</small>
+    </article>
+  </div>
   <div id="sequence" hidden>
     <p>
       Creá una secuencia de volumen para esta sesión. Se detiene si falla una condición o salís del
@@ -262,6 +483,256 @@
     const $ = (id) => document.getElementById(id),
       root = document.querySelector('main');
     const bridge = window.GVMix;
+    for (const heading of document.querySelectorAll('#widgetsPage h2')) {
+      const button = document.createElement('button');
+      const name = heading.textContent;
+      const scale = document.createElement('input');
+      scale.type = 'range';
+      scale.className = 'scale';
+      scale.min = '100';
+      scale.max = '180';
+      scale.step = '5';
+      scale.value = '130';
+      scale.setAttribute('aria-label', 'Tamaño de ' + name);
+      scale.oninput = () =>
+        heading.parentElement.style.setProperty('--zoom', String(Number(scale.value) / 100));
+      heading.after(scale);
+      function resize(large) {
+        scale.hidden = !large;
+        heading.parentElement.classList.toggle('large', large);
+        button.textContent = large ? 'Reducir' : 'Ampliar';
+        button.setAttribute('aria-label', button.textContent + ' ' + name);
+        button.setAttribute('aria-pressed', String(large));
+      }
+      resize(false);
+      button.onclick = () => resize(!heading.parentElement.classList.contains('large'));
+      heading.append(button);
+    }
+    function countTasks() {
+      const count = $('tasks').querySelectorAll('[aria-pressed=false]').length;
+      $('taskCount').textContent =
+        count === 0 ? 'Sin pendientes' : count === 1 ? '1 pendiente' : count + ' pendientes';
+      $('addTask').disabled = $('tasks').childElementCount >= 50;
+      $('undoTask').disabled = $('addTask').disabled;
+    }
+    $('addTask').onclick = () => {
+      const text = $('task').value.trim();
+      if (!text || $('tasks').childElementCount >= 50) return;
+      const row = document.createElement('li'),
+        task = document.createElement('button'),
+        remove = document.createElement('button');
+      task.textContent = text;
+      task.setAttribute('aria-pressed', 'false');
+      task.onclick = () => {
+        task.setAttribute('aria-pressed', String(task.getAttribute('aria-pressed') !== 'true'));
+        countTasks();
+      };
+      remove.textContent = '×';
+      remove.setAttribute('aria-label', 'Eliminar ' + text);
+      remove.onclick = () => {
+        const next = row.nextSibling;
+        row.remove();
+        $('undoTask').hidden = false;
+        $('undoTask').onclick = () => {
+          $('tasks').insertBefore(row, next);
+          $('undoTask').hidden = true;
+          countTasks();
+        };
+        countTasks();
+      };
+      row.append(task, remove);
+      $('tasks').append(row);
+      $('task').value = '';
+      countTasks();
+    };
+    $('task').onkeydown = (e) => {
+      if (e.key === 'Enter' && !e.isComposing) $('addTask').click();
+    };
+    let widgetReply,
+      widgetBusy = false,
+      player,
+      listening = false,
+      audioTimer,
+      audioGeneration = 0,
+      weatherExpiry,
+      playerTimer,
+      epoch = 0;
+    function widgetResponse(data) {
+      widgetReply?.(data);
+      widgetReply = null;
+    }
+    const visibleWidgets = () => !document.hidden && !$('widgetsPage').hidden;
+    async function requestWidget(action) {
+      if (widgetBusy || busy || !visibleWidgets()) return null;
+      widgetBusy = true;
+      try {
+        if (bridge)
+          return await new Promise((resolve) => {
+            widgetReply = resolve;
+            bridge.post(action);
+          });
+        const r = await fetch('/mix', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + secret },
+          body: action,
+          redirect: 'error',
+        });
+        return r.ok ? await r.json() : null;
+      } catch {
+        return null;
+      } finally {
+        widgetBusy = false;
+      }
+    }
+    const bars = Array.from({ length: 16 }, () => {
+      const bar = document.createElement('i');
+      $('bands').append(bar);
+      return bar;
+    });
+    function audio(enabled, message) {
+      audioGeneration++;
+      clearTimeout(audioTimer);
+      listening = enabled;
+      $('listen').setAttribute('aria-pressed', String(enabled));
+      $('listen').textContent = enabled ? 'Detener espectro' : 'Activar espectro';
+      $('audioStatus').textContent = message;
+      if (!enabled) for (const bar of bars) bar.style.height = '0%';
+    }
+    async function sample() {
+      if (!listening || !visibleWidgets()) return;
+      if (widgetBusy || busy) {
+        audioTimer = setTimeout(sample, 200);
+        return;
+      }
+      const id = audioGeneration;
+      const response = await requestWidget('spectrum');
+      if (!listening || audioGeneration !== id || !visibleWidgets()) return;
+      const values = response?.bands;
+      if (
+        !Array.isArray(values) ||
+        values.length !== 16 ||
+        !values.every((n) => Number.isInteger(n) && n >= 0 && n <= 100)
+      )
+        return audio(false, 'Espectro no disponible');
+      bars.forEach((bar, i) => (bar.style.height = values[i] + '%'));
+      $('audioStatus').textContent = values.some(Boolean) ? '31 Hz – 16 kHz' : 'Sin señal';
+      audioTimer = setTimeout(sample, 180);
+    }
+    $('listen').onclick = () => {
+      audio(!listening, listening ? 'En pausa' : 'Leyendo…');
+      if (listening) sample();
+    };
+    function showPlayer(info) {
+      player = info?.available && /^[A-F0-9]{64}$/.test(info.key) ? info : null;
+      $('song').textContent = player ? player.title || 'Sin título' : 'Sin reproductor';
+      $('artist').textContent = player?.artist || '';
+      $('playToggle').textContent = player?.playing ? 'Pausar' : 'Reproducir';
+      for (const id of ['previous', 'playToggle', 'next']) $(id).disabled = !player;
+      const img = $('cover'),
+        data = player?.cover;
+      const fallback = () => {
+        img.hidden = true;
+        $('musicNote').hidden = false;
+        img.removeAttribute('src');
+      };
+      img.onerror = fallback;
+      if (typeof data === 'string' && data.length <= 40000 && /^[a-zA-Z0-9+/]+=*$/.test(data)) {
+        $('musicNote').hidden = true;
+        img.hidden = false;
+        img.src = 'data:image/png;base64,' + data;
+      } else fallback();
+    }
+    async function refreshPlayer() {
+      clearTimeout(playerTimer);
+      if (!visibleWidgets()) return;
+      if (widgetBusy || busy) {
+        playerTimer = setTimeout(refreshPlayer, 400);
+        return;
+      }
+      const id = epoch;
+      const info = await requestWidget('info');
+      if (epoch !== id || !visibleWidgets()) return;
+      showPlayer(info);
+      $('playerStatus').textContent = player
+        ? ''
+        : info
+          ? 'Conectá un reproductor en GV Deck.'
+          : 'No se pudo actualizar.';
+      playerTimer = setTimeout(refreshPlayer, 8000);
+    }
+    async function waitForRead() {
+      for (let n = 0; n < 30 && (busy || widgetBusy); n++)
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      return !busy && !widgetBusy && visibleWidgets();
+    }
+    for (const id of ['previous', 'playToggle', 'next'])
+      $(id).onclick = async () => {
+        if (!player) return;
+        const action = id === 'playToggle' ? (player.playing ? 'pause' : 'play') : id;
+        const key = player.key,
+          current = epoch;
+        if (!confirm($(id).textContent + ' · ' + $('song').textContent + '?')) return;
+        clearTimeout(playerTimer);
+        for (const button of ['previous', 'playToggle', 'next']) $(button).disabled = true;
+        const result =
+          (await waitForRead()) && epoch === current && player?.key === key
+            ? await requestWidget(action + ':' + key)
+            : null;
+        if (current !== epoch) return;
+        $('playerStatus').textContent = result?.success
+          ? 'Solicitud aceptada'
+          : 'Sin confirmar. Revisá el reproductor.';
+        playerTimer = setTimeout(refreshPlayer, 1200);
+      };
+    function conditions(code) {
+      if (code === 0) return 'Despejado';
+      if (code <= 3) return 'Con nubes';
+      if (code <= 48) return 'Niebla';
+      if (code <= 57) return 'Llovizna';
+      if (code <= 67) return 'Lluvia';
+      if (code <= 77 || code === 85 || code === 86) return 'Nieve';
+      return code >= 95 ? 'Tormenta' : 'Chaparrones';
+    }
+    $('forecast').onclick = async () => {
+      const city = $('city').value.trim();
+      if (!/^[\p{L} .'-]{2,48}$/u.test(city) || !/[\p{L}]/u.test(city)) {
+        $('weatherDetail').textContent = 'Ingresá el nombre de una ciudad.';
+        return;
+      }
+      $('forecast').disabled = true;
+      clearTimeout(weatherExpiry);
+      const current = epoch;
+      $('weatherValue').textContent = 'Consultando…';
+      $('weatherDetail').textContent = 'Open-Meteo';
+      const result =
+        (await waitForRead()) && current === epoch ? await requestWidget('weather:' + city) : null;
+      $('forecast').disabled = false;
+      const weather = result?.forecast;
+      if (!weather || ![weather.degrees, weather.wind, weather.code].every(Number.isFinite)) {
+        $('weatherValue').textContent = 'Sin datos';
+        $('weatherDetail').textContent = 'Revisá la ciudad y la conexión del host.';
+        return;
+      }
+      $('weatherValue').textContent = weather.degrees + ' °C · ' + conditions(weather.code);
+      $('weatherDetail').textContent =
+        weather.place +
+        ' · Viento ' +
+        weather.wind +
+        ' km/h · Consulta ' +
+        new Date().toLocaleTimeString();
+      weatherExpiry = setTimeout(() => {
+        $('weatherValue').textContent = 'Datos vencidos';
+        $('weatherDetail').textContent = 'Volvé a consultar el clima.';
+      }, 600000);
+    };
+    function syncWidgets() {
+      epoch++;
+      clearTimeout(playerTimer);
+      audio(false, '31 Hz – 16 kHz');
+      showPlayer(null);
+      if (visibleWidgets()) refreshPlayer();
+    }
+    document.addEventListener('visibilitychange', syncWidgets);
     let secret = location.hash.slice(1);
     if (!bridge) {
       history.replaceState(null, '', location.pathname);
@@ -657,12 +1128,15 @@
     };
     for (const [tab, page] of [
       ['sound', 'soundPage'],
+      ['widgets', 'widgetsPage'],
       ['automation', 'sequence'],
       ['deck', 'boards'],
     ]) {
       $(tab).onclick = () => {
         if (running) $('stop').click();
-        for (const name of ['soundPage', 'sequence', 'boards']) $(name).hidden = name !== page;
+        for (const name of ['soundPage', 'widgetsPage', 'sequence', 'boards'])
+          $(name).hidden = name !== page;
+        syncWidgets();
         document
           .querySelectorAll('nav button')
           .forEach((b) => b.setAttribute('aria-pressed', String(b.id === tab)));
@@ -826,6 +1300,11 @@
       for (const s of sessions) row(s.name, s.volume, s.key, s.muted);
     }
     async function send(action) {
+      if (widgetBusy) {
+        $('state').textContent = 'Esperá a que termine la consulta y volvé a intentarlo.';
+        if (last) showDial(last.volume);
+        return false;
+      }
       if (busy || document.hidden) return false;
       const done = new Promise((resolve) => (pending = resolve));
       busy = true;
@@ -851,6 +1330,8 @@
       return done;
     }
     $('exit').onclick = () => {
+      $('widgetsPage').hidden = true;
+      syncWidgets();
       clearInterval(tick);
       if (running) $('stop').click();
       if (bridge) bridge.post('close');
@@ -861,7 +1342,8 @@
         document.body.textContent = 'Panel cerrado.';
       }
     };
-    $('reload').onclick = () => ($('boards').hidden ? send('mixer') : loadBoard());
+    $('reload').onclick = () =>
+      visibleWidgets() ? refreshPlayer() : $('boards').hidden ? send('mixer') : loadBoard();
     send('mixer');
     setInterval(() => {
       if (

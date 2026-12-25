@@ -7,6 +7,14 @@ ciudad indicada y usa las coordenadas de la primera coincidencia. Conserva esa c
 diez minutos. El espectro usa WASAPI y NAudio para analizar la salida predeterminada de Windows.
 Solo transmite 16 niveles, sin guardar audio ni acceder al micrófono. Requiere el nuevo host.
 
+**Mezcla → Widgets (2.7 en desarrollo).** Tocá **Ampliar** y mové el deslizador para ajustar la
+escala del 100 % al 180 %. **Reducir** devuelve el tamaño compacto. Los tamaños y hasta 50 tareas
+duran mientras el panel siga abierto. Tocá una tarea para marcarla o desmarcarla. La cruz elimina y
+permite deshacer el último borrado. El panel multimedia muestra la carátula si el reproductor la
+ofrece y pide confirmación antes de cambiar la reproducción. En **Clima**, verificá la ciudad y el
+país del resultado. En **Espectro de audio**, tocá **Activar espectro**. Cambiar de pestaña o
+esconder el panel detiene el muestreo.
+
 **Reloj y temporizador de 2.7.** En **Mezcla → Historial y dial**, elegí de 1 a 50 minutos y tocá
 **Iniciar**. Podés pausar, continuar, reiniciar y ampliar la cuenta. Al volver al panel se recalcula
 el tiempo. El aviso es visual y se pierde si cerrás la sesión. El modo nocturno atenúa el panel sin

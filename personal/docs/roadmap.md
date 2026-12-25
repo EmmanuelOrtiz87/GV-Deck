@@ -94,8 +94,13 @@ antes de guardar. Ningún archivo arrastrado obtiene permisos de ejecución auto
       volúmenes físicos. Evaluar sensores de CPU cuando el fabricante identifique el origen.
 - [x] Agregar al mezclador un reloj local y una cuenta regresiva ampliable con pausa y reinicio.
 - [x] Atenuar el panel y rotar sus gráficos cada 15 segundos a pedido. Frenar al interactuar.
-- Componer widgets redimensionables con gráficos, relojes, temporizador, tareas, clima opcional,
-  carátula y espectro de audio. Ofrecer reproducción de YouTube como panel multimedia.
+- [x] Ampliar cada widget y ajustar su escala en el panel compartido por Android y Control Web.
+- [x] Mostrar título, artista y carátula de un reproductor conectado. Confirmar cada control.
+- [x] Consultar el clima por ciudad con Open-Meteo, llevar tareas de sesión y visualizar 16 bandas
+      de la salida de Windows a pedido.
+- [ ] Verificar en Android físico el consumo con audio real, el retorno desde segundo plano y la
+      carátula de un reproductor vinculado. Probar además la reproducción de YouTube y evaluar un
+      panel dedicado.
 - Extender el modo nocturno y la rotación por inactividad al tablero nativo. Respetar las
   preferencias de brillo y reposo del dispositivo.
 - Completar plantillas de productividad, desarrollo, streaming, multimedia, juegos, hogar y

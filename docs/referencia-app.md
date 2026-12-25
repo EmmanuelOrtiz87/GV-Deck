@@ -8,18 +8,15 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Android · 1 (`LivePanel.java`)
-- Aplicación de escritorio · 3 (`GvLiveMedia.cs`, `GvPanels.cs`, …)
-- Configuración y dependencias · 1 (`Directory.Packages.props`)
-- Documentación · 3 (`README.md`, `uso.md`, …)
-- Interfaz y recursos · 1 (`guia.html`)
-- Otros componentes · 1 (`control.ts`)
-- Pruebas · 2 (`Program.cs`, `UsbChecks.csproj`)
-- Declaración afectada · `GvPanels`
-- Declaración afectada · `ResponseData`
-- Declaración afectada · `startPanel`
+- Documentación · 4 (`README.md`, `roadmap.md`, …)
+- Interfaz y recursos · 2 (`guia.html`, `mixer.html`)
+- Otros componentes · 1 (`telemetry-preview.ts`)
+- Pruebas · 2 (`GvLiveTests.cs`, `control.test.ts`)
+- Escenario de prueba · `Widgets de sesión ·`
+- Declaración afectada · `GvLiveTests`
+- Declaración afectada · `telemetryPreview`
 
-Árbol de referencia · 99785f2b8cb6c6b4
+Árbol de referencia · dfb8d16c095cde1b
 
 ## Temas del manual
 

@@ -36,6 +36,11 @@ instalación limpia o una actualización desde las versiones enumeradas en el as
 2.5.0. Rechaza una ruta v0.2 que sea una unión. No lo ejecutes sobre una instalación de desarrollo
 con ese enlace.
 
+Para repetir la prueba de arrastre en Windows, ejecutá
+`dotnet run --project personal/validation/drop` desde el repositorio completo. WebView2 simula el
+arrastre de dos ejecutables de Windows, con y sin icono, y verifica la vista previa, la cancelación
+y la confirmación sin abrir los programas.
+
 ## Operación
 
 - Usar la carpeta del ejecutable como directorio de trabajo. El archivo vacío `.macro-deck-packaged`

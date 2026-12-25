@@ -27,6 +27,8 @@ En **Vincular teléfono → Usar navegador** podés consultar los requisitos del
 
 ### Crear un botón desde el Explorador
 
+Si no aparece un icono, comprobá el nombre y la ruta. Podés crear la tecla solo con el nombre.
+
 1. Abrí una botonera editable en la grilla de Windows. Arrastrá un único archivo `.exe` de un disco
    local a una celda libre. Si el escritorio contiene un acceso directo, usá **Abrir la ubicación
    del archivo** para buscar el ejecutable original.

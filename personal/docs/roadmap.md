@@ -60,6 +60,8 @@ sus propios datos y puertos. Nunca usar el perfil personal como caso de prueba.
       inglés y portugués con filtros de categoría y restricciones de bucle.
 - [x] Crear un botón desde un ejecutable local con nombre e icono automáticos, confirmación y
       protección de celdas ocupadas. Probar el paso de un archivo real por WebView2 en aislamiento.
+- [x] Simular el arrastre de archivos reales con y sin icono mediante WebView2. Verificar nombre,
+      destino, confirmación y cancelación en el diálogo aislado.
 - [ ] Probar el gesto desde el Explorador en el editor empaquetado, con y sin icono. Comprobar que
       Android recibe la tecla y que una segunda pulsación recupera la ventana abierta.
 - [ ] Probar en Android real con GV solo y con Xerife abierto. Comprobar que siguen disponibles

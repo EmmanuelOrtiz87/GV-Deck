@@ -8,22 +8,11 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Android · 2 (`AndroidManifest.xml`, `build.ts`)
-- Aplicación de escritorio · 7 (`ConnectionWizard.cs`, `CreateFolderRequest.cs`, …)
-- Documentación · 7 (`HOST.md`, `README.md`, …)
-- Interfaz y recursos · 3 (`action-picker.component.html`, `guia.html`, …)
-- Otros componentes · 9 (`Installer.nsi`, `action-picker.component.scss`, …)
-- Pruebas · 4
-- Escenario de prueba · `discards a canceled preview and excludes custom views`
-- Escenario de prueba · `does not write into a switched or locked profile`
-- Escenario de prueba · `previews without writing and submits the selected template once`
-- Declaración afectada · `ActionPickerComponent`
-- Declaración afectada · `CreateFolderRequest`
-- Declaración afectada · `CreateFolderRequestMessageHandler`
-- Declaración afectada · `FolderLoad`
-- Declaración afectada · `FolderNavigationComponent`
+- Aplicación de escritorio · 2 (`Drop.csproj`, `Program.cs`)
+- Documentación · 5 (`HOST.md`, `README.md`, …)
+- Interfaz y recursos · 1 (`guia.html`)
 
-Árbol de referencia · 78219c6ee1b2fd63
+Árbol de referencia · b7f1bc1892859f46
 
 ## Temas del manual
 

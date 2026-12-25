@@ -32,6 +32,8 @@ En **Nueva carpeta → Plantilla**, elegí Edición, Navegador, VS Code o Multim
 teclas antes de crear la carpeta. Para guardar una acción frecuente, marcá la estrella junto a su
 nombre y buscala en **Favoritos**.
 
+La [guía de compilación](personal/HOST.md) incluye la prueba aislada de arrastre en WebView2.
+
 ## Instalación
 
 Abrí la página de descargas con una cuenta que tenga acceso al repositorio. En **Assets** elegí el

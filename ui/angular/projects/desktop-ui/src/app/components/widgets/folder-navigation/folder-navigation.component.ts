@@ -1,16 +1,50 @@
 import {
-  AfterViewInit, Component, ElementRef, EventEmitter, OnDestroy, Output, ViewChild, computed, effect, inject,
-  signal, ChangeDetectionStrategy
+  AfterViewInit,
+  Component,
+  ElementRef,
+  EventEmitter,
+  OnDestroy,
+  Output,
+  ViewChild,
+  computed,
+  effect,
+  inject,
+  signal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { FileOpenService, FolderService } from '../../../services';
-import { Folder, FolderDropPosition, FolderMoveDirection, FolderMoveRequest, AppStrings, WIDGET_GRID_VIEW_ID } from '@macro-deck/runtime';
-import { ButtonComponent, ButtonGroupComponent, ModalComponent, InputComponent, ProfileService, dismissModal, ErrorBannerComponent, ToastService, LocalizationService, TranslatePipe, FolderViewService } from '@shared';
+import {
+  Folder,
+  FolderDropPosition,
+  FolderMoveDirection,
+  FolderMoveRequest,
+  AppStrings,
+  WIDGET_GRID_VIEW_ID,
+} from '@macro-deck/runtime';
+import {
+  ButtonComponent,
+  ButtonGroupComponent,
+  ModalComponent,
+  InputComponent,
+  ProfileService,
+  dismissModal,
+  ErrorBannerComponent,
+  ToastService,
+  LocalizationService,
+  TranslatePipe,
+  FolderViewService,
+} from '@shared';
 import { ConfirmationModalComponent } from '../../overlay/confirmation-modal/confirmation-modal.component';
 import { ArchivePreviewModalComponent } from '../../portable/archive-preview-modal/archive-preview-modal.component';
-import { ExportOptionsModalComponent, ExportOptionToggle, EXPORT_ICONS_TOGGLE, EXPORT_SUBFOLDERS_TOGGLE } from '../../portable/export-options-modal/export-options-modal.component';
+import {
+  ExportOptionsModalComponent,
+  ExportOptionToggle,
+  EXPORT_ICONS_TOGGLE,
+  EXPORT_SUBFOLDERS_TOGGLE,
+} from '../../portable/export-options-modal/export-options-modal.component';
 import { ImportPasswordModalComponent } from '../../portable/import-password-modal/import-password-modal.component';
 import { ShellDrop, ShellDropTargetDirective } from '../../shell-drop/shell-drop-target.directive';
 import { ArchiveDropKind } from '../../../domain/archive-drop.util';
@@ -20,7 +54,10 @@ import { FolderDragService } from '../../../services/folder-drag.service';
 import { FolderFocusRuleService } from '../../../services/folder-focus-rule.service';
 import { PortabilityService, PortableExportOptions } from '../../../services/portability.service';
 import { FolderItemComponent } from './folder-item/folder-item.component';
-import { FolderContextMenuComponent, type FolderContextMenuAction } from './folder-context-menu/folder-context-menu.component';
+import {
+  FolderContextMenuComponent,
+  type FolderContextMenuAction,
+} from './folder-context-menu/folder-context-menu.component';
 import { FolderFocusRuleModalComponent } from '../folder-focus-rule-modal/folder-focus-rule-modal.component';
 import { FolderViewPickerComponent } from '../folder-view-picker/folder-view-picker.component';
 import { ActionConfigSessionFlusher } from '../../action-builder/services/action-config-session-flusher.service';
@@ -40,18 +77,35 @@ function readPersistedCollapsed(): boolean {
 function writePersistedCollapsed(collapsed: boolean): void {
   try {
     localStorage.setItem(FOLDER_NAV_COLLAPSED_KEY, collapsed ? '1' : '0');
-  } catch {
-  }
+  } catch {}
 }
 
 @Component({
   selector: 'app-folder-navigation',
   standalone: true,
-  imports: [CommonModule, FormsModule, FolderItemComponent, FolderContextMenuComponent, ConfirmationModalComponent, ButtonComponent, ButtonGroupComponent, ModalComponent, InputComponent, ErrorBannerComponent, ShellDropTargetDirective, ArchivePreviewModalComponent, ExportOptionsModalComponent, ImportPasswordModalComponent, FolderFocusRuleModalComponent, TranslatePipe, FolderViewPickerComponent],
+  imports: [
+    CommonModule,
+    FormsModule,
+    FolderItemComponent,
+    FolderContextMenuComponent,
+    ConfirmationModalComponent,
+    ButtonComponent,
+    ButtonGroupComponent,
+    ModalComponent,
+    InputComponent,
+    ErrorBannerComponent,
+    ShellDropTargetDirective,
+    ArchivePreviewModalComponent,
+    ExportOptionsModalComponent,
+    ImportPasswordModalComponent,
+    FolderFocusRuleModalComponent,
+    TranslatePipe,
+    FolderViewPickerComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [FolderDragService],
   templateUrl: './folder-navigation.component.html',
-  styleUrls: ['./folder-navigation.component.scss']
+  styleUrls: ['./folder-navigation.component.scss'],
 })
 export class FolderNavigationComponent implements AfterViewInit, OnDestroy {
   protected readonly folderService = inject(FolderService);
@@ -70,6 +124,48 @@ export class FolderNavigationComponent implements AfterViewInit, OnDestroy {
 
   isRenaming = false;
   isCreating = false;
+  private createProfileId: string | null = null;
+  readonly savingFolder = signal(false);
+  readonly gridView = WIDGET_GRID_VIEW_ID;
+  readonly starter = signal('');
+  readonly starterOptions = computed(() => {
+    const lang = this.localization.culture().slice(0, 2);
+    const t = (es: string, pt: string, en: string) =>
+      lang === 'es' ? es : lang === 'pt' ? pt : en;
+    return {
+      title: t('Plantilla', 'Modelo', 'Template'),
+      warning: t(
+        'Se crearán tres teclas. Los atajos se envían a la ventana activa.',
+        'Três teclas serão criadas. Os atalhos vão para a janela ativa.',
+        'Creates three buttons. Shortcuts go to the active window.',
+      ),
+      space: t(
+        'Necesitás tres celdas libres.',
+        'Você precisa de três células livres.',
+        'You need three free cells.',
+      ),
+      options: [
+        { id: '', name: t('Sin plantilla', 'Sem modelo', 'Blank'), keys: [] },
+        {
+          id: 'edit',
+          name: t('Edición', 'Edição', 'Editing'),
+          keys: ['Ctrl+C', 'Ctrl+V', 'Ctrl+Z'],
+        },
+        {
+          id: 'browser',
+          name: t('Navegador', 'Navegador', 'Browser'),
+          keys: ['Ctrl+L', 'Ctrl+T', 'Ctrl+Shift+T'],
+        },
+        { id: 'code', name: 'VS Code', keys: ['Ctrl+P', 'Ctrl+Shift+P', 'Ctrl+Shift+F'] },
+        { id: 'media', name: t('Multimedia', 'Multimídia', 'Media'), keys: ['⏮', '⏯', '⏭'] },
+      ],
+    };
+  });
+  readonly preview = computed(() =>
+    this.createViewId() === this.gridView
+      ? this.starterOptions().options.find((option) => option.id && option.id === this.starter())
+      : undefined,
+  );
   renameValue = '';
   renamingFolderId: string | null = null;
   createParentId: string | null = null;
@@ -80,8 +176,10 @@ export class FolderNavigationComponent implements AfterViewInit, OnDestroy {
 
   @Output() readonly changeView = new EventEmitter<string>();
 
-  protected readonly canChangeView = computed(() =>
-    this.folderViews.folderViews().length > 1 && this.folderService.customFolderViewsSupported());
+  protected readonly canChangeView = computed(
+    () =>
+      this.folderViews.folderViews().length > 1 && this.folderService.customFolderViewsSupported(),
+  );
 
   protected readonly folderToDelete = signal<string | null>(null);
 
@@ -96,28 +194,51 @@ export class FolderNavigationComponent implements AfterViewInit, OnDestroy {
 
     const parts: string[] = [];
     if (scope.subfolderCount > 0) {
-      parts.push(this.localization.translateKey(AppStrings.Widgets.Folder.SubfolderCount, { count: scope.subfolderCount }));
+      parts.push(
+        this.localization.translateKey(AppStrings.Widgets.Folder.SubfolderCount, {
+          count: scope.subfolderCount,
+        }),
+      );
     }
     if (scope.widgetCount > 0) {
-      parts.push(this.localization.translateKey(AppStrings.Widgets.Folder.WidgetCount, { count: scope.widgetCount }));
+      parts.push(
+        this.localization.translateKey(AppStrings.Widgets.Folder.WidgetCount, {
+          count: scope.widgetCount,
+        }),
+      );
     }
 
     let message: string;
     if (parts.length === 0) {
-      message = this.localization.translateKey(AppStrings.Widgets.Folder.DeleteConfirmNamed, { name: scope.name });
+      message = this.localization.translateKey(AppStrings.Widgets.Folder.DeleteConfirmNamed, {
+        name: scope.name,
+      });
     } else if (parts.length === 1) {
       message = this.localization.translateKey(
-        AppStrings.Widgets.Folder.DeleteConfirmNamedOnePart, { name: scope.name, part: parts[0] });
+        AppStrings.Widgets.Folder.DeleteConfirmNamedOnePart,
+        { name: scope.name, part: parts[0] },
+      );
     } else {
       message = this.localization.translateKey(
-        AppStrings.Widgets.Folder.DeleteConfirmNamedTwoParts, { name: scope.name, part1: parts[0], part2: parts[1] });
+        AppStrings.Widgets.Folder.DeleteConfirmNamedTwoParts,
+        { name: scope.name, part1: parts[0], part2: parts[1] },
+      );
     }
 
-    const pinnedClause = scope.pinnedCount > 0
-      ? ' ' + this.localization.translateKey(AppStrings.Widgets.Folder.PinnedClause, { count: scope.pinnedCount })
-      : '';
+    const pinnedClause =
+      scope.pinnedCount > 0
+        ? ' ' +
+          this.localization.translateKey(AppStrings.Widgets.Folder.PinnedClause, {
+            count: scope.pinnedCount,
+          })
+        : '';
 
-    return message + pinnedClause + ' ' + this.localization.translateKey(AppStrings.Widgets.Folder.CannotBeUndone);
+    return (
+      message +
+      pinnedClause +
+      ' ' +
+      this.localization.translateKey(AppStrings.Widgets.Folder.CannotBeUndone)
+    );
   });
 
   protected readonly exportFolderId = signal<string | null>(null);
@@ -126,19 +247,28 @@ export class FolderNavigationComponent implements AfterViewInit, OnDestroy {
   protected readonly archiveImport = new ArchiveImportSession(
     this.portability,
     (source, password) =>
-      this.portability.importFolder(this.profileService.selectedProfileId()!, this.importParentId, source, password),
-    outcome => this.onFolderImported(outcome.folderId, outcome.count ?? 1)
+      this.portability.importFolder(
+        this.profileService.selectedProfileId()!,
+        this.importParentId,
+        source,
+        password,
+      ),
+    (outcome) => this.onFolderImported(outcome.folderId, outcome.count ?? 1),
   );
 
   private readonly exportError = signal<string | null>(null);
 
-  protected readonly portableError = computed(() => this.exportError() ?? this.archiveImport.error());
+  protected readonly portableError = computed(
+    () => this.exportError() ?? this.archiveImport.error(),
+  );
 
   protected readonly collapsed = signal(readPersistedCollapsed());
 
-  protected readonly collapseToggleLabel = computed(() => this.collapsed()
-    ? AppStrings.Widgets.Folder.ExpandPanel
-    : AppStrings.Widgets.Folder.CollapsePanel);
+  protected readonly collapseToggleLabel = computed(() =>
+    this.collapsed()
+      ? AppStrings.Widgets.Folder.ExpandPanel
+      : AppStrings.Widgets.Folder.CollapsePanel,
+  );
 
   private readonly revealPortableError = effect(() => {
     if (this.portableError()) {
@@ -152,7 +282,9 @@ export class FolderNavigationComponent implements AfterViewInit, OnDestroy {
   @ViewChild('folderImportInput') private folderImportInput?: ElementRef<HTMLInputElement>;
 
   constructor() {
-    this.droppedSub = this.folderDrag.dropped.subscribe(request => void this.executeMove(request));
+    this.droppedSub = this.folderDrag.dropped.subscribe(
+      (request) => void this.executeMove(request),
+    );
   }
 
   ngAfterViewInit(): void {
@@ -245,7 +377,7 @@ export class FolderNavigationComponent implements AfterViewInit, OnDestroy {
 
   onNavigate(event: { folderId: string; direction: FolderNavigateDirection }): void {
     const rows = this.visibleRows();
-    const index = rows.findIndex(row => row.dataset['folderId'] === event.folderId);
+    const index = rows.findIndex((row) => row.dataset['folderId'] === event.folderId);
     if (index < 0) return;
 
     switch (event.direction) {
@@ -275,7 +407,7 @@ export class FolderNavigationComponent implements AfterViewInit, OnDestroy {
         if (folder?.isExpanded && this.hasChildren(event.folderId)) {
           this.folderService.toggleFolderExpanded(event.folderId);
         } else if (folder?.parentId) {
-          this.focusRow(rows.find(row => row.dataset['folderId'] === folder.parentId));
+          this.focusRow(rows.find((row) => row.dataset['folderId'] === folder.parentId));
         }
         return;
       }
@@ -285,7 +417,11 @@ export class FolderNavigationComponent implements AfterViewInit, OnDestroy {
   private async executeMove(request: FolderMoveRequest): Promise<void> {
     const result = await this.folderService.moveFolder(request);
     if (!result.success) {
-      this.toasts.show(result.error?.message ?? this.localization.translateKey(AppStrings.Widgets.Folder.MoveFailed), { variant: 'error' });
+      this.toasts.show(
+        result.error?.message ??
+          this.localization.translateKey(AppStrings.Widgets.Folder.MoveFailed),
+        { variant: 'error' },
+      );
     }
   }
 
@@ -355,7 +491,11 @@ export class FolderNavigationComponent implements AfterViewInit, OnDestroy {
 
     const result = await this.folderService.deleteFolder(folderId);
     if (!result.success) {
-      this.toasts.show(result.error?.message ?? this.localization.translateKey(AppStrings.Widgets.Folder.DeleteFailed), { variant: 'error' });
+      this.toasts.show(
+        result.error?.message ??
+          this.localization.translateKey(AppStrings.Widgets.Folder.DeleteFailed),
+        { variant: 'error' },
+      );
     }
 
     this.cancelFolderDelete();
@@ -370,28 +510,61 @@ export class FolderNavigationComponent implements AfterViewInit, OnDestroy {
   }
 
   startCreateFolder(parentId: string | null): void {
+    this.createProfileId = this.profileService.selectedProfileId();
+    this.starter.set('');
     this.createParentId = parentId;
     this.renameValue = '';
     this.isCreating = true;
   }
 
   async confirmCreate(): Promise<void> {
-    await this.flusher.flushAll();
-    const name = this.renameValue.trim() || this.localization.translateKey(AppStrings.Widgets.Folder.NewFolder);
-    const result = await this.folderService.createFolder(name,
-      this.createParentId,
-      this.createViewId(),
-      this.createViewConfiguration());
-
-    if (!result.success) {
-      this.toasts.show(result.error?.message ?? this.localization.translateKey(AppStrings.Errors.Folder.CreateFailed),
-        { variant: 'error' });
+    if (!this.isCreating || this.savingFolder()) return;
+    this.savingFolder.set(true);
+    const preview = this.preview();
+    const name =
+      this.renameValue.trim() ||
+      preview?.name ||
+      this.localization.translateKey(AppStrings.Widgets.Folder.NewFolder);
+    const view = this.createViewId();
+    const configuration = this.createViewConfiguration();
+    try {
+      await this.flusher.flushAll();
+      if (
+        !this.createProfileId ||
+        this.profileService.selectedProfileId() !== this.createProfileId ||
+        this.profileService.isCurrentProfileLocked()
+      ) {
+        this.toasts.show(this.localization.translateKey(AppStrings.Errors.Folder.CreateFailed), {
+          variant: 'error',
+        });
+      } else {
+        const result = await this.folderService.createFolder(
+          name,
+          this.createParentId,
+          view,
+          configuration,
+          preview?.id,
+        );
+        if (!result.success) {
+          const message =
+            preview && result.error?.code === 'GridTooSmall'
+              ? this.starterOptions().space
+              : (result.error?.message ??
+                this.localization.translateKey(AppStrings.Errors.Folder.CreateFailed));
+          this.toasts.show(message, { variant: 'error' });
+          return;
+        }
+      }
+    } finally {
+      this.savingFolder.set(false);
     }
-
     this.cancelCreate();
   }
 
   cancelCreate(): void {
+    if (this.savingFolder()) return;
+    this.createProfileId = null;
+    this.starter.set('');
     dismissModal(this.modal, () => {
       this.isCreating = false;
       this.createParentId = null;
@@ -412,11 +585,17 @@ export class FolderNavigationComponent implements AfterViewInit, OnDestroy {
 
   async confirmRename(): Promise<void> {
     if (this.renamingFolderId && this.renameValue.trim()) {
-      const result = await this.folderService.renameFolder(this.renamingFolderId, this.renameValue.trim());
+      const result = await this.folderService.renameFolder(
+        this.renamingFolderId,
+        this.renameValue.trim(),
+      );
 
       if (!result.success) {
-        this.toasts.show(result.error?.message ?? this.localization.translateKey(AppStrings.Errors.Folder.RenameFailed),
-          { variant: 'error' });
+        this.toasts.show(
+          result.error?.message ??
+            this.localization.translateKey(AppStrings.Errors.Folder.RenameFailed),
+          { variant: 'error' },
+        );
       }
     }
     this.cancelRename();
@@ -450,11 +629,15 @@ export class FolderNavigationComponent implements AfterViewInit, OnDestroy {
 
     const result = await this.portability.exportFolder(folderId, options);
     if (!result.ok) {
-      this.exportError.set(result.error ?? this.localization.translateKey(AppStrings.Widgets.Folder.ExportFailed));
+      this.exportError.set(
+        result.error ?? this.localization.translateKey(AppStrings.Widgets.Folder.ExportFailed),
+      );
       return;
     }
     if (!result.canceled) {
-      this.toasts.show(this.localization.translateKey(AppStrings.Widgets.Folder.FolderExported), { detail: savedFileDetail(result) });
+      this.toasts.show(this.localization.translateKey(AppStrings.Widgets.Folder.FolderExported), {
+        detail: savedFileDetail(result),
+      });
     }
   }
 
@@ -471,7 +654,7 @@ export class FolderNavigationComponent implements AfterViewInit, OnDestroy {
   protected readonly folderDropKinds: readonly ArchiveDropKind[] = ['folder'];
 
   private readonly claimOpenedFolder = effect(() => {
-    if (!this.fileOpen.pending().some(entry => entry.kind === 'folder')) {
+    if (!this.fileOpen.pending().some((entry) => entry.kind === 'folder')) {
       return;
     }
     if (!this.profileService.selectedProfileId()) {
@@ -516,6 +699,8 @@ export class FolderNavigationComponent implements AfterViewInit, OnDestroy {
     if (folderId) {
       this.folderService.selectFolder(folderId);
     }
-    this.toasts.show(this.localization.translateKey(AppStrings.Widgets.Folder.FoldersImportedCount, { count }));
+    this.toasts.show(
+      this.localization.translateKey(AppStrings.Widgets.Folder.FoldersImportedCount, { count }),
+    );
   }
 }

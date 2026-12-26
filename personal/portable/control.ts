@@ -217,6 +217,14 @@ async function certificate(host: string, pin: string) {
 }
 
 interface ResponseData {
+  bands?: number[];
+  forecast?: { place: string; degrees: number; code: number; wind: number };
+  available?: boolean;
+  key?: string;
+  playing?: boolean;
+  title?: string;
+  artist?: string;
+  cover?: string;
   app?: string;
   media?: string;
   folder?: string;
@@ -240,6 +248,12 @@ interface ResponseData {
   success?: boolean;
   sessions?: { name: string; key: string; volume: number; muted?: boolean }[];
   cpu?: number | null;
+  disk?: number | null;
+  rxMbps?: number | null;
+  txMbps?: number | null;
+  gpu?: number | null;
+  gpuC?: number | null;
+  otherDisk?: number | null;
   ram?: number | null;
   battery?: number | null;
   volume?: number | null;
@@ -390,6 +404,7 @@ export async function startPanel(
     if (req.url !== '/mix' || busy) return deny(409);
     busy = true;
     try {
+      req.setEncoding('utf8');
       let action = '';
       for await (const chunk of req) {
         action += chunk;
@@ -400,6 +415,30 @@ export async function startPanel(
         else await setLight(env.GV_HA_ORIGIN || '', env.GV_HA_TOKEN || '', light!, action === 'on');
         action = 'mixer';
       }
+      if (
+        !closed &&
+        /^(?:spectrum|weather:[\p{L} .'-]{2,48}|(?:ytm:)?(?:info|(?:play|pause|previous|next):[A-F0-9]{64}))$/u.test(
+          action,
+        )
+      ) {
+        const { available, key, playing, title, artist, cover, forecast, bands, success } =
+          await call('/api/gv-media', { id: 'media', action });
+        res.setHeader('Content-Type', 'application/json');
+        res.end(
+          JSON.stringify({
+            available,
+            key,
+            playing,
+            title,
+            artist,
+            cover,
+            forecast,
+            bands,
+            success,
+          }),
+        );
+        return;
+      }
       if (closed || !/^(mixer|(?:mix:[A-F0-9]{64}|volume):(?:100|[0-9]{1,2}))$/.test(action))
         return deny(400);
       const media = (action: string) => call('/api/gv-media', { id: 'media', action });
@@ -407,6 +446,12 @@ export async function startPanel(
       const { sessions } = await media('mixer');
       const {
         cpu,
+        disk,
+        rxMbps,
+        txMbps,
+        gpu,
+        gpuC,
+        otherDisk,
         ram,
         battery,
         volume,
@@ -420,7 +465,21 @@ export async function startPanel(
           sessions,
           services: await integrations(),
           controls,
-          live: { cpu, ram, battery, volume, muted, app, media: mediaState?.slice(0, 1) },
+          live: {
+            cpu,
+            ram,
+            disk,
+            rxMbps,
+            txMbps,
+            gpu,
+            gpuC,
+            otherDisk,
+            battery,
+            volume,
+            muted,
+            app,
+            media: mediaState?.slice(0, 1),
+          },
         }),
       );
     } catch {

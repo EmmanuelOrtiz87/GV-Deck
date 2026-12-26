@@ -246,6 +246,30 @@ public class FolderServiceGridInheritanceTests
 		});
 	}
 
+	[Test]
+	public async Task Starter_SkipsPinsAndPreservesExistingFolder()
+	{
+		var home = await CreateFolder("Home");
+		_cache.AddWidget(home.Id, Widget(0, 0, true));
+		var result = await _service.Create(_profileId, "Edit", home.Id, starterButtons: ["{}", "{}", "{}"]);
+		Assert.That(result.Success, Is.True);
+		var folder = _cache.GetFolderById(result.Data!.Id)!;
+		Assert.That(folder.Widgets.Select(w => w.PositionX), Is.EqualTo(new[] { 1, 2, 3 }));
+		Assert.That(folder.Widgets.Select(w => w.Id).Distinct().Count(), Is.EqualTo(3));
+		Assert.That(folder.Widgets.All(w => w.FolderId == folder.Id), Is.True);
+		Assert.That(_cache.GetFolderById(home.Id)!.Widgets, Has.Count.EqualTo(1));
+	}
+
+	[Test]
+	public async Task Starter_RejectsOverflowWithoutPartialWrite()
+	{
+		await CreateFolder("Home");
+		var result = await _service.Create(_profileId, "Edit", null,
+			starterButtons: Enumerable.Repeat("{}", 16).ToArray());
+		Assert.That(result.Error, Is.EqualTo(FolderError.GridTooSmall));
+		Assert.That(_cache.GetFoldersByProfileId(_profileId), Has.Count.EqualTo(1));
+	}
+
 	private async Task<FolderEntity> CreateFolder(string name, Guid? parentId = null)
 	{
 		return (await _service.Create(_profileId, name, parentId)).Data!;

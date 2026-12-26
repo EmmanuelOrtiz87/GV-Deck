@@ -37,6 +37,18 @@ public final class BoardDesignTest {
         check(BoardDesign.span(3,1)==1 && BoardDesign.span(3,4)==2 && BoardDesign.span(2,4)==1);
         check(BoardDesign.metric(-1).isEmpty() && BoardDesign.metric(8).isEmpty());
         check(BoardDesign.metric(7).equals("route"));
+        check(BoardDesign.metric(9).equals("disk") && BoardDesign.metric(10).equals("rxMbps"));
+        check(BoardDesign.metric(11).equals("txMbps") && BoardDesign.metric(12).equals("gpu"));
+        check(BoardDesign.metric(13).equals("gpuC") && BoardDesign.metric(14).equals("otherDisk"));
+        check(BoardDesign.metric(15).isEmpty() && BoardDesign.temperature(0).equals("—"));
+        check(BoardDesign.temperature(65).equals("65 °C"));
+        check(BoardDesign.rate(0).equals("0.00 Mb/s") && BoardDesign.rate(Double.NaN).equals("—"));
+        BoardDesign.Trend trend=new BoardDesign.Trend();
+        for(int n=0;n<34;n++)trend.add(n);
+        trend.add(-1);
+        check(trend.size()==30 && trend.at(0)==5 && trend.peak()==33 && Double.isNaN(trend.at(29)));
+        trend.clear();
+        check(trend.size()==0 && trend.peak()==1);
         BoardDesign.Sequence seq=new BoardDesign.Sequence();
         check(seq.step("editor",true,3,5,0)==0);
         check(seq.step("editor",true,3,5,3000)==1);

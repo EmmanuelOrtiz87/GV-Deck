@@ -5,9 +5,15 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../../host/src/MacroDeckHost/Api/Controllers/GvPanels.cs" Link="GvPanels.cs" />
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+    <Compile Include="../../../host/src/MacroDeckHost/Api/Controllers/GvHardware.cs" Link="GvHardware.cs" />
     <PackageReference Include="QRCoder" Version="1.9.0" />
     <Compile Include="../Updates.cs" Link="Updates.cs" />
     <Compile Include="../PairQr.cs" Link="PairQr.cs" />
     <Compile Include="../UsbTunnel.cs" Link="UsbTunnel.cs" />
+    <Compile Include="../ApplicationDrop.cs" Link="ApplicationDrop.cs" />
+    <Compile Include="../../../host/src/MacroDeckHost/Api/Controllers/GvTelemetry.cs" Link="GvTelemetry.cs" />
+    <Compile Include="../ConnectionGuide.cs" Link="ConnectionGuide.cs" />
   </ItemGroup>
 </Project>

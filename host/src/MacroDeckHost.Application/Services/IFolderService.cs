@@ -15,7 +15,8 @@ public interface IFolderService
 		string name,
 		Guid? parentId,
 		string? folderViewId = null,
-		string? folderViewConfiguration = null);
+		string? folderViewConfiguration = null,
+		IReadOnlyList<string>? starterButtons = null);
 
 	/// <param name="folderViewId">Absent leaves the view unchanged. Any other value switches to it, which
 	/// clears the previous view's configuration unless <paramref name="folderViewConfiguration" /> supplies

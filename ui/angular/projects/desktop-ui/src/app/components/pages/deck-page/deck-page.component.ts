@@ -1,6 +1,8 @@
 import { StudioInspectorComponent } from './studio-inspector.component';
+import { confirmDrop, dropBridge } from './application-drop';
 import {
   Component,
+  DestroyRef,
   HostListener,
   ViewChild,
   computed,
@@ -898,6 +900,90 @@ export class DeckPageComponent {
     }
   });
 
+  private readonly destroyRef = inject(DestroyRef);
+  private confirmingDrop = false;
+
+  private canDropApplication(): boolean {
+    return (
+      this.editMode() &&
+      !this.phonePreview() &&
+      !this.profileService.isCurrentProfileLocked() &&
+      !this.creatingWidgetCell() &&
+      !this.confirmingDrop
+    );
+  }
+
+  onApplicationDrag(event: DragEvent): void {
+    const transfer = event.dataTransfer;
+    if (!dropBridge() || !transfer?.types.includes('Files')) return;
+    event.preventDefault();
+    const grid = this.widgetGrid;
+    const cell = grid?.cellAtViewportPoint(event.clientX, event.clientY);
+    const valid = grid && cell && this.canDropApplication() && !grid.isCellTaken(cell.x, cell.y);
+    transfer.dropEffect = valid ? 'copy' : 'none';
+    this.dropTargetCell.set(valid ? cell : null);
+  }
+
+  onApplicationLeave(event: DragEvent): void {
+    if (dropBridge() && event.dataTransfer?.types.includes('Files')) this.dropTargetCell.set(null);
+  }
+
+  async onApplicationDrop(event: DragEvent): Promise<void> {
+    const bridge = dropBridge();
+    const transfer = event.dataTransfer;
+    if (!bridge || !transfer?.types.includes('Files')) return;
+    event.preventDefault();
+    this.dropTargetCell.set(null);
+    const grid = this.widgetGrid;
+    const cell = grid?.cellAtViewportPoint(event.clientX, event.clientY);
+    const folder = this.folderService.selectedFolderId();
+    const profile = this.profileService.selectedProfileId();
+    if (
+      !grid ||
+      !cell ||
+      !folder ||
+      !profile ||
+      !this.canDropApplication() ||
+      grid.isCellTaken(cell.x, cell.y)
+    )
+      return;
+    const failed = () =>
+      this.pageError.set(this.localization.translateKey(AppStrings.Deck.ApplicationAddFailed));
+    const file = transfer.files[0];
+    if (transfer.files.length !== 1 || !file || !/\.exe$/i.test(file.name)) {
+      failed();
+      return;
+    }
+    this.pageError.set(null);
+    this.confirmingDrop = true;
+    const abort = new AbortController();
+    const unregister = this.destroyRef.onDestroy(() => abort.abort());
+    let path: string | null;
+    try {
+      path = await confirmDrop(bridge, file, cell, abort.signal);
+    } catch {
+      failed();
+      return;
+    } finally {
+      this.confirmingDrop = false;
+      unregister();
+    }
+    if (!path || this.destroyRef.destroyed) return;
+    if (
+      !this.canDropApplication() ||
+      this.widgetGrid !== grid ||
+      folder !== this.folderService.selectedFolderId() ||
+      profile !== this.profileService.selectedProfileId() ||
+      cell.x >= this.folderService.currentCols() ||
+      cell.y >= this.folderService.currentRows() ||
+      grid.isCellTaken(cell.x, cell.y)
+    ) {
+      failed();
+      return;
+    }
+    await this.saveApplicationWidget(cell, path);
+  }
+
   onShellDropHover(drop: ShellDrop | null): void {
     const cell =
       drop && drop.kind !== 'iconPack'
@@ -946,9 +1032,13 @@ export class DeckPageComponent {
       return;
     }
 
+    await this.saveApplicationWidget(cell, drop.path);
+  }
+
+  private async saveApplicationWidget(cell: { x: number; y: number }, path: string): Promise<void> {
     this.creatingWidgetCell.set(cell);
     try {
-      const result = await this.folderService.addWidgetFromApplication(cell.x, cell.y, drop.path);
+      const result = await this.folderService.addWidgetFromApplication(cell.x, cell.y, path);
       if (!result.success) {
         this.pageError.set(
           result.error?.message ||

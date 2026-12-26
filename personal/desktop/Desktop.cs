@@ -102,7 +102,8 @@ internal sealed partial class Desktop : Form
         start.Environment["MACRO_DECK_HTTPS_PORT"] = "8294";
         start.Environment.Remove("GVDECK_WIFI_IP");
         start.Environment.Remove("GVDECK_PHONE_IP");
-        start.Environment["GVDECK_WIFI"] = File.Exists(WifiMode) ? "1" : "0";
+        wifiAtLaunch = File.Exists(WifiMode);
+        start.Environment["GVDECK_WIFI"] = wifiAtLaunch ? "1" : "0";
         if (closing || IsDisposed) return;
         host = Process.Start(start) ?? throw new IOException("No se pudo iniciar GVDeckHost.");
         var file = Path.Combine(Path.GetTempPath(),"gv-deck-host.port");
@@ -164,6 +165,9 @@ internal sealed partial class Desktop : Form
             switch (message.WebMessageAsJson) {
                 case "\"gv-light\"": ApplyTheme(true); break;
                 case "\"gv-dark\"": ApplyTheme(false); break;
+                default:
+                    ReceiveApplicationDrop(message, source);
+                    break;
             }
         };
         await editor.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync("""

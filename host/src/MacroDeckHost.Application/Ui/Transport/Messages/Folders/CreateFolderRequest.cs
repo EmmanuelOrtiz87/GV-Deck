@@ -2,6 +2,7 @@ namespace MacroDeckHost.Application.Ui.Transport.Messages.Folders;
 
 public class CreateFolderRequest
 {
+	public string? StarterTemplate { get; set; }
 	public string ProfileId { get; set; } = string.Empty;
 	public string Name { get; set; } = string.Empty;
 	public string? ParentId { get; set; }

@@ -559,6 +559,12 @@
         <option>Aplicación activa</option>
         <option>Conexión</option>
         <option>Ocultar</option>
+        <option>Disco del sistema</option>
+        <option>Red · entrada</option>
+        <option>Red · salida</option>
+        <option>GPU</option>
+        <option>Temperatura de GPU</option>
+        <option>Otros discos · máximo</option>
       </select>
       <p>La vista previa usa ejemplos. El teléfono recibe los valores reales.</p>
       <h2>Iconos y logos</h2>
@@ -785,7 +791,7 @@
             (k === 'anim' || k === 'metric') &&
             Number.isInteger(v) &&
             v >= 0 &&
-            v <= (k === 'anim' ? 2 : 8)
+            v <= (k === 'anim' ? 2 : 14)
           )
             s[k] = v;
           if (
@@ -988,6 +994,13 @@
       ['Estudio de audio', '#151120', '#302448', '#ffb66e', 4, 1, 4],
       ['Directo', '#130e19', '#382131', '#ff7e9f', 2, 2, 6],
       ['Lectura', '#080b10', '#202733', '#f1f5fa', 0, 0, 8],
+      ['Productividad', '#0c1b25', '#194157', '#a1ede3', 1, 0, 6],
+      ['Desarrollo', '#0b1428', '#242e51', '#b6ccff', 2, 0, 1],
+      ['Streaming', '#210e25', '#522147', '#ffaaca', 2, 1, 11],
+      ['Multimedia', '#180e25', '#362459', '#e5c0ff', 4, 1, 5],
+      ['Juegos', '#0c1b1b', '#153e3a', '#72ffb7', 1, 2, 12],
+      ['Hogar', '#20150c', '#423223', '#ffcd96', 0, 0, 7],
+      ['GentleVanguard', '#0b1122', '#28214d', '#71e3f4', 2, 1, 2],
     ];
     for (const [name, back, face, rgb, finish, anim, metric] of profiles) {
       const button = document.createElement('button');
@@ -1151,7 +1164,7 @@
           k.onpointerdown = () => previewPress(k, s);
           if (s.anim) logo.classList.add(s.anim === 1 ? 'drift' : 'sway');
           k.append(logo);
-          if (s.metric > 0 && s.metric < 8) {
+          if (s.metric > 0 && s.metric !== 8 && s.metric <= 14) {
             k.style.position = 'relative';
             let badge = document.createElement('strong');
             badge.className = 'sampleWidget';
@@ -1164,6 +1177,13 @@
               '▶ Audio',
               'Editor',
               'Wi-Fi',
+              '',
+              'Disco 63%',
+              '↓ 8.20 Mb/s',
+              '↑ 1.40 Mb/s',
+              'GPU 42%',
+              'GPU 58 °C',
+              'Otros 76%',
             ][s.metric];
             k.append(badge);
           }

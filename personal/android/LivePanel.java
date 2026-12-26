@@ -31,6 +31,14 @@ final class LivePanel {
     private final TextView status;
     private AlertDialog dialog, prompt;
     private JSONObject data;
+    private final java.util.Map<String,BoardDesign.Trend> history=new java.util.HashMap<>();
+    private final Runnable expire=this::expireReadings;
+    private void expireReadings(){
+        history.clear();
+        data=null;
+        status.setText(t("Datos vencidos","Stale readings","Dados desatualizados"));
+        draw();
+    }
     private int page;
     private boolean closed, busy, usb;
     private String shape="";
@@ -160,6 +168,13 @@ final class LivePanel {
                 if(closed)return;
                 status.setText(label);
                 data=frame;
+                main.removeCallbacks(expire);
+                if(frame==null) history.clear();
+                else {
+                    for(String key:new String[]{"cpu","ram","disk","rxMbps","txMbps","gpu","gpuC","otherDisk"})
+                        history.computeIfAbsent(key,k->new BoardDesign.Trend()).add(frame.optDouble(key,Double.NaN));
+                    main.postDelayed(expire,12000);
+                }
                 draw();
                 main.postDelayed(this::refresh,frame==null?5000:3000);
             });
@@ -169,6 +184,39 @@ final class LivePanel {
     private String value(String key){return data.isNull(key)?"—":data.optString(key);}
     private int index;
     private int focus=-1;
+    private void metricCard(String title,String key){
+        boolean rate=key.endsWith("Mbps");
+        String value=rate?BoardDesign.rate(data.optDouble(key,Double.NaN)):pct(key);
+        if(key.equals("gpuC")) value=BoardDesign.temperature(data.optInt(key,-1));
+        card(title,value);
+        LinearLayout box=(LinearLayout)grid.getChildAt(index-1);
+        if(box.getChildCount()==2){
+            View chart=new View(app){
+                final android.graphics.Paint line=new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+                @Override protected void onDraw(android.graphics.Canvas canvas){
+                    BoardDesign.Trend series=history.get(key);
+                    if(series==null)return;
+                    double scale=rate?series.peak():key.equals("gpuC")?150:100;
+                    line.setColor(app.accent);
+                    line.setStrokeWidth(dp(2));
+                    line.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+                    float lastX=0,lastY=0;
+                    boolean connect=false;
+                    for(int i=0;i<series.size();i++){
+                        double sample=series.at(i);
+                        if(!Double.isFinite(sample)){connect=false;continue;}
+                        float x=dp(2)+(getWidth()-dp(4))*(30-series.size()+i)/29f;
+                        float y=dp(2)+(getHeight()-dp(4))*(1-(float)Math.min(1,sample/scale));
+                        if(connect)canvas.drawLine(lastX,lastY,x,y,line);
+                        else canvas.drawPoint(x,y,line);
+                        lastX=x; lastY=y; connect=true;
+                    }
+                }
+            };
+            box.addView(chart,new LinearLayout.LayoutParams(-1,dp(focus<0?32:110)));
+        }
+        box.getChildAt(2).invalidate();
+    }
     private void card(String title,String detail){
         LinearLayout box=(LinearLayout)grid.getChildAt(index);
         if(box==null){
@@ -299,8 +347,8 @@ final class LivePanel {
         } else if(data==null){
             card("GV Deck",t("Esperando datos","Waiting for data","Aguardando dados"));
         } else if(page==0){
-            card("CPU",pct("cpu"));
-            card("RAM",pct("ram"));
+            metricCard("CPU","cpu");
+            metricCard("RAM","ram");
             card(t("Batería PC","PC battery","Bateria PC"),pct("battery"));
             card(t("Volumen","Volume","Volume"),data.optBoolean("muted")?t("Silencio","Muted","Mudo"):pct("volume"));
             card(t("Multimedia","Media","Mídia"),value("media")+" ›");
@@ -308,14 +356,23 @@ final class LivePanel {
             musicCard.setOnClickListener(v->media());
             musicCard.setFocusable(true);
             card(t("En primer plano","Foreground","Em primeiro plano"),value("app"));
+            metricCard(t("Disco del sistema","System disk","Disco do sistema"),"disk");
+            metricCard(t("↓ Entrada","↓ Incoming","↓ Entrada"),"rxMbps");
+            metricCard(t("↑ Salida","↑ Outgoing","↑ Saída"),"txMbps");
+            metricCard("GPU","gpu");
+            metricCard("GPU °C","gpuC");
+            metricCard(t("Otros discos · máximo","Other disks · highest","Outros discos · máximo"),"otherDisk");
         }
         while(grid.getChildCount()>index)grid.removeViewAt(grid.getChildCount()-1);
     }
     private void openMixer(){
         if(closed || busy || !app.isResumedForBoard())return;
         android.webkit.WebView view=new android.webkit.WebView(app);
+        view.setFocusable(true);
+        view.setFocusableInTouchMode(true);
         view.setFilterTouchesWhenObscured(true);
         android.webkit.WebSettings settings=view.getSettings();
+        settings.setDomStorageEnabled(true);
         settings.setBlockNetworkLoads(true);
         settings.setAllowContentAccess(false);
         settings.setAllowFileAccess(false);
@@ -323,7 +380,7 @@ final class LivePanel {
         view.setWebChromeClient(new android.webkit.WebChromeClient(){
             @Override public boolean onJsConfirm(android.webkit.WebView source,String url,String message,android.webkit.JsResult result){
                 if(closed || !app.isResumedForBoard()){result.cancel();return true;}
-                app.dialog().setTitle(t("Secuencia de audio","Audio sequence","Sequência de áudio"))
+                app.dialog().setTitle(t("Confirmar acción","Confirm action","Confirmar ação"))
                     .setMessage(message)
                     .setPositiveButton(t("Ejecutar","Run","Executar"),(d,i)->result.confirm())
                     .setNegativeButton(android.R.string.cancel,(d,i)->result.cancel())
@@ -342,6 +399,23 @@ final class LivePanel {
                 main.post(()->{
                     if(closed || !popup.isShowing())return;
                     if("close".equals(action)){popup.dismiss();return;}
+                    if(action!=null && action.matches("spectrum|weather:[\\p{L} .'-]{2,48}|(?:ytm:)?(?:info|(?:play|pause|previous|next):[A-F0-9]{64})")){
+                        if(busy || !app.isResumedForBoard()){
+                            view.evaluateJavascript("widgetResponse(null)",null);return;
+                        }
+                        busy=true;
+                        commands.execute(()->{
+                            JSONObject response=null;
+                            try{response=transport.live(action);response.remove("devices");}
+                            catch(IOException|JSONException|RuntimeException unavailable){/* Render unavailable without retrying commands. */}
+                            String json=response==null?"null":response.toString();
+                            main.post(()->{
+                                busy=false;
+                                if(!closed && popup.isShowing())view.evaluateJavascript("widgetResponse(JSON.parse("+JSONObject.quote(json)+"))",null);
+                            });
+                        });
+                        return;
+                    }
                     if(action==null || !action.matches("mixer|(?:mix:[A-F0-9]{64}|volume):(?:100|[0-9]{1,2})")
                         || busy || !app.isResumedForBoard()){
                         view.evaluateJavascript("receive(null)",null);return;
@@ -368,6 +442,11 @@ final class LivePanel {
             java.util.Scanner reader=new java.util.Scanner(in,"UTF-8")){
             String html=reader.useDelimiter("\\A").next();
             popup.show();
+            // AlertDialog checks for native editors before the HTML inputs exist.
+            // Allow the WebView to connect to the IME once the dialog is installed.
+            popup.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
+            popup.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            view.requestFocus();
             popup.getWindow().setLayout((int)(app.getResources().getDisplayMetrics().widthPixels*.97),
                 (int)(app.getResources().getDisplayMetrics().heightPixels*.94));
             view.loadDataWithBaseURL("https://mixer.invalid/",html,"text/html","UTF-8",null);

@@ -25,10 +25,25 @@ node personal/validation/installer.ts
 node personal/desktop/package.ts (Join-Path $env:TEMP ("gv-build-"+[guid]::NewGuid())) --verify
 ```
 
+Para ensayar también la actualización, agregá `--upgrade-from RUTA` después de `--verify`. Usá la
+carpeta `isolated/test/v0.2` de un paquete anterior de laboratorio. La prueba copia ese árbol a un
+directorio nuevo, compara todos los archivos con la instalación limpia y comprueba que `/RESTORE`
+recupera el contenido original. Nunca uses la instalación personal como origen.
+
 El equipo de destino requiere Windows x64 y WebView2. USB necesita Android Platform Tools con
 ANDROID_HOME apuntando al directorio que contiene platform-tools. El instalador admite una
-instalación limpia o una actualización desde 1.6.0 hasta 2.0.0. Rechaza una ruta v0.2 que sea una
-unión. No lo ejecutes sobre una instalación de desarrollo con ese enlace.
+instalación limpia o una actualización desde las versiones enumeradas en el asistente, incluida
+2.5.0. Rechaza una ruta v0.2 que sea una unión. No lo ejecutes sobre una instalación de desarrollo
+con ese enlace.
+
+Para repetir la prueba de arrastre en Windows, ejecutá
+`dotnet run --project personal/validation/drop` desde el repositorio completo. WebView2 simula el
+arrastre de dos ejecutables de Windows, con y sin icono, y verifica la vista previa, la cancelación
+y la confirmación sin abrir los programas.
+
+Para generar una vista previa sin conexión de los gráficos de 2.7, ejecutá
+`node personal/validation/telemetry-preview.ts ejemplo.html`. Usá un destino nuevo. La página usa el
+gráfico del mezclador con datos simulados y bloquea conexiones de red.
 
 ## Operación
 

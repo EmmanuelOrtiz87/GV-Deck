@@ -22,6 +22,7 @@ internal sealed partial class Desktop
     };
     string? authorizedSerial;
     string usbState = "USB en espera";
+    string? usbHint;
     DateTime nextUsbCheck;
     CancellationTokenSource? usbAttempt;
     bool localReady;
@@ -55,6 +56,7 @@ internal sealed partial class Desktop
         localReady = false;
         usbAttempt?.Cancel();
         authorizedSerial = null;
+        usbHint = null;
         UpdateUsbControls();
     }
 
@@ -66,11 +68,12 @@ internal sealed partial class Desktop
         reconnect.Enabled = !closing && authorizedSerial != null && (automatic || usbAttempt == null);
     }
 
-    async Task RunUsb(bool automatic)
+    async Task RunUsb(bool automatic, bool inlineErrors = false)
     {
         if (closing || IsDisposed || !localReady || usbAttempt != null || host is not { HasExited: false }) return;
         if (automatic && (!reconnect.Checked || authorizedSerial == null)) return;
-        using var attempt = new CancellationTokenSource(TimeSpan.FromSeconds(12));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(12));
+        using var attempt = CancellationTokenSource.CreateLinkedTokenSource(timeout.Token);
         usbAttempt = attempt;
         UpdateUsbControls();
         try {
@@ -80,12 +83,19 @@ internal sealed partial class Desktop
             authorizedSerial = serial;
             usbConfirmed = DateTime.UtcNow;
             usbState = "USB activo";
+            usbHint = null;
         } catch (Exception e) when (e is IOException or OperationCanceledException or InvalidOperationException
             or System.ComponentModel.Win32Exception or UnauthorizedAccessException) {
             usbConfirmed = DateTime.MinValue;
             usbState = "USB en espera";
-            if (!automatic && !closing && !IsDisposed && e is not OperationCanceledException)
-                MessageBox.Show(this, e.Message, "GV Deck · USB");
+            usbHint = e switch {
+                OperationCanceledException when !timeout.IsCancellationRequested => null,
+                OperationCanceledException => "La conexión USB tardó demasiado. Revisá el cable y volvé a intentar.",
+                IOException => e.Message,
+                _ => "No se pudo iniciar ADB. Revisá los permisos de Android Platform Tools."
+            };
+            if (!automatic && !inlineErrors && !closing && !IsDisposed && usbHint != null)
+                MessageBox.Show(this, usbHint, "GV Deck · USB");
         } finally {
             nextUsbCheck = DateTime.UtcNow.AddSeconds(7);
             usbAttempt = null;

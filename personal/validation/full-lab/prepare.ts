@@ -7,6 +7,7 @@ const controllers = resolve(import.meta.dirname, '../../../host/src/MacroDeckHos
 for (const file of ['GvPanels.cs', 'GvTelemetry.cs', 'GvHardware.cs'])
   copyFileSync(join(controllers, file), join(target, file));
 copyFileSync(join(import.meta.dirname, 'Program.cs'), join(target, 'Program.cs'));
+copyFileSync(join(import.meta.dirname, 'Replica.cs'), join(target, 'Replica.cs'));
 writeFileSync(
   join(target, 'Full.csproj'),
   `<Project Sdk="Microsoft.NET.Sdk.Web">

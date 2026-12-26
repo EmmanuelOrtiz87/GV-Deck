@@ -17,12 +17,16 @@ if (!readFileSync(join(work, 'lab-only.flag'), 'utf8').includes('full-lab'))
 const read = (file: string) => readFileSync(file, 'utf8');
 const [url, token, pin] = read(join(work, 'session.txt')).trim().split(/\r?\n/);
 const keys = read(join(work, 'buttons.txt')).trim().split(/\r?\n/);
+const replica = process.argv[4] === '--replica';
+const packageId = 'app.gentlevanguard.deck.' + (replica ? 'replica27' : 'fulltest27');
+const name = replica ? 'GV Deck 2.7 Réplica' : 'GV Deck 2.7 Prueba';
 if (
   !/^https:\/\/(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)[\d.]+:\d+$/.test(url) ||
   new URL(url).port === '8294' ||
   !/^\w{48}$/.test(token) ||
   !/^[-a-zA-Z0-9+/]{43}=$/.test(pin) ||
-  keys.length !== 6 ||
+  keys.length !== (replica ? 25 : 6) ||
+  new Set(keys).size !== keys.length ||
   keys.some((k) => !/^b\/[0-9a-f-]{36}\/[0-9a-f-]{36}$/.test(k))
 )
   throw Error('Invalid test session');
@@ -60,18 +64,14 @@ edit(
   "if(lab)copyFileSync('AndroidManifest.xml',manifest);",
 );
 edit('build.ts', /if \(lab\) \{\s*const \{ telemetryPreview[\s\S]*?\n\}/, '');
-edit('build.ts', 'app.gentlevanguard.deck.lab27', 'app.gentlevanguard.deck.fulltest27');
-edit('AndroidManifest.xml', /android:label="GV Deck"/g, 'android:label="GV Deck 2.7 Prueba"');
+edit('build.ts', 'app.gentlevanguard.deck.lab27', packageId);
+edit('AndroidManifest.xml', /android:label="GV Deck"/g, 'android:label="' + name + '"');
 edit(
   'AndroidManifest.xml',
   /<intent-filter>\s*<action android:name="android.nfc.action.NDEF_DISCOVERED"[\s\S]*?<\/intent-filter>/,
   '',
 );
-edit(
-  'AndroidManifest.xml',
-  'app.gentlevanguard.deck.press',
-  'app.gentlevanguard.deck.fulltest27.press',
-);
+edit('AndroidManifest.xml', 'app.gentlevanguard.deck.press', packageId + '.press');
 edit(
   'AndroidManifest.xml',
   'android:targetActivity=".DeckActivity"',
@@ -100,11 +100,15 @@ edit(
     'prefs.edit().putBoolean("labInit",true).putBoolean("switchRoute",false).putInt("idleDim",1).putInt("idlePanel",2).putString("origin","' +
       url +
       '").apply();',
-    'getSharedPreferences("boardStyles",0).edit()' +
-      keys
-        .map((key, i) => '.putInt("metric:' + key + '",' + [0, 9, 10, 11, 12, 2][i] + ')')
-        .join('') +
-      '.apply();}',
+    replica
+      ? 'getSharedPreferences("boardStyles",0).edit().putString("studioAuto:' +
+        pin +
+        '","").apply();}'
+      : 'getSharedPreferences("boardStyles",0).edit()' +
+        keys
+          .map((key, i) => '.putInt("metric:' + key + '",' + [0, 9, 10, 11, 12, 2][i] + ')')
+          .join('') +
+        '.apply();}',
     'nsd = getSystemService(NsdManager.class);',
   ].join('\n'),
 );
@@ -139,10 +143,10 @@ function dump(...args: string[]) {
 const manifest = dump('xmltree', out, 'AndroidManifest.xml');
 const badging = dump('badging', out);
 if (
-  !badging.includes("package: name='app.gentlevanguard.deck.fulltest27'") ||
+  !badging.includes("package: name='" + packageId + "'") ||
   !badging.includes("launchable-activity: name='app.gentlevanguard.deck.DeckActivity'") ||
   !/android:targetActivity[^\n]*="app\.gentlevanguard\.deck\.DeckActivity"/.test(manifest) ||
   /android:targetActivity[^\n]*="\./.test(manifest)
 )
   throw Error('Identidad o alias incorrecto en la APK aislada');
-copyFileSync(out, join(work, 'GV-Deck-2.7-Prueba.apk'), 1);
+copyFileSync(out, join(work, replica ? 'GV-Deck-2.7-Replica.apk' : 'GV-Deck-2.7-Prueba.apk'), 1);

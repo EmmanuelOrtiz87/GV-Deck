@@ -5,6 +5,17 @@ using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
 
 
+static Replica ReadVisuals() => Replica.Load(
+    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GVDeck", "data"),
+    Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GVDeck", "Studio"));
+if (args is ["--check-replica"])
+{
+    var snapshot = ReadVisuals();
+    snapshot.Verify();
+    Console.WriteLine("Réplicas · 25 posiciones, 22 iconos y 3 controles verificados sin abrir puertos.");
+    return;
+}
+if (args.Length < 2) throw new ArgumentException("Faltan las IP de la PC y del teléfono");
 var ip = IPAddress.Parse(args[0]); var phone = IPAddress.Parse(args[1]);
 bool Private(IPAddress host)
 {
@@ -21,21 +32,15 @@ using var crt = X509CertificateLoader.LoadPkcs12(tmp.Export(X509ContentType.Pfx)
 var b = WebApplication.CreateBuilder(); b.Logging.ClearProviders(); b.Logging.AddSimpleConsole(); b.Logging.SetMinimumLevel(LogLevel.Warning);
 b.WebHost.ConfigureKestrel(k => { k.AddServerHeader = false; k.Listen(ip, 0, o => o.UseHttps(crt)); });
 var app = b.Build();
-var folder = Guid.NewGuid().ToString(); var client = Guid.NewGuid().ToString();
+if (args.Length > 2 && (args.Length != 3 || args[2] != "--replica")) throw new ArgumentException("Modo desconocido");
+var replica = args.Length == 3 ? ReadVisuals() : null;
+replica?.Verify();
+var initial = replica?.Start ?? Guid.NewGuid().ToString();
+var client = Guid.NewGuid().ToString();
 string[] names = ["Probar", "Disco", "Entrada", "Salida", "GPU", "RAM"];
-var entries = names.Select((name, i) => new
-{
-    key = "b/" + folder + "/" + Guid.NewGuid(),
-    label = "Lab 2.7 · " + name,
-    digest = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)).ToLowerInvariant(),
-    x = i % 3,
-    y = i / 3,
-    width = 1,
-    height = 1,
-    columns = 3,
-    rows = 2,
-    artwork = new { Title = name, ActionTitle = name }
-}).ToArray();
+var entries = replica?.Entries ?? names.Select((name, i) =>
+    new Tile($"b/{initial}/{Guid.NewGuid()}", "Lab 2.7 · " + name, i % 3, i / 3, 3, 2,
+        new { Title = name, ActionTitle = name })).ToArray();
 int presses = 0, seq = 0, subscriptions = 0, samples = 0, peak = 0;
 long cut = 0;
 object gate = new();
@@ -54,7 +59,7 @@ app.Run(async ctx =>
     var path = ctx.Request.Path.Value;
     var ct = ctx.RequestAborted;
     if (!phone.Equals(ctx.Connection.RemoteIpAddress) || ctx.Request.Method != "POST" || ctx.Request.Headers.Authorization.ToString() != "Bearer " + token || ctx.Request.ContentLength is null or > 8192 ||
-    path is not ("/api/gv-board" or "/api/gv-live" or "/api/gv-media" or "/api/actions/widget"))
+    path is not ("/api/gv-board" or "/api/gv-live" or "/api/gv-media" or "/api/actions/widget" or "/api/gv-studio"))
     {
         ctx.Response.StatusCode = 404; return;
     }
@@ -65,14 +70,40 @@ app.Run(async ctx =>
         using var doc = await System.Text.Json.JsonDocument.ParseAsync(ctx.Request.Body, cancellationToken: ct);
         var j = doc.RootElement; if (j.ValueKind != System.Text.Json.JsonValueKind.Object) { ctx.Response.StatusCode = 400; return; }
         string? Field(string key) => j.TryGetProperty(key, out var v) && v.ValueKind == System.Text.Json.JsonValueKind.String ? v.GetString() : null;
+        if (path == "/api/gv-studio")
+        {
+            if (replica == null || Field("since") is not string since || j.EnumerateObject().Count() != 1)
+            {
+                ctx.Response.StatusCode = 403;
+                return;
+            }
+            if (since == "")
+            {
+                await ctx.Response.WriteAsJsonAsync(new { revision = client, styles = replica.Styles }, ct);
+                Log("style delivered");
+            }
+            else await ctx.Response.WriteAsJsonAsync(new { revision = client }, ct);
+            return;
+        }
         if (path == "/api/gv-board")
         {
+            if (j.TryGetProperty("previewClose", out var preview) && preview.ValueKind == System.Text.Json.JsonValueKind.True)
+            {
+                await ctx.Response.WriteAsJsonAsync(new { token = client, title = "Simulación · No se cerrará ninguna ventana" }, ct);
+                return;
+            }
+            var folder = Field("folder") ?? initial;
+            var count = entries.Count(e => e.key.Split('/')[1] == folder);
+            if (count == 0) { ctx.Response.StatusCode = 404; return; }
+            var frame = System.Text.Json.JsonSerializer.Serialize(new { folder, client, entries, art = replica?.Art });
             var id = Interlocked.Increment(ref subscriptions); Log($"board {id} count={presses}");
             ctx.Response.ContentType = "application/x-ndjson";
+            await ctx.Response.WriteAsync(frame + "\n", ct);
+            Log($"tiles={count} icons={replica?.Art.Count ?? 0}");
             while (!ct.IsCancellationRequested && !app.Lifetime.ApplicationStopping.IsCancellationRequested)
             {
                 if (Interrupted()) { ctx.Abort(); return; }
-                await ctx.Response.WriteAsync(System.Text.Json.JsonSerializer.Serialize(new { folder, client, entries }) + "\n", ct);
+                await ctx.Response.WriteAsync("\n", ct);
                 await ctx.Response.Body.FlushAsync(ct);
                 await Task.Delay(1500, ct);
             }
@@ -80,8 +111,9 @@ app.Run(async ctx =>
         }
         if (path == "/api/actions/widget")
         {
+            var folder = Field("folderId");
             int index = Array.FindIndex(entries, e => e.key == "b/" + folder + "/" + Field("widgetId") && e.digest == Field("widgetDigest"));
-            bool success = index >= 0 && Field("folderId") == folder && Field("clientId") == client && Field("triggerType") == "onShortPress";
+            bool success = index >= 0 && Field("clientId") == client && Field("triggerType") == "onShortPress";
             if (success) Log($"tap {index} count={Interlocked.Increment(ref presses)}");
             await ctx.Response.WriteAsJsonAsync(new { success }, ct); return;
         }

@@ -8,15 +8,12 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Aplicación de escritorio · 1 (`Program.cs`)
-- Documentación · 1 (`README.md`)
+- Aplicación de escritorio · 2 (`Program.cs`, `Replica.cs`)
+- Documentación · 4 (`README.md`, `uso.md`, …)
+- Interfaz y recursos · 1 (`guia.html`)
 - Otros componentes · 3 (`build.ts`, `download.ts`, …)
-- Declaración afectada · `Usage`
-- Declaración afectada · `dump`
-- Declaración afectada · `edit`
-- Declaración afectada · `report`
 
-Árbol de referencia · 72381392240ba610
+Árbol de referencia · a66015f2817829c4
 
 ## Temas del manual
 

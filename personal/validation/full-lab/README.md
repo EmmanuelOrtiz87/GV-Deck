@@ -56,3 +56,33 @@ node "$lab/download.ts" $ipPC $ipTelefono $hash
    la respuesta de las barras. Detener el espectro y volver al tablero.
 5. Crear el archivo vacío `finish`, comprobar el cierre de los puertos y comparar las huellas del
    perfil y Wi-Fi con las iniciales. El host finaliza automáticamente a los 30 minutos.
+
+## Réplica visual opcional
+
+Con autorización del propietario, preparar una carpeta nueva como arriba y ejecutar desde ella la
+comprobación sin puertos y luego el host de réplica. La sesión normal conserva los seis botones de
+ejemplo y no consulta el perfil.
+
+```powershell
+dotnet bin/Release/net10.0/Full.dll --check-replica
+dotnet bin/Release/net10.0/Full.dll $ipPC $ipTelefono --replica
+```
+
+Se espera un perfil con dos carpetas de 15 y 10 botones individuales en cuadrículas de 5 × 3, 22
+iconos WebP de 128 píxeles y tres controles de ventana. El host lee en memoria el perfil, los
+paquetes de iconos y el diseño global de salida del Estudio de Windows. El catálogo usa
+identificadores aleatorios. El móvil recibe los recursos visuales por HTTPS. No se transmiten los
+flujos de acciones ni se extraen preferencias de la app Android habitual.
+
+En otro proceso con las mismas variables, compilar y entregar la APK de réplica.
+
+```powershell
+Set-Location $work
+node "$lab/build.ts" $cache $work --replica
+$hash = (Get-FileHash ./GV-Deck-2.7-Replica.apk).Hash
+node "$lab/download.ts" $ipPC $ipTelefono $hash --replica
+```
+
+Comprobar el paquete `app.gentlevanguard.deck.replica27`. Esperar la primera lectura de diseño y
+comparar las dos carpetas. Los toques se cuentan y la vista previa de cierre es ficticia. El host
+rechaza las escrituras del Estudio. Cerrar ambos servidores como en la sesión normal.

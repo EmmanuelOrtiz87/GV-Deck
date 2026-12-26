@@ -1,5 +1,8 @@
 # GV Deck
 
+**GV Deck 2.7 Réplica** permite comparar el tablero de 25 botones en una instalación de
+prueba independiente. La sesión es temporal y los toques no ejecutan acciones en Windows.
+
 ![GentleVanguard · GV Deck · Atajos de Windows desde tu teléfono](cover.png)
 
 **Controlá tu PC desde Android.** Convertí el teléfono en una botonera para abrir aplicaciones,

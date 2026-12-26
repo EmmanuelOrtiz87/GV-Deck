@@ -8,15 +8,11 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Android · 1 (`LivePanel.java`)
-- Aplicación de escritorio · 2 (`Program.cs`, `WindowsPlayer.cs`)
-- Documentación · 4 (`README.md`, `uso.md`, …)
-- Interfaz y recursos · 2 (`guia.html`, `mixer.html`)
-- Otros componentes · 3 (`build.ts`, `download.ts`, …)
-- Pruebas · 1 (`control.test.ts`)
-- Escenario de prueba · `Widgets Android conservan tareas y escalas sin reactivar el espectro`
+- Documentación · 3 (`README.md`, `uso.md`, …)
+- Interfaz y recursos · 1 (`guia.html`)
+- Otros componentes · 1 (`installer.ts`)
 
-Árbol de referencia · 216ae6b91bda0004
+Árbol de referencia · 10a3aee314cad99d
 
 ## Temas del manual
 

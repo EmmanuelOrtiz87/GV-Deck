@@ -3,7 +3,9 @@
 **GV Deck 2.7 RC1.** Instalá la app independiente desde el QR temporal. Si Android propone
 reemplazar otra edición, cancelá. En Vivo → Mezcla → Widgets, activá el espectro y tocá Reproducir
 en Multimedia. Vas a escuchar un tono suave de hasta 12 segundos en la PC. Probá Siguiente y Pausa.
-El tablero cuenta los toques sin ejecutar atajos.
+El tablero cuenta los toques sin ejecutar atajos. Tocá Nueva tarea o Ciudad para escribir con el
+teclado de Android. En Tareas, tocá Añadir y marcá la tarea para actualizar el contador. En Clima,
+Consultar envía la ciudad a Open-Meteo.
 
 **GV Deck 2.7 Réplica** permite comparar el tablero de 25 botones en una instalación de prueba
 independiente. La sesión es temporal y los toques no ejecutan acciones en Windows.

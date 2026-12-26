@@ -8,9 +8,13 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Documentación · 1 (`README.md`)
+- Android · 1 (`LivePanel.java`)
+- Documentación · 3 (`README.md`, `uso.md`, …)
+- Interfaz y recursos · 1 (`guia.html`)
+- Pruebas · 1 (`control.test.ts`)
+- Escenario de prueba · `Android permite el teclado en Widgets después de abrir el diálogo`
 
-Árbol de referencia · 429a4e4cb94dbf80
+Árbol de referencia · 5f22767f9efb673e
 
 ## Temas del manual
 
@@ -70,6 +74,7 @@ Son escenarios declarados. El resultado se comprueba al ejecutar las pruebas.
 - `--quit with no running app exits without starting one`
 - `A3: authenticated + reconnecting + installing shows the preparing-update message`
 - `A8: the message updates reactively as the phase moves from installing to failed`
+- `Android permite el teclado en Widgets después de abrir el diálogo`
 - `Back after the profile it came from was deleted stays on the current profile`
 - `Change Profile switches to the grid and start folder of the target profile`
 - `Ctrl+Shift+C with several widgets selected copies neither a style nor the widgets`
@@ -79,9 +84,8 @@ Son escenarios declarados. El resultado se comprueba al ejecutar las pruebas.
 - `D3: a state operator with an empty left operand is still meaningless`
 - `D5: a variable left operand with isNotEmpty and a blank right is complete and valid`
 - `Delete opens a confirmation naming the number of selected widgets`
-- `Delete then confirm issues ONE batch delete request listing all ids, not N requests`
 
-Se muestran 15 de 6679 entradas.
+Se muestran 15 de 6680 entradas.
 
 ## Documentos relacionados
 

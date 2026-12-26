@@ -368,6 +368,8 @@ final class LivePanel {
     private void openMixer(){
         if(closed || busy || !app.isResumedForBoard())return;
         android.webkit.WebView view=new android.webkit.WebView(app);
+        view.setFocusable(true);
+        view.setFocusableInTouchMode(true);
         view.setFilterTouchesWhenObscured(true);
         android.webkit.WebSettings settings=view.getSettings();
         settings.setBlockNetworkLoads(true);
@@ -439,6 +441,11 @@ final class LivePanel {
             java.util.Scanner reader=new java.util.Scanner(in,"UTF-8")){
             String html=reader.useDelimiter("\\A").next();
             popup.show();
+            // AlertDialog checks for native editors before the HTML inputs exist.
+            // Allow the WebView to connect to the IME once the dialog is installed.
+            popup.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM);
+            popup.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+            view.requestFocus();
             popup.getWindow().setLayout((int)(app.getResources().getDisplayMetrics().widthPixels*.97),
                 (int)(app.getResources().getDisplayMetrics().heightPixels*.94));
             view.loadDataWithBaseURL("https://mixer.invalid/",html,"text/html","UTF-8",null);

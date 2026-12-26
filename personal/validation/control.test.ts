@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { chromium, webkit } from 'playwright';
 import { telemetryPreview } from './telemetry-preview.ts';
@@ -10,6 +11,19 @@ import {
   parsePair,
   startPanel,
 } from '../portable/control.ts';
+test('Android permite el teclado en Widgets después de abrir el diálogo', () => {
+  // Browser fill() bypasses the Android window flag. Also test the real IME on device.
+  const java = readFileSync(new URL('../android/LivePanel.java', import.meta.url), 'utf8');
+  const mixer = java.slice(java.indexOf('private void openMixer()'));
+  const show = mixer.indexOf('popup.show()');
+  const load = mixer.indexOf('view.loadDataWithBaseURL');
+  assert.ok(show >= 0 && load > show);
+  const setup = mixer.slice(show, load);
+  assert.match(setup, /clearFlags\([^)]*FLAG_ALT_FOCUSABLE_IM\)/);
+  assert.match(setup, /setSoftInputMode\([^)]*SOFT_INPUT_ADJUST_RESIZE\)/);
+  assert.match(setup, /view\.requestFocus\(\)/);
+});
+
 test('Solo QR nuevos de una red local con huella', () => {
   const qr =
     'GVD2|https://192.168.1.4:8294|' +

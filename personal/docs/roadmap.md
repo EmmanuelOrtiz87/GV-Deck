@@ -1,9 +1,18 @@
 # GV Deck · Plan de versiones 2.5 a 3.0
 
 Actualizado el 26 de diciembre de 2026. Windows y Android siguen siendo las plataformas principales.
-La versión instalada es 2.5. Las candidatas 2.6 y 2.7 siguen en pruebas. Las siguientes etapas no
-tienen fecha de publicación. Las casillas indican trabajo verificado en código, pendiente de
-distribuir salvo que el historial de cambios diga lo contrario.
+La migración comprobada usa Windows 2.7.0 con la revisión de audio y Android 2.7.1. Las casillas
+separan la evidencia disponible de las validaciones pendientes. Las versiones posteriores todavía no
+tienen fecha de publicación.
+
+### Verificación en producción
+
+- [x] Actualizar desde 2.5 conservando la vinculación, las dos carpetas y los 25 botones. Probar los
+      15 controles de Home y los 10 de Escritorios con destinos reales.
+- [x] Recuperar Escritorios después de interrumpir Wi-Fi durante diez segundos en Android 2.7.1.
+- [x] Comprobar lecturas simultáneas durante 20 segundos de espectro y detenerlo manualmente.
+      Bloquear el teléfono y verificar el retorno de métricas sin reactivar la captura.
+- [x] Ensayar la reversión de Windows sobre una copia y comparar los 944 archivos restaurados.
 
 ## Qué queremos simplificar
 
@@ -84,9 +93,10 @@ antes de guardar. Ningún archivo arrastrado obtiene permisos de ejecución auto
 - [x] Graficar hasta 30 lecturas en Vivo y en el mezclador. Mantener el historial en memoria.
       Integrar los tres indicadores nuevos en el Estudio y las teclas de Android, sin reasignar los
       valores de diseños anteriores.
-- [ ] Validar el comportamiento en Android físico, el consumo y el retorno tras suspensión.
+- [x] Volver a abrir Android tras cerrarlo desde Recientes y comprobar la escala y una tarea
+      marcada.
 
-### Próximos bloques
+### Sensores y widgets
 
 - [x] Incorporar la carga del motor de GPU más ocupado, la temperatura máxima que informa WDDM y la
       ocupación máxima de los otros volúmenes fijos. Mostrar una raya si falta la lectura.
@@ -96,11 +106,11 @@ antes de guardar. Ningún archivo arrastrado obtiene permisos de ejecución auto
 - [x] Atenuar el panel y rotar sus gráficos cada 15 segundos a pedido. Frenar al interactuar.
 - [x] Ampliar cada widget y ajustar su escala en el panel compartido por Android y Control Web.
 - [x] Mostrar título, artista y carátula de un reproductor conectado. Confirmar cada control.
-- [x] Consultar el clima por ciudad con Open-Meteo, llevar tareas de sesión y visualizar 16 bandas
+- [x] Consultar el clima por ciudad con Open-Meteo, guardar tareas en Android y visualizar 16 bandas
       de la salida de Windows a pedido.
 - [ ] Verificar en Android físico el consumo con audio real, el retorno desde segundo plano y la
-      carátula de un reproductor vinculado. Probar además la reproducción de YouTube y evaluar un
-      panel dedicado.
+      carátula de un reproductor vinculado. Las sesiones generales de Windows quedan fuera del
+      selector. Probar además la reproducción de YouTube y evaluar un panel dedicado.
 - [x] Agregar reloj y rotación de fecha, batería y transporte al reposo nativo. Conservar la
       atenuación anterior de forma predeterminada y consumir el primer toque.
 - [x] Probar el espectro en Windows con silencio y un tono de 1 kHz por la salida WASAPI. Verificar

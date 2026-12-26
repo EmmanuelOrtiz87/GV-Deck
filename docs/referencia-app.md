@@ -8,15 +8,11 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Aplicación de escritorio · 3 (`GvAudioDevices.cs`, `GvMixer.cs`, …)
-- Documentación · 3 (`README.md`, `uso.md`, …)
+- Documentación · 6 (`CHANGELOG.md`, `README.md`, …)
 - Interfaz y recursos · 1 (`guia.html`)
-- Pruebas · 1 (`GvLiveTests.cs`)
-- Declaración afectada · `GvAudioDevices`
-- Declaración afectada · `GvLiveTests`
-- Declaración afectada · `GvMixer`
+- Pruebas · 1 (`control.test.ts`)
 
-Árbol de referencia · 37dc4d77dfe86cba
+Árbol de referencia · 910a910207673eca
 
 ## Temas del manual
 
@@ -87,7 +83,7 @@ Son escenarios declarados. El resultado se comprueba al ejecutar las pruebas.
 - `D3: a state operator with an empty left operand is still meaningless`
 - `D5: a variable left operand with isNotEmpty and a blank right is complete and valid`
 
-Se muestran 15 de 6682 entradas.
+Se muestran 15 de 6684 entradas.
 
 ## Documentos relacionados
 

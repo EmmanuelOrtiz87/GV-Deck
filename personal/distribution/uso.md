@@ -1,45 +1,37 @@
 # GV Deck · Guía de uso
 
-## Paneles en desarrollo para 2.7
+## Paneles de 2.7
+
+**Paquete 2.7.0.** El archivo `GV-Deck-2.7.0-Android.apk` instala Android **2.7.1**. El instalador
+de Windows incluye la corrección de audio. Si ya usás Windows 2.7.0, evitá reinstalar la misma
+versión.
+
+**Multimedia.** En **Vivo → Mezcla → Widgets**, **Reproductor activo** selecciona una integración
+conectada a GV Deck, como Spotify, Jellyfin o YouTube Music Desktop. La carátula depende de esa
+integración. Si escuchás audio en Windows y ves **Sin reproductor**, verificá la conexión del
+servicio. Las teclas multimedia de Home y el espectro funcionan por separado.
 
 **Audio de Windows 2.7.** En Vivo → Mezcla → Widgets, activá el espectro para ver las bandas de la
 salida de Windows. Podés consultar el volumen y el silencio en paralelo. Tocá **Detener espectro**
-al terminar.
+al terminar. También se detiene al salir de Widgets o bloquear el teléfono.
 
 **Android 2.7.1 con Windows 2.7.0.** Elegí **Actualizar** en Android para conservar la vinculación.
 Si abrís los ajustes rápidos y volvés al mismo tablero, la app solicita la carpeta que estabas
 usando. Esperá a que reaparezcan los botones antes de tocar uno. La reconexión no repite acciones.
 Si la carpeta ya no existe, el servidor elige una disponible.
 
-**GV Deck 2.7 RC2.** Instalá la app independiente desde el QR temporal. Al abrir el tablero, RC2
-verifica las 25 rutas sin ejecutar atajos. En Vivo → Mezcla → Widgets, elegí Reproductor activo.
-Confirmar un control afecta a la sesión multimedia real de Windows. La consulta de clima envía la
-ciudad a Open-Meteo.
-
-**GV Deck 2.7 RC1.** Instalá la app independiente desde el QR temporal. Si Android propone
-reemplazar otra edición, cancelá. En Vivo → Mezcla → Widgets, activá el espectro y tocá Reproducir
-en Multimedia. Vas a escuchar un tono suave de hasta 12 segundos en la PC. Probá Siguiente y Pausa.
-El tablero cuenta los toques sin ejecutar atajos. Tocá Nueva tarea o Ciudad para escribir con el
-teclado de Android. En Tareas, tocá Añadir y marcá la tarea para actualizar el contador. En Clima,
-Consultar envía la ciudad a Open-Meteo.
-
-**GV Deck 2.7 Réplica.** Escaneá el QR de la sesión e instalá la app independiente. Si Android te
-ofrece actualizar la habitual, cancelá. Esperá unos segundos a que llegue el diseño y cambiá de
-carpeta para comparar los botones y los iconos. El host solo cuenta los toques de prueba. Al cerrar
-la sesión, la réplica queda desconectada y podés volver a GV Deck.
-
 **Servicios opcionales de 2.7.** El host consulta Open-Meteo solo cuando pedís el clima. Envía la
 ciudad indicada y usa las coordenadas de la primera coincidencia. Conserva esa consulta en memoria
 diez minutos. El espectro usa WASAPI y NAudio para analizar la salida predeterminada de Windows.
 Solo transmite 16 niveles, sin guardar audio ni acceder al micrófono. Requiere el nuevo host.
 
-**Mezcla → Widgets (2.7 en desarrollo).** Tocá **Ampliar** y mové el deslizador para ajustar la
-escala del 100 % al 180 %. **Reducir** devuelve el tamaño compacto. Los tamaños y hasta 50 tareas se
-conservan en la app Android desde RC2. En el navegador duran hasta cerrar el panel. Tocá una tarea
-para marcarla o desmarcarla. La cruz elimina y permite deshacer el último borrado. El panel
-multimedia muestra la carátula si el reproductor la ofrece y pide confirmación antes de cambiar la
-reproducción. En **Clima**, verificá la ciudad y el país del resultado. En **Espectro de audio**,
-tocá **Activar espectro**. Cambiar de pestaña o esconder el panel detiene el muestreo.
+**Mezcla → Widgets (2.7).** Tocá **Ampliar** y mové el deslizador para ajustar la escala del 100 %
+al 180 %. **Reducir** devuelve el tamaño compacto. Los tamaños y hasta 50 tareas se conservan en la
+app Android. En el navegador duran hasta cerrar el panel. Tocá una tarea para marcarla o
+desmarcarla. La cruz elimina y permite deshacer el último borrado. El panel multimedia muestra la
+carátula si el reproductor la ofrece y pide confirmación antes de cambiar la reproducción. En
+**Clima**, verificá la ciudad y el país del resultado. En **Espectro de audio**, tocá **Activar
+espectro**. Cambiar de pestaña o esconder el panel detiene el muestreo.
 
 **Reposo en Android 2.7.** En **Atenuar panel**, elegí el intervalo y luego **Modo nocturno**. Podés
 dejar la atenuación habitual, mostrar un reloj o alternar fecha, batería y transporte cada 15
@@ -52,10 +44,9 @@ la apariencia y el indicador de la selección. Revisá la vista previa antes de 
 Widgets → Multimedia** elegí **YouTube Music Desktop** para controlar solo esa integración. Si falta
 la conexión, los controles quedan desactivados.
 
-**Candidata 2.7.0.** Podés actualizar Windows desde 2.5 o 2.6. Para volver atrás, elegí **Ayuda →
-Salir de GV Deck** y ejecutá el mismo instalador con `/RESTORE`. Esto solo restaura Windows. La APK
-general actualiza la aplicación habitual de Android. Para probar por separado, usá RC2 con un host
-temporal o **GV Deck Lab 2.7** con datos simulados.
+**Actualización a 2.7.0.** Podés actualizar Windows desde 2.5 o 2.6. Para volver atrás, elegí
+**Ayuda → Salir de GV Deck** y ejecutá el mismo instalador con `/RESTORE`. Esto solo restaura
+Windows. La APK general actualiza la aplicación habitual de Android.
 
 **Reloj y temporizador de 2.7.** En **Mezcla → Historial y dial**, elegí de 1 a 50 minutos y tocá
 **Iniciar**. Podés pausar, continuar, reiniciar y ampliar la cuenta. Al volver al panel se recalcula
@@ -63,15 +54,15 @@ el tiempo. El aviso es visual y se pierde si cerrás la sesión. El modo nocturn
 cambiar el brillo del teléfono. La rotación cambia el gráfico cada 15 segundos y se detiene al tocar
 otro control.
 
-**Sensores de 2.7 en desarrollo.** En el Estudio también podés elegir **GPU**, **Temperatura de
-GPU** y **Otros discos · máximo**. La carga corresponde al motor gráfico más ocupado. La temperatura
-es la mayor que informan los adaptadores compatibles. Otros discos muestra la ocupación más alta de
-los volúmenes fijos adicionales. Las lecturas pueden tardar dos actualizaciones. Si falta una
-medición, aparece una raya. Los gráficos no guardan datos en disco.
+**Sensores de 2.7.** En el Estudio también podés elegir **GPU**, **Temperatura de GPU** y **Otros
+discos · máximo**. La carga corresponde al motor gráfico más ocupado. La temperatura es la mayor que
+informan los adaptadores compatibles. Otros discos muestra la ocupación más alta de los volúmenes
+fijos adicionales. Las lecturas pueden tardar dos actualizaciones. Si falta una medición, aparece
+una raya. Los gráficos no guardan datos en disco.
 
-**En desarrollo para 2.7.** En **Vivo**, tocá CPU, RAM, GPU, disco o red para ampliar el gráfico.
-Desde **Mezcla → Historial y dial**, elegí **Sistema**, **Red**, **GPU y discos** o **Temperatura**.
-Las teclas pueden mostrar el espacio ocupado del disco del sistema y el tráfico de entrada o salida.
+**Gráficos de 2.7.** En **Vivo**, tocá CPU, RAM, GPU, disco o red para ampliar el gráfico. Desde
+**Mezcla → Historial y dial**, elegí **Sistema**, **Red**, **GPU y discos** o **Temperatura**. Las
+teclas pueden mostrar el espacio ocupado del disco del sistema y el tráfico de entrada o salida.
 
 En el Estudio, seleccioná **Indicador de la tecla** y elegí **Disco del sistema**, **Red · entrada**
 o **Red · salida**. Para conservar el indicador definido en el teléfono, dejá **Usar ajuste local**.
@@ -83,9 +74,9 @@ un cambio de conexión hacen falta dos lecturas. Una raya indica que falta una m
 
 Los gráficos guardan hasta 30 lecturas en memoria. El panel Vivo descarta datos sin actualizar
 después de 12 segundos y el mezclador después de 16. La escala de red se adapta al tráfico visible.
-Para recibir las nuevas mediciones se necesita también el host en desarrollo de 2.7.
+Para recibir las nuevas mediciones se necesita también el host de 2.7.
 
-## En desarrollo para Windows 2.6
+## Configuración en Windows
 
 ### Crear una carpeta con tres teclas
 
@@ -400,8 +391,8 @@ Si cambió la red, conectá ambos dispositivos a la misma red de confianza y toc
 2. Conectá la PC y el teléfono a la misma red privada. En Windows elegí Vincular teléfono. Solo si
    Wi-Fi está desactivado, elegí Configurar Wi-Fi y activá el acceso a la subred local.
 3. Si cambiaste la configuración, elegí Ayuda → Salir de GV Deck y volvé a abrirlo.
-4. En Windows elegí Vincular teléfono y, en 2.6, Ver QR Wi-Fi. En Android tocá Escanear QR, comprobá
-   la dirección de la PC y confirmá. Si el código vence, generá otro. Mantené el QR en privado.
+4. En Windows elegí Vincular teléfono y Ver QR Wi-Fi. En Android tocá Escanear QR, comprobá la
+   dirección de la PC y confirmá. Si el código vence, generá otro. Mantené el QR en privado.
 
 ## Diseños y botones
 

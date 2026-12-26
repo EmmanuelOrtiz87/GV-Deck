@@ -283,6 +283,8 @@ for (const engine of [chromium, webkit])
         document.querySelector('#playerStatus')?.textContent?.includes('YouTube'),
       );
       assert.ok(calls.includes('ytm:info'));
+      for (const button of ['#playToggle', '#next']) assert.ok(await page.isDisabled(button));
+      assert.ok(!calls.some((a) => /^ytm:(play|pause|next|previous):/.test(a)));
       await page.selectOption('#provider', '');
       await page.waitForSelector('#playToggle:enabled');
       await page.click('article:first-child h2 button');
@@ -572,6 +574,71 @@ test('Puente móvil simulado · una sesión cerrada no cambia el volumen general
     await page.click('#run');
     await page.getByText(/Sin conexión o volumen disponible/).waitFor();
     assert.deepEqual(calls, ['mixer', 'mixer']);
+  } finally {
+    await browser.close();
+  }
+});
+
+test('La guía distingue el paquete de Windows y la versión interna de Android', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+  const version = read('../android/AndroidManifest.xml').match(
+    /android:versionName="([^"]+)"/,
+  )?.[1];
+  const desktop = read('../desktop/Installer.nsi').match(/Name "GV Deck ([\d.]+)"/)?.[1];
+  assert.ok(version && desktop);
+  for (const path of [
+    '../../README.md',
+    '../docs/uso.md',
+    '../distribution/uso.md',
+    '../docs/guia.html',
+  ]) {
+    const doc = read(path);
+    assert.ok(doc.includes('Android ' + version + ' con Windows ' + desktop), path);
+    assert.doesNotMatch(
+      doc,
+      /Instalá la app independiente desde el QR temporal|Paneles en desarrollo/,
+    );
+  }
+  assert.ok(read('../UPGRADE.md').includes('GV-Deck-' + desktop + '-Windows-x64.exe /RESTORE'));
+});
+
+test('Widgets ampliados siguen accesibles al girar y salir detiene el espectro', async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 360, height: 800 } });
+    page.setDefaultTimeout(6000);
+    await page.route('https://panel.invalid/**', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: readFileSync(new URL('../design/mixer.html', import.meta.url), 'utf8'),
+      }),
+    );
+    await page.addInitScript('window.GVMix={post(){}}');
+    await page.goto('https://panel.invalid/');
+    await page.click('#widgets');
+    await page.click('article:first-child h2 button');
+    await page.locator('article.large .scale').press('End');
+    for (const [width, height] of [
+      [360, 800],
+      [800, 360],
+      [412, 915],
+      [915, 412],
+      [768, 1024],
+    ]) {
+      await page.setViewportSize({ width, height });
+      assert.ok(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        String(width),
+      );
+      for (const selector of ['#task', '#addTask', '#listen', 'article.large .scale']) {
+        await page.locator(selector).click({ trial: true });
+      }
+    }
+    await page.click('#listen');
+    assert.equal(await page.getAttribute('#listen', 'aria-pressed'), 'true');
+    await page.click('#sound');
+    await page.click('#widgets');
+    assert.equal(await page.getAttribute('#listen', 'aria-pressed'), 'false');
   } finally {
     await browser.close();
   }

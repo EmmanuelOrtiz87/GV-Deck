@@ -2,10 +2,10 @@
 
 ## Paneles en desarrollo para 2.7
 
-**GV Deck 2.7 Réplica.** Escaneá el QR de la sesión e instalá la app independiente. Si Android
-te ofrece actualizar la habitual, cancelá. Esperá unos segundos a que llegue el diseño y cambiá
-de carpeta para comparar los botones y los iconos. El host solo cuenta los toques de prueba.
-Al cerrar la sesión, la réplica queda desconectada y podés volver a GV Deck.
+**GV Deck 2.7 Réplica.** Escaneá el QR de la sesión e instalá la app independiente. Si Android te
+ofrece actualizar la habitual, cancelá. Esperá unos segundos a que llegue el diseño y cambiá de
+carpeta para comparar los botones y los iconos. El host solo cuenta los toques de prueba. Al cerrar
+la sesión, la réplica queda desconectada y podés volver a GV Deck.
 
 **Servicios opcionales de 2.7.** El host consulta Open-Meteo solo cuando pedís el clima. Envía la
 ciudad indicada y usa las coordenadas de la primera coincidencia. Conserva esa consulta en memoria

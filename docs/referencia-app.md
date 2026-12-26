@@ -8,12 +8,10 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Aplicación de escritorio · 2 (`Program.cs`, `Replica.cs`)
-- Documentación · 4 (`README.md`, `uso.md`, …)
+- Documentación · 3 (`README.md`, `uso.md`, …)
 - Interfaz y recursos · 1 (`guia.html`)
-- Otros componentes · 3 (`build.ts`, `download.ts`, …)
 
-Árbol de referencia · a66015f2817829c4
+Árbol de referencia · d17b1a67736b0221
 
 ## Temas del manual
 

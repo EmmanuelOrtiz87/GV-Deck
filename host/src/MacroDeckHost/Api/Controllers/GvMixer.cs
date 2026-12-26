@@ -18,7 +18,7 @@ internal static class GvMixer
 		T Own<T>(T item) where T : class { owned.Push(item); return item; }
 		try
 		{
-			var devices = Own((IDevices)new Devices());
+			var devices = Own((IDevices)MacroDeckHost.Integrations.System.Volume.GvAudioDevices.CreateEnumerator());
 			devices.Default(0, 1, out var output);
 			var iid = typeof(IManager).GUID;
 			Own(output).Activate(ref iid, 23, IntPtr.Zero, out var manager);
@@ -52,7 +52,6 @@ internal static class GvMixer
 	}
 
 	// Unused slots retain the vtable order from mmdeviceapi.h and audiopolicy.h.
-	[ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class Devices { }
 	[ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 	interface IDevices { void Skip(); void Default(int flow, int role, out IOutput output); }
 	[ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]

@@ -2,6 +2,10 @@
 
 ## Paneles en desarrollo para 2.7
 
+**Audio de Windows 2.7.** En Vivo → Mezcla → Widgets, activá el espectro para ver las bandas de la
+salida de Windows. Podés consultar el volumen y el silencio en paralelo. Tocá **Detener espectro**
+al terminar.
+
 **Android 2.7.1 con Windows 2.7.0.** Elegí **Actualizar** en Android para conservar la vinculación.
 Si abrís los ajustes rápidos y volvés al mismo tablero, la app solicita la carpeta que estabas
 usando. Esperá a que reaparezcan los botones antes de tocar uno. La reconexión no repite acciones.

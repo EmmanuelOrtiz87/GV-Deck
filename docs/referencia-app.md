@@ -8,13 +8,15 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Android · 3 (`AndroidManifest.xml`, `BoardTransport.java`, …)
+- Aplicación de escritorio · 3 (`GvAudioDevices.cs`, `GvMixer.cs`, …)
 - Documentación · 3 (`README.md`, `uso.md`, …)
 - Interfaz y recursos · 1 (`guia.html`)
-- Pruebas · 1 (`control.test.ts`)
-- Escenario de prueba · `Android retoma la carpeta de la sesión sin repetir la selección manual`
+- Pruebas · 1 (`GvLiveTests.cs`)
+- Declaración afectada · `GvAudioDevices`
+- Declaración afectada · `GvLiveTests`
+- Declaración afectada · `GvMixer`
 
-Árbol de referencia · c1cbafaeaef4f0df
+Árbol de referencia · 37dc4d77dfe86cba
 
 ## Temas del manual
 

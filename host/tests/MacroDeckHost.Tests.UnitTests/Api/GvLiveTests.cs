@@ -2,6 +2,7 @@ using System.Security.Claims;
 using MacroDeckHost.Api.Controllers;
 using MacroDeckHost.Application.Auth;
 using MacroDeckHost.Application.HostLocking;
+using MacroDeckHost.Integrations.System.Volume;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -71,6 +72,21 @@ public class GvLiveTests
 			.SelectMany(m => m.GetCustomAttributes(typeof(HttpPostAttribute), false))
 			.Cast<HttpPostAttribute>().Select(a => a.Template ?? "");
 		Assert.That(routes, Is.EquivalentTo(new[] { "", "/api/gv-media" }));
+	}
+
+	[Test]
+	public async Task VolumeReadsCanShareAnAudioEndpointWithNAudio()
+	{
+		if (!OperatingSystem.IsWindows()) Assert.Ignore("Windows only");
+		// Keep the NAudio wrapper alive without recording or modifying any audio.
+		using var devices = new NAudio.CoreAudioApi.MMDeviceEnumerator();
+		var service = VolumeServiceFactory.Create();
+		var target = AudioTarget.DefaultOutput;
+		var before = await service.GetVolumeAsync(target);
+		await service.GetMuteAsync(target);
+		var after = await service.GetVolumeAsync(target);
+		Assert.That(after.HasValue, Is.EqualTo(before.HasValue));
+		GC.KeepAlive(devices);
 	}
 
 	[Test]

@@ -43,10 +43,10 @@ la apariencia y el indicador de la selección. Revisá la vista previa antes de 
 Widgets → Multimedia** elegí **YouTube Music Desktop** para controlar solo esa integración. Si falta
 la conexión, los controles quedan desactivados.
 
-**Candidata 2.7.0.** Podés actualizar Windows desde 2.5 o 2.6. Para volver atrás, elegí
-**Ayuda → Salir de GV Deck** y ejecutá el mismo instalador con `/RESTORE`. Esto solo restaura
-Windows. La APK general actualiza la aplicación habitual de Android. Para probar por separado,
-usá RC2 con un host temporal o **GV Deck Lab 2.7** con datos simulados.
+**Candidata 2.7.0.** Podés actualizar Windows desde 2.5 o 2.6. Para volver atrás, elegí **Ayuda →
+Salir de GV Deck** y ejecutá el mismo instalador con `/RESTORE`. Esto solo restaura Windows. La APK
+general actualiza la aplicación habitual de Android. Para probar por separado, usá RC2 con un host
+temporal o **GV Deck Lab 2.7** con datos simulados.
 
 **Reloj y temporizador de 2.7.** En **Mezcla → Historial y dial**, elegí de 1 a 50 minutos y tocá
 **Iniciar**. Podés pausar, continuar, reiniciar y ampliar la cuenta. Al volver al panel se recalcula

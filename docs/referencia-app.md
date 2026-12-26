@@ -9,10 +9,8 @@ Edición independiente.
 ## Último ajuste registrado
 
 - Documentación · 3 (`README.md`, `uso.md`, …)
-- Interfaz y recursos · 1 (`guia.html`)
-- Otros componentes · 1 (`installer.ts`)
 
-Árbol de referencia · 10a3aee314cad99d
+Árbol de referencia · 26fcf6f223b345d4
 
 ## Temas del manual
 

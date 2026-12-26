@@ -8,12 +8,15 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Aplicación de escritorio · 1 (`GVDeck.csproj`)
-- Documentación · 3 (`README.md`, `uso.md`, …)
-- Interfaz y recursos · 1 (`guia.html`)
-- Otros componentes · 3 (`Installer.nsi`, `NAudio-LICENSE.txt`, …)
+- Aplicación de escritorio · 1 (`Program.cs`)
+- Documentación · 1 (`README.md`)
+- Otros componentes · 3 (`build.ts`, `download.ts`, …)
+- Declaración afectada · `Usage`
+- Declaración afectada · `dump`
+- Declaración afectada · `edit`
+- Declaración afectada · `report`
 
-Árbol de referencia · eb712fc144a354fb
+Árbol de referencia · 72381392240ba610
 
 ## Temas del manual
 

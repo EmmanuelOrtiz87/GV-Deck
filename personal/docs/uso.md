@@ -26,6 +26,11 @@ la apariencia y el indicador de la selección. Revisá la vista previa antes de 
 Widgets → Multimedia** elegí **YouTube Music Desktop** para controlar solo esa integración. Si falta
 la conexión, los controles quedan desactivados.
 
+**Candidata 2.7.0.** Windows admite la actualización desde 2.6 y conserva una copia para
+**/RESTORE**. Para pruebas en un teléfono usá exclusivamente **GV Deck Lab 2.7**. Su identificador
+termina en **lab27** y muestra los widgets con datos simulados, sin permisos de red ni acceso a los
+perfiles. El APK general sí corresponde a la aplicación habitual.
+
 **Reloj y temporizador de 2.7.** En **Mezcla → Historial y dial**, elegí de 1 a 50 minutos y tocá
 **Iniciar**. Podés pausar, continuar, reiniciar y ampliar la cuenta. Al volver al panel se recalcula
 el tiempo. El aviso es visual y se pierde si cerrás la sesión. El modo nocturno atenúa el panel sin

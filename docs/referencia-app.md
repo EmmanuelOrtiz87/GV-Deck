@@ -8,16 +8,12 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Android · 1 (`LivePanel.java`)
-- Aplicación de escritorio · 1 (`GvLiveMedia.cs`)
-- Documentación · 4 (`README.md`, `roadmap.md`, …)
-- Interfaz y recursos · 3 (`guia.html`, `mixer.html`, …)
-- Otros componentes · 2 (`control.ts`, `telemetry-preview.ts`)
-- Pruebas · 2 (`control.test.ts`, `studio.test.ts`)
-- Declaración afectada · `startPanel`
-- Declaración afectada · `telemetryPreview`
+- Aplicación de escritorio · 1 (`GVDeck.csproj`)
+- Documentación · 3 (`README.md`, `uso.md`, …)
+- Interfaz y recursos · 1 (`guia.html`)
+- Otros componentes · 3 (`Installer.nsi`, `NAudio-LICENSE.txt`, …)
 
-Árbol de referencia · e670f514fd1d10c0
+Árbol de referencia · eb712fc144a354fb
 
 ## Temas del manual
 

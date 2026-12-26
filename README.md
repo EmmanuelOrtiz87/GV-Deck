@@ -52,6 +52,12 @@ dejar la atenuación habitual, mostrar un reloj o alternar fecha, batería y tra
 segundos. El primer toque despierta el tablero. Se conservan el brillo del sistema y las
 preferencias de reposo.
 
+**Biblioteca y reproductor de 2.7.** En el Estudio, abrí **Biblioteca de diseños** y probá
+Productividad, Desarrollo, Streaming, Multimedia, Juegos, Hogar o GentleVanguard. Cada perfil cambia
+la apariencia y el indicador de la selección. Revisá la vista previa antes de aplicar. En **Mezcla →
+Widgets → Multimedia** elegí **YouTube Music Desktop** para controlar solo esa integración. Si falta
+la conexión, los controles quedan desactivados.
+
 **Reloj y temporizador de 2.7.** En **Mezcla → Historial y dial**, elegí de 1 a 50 minutos y tocá
 **Iniciar**. Podés pausar, continuar, reiniciar y ampliar la cuenta. Al volver al panel se recalcula
 el tiempo. El aviso es visual y se pierde si cerrás la sesión. El modo nocturno atenúa el panel sin

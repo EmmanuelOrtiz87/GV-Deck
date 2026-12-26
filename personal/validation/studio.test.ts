@@ -194,6 +194,22 @@ test('Estudio visual conserva la herencia y exporta solo estilos', async () => {
     await desktop.click('#apply');
     const updated = await desktop.evaluate(() => Reflect.get(window, 'last'));
     assert.deepEqual(updated.data[layout[0]!.key].cell, [0, 1, 2, 1]);
+    for (const [name, metric] of Object.entries({
+      Productividad: 6,
+      Desarrollo: 1,
+      Streaming: 11,
+      Multimedia: 5,
+      Juegos: 12,
+      Hogar: 7,
+      GentleVanguard: 2,
+    })) {
+      await desktop.click('#library');
+      await desktop.locator('#visualKits').getByText(name, { exact: true }).click();
+      await desktop.click('#apply');
+      const design = await desktop.evaluate(() => Reflect.get(window, 'last'));
+      assert.equal(design.data[layout[0]!.key].metric, metric);
+      assert.deepEqual(design.data[layout[0]!.key].cell, [0, 1, 2, 1]);
+    }
     await desktop.close();
   } finally {
     await browser.close();

@@ -377,7 +377,7 @@ final class LivePanel {
         view.setWebChromeClient(new android.webkit.WebChromeClient(){
             @Override public boolean onJsConfirm(android.webkit.WebView source,String url,String message,android.webkit.JsResult result){
                 if(closed || !app.isResumedForBoard()){result.cancel();return true;}
-                app.dialog().setTitle(t("Secuencia de audio","Audio sequence","Sequência de áudio"))
+                app.dialog().setTitle(t("Confirmar acción","Confirm action","Confirmar ação"))
                     .setMessage(message)
                     .setPositiveButton(t("Ejecutar","Run","Executar"),(d,i)->result.confirm())
                     .setNegativeButton(android.R.string.cancel,(d,i)->result.cancel())
@@ -396,7 +396,7 @@ final class LivePanel {
                 main.post(()->{
                     if(closed || !popup.isShowing())return;
                     if("close".equals(action)){popup.dismiss();return;}
-                    if(action!=null && action.matches("info|spectrum|weather:[\\p{L} .'-]{2,48}|(?:play|pause|previous|next):[A-F0-9]{64}")){
+                    if(action!=null && action.matches("spectrum|weather:[\\p{L} .'-]{2,48}|(?:ytm:)?(?:info|(?:play|pause|previous|next):[A-F0-9]{64})")){
                         if(busy || !app.isResumedForBoard()){
                             view.evaluateJavascript("widgetResponse(null)",null);return;
                         }

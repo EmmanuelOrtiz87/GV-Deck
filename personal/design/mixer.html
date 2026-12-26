@@ -406,6 +406,10 @@
   <div id="widgetsPage" hidden>
     <article>
       <h2>Multimedia</h2>
+      <select id="provider" aria-label="Reproductor">
+        <option value="">Reproductor activo</option>
+        <option value="ytm:">YouTube Music Desktop</option>
+      </select>
       <div id="track">
         <div id="art"><span id="musicNote">♪</span><img hidden id="cover" alt="Carátula" /></div>
         <div id="trackText">
@@ -650,13 +654,15 @@
         return;
       }
       const id = epoch;
-      const info = await requestWidget('info');
+      const info = await requestWidget($('provider').value + 'info');
       if (epoch !== id || !visibleWidgets()) return;
       showPlayer(info);
       $('playerStatus').textContent = player
         ? ''
         : info
-          ? 'Conectá un reproductor en GV Deck.'
+          ? $('provider').value
+            ? 'Conectá YouTube Music Desktop en GV Deck.'
+            : 'Conectá un reproductor en GV Deck.'
           : 'No se pudo actualizar.';
       playerTimer = setTimeout(refreshPlayer, 8000);
     }
@@ -676,7 +682,7 @@
         for (const button of ['previous', 'playToggle', 'next']) $(button).disabled = true;
         const result =
           (await waitForRead()) && epoch === current && player?.key === key
-            ? await requestWidget(action + ':' + key)
+            ? await requestWidget($('provider').value + action + ':' + key)
             : null;
         if (current !== epoch) return;
         $('playerStatus').textContent = result?.success
@@ -733,6 +739,7 @@
       if (visibleWidgets()) refreshPlayer();
     }
     document.addEventListener('visibilitychange', syncWidgets);
+    $('provider').onchange = syncWidgets;
     let secret = location.hash.slice(1);
     if (!bridge) {
       history.replaceState(null, '', location.pathname);

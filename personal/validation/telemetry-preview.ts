@@ -40,6 +40,7 @@ export function telemetryPreview() {
         brush.beginPath();brush.ellipse(64,64,53,18,i*.2,0,Math.PI*2);brush.stroke();
       }
       const bridge={post(action){
+        if(action.startsWith('ytm:'))action=action.slice(4);
         if(action==='info')return widgetResponse({available:true,playing:simulatedPlaying,title:['Órbita','Aurora'][simulatedIndex],
           artist:'GV · Demostración',key:'A'.repeat(64),cover:artCanvas.toDataURL().split(',')[1]});
         if(action==='spectrum')return widgetResponse({bands:Array.from({length:16},(_,i)=>simulatedPlaying?Math.round(50+35*Math.sin(i*.8+Date.now()/300)+10*Math.cos(i)):0)});

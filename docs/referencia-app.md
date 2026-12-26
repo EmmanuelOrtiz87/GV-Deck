@@ -8,13 +8,16 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Android · 5 (`AndroidManifest.xml`, `DeckActivity.java`, …)
+- Android · 1 (`LivePanel.java`)
+- Aplicación de escritorio · 1 (`GvLiveMedia.cs`)
 - Documentación · 4 (`README.md`, `roadmap.md`, …)
-- Interfaz y recursos · 1 (`guia.html`)
-- Pruebas · 1 (`Program.cs`)
-- Declaración afectada · `DeviceTest`
+- Interfaz y recursos · 3 (`guia.html`, `mixer.html`, …)
+- Otros componentes · 2 (`control.ts`, `telemetry-preview.ts`)
+- Pruebas · 2 (`control.test.ts`, `studio.test.ts`)
+- Declaración afectada · `startPanel`
+- Declaración afectada · `telemetryPreview`
 
-Árbol de referencia · 2aa1b431b195756e
+Árbol de referencia · e670f514fd1d10c0
 
 ## Temas del manual
 

@@ -216,6 +216,14 @@ for (const engine of [chromium, webkit])
         () => document.querySelector<HTMLImageElement>('#cover')?.naturalWidth === 1,
       );
       assert.equal(await page.innerText('#song'), 'Prueba <b>');
+      await page.selectOption('#provider', 'ytm:');
+      await page.waitForSelector('#song:text("Sin reproductor")');
+      await page.waitForFunction(() =>
+        document.querySelector('#playerStatus')?.textContent?.includes('YouTube'),
+      );
+      assert.ok(calls.includes('ytm:info'));
+      await page.selectOption('#provider', '');
+      await page.waitForSelector('#playToggle:enabled');
       await page.click('article:first-child h2 button');
       assert.equal(await page.locator('article.large').count(), 1);
       const scale = page.locator('article.large .scale');

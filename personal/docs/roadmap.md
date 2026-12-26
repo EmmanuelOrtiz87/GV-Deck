@@ -105,8 +105,11 @@ antes de guardar. Ningún archivo arrastrado obtiene permisos de ejecución auto
       atenuación anterior de forma predeterminada y consumir el primer toque.
 - [x] Probar el espectro en Windows con silencio y un tono de 1 kHz por la salida WASAPI. Verificar
       por separado la señal sintética y el recorrido por el dispositivo de audio.
-- Completar plantillas de productividad, desarrollo, streaming, multimedia, juegos, hogar y
-  GentleVanguard. Cada una debe funcionar con datos de ejemplo antes de pedir acceso a servicios.
+- [x] Siete plantillas visuales en el Estudio con indicadores de ejemplo y sin credenciales. Probar
+      que se conserva la geometría de la tecla y se puede deshacer.
+- [x] Seleccionar YouTube Music Desktop en el panel multimedia. Si el proveedor no está disponible,
+      impedir que se envíe el comando al reproductor activo. La reproducción de video en el panel
+      sigue pendiente.
 - Validar el cliente web en teléfonos antiguos. Mantener confirmación para acciones sensibles y
   estudiar permisos revocables por dispositivo para las de bajo riesgo.
 

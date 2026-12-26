@@ -30,6 +30,12 @@ public sealed partial class GvLiveController
 		if (Denied() is { } failure) return failure;
 		if (request.Id != "media" || request.Action is not { Length: > 0 and <= 160 }) return BadRequest();
 		var args = request.Action.Split(':');
+		var youtube = args[0] == "ytm";
+		if (youtube)
+		{
+			args = args[1..];
+			if (args is not (["info"] or ["play" or "pause" or "previous" or "next", { Length: 64 }])) return BadRequest();
+		}
 		if (args is ["spectrum"])
 		{
 			var bands = await GvPanels.Spectrum(ct);
@@ -61,7 +67,11 @@ public sealed partial class GvLiveController
 				if (Denied() is { } blocked) return blocked;
 				return Ok(new { success = await volume.SetVolumeAsync(AudioTarget.DefaultOutput, percent / 100f, ct) });
 			}
-			var state = music.GetAll().Where(p => p.IsConnected && !p.IsUnavailable)
+			var providers = youtube ? registry.GetInstances().Where(i =>
+				i.IntegrationId == MacroDeckHost.Integrations.YtmDesktop.YtmDesktopIntegration.IntegrationId)
+				.Select(i => i.InstanceId).ToHashSet(StringComparer.Ordinal) : null;
+			var state = music.GetAll().Where(p => p.IsConnected && !p.IsUnavailable &&
+				(providers is null || p.InstanceId is { } instanceId && providers.Contains(instanceId)))
 				.OrderByDescending(p => p.IsPlaying).FirstOrDefault();
 			if (state?.InstanceId is not { Length: > 0 } id || registry.GetPlayer(id) is not { } player)
 				return Ok(new { available = false });

@@ -417,7 +417,7 @@ export async function startPanel(
       }
       if (
         !closed &&
-        /^(?:info|spectrum|weather:[\p{L} .'-]{2,48}|(?:play|pause|previous|next):[A-F0-9]{64})$/u.test(
+        /^(?:spectrum|weather:[\p{L} .'-]{2,48}|(?:ytm:)?(?:info|(?:play|pause|previous|next):[A-F0-9]{64}))$/u.test(
           action,
         )
       ) {

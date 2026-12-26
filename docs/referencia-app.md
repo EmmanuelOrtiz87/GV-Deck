@@ -8,10 +8,12 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Documentación · 3 (`README.md`, `uso.md`, …)
+- Aplicación de escritorio · 2 (`CandidatePlayer.cs`, `Program.cs`)
+- Documentación · 4 (`README.md`, `uso.md`, …)
 - Interfaz y recursos · 1 (`guia.html`)
+- Otros componentes · 3 (`build.ts`, `download.ts`, …)
 
-Árbol de referencia · d17b1a67736b0221
+Árbol de referencia · 15e287e075a1810d
 
 ## Temas del manual
 

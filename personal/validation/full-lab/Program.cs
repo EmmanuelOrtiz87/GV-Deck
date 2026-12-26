@@ -32,7 +32,8 @@ using var crt = X509CertificateLoader.LoadPkcs12(tmp.Export(X509ContentType.Pfx)
 var b = WebApplication.CreateBuilder(); b.Logging.ClearProviders(); b.Logging.AddSimpleConsole(); b.Logging.SetMinimumLevel(LogLevel.Warning);
 b.WebHost.ConfigureKestrel(k => { k.AddServerHeader = false; k.Listen(ip, 0, o => o.UseHttps(crt)); });
 var app = b.Build();
-if (args.Length > 2 && (args.Length != 3 || args[2] != "--replica")) throw new ArgumentException("Modo desconocido");
+if (args.Length > 2 && (args.Length != 3 || args[2] is not ("--replica" or "--rc"))) throw new ArgumentException("Modo desconocido");
+using var player = args is [_, _, "--rc"] ? new CandidatePlayer() : null;
 var replica = args.Length == 3 ? ReadVisuals() : null;
 replica?.Verify();
 var initial = replica?.Start ?? Guid.NewGuid().ToString();
@@ -124,6 +125,7 @@ app.Run(async ctx =>
             if (n <= 2 || n % 10 == 0) Log($"live {n} disk={t.Disk} rx={t.RxMbps} tx={t.TxMbps} gpu={hw.Gpu} ram={usage.ram} cpu={usage.cpu}");
             await ctx.Response.WriteAsJsonAsync(new { t.Disk, t.RxMbps, t.TxMbps, hw.Gpu, hw.GpuC, hw.OtherDisk, usage.cpu, usage.ram, app = "Lab · Toques " + presses }, ct); return;
         }
+        if (Field("id") != "media") { ctx.Response.StatusCode = 400; return; }
         if (Field("action") == "mixer") { Log("mixer"); await ctx.Response.WriteAsJsonAsync(new { sessions = Array.Empty<string>() }, ct); return; }
         if (Field("action") == "spectrum")
         {
@@ -131,6 +133,16 @@ app.Run(async ctx =>
             if (n == 1 || n % 15 == 0) Log($"spectrum {n} size={bands?.Length}");
             if (bands != null && bands.Max() > peak) { peak = bands.Max(); Log($"peak={peak} band={Array.IndexOf(bands, peak)}"); }
             await ctx.Response.WriteAsJsonAsync(new { bands }, ct); return;
+        }
+        if (player != null && Field("action") is { Length: > 0 and <= 160 } action)
+        {
+            if (action.Split(':') is ["weather", var city] && GvPanels.ValidCity(city))
+            {
+                var forecast = await GvPanels.Conditions(city, ct);
+                Log($"weather available={forecast != null}");
+                await ctx.Response.WriteAsJsonAsync(new { forecast }, ct); return;
+            }
+            await ctx.Response.WriteAsJsonAsync(player.Request(action, Log), ct); return;
         }
         await ctx.Response.WriteAsJsonAsync(new { success = false }, ct);
     }

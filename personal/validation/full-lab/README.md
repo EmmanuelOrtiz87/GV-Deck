@@ -86,3 +86,33 @@ node "$lab/download.ts" $ipPC $ipTelefono $hash --replica
 Comprobar el paquete `app.gentlevanguard.deck.replica27`. Esperar la primera lectura de diseño y
 comparar las dos carpetas. Los toques se cuentan y la vista previa de cierre es ficticia. El host
 rechaza las escrituras del Estudio. Cerrar ambos servidores como en la sesión normal.
+
+## Candidata integrada RC1
+
+Usar las mismas variables de preparación y el módulo `sharp` del stack para reducir el icono de GV a
+una carátula de 128 píxeles. Preparar una sesión nueva y mantener el proceso abierto.
+
+```powershell
+$work = node "$lab/prepare.ts" --rc
+Set-Location $work
+dotnet build -c Release
+dotnet bin/Release/net10.0/Full.dll --check-replica
+dotnet bin/Release/net10.0/Full.dll $ipPC $ipTelefono --rc
+```
+
+En otra terminal con las mismas variables, preparar la descarga limitada al teléfono.
+
+```powershell
+Set-Location $work
+node "$lab/build.ts" $cache $work --rc
+$hash = (Get-FileHash ./GV-Deck-2.7-RC1.apk).Hash
+node "$lab/download.ts" $ipPC $ipTelefono $hash --rc
+```
+
+Instalar **GV Deck 2.7 RC1** (`app.gentlevanguard.deck.rc2701`) desde el QR. Comprobar ambas
+carpetas y las gráficas de Vivo. En **Mezcla → Widgets**, ampliar Multimedia y seleccionar
+Reproductor activo. Activar el espectro y reproducir el tono. Probar Siguiente y Pausa. El
+reproductor propio ofrece 220, 880 y 3520 Hz durante 12 segundos por pista. No controla otras
+aplicaciones, YouTube Music ni el volumen de Windows. Solo se envían niveles del espectro. Las
+tareas se guardan en esta app. Consultar clima es opcional y envía la ciudad a Open-Meteo. Cerrar
+como en la prueba normal.

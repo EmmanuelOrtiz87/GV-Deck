@@ -17,9 +17,12 @@ if (!readFileSync(join(work, 'lab-only.flag'), 'utf8').includes('full-lab'))
 const read = (file: string) => readFileSync(file, 'utf8');
 const [url, token, pin] = read(join(work, 'session.txt')).trim().split(/\r?\n/);
 const keys = read(join(work, 'buttons.txt')).trim().split(/\r?\n/);
-const replica = process.argv[4] === '--replica';
-const packageId = 'app.gentlevanguard.deck.' + (replica ? 'replica27' : 'fulltest27');
-const name = replica ? 'GV Deck 2.7 Réplica' : 'GV Deck 2.7 Prueba';
+const rc = process.argv[4] === '--rc';
+const replica = rc || process.argv[4] === '--replica';
+const packageId =
+  'app.gentlevanguard.deck.' + (rc ? 'rc2701' : replica ? 'replica27' : 'fulltest27');
+const name = rc ? 'GV Deck 2.7 RC1' : replica ? 'GV Deck 2.7 Réplica' : 'GV Deck 2.7 Prueba';
+if (rc) readFileSync(join(work, 'cover.png'));
 if (
   !/^https:\/\/(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)[\d.]+:\d+$/.test(url) ||
   new URL(url).port === '8294' ||
@@ -149,4 +152,11 @@ if (
   /android:targetActivity[^\n]*="\./.test(manifest)
 )
   throw Error('Identidad o alias incorrecto en la APK aislada');
-copyFileSync(out, join(work, replica ? 'GV-Deck-2.7-Replica.apk' : 'GV-Deck-2.7-Prueba.apk'), 1);
+copyFileSync(
+  out,
+  join(
+    work,
+    rc ? 'GV-Deck-2.7-RC1.apk' : replica ? 'GV-Deck-2.7-Replica.apk' : 'GV-Deck-2.7-Prueba.apk',
+  ),
+  1,
+);

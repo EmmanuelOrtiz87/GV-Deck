@@ -1,6 +1,7 @@
 import { copyFileSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
+import { createRequire } from 'node:module';
 
 const target = mkdtempSync(join(tmpdir(), 'gv-full-lab-'));
 const controllers = resolve(import.meta.dirname, '../../../host/src/MacroDeckHost/Api/Controllers');
@@ -8,6 +9,14 @@ for (const file of ['GvPanels.cs', 'GvTelemetry.cs', 'GvHardware.cs'])
   copyFileSync(join(controllers, file), join(target, file));
 copyFileSync(join(import.meta.dirname, 'Program.cs'), join(target, 'Program.cs'));
 copyFileSync(join(import.meta.dirname, 'Replica.cs'), join(target, 'Replica.cs'));
+copyFileSync(join(import.meta.dirname, 'CandidatePlayer.cs'), join(target, 'CandidatePlayer.cs'));
+if (process.argv[2] === '--rc') {
+  const sharp = createRequire(import.meta.url)('sharp');
+  await sharp(resolve(import.meta.dirname, '../../android/gv.png'))
+    .resize(128, 128)
+    .png({ palette: true })
+    .toFile(join(target, 'cover.png'));
+}
 writeFileSync(
   join(target, 'Full.csproj'),
   `<Project Sdk="Microsoft.NET.Sdk.Web">

@@ -2,6 +2,11 @@
 
 ## Paneles en desarrollo para 2.7
 
+**GV Deck 2.7 RC1.** Instalá la app independiente desde el QR temporal. Si Android propone
+reemplazar otra edición, cancelá. En Vivo → Mezcla → Widgets, activá el espectro y tocá Reproducir
+en Multimedia. Vas a escuchar un tono suave de hasta 12 segundos en la PC. Probá Siguiente y Pausa.
+El tablero cuenta los toques sin ejecutar atajos.
+
 **GV Deck 2.7 Réplica.** Escaneá el QR de la sesión e instalá la app independiente. Si Android te
 ofrece actualizar la habitual, cancelá. Esperá unos segundos a que llegue el diseño y cambiá de
 carpeta para comparar los botones y los iconos. El host solo cuenta los toques de prueba. Al cerrar

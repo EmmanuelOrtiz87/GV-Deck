@@ -521,6 +521,9 @@ public final class DeckActivity extends Activity {
         choice("idleDim", tr("Atenuar panel", "Dim deck", "Escurecer painel"),
             tr("Nunca", "Never", "Nunca"), "30 s", "1 min", "2 min", "5 min", "10 min", "15 min", "30 min");
         if (prefs.getInt("idleDim", 0) > 0) {
+            choice("idlePanel", tr("Modo nocturno", "Night mode", "Modo noturno"),
+                tr("Solo atenuar","Dim only","Só escurecer"),tr("Reloj","Clock","Relógio"),
+                tr("Rotar cada 15 s","Rotate every 15 s","Alternar a cada 15 s"));
             choice("idleLight", tr("Luz al atenuar", "Dimmed level", "Luz em repouso"),
                 "10 %", "5 %", "15 %", "20 %", "25 %", "30 %", "35 %", "40 %", "45 %", "50 %");
             label(tr("El primer toque solo ilumina el panel.", "First touch only wakes the deck.",
@@ -727,16 +730,53 @@ public final class DeckActivity extends Activity {
 
     // Dim the panel surface, never system brightness. A PC brightness update remains in effect.
     private boolean dimmed, swallowTouch;
+    private TextView night;
+    private int nightPage;
+    private final Runnable rotateNight=new Runnable(){
+        @Override public void run(){
+            if(night==null || !dimmed || !resumed || !hasWindowFocus())return;
+            int mode=prefs.getInt("idlePanel",0);
+            int page=DeckDisplay.nightPage(mode,nightPage++);
+            if(page<0)return;
+            java.util.Date now=new java.util.Date();
+            String time=android.text.format.DateFormat.getTimeFormat(DeckActivity.this).format(now);
+            String detail;
+            if(page==1){
+                int battery=getSystemService(BatteryManager.class).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+                detail=tr("Teléfono","Phone","Telefone")+"  "+(battery>=0&&battery<=100?battery+" %":"—");
+            }else if(page==2){
+                String route=boardRoute();
+                detail=route==null?"—":Connections.USB.equals(route)?"USB":"Wi-Fi";
+            }else detail=android.text.format.DateFormat.getLongDateFormat(DeckActivity.this).format(now);
+            night.setText(time+"\n"+detail);
+            night.setPadding(dp(16),dp(10*(nightPage%3)),dp(16),dp(10*(2-nightPage%3)));
+            retry.postDelayed(this,15000L);
+        }
+    };
     private int swallowKey = -1;
     private final Runnable dim = () -> {
         if (deckSurface == null || !resumed || !hasWindowFocus()) return;
         int alpha = DeckDisplay.dimAlpha(prefs.getInt("idleLight", 0));
         deckSurface.setForeground(new android.graphics.drawable.ColorDrawable(alpha << 24));
         dimmed = true;
+        if(DeckDisplay.nightPage(prefs.getInt("idlePanel",0),0)>=0){
+            night=new TextView(this);
+            night.setTextColor(0xffaedfdc);
+            night.setTextSize(28);
+            night.setGravity(android.view.Gravity.CENTER);
+            night.setPadding(dp(16),0,dp(16),0);
+            night.setBackgroundColor(0xff010408);
+            deckSurface.addView(night,-1,-1);
+            nightPage=0;
+            rotateNight.run();
+        }
     };
 
     private void resetDim() {
         retry.removeCallbacks(dim);
+        retry.removeCallbacks(rotateNight);
+        if(night!=null && deckSurface!=null)deckSurface.removeView(night);
+        night=null;
         if (dimmed && deckSurface != null) deckSurface.setForeground(null);
         dimmed = false;
     }
@@ -881,6 +921,9 @@ public final class DeckActivity extends Activity {
 
 // Preserve stored choice indices across upgrades. These preferences belong to the native window.
 final class DeckDisplay {
+    static int nightPage(int mode,int step){
+        return mode==1?0:mode==2?Math.floorMod(step,3):-1;
+    }
     static int dimSeconds(int option) {
         int[] seconds = {0,30,60,120,300,600,900,1800};
         return option >= 0 && option < seconds.length ? seconds[option] : 0;

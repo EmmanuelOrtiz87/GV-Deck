@@ -1,9 +1,9 @@
 # GV Deck · Plan de versiones 2.5 a 3.0
 
-Actualizado el 25 de diciembre de 2026. Windows y Android siguen siendo las plataformas principales.
-La versión instalada es 2.5. La 2.6 está en desarrollo. Las siguientes etapas no tienen fecha de
-publicación. Las casillas indican trabajo verificado en código, pendiente de distribuir salvo que el
-historial de cambios diga lo contrario.
+Actualizado el 26 de diciembre de 2026. Windows y Android siguen siendo las plataformas principales.
+La versión instalada es 2.5. Las candidatas 2.6 y 2.7 siguen en pruebas. Las siguientes etapas no
+tienen fecha de publicación. Las casillas indican trabajo verificado en código, pendiente de
+distribuir salvo que el historial de cambios diga lo contrario.
 
 ## Qué queremos simplificar
 
@@ -101,8 +101,10 @@ antes de guardar. Ningún archivo arrastrado obtiene permisos de ejecución auto
 - [ ] Verificar en Android físico el consumo con audio real, el retorno desde segundo plano y la
       carátula de un reproductor vinculado. Probar además la reproducción de YouTube y evaluar un
       panel dedicado.
-- Extender el modo nocturno y la rotación por inactividad al tablero nativo. Respetar las
-  preferencias de brillo y reposo del dispositivo.
+- [x] Agregar reloj y rotación de fecha, batería y transporte al reposo nativo. Conservar la
+      atenuación anterior de forma predeterminada y consumir el primer toque.
+- [x] Probar el espectro en Windows con silencio y un tono de 1 kHz por la salida WASAPI. Verificar
+      por separado la señal sintética y el recorrido por el dispositivo de audio.
 - Completar plantillas de productividad, desarrollo, streaming, multimedia, juegos, hogar y
   GentleVanguard. Cada una debe funcionar con datos de ejemplo antes de pedir acceso a servicios.
 - Validar el cliente web en teléfonos antiguos. Mantener confirmación para acciones sensibles y

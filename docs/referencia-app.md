@@ -8,15 +8,13 @@ Edición independiente.
 
 ## Último ajuste registrado
 
+- Android · 5 (`AndroidManifest.xml`, `DeckActivity.java`, …)
 - Documentación · 4 (`README.md`, `roadmap.md`, …)
-- Interfaz y recursos · 2 (`guia.html`, `mixer.html`)
-- Otros componentes · 1 (`telemetry-preview.ts`)
-- Pruebas · 2 (`GvLiveTests.cs`, `control.test.ts`)
-- Escenario de prueba · `Widgets de sesión ·`
-- Declaración afectada · `GvLiveTests`
-- Declaración afectada · `telemetryPreview`
+- Interfaz y recursos · 1 (`guia.html`)
+- Pruebas · 1 (`Program.cs`)
+- Declaración afectada · `DeviceTest`
 
-Árbol de referencia · dfb8d16c095cde1b
+Árbol de referencia · 2aa1b431b195756e
 
 ## Temas del manual
 

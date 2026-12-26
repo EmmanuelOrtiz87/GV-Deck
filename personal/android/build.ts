@@ -16,6 +16,9 @@ import { wakeMac } from './wake.ts';
 import { qrJar, qrLicense } from './qr.ts';
 process.chdir(import.meta.dirname);
 const verifyOnly = process.argv.includes('--verify-only');
+const lab = process.argv.includes('--lab');
+if (lab && process.argv.includes('--personal'))
+  throw Error('El laboratorio solo usa datos genéricos.');
 if (verifyOnly && process.argv.includes('--personal'))
   throw Error('La verificación aislada requiere recursos genéricos.');
 const qr = qrJar();
@@ -101,12 +104,33 @@ copyFileSync('res/values/pc_status.xml', join(tmp, 'res/values-es/pc_status.xml'
 widgetDefaults(values, drawable);
 const archive = join(tmp, 'resources.zip');
 const apk = join(tmp, 'raw.apk');
+const manifest = join(tmp, 'AndroidManifest.xml');
+if (lab) {
+  const original = readFileSync('AndroidManifest.xml', 'utf8');
+  const header = original.slice(0, original.indexOf('<uses-permission'));
+  if (!header.trimEnd().endsWith('>') || !header.includes('<manifest '))
+    throw Error('Revisá el manifiesto de laboratorio.');
+  writeFileSync(
+    manifest,
+    header +
+      `
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34"/>
+    <application android:allowBackup="false" android:label="GV Deck Lab 2.7" android:icon="@drawable/gv" android:theme="@style/DeckTheme">
+      <activity android:name="app.gentlevanguard.deck.LabActivity" android:exported="true"
+        android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize">
+        <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      </activity>
+    </application>
+  </manifest>`,
+  );
+}
 run(tool('aapt2'), 'compile', '--dir', join(tmp, 'res'), '-o', archive);
 run(
   tool('aapt2'),
   'link',
   '--manifest',
-  'AndroidManifest.xml',
+  lab ? manifest : 'AndroidManifest.xml',
+  ...(lab ? ['--rename-manifest-package', 'app.gentlevanguard.deck.lab27'] : []),
   '-I',
   lib,
   '-o',
@@ -128,6 +152,7 @@ run(
   classes,
   join(tmp, 'app/gentlevanguard/deck/R.java'),
   'StatusWidget.java',
+  ...(lab ? ['LabActivity.java'] : []),
   'SmallWidget.java',
   'WidgetSlots.java',
   'NativeBoard.java',
@@ -220,6 +245,10 @@ mkdirSync(legal, { recursive: true });
 qrLicense(legal);
 copyFileSync('../design/mixer.html', join(tmp, 'assets', 'mixer.html'));
 copyFileSync('../design/studio.html', join(tmp, 'assets', 'studio.html'));
+if (lab) {
+  const { telemetryPreview } = await import('../validation/telemetry-preview.ts');
+  writeFileSync(join(tmp, 'assets', 'lab.html'), telemetryPreview());
+}
 copyFileSync('../Poppins-OFL.txt', join(legal, 'Poppins-OFL.txt'));
 for (const file of ['LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES']) {
   copyFileSync(resolve('../..', file), join(legal, file));
@@ -232,8 +261,8 @@ if (verifyOnly) {
   process.exit(0);
 }
 mkdirSync('signing', { recursive: true, mode: 0o700 });
-const key = 'signing/gv-deck.p12';
-const pass = 'signing/password';
+const key = lab ? join(tmp, 'lab.p12') : 'signing/gv-deck.p12';
+const pass = lab ? join(tmp, 'lab-password') : 'signing/password';
 if (!existsSync(key) && !existsSync(pass)) {
   writeFileSync(pass, randomBytes(32).toString('hex'), { flag: 'wx', mode: 0o600 });
 }
@@ -277,5 +306,10 @@ delete process.env.GV_DECK_PASS;
 run('java', '-jar', signer, 'verify', '--verbose', output);
 copyFileSync(
   output,
-  process.argv.includes('--personal') ? 'out/GV-Deck-personal.apk' : 'out/GV-Deck.apk',
+  lab
+    ? join(tmp, 'GV-Deck-Lab-2.7.apk')
+    : process.argv.includes('--personal')
+      ? 'out/GV-Deck-personal.apk'
+      : 'out/GV-Deck.apk',
 );
+if (lab) console.log('Lab APK', join(tmp, 'GV-Deck-Lab-2.7.apk'));

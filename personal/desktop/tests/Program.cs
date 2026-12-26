@@ -19,6 +19,32 @@ using var weatherFixture = System.Text.Json.JsonDocument.Parse("""{"temperature_
 if (GvPanels.Parse("Test",weatherFixture.RootElement).Degrees != 0) throw new InvalidOperationException("Weather parse");
 if (args.Contains("--weather")) Console.WriteLine(await GvPanels.Conditions("Madrid", CancellationToken.None));
 Console.WriteLine("OK 16 bands and weather");
+if (args.Contains("--tone") && OperatingSystem.IsWindows()) {
+    var source=new NAudio.Wave.SampleProviders.SignalGenerator(48000,2) {
+        Frequency=1000, Gain=.002, Type=NAudio.Wave.SampleProviders.SignalGeneratorType.Sin
+    };
+    using var outputDevice=new NAudio.Wave.WasapiOut();
+    outputDevice.Init(new NAudio.Wave.SampleProviders.SampleToWaveProvider(source));
+    outputDevice.Play();
+    try {
+        await Task.Delay(180);
+        var measured=await GvPanels.Spectrum(CancellationToken.None);
+        Console.WriteLine($"WASAPI 1 kHz band: {measured?[8]} / 100");
+        if(measured is null || measured[8]<2 || measured[8]<measured.Max()-2)
+            throw new InvalidOperationException("Test signal not detected");
+    } finally {outputDevice.Stop();}
+}
+if (args.Contains("--spectrum") && OperatingSystem.IsWindows()) {
+    int count=0, signal=0;
+    for (int n=0;n<5;n++) {
+        var levels=await GvPanels.Spectrum(CancellationToken.None);
+        if (levels is not {Length:16} || levels.Any(v=>v<0 || v>100))
+            throw new InvalidOperationException("WASAPI unavailable or invalid result");
+        count++;
+        if (levels.Any(v=>v>0)) signal++;
+    }
+    Console.WriteLine($"OK WASAPI: {count} samples, {signal} with signal");
+}
 if (GvHardware.Peak([("pid_1_luid_a_eng_0_engtype_3D", 30), ("pid_2_luid_a_eng_0_engtype_3D", 25),
     ("pid_1_luid_b_eng_0_engtype_3D", 50), ("pid_1_luid_a_eng_1_engtype_Copy", 12)]) != 55
     || GvHardware.Peak([]) != null || GvHardware.Peak([("luid_b_eng_0_engtype_Copy", 0)]) != 0

@@ -47,6 +47,11 @@ ofrece y pide confirmación antes de cambiar la reproducción. En **Clima**, ver
 país del resultado. En **Espectro de audio**, tocá **Activar espectro**. Cambiar de pestaña o
 esconder el panel detiene el muestreo.
 
+**Reposo en Android 2.7.** En **Atenuar panel**, elegí el intervalo y luego **Modo nocturno**. Podés
+dejar la atenuación habitual, mostrar un reloj o alternar fecha, batería y transporte cada 15
+segundos. El primer toque despierta el tablero. Se conservan el brillo del sistema y las
+preferencias de reposo.
+
 **Reloj y temporizador de 2.7.** En **Mezcla → Historial y dial**, elegí de 1 a 50 minutos y tocá
 **Iniciar**. Podés pausar, continuar, reiniciar y ampliar la cuenta. Al volver al panel se recalcula
 el tiempo. El aviso es visual y se pierde si cerrás la sesión. El modo nocturno atenúa el panel sin

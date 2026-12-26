@@ -2,6 +2,11 @@
 
 ## Paneles en desarrollo para 2.7
 
+**Android 2.7.1 con Windows 2.7.0.** Elegí **Actualizar** en Android para conservar la vinculación.
+Si abrís los ajustes rápidos y volvés al mismo tablero, la app solicita la carpeta que estabas
+usando. Esperá a que reaparezcan los botones antes de tocar uno. La reconexión no repite acciones.
+Si la carpeta ya no existe, el servidor elige una disponible.
+
 **GV Deck 2.7 RC2.** Instalá la app independiente desde el QR temporal. Al abrir el tablero, RC2
 verifica las 25 rutas sin ejecutar atajos. En Vivo → Mezcla → Widgets, elegí Reproductor activo.
 Confirmar un control afecta a la sesión multimedia real de Windows. La consulta de clima envía la

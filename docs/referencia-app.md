@@ -8,9 +8,13 @@ Edición independiente.
 
 ## Último ajuste registrado
 
+- Android · 3 (`AndroidManifest.xml`, `BoardTransport.java`, …)
 - Documentación · 3 (`README.md`, `uso.md`, …)
+- Interfaz y recursos · 1 (`guia.html`)
+- Pruebas · 1 (`control.test.ts`)
+- Escenario de prueba · `Android retoma la carpeta de la sesión sin repetir la selección manual`
 
-Árbol de referencia · 26fcf6f223b345d4
+Árbol de referencia · c1cbafaeaef4f0df
 
 ## Temas del manual
 
@@ -71,6 +75,7 @@ Son escenarios declarados. El resultado se comprueba al ejecutar las pruebas.
 - `A3: authenticated + reconnecting + installing shows the preparing-update message`
 - `A8: the message updates reactively as the phase moves from installing to failed`
 - `Android permite el teclado en Widgets después de abrir el diálogo`
+- `Android retoma la carpeta de la sesión sin repetir la selección manual`
 - `Back after the profile it came from was deleted stays on the current profile`
 - `Change Profile switches to the grid and start folder of the target profile`
 - `Ctrl+Shift+C with several widgets selected copies neither a style nor the widgets`
@@ -79,9 +84,8 @@ Son escenarios declarados. El resultado se comprueba al ejecutar las pruebas.
 - `D2 companion: the identical comparison with == still requires the right operand`
 - `D3: a state operator with an empty left operand is still meaningless`
 - `D5: a variable left operand with isNotEmpty and a blank right is complete and valid`
-- `Delete opens a confirmation naming the number of selected widgets`
 
-Se muestran 15 de 6681 entradas.
+Se muestran 15 de 6682 entradas.
 
 ## Documentos relacionados
 

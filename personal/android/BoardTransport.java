@@ -54,7 +54,8 @@ final class BoardTransport {
     void follow(String route){
         if(listener==null && network==null && route!=null) origin=route;
     }
-    void start() { subscribe(null,false); }
+    void start() { start(null); }
+    void start(String resumeFolder) { subscribe(resumeFolder,false); }
     void select(String id) { subscribe(id,true); }
     void close() {
         closed=true;

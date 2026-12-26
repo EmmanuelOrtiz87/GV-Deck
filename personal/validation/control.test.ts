@@ -24,6 +24,19 @@ test('Android permite el teclado en Widgets después de abrir el diálogo', () =
   assert.match(setup, /view\.requestFocus\(\)/);
 });
 
+test('Android retoma la carpeta de la sesión sin repetir la selección manual', () => {
+  const board = readFileSync(new URL('../android/NativeBoard.java', import.meta.url), 'utf8');
+  const channel = readFileSync(new URL('../android/BoardTransport.java', import.meta.url), 'utf8');
+  const start = board.slice(
+    board.indexOf('void start()'),
+    board.indexOf('private BoardDesign base'),
+  );
+  assert.match(start, /transport\.start\(folder\)/);
+  assert.doesNotMatch(start, /transport\.(select|press)\(/);
+  assert.match(channel, /void start\(String resumeFolder\) \{ subscribe\(resumeFolder,false\);/);
+  assert.match(channel, /void select\(String id\) \{ subscribe\(id,true\);/);
+});
+
 test('Solo QR nuevos de una red local con huella', () => {
   const qr =
     'GVD2|https://192.168.1.4:8294|' +

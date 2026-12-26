@@ -151,7 +151,9 @@ final class NativeBoard extends LinearLayout {
                     Toast.LENGTH_SHORT).show();
             }
         });
-        transport.start();studio.resume();
+        // A pause can tear down the stream while this board stays alive.
+        // Resume only its current folder, never replay a manual selection or tap.
+        transport.start(folder);studio.resume();
     }
     private BoardDesign base;
     private String activeRule="";

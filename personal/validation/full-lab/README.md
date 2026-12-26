@@ -114,5 +114,5 @@ carpetas y las gráficas de Vivo. En **Mezcla → Widgets**, ampliar Multimedia 
 Reproductor activo. Activar el espectro y reproducir el tono. Probar Siguiente y Pausa. El
 reproductor propio ofrece 220, 880 y 3520 Hz durante 12 segundos por pista. No controla otras
 aplicaciones, YouTube Music ni el volumen de Windows. Solo se envían niveles del espectro. Las
-tareas se guardan en esta app. Consultar clima es opcional y envía la ciudad a Open-Meteo. Cerrar
-como en la prueba normal.
+tareas y la escala duran mientras el panel siga abierto. Consultar clima es opcional y envía la
+ciudad a Open-Meteo. Cerrar como en la prueba normal.

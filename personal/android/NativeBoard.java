@@ -151,7 +151,9 @@ final class NativeBoard extends LinearLayout {
                     Toast.LENGTH_SHORT).show();
             }
         });
-        transport.start();studio.resume();
+        // A pause can tear down the stream while this board stays alive.
+        // Resume only its current folder, never replay a manual selection or tap.
+        transport.start(folder);studio.resume();
     }
     private BoardDesign base;
     private String activeRule="";
@@ -325,6 +327,14 @@ final class NativeBoard extends LinearLayout {
             if(metric.equals("media")){title="";reading=data==null||data.isNull("media")?"—":data.optString("media").startsWith("▶")?"▶ Play":"Ⅱ";}
             if(metric.equals("app")){title="";reading=data==null||data.isNull("app")?"—":data.optString("app");}
             if(metric.equals("route")){title="";reading=data==null?"—":Connections.USB.equals(route())?"USB":"Wi-Fi";}
+            if(metric.equals("disk")) title=t("Disco","Disk","Disco");
+            if(metric.equals("otherDisk")) title=t("Otros","Others","Outros");
+            if(metric.equals("gpuC")){title="GPU";reading=BoardDesign.temperature(value);}
+            if(metric.endsWith("Mbps")){
+                title=metric.equals("rxMbps")?"↓":"↑";
+                reading=BoardDesign.rate(data==null?Double.NaN:data.optDouble(metric,Double.NaN));
+                value=-1;
+            }
             badge.setText((title+" "+reading).trim());
             GradientDrawable fill=new GradientDrawable();
             fill.setColor(BoardDesign.accent(metric,value));
@@ -335,7 +345,10 @@ final class NativeBoard extends LinearLayout {
         });
     }
     private String[] metricLabels() {
-        return new String[]{t("Ninguno","None","Nenhum"),"CPU","RAM",t("Batería PC","PC battery","Bateria PC"),t("Volumen","Volume","Volume"),t("Reproducción","Playback","Reprodução"),"App",t("Conexión","Connection","Conexão")};
+        return new String[]{t("Ninguno","None","Nenhum"),"CPU","RAM",t("Batería PC","PC battery","Bateria PC"),t("Volumen","Volume","Volume"),t("Reproducción","Playback","Reprodução"),"App",t("Conexión","Connection","Conexão"),
+            t("Ocultar","Hide","Ocultar"),t("Disco del sistema","System disk","Disco do sistema"),
+            t("Red · entrada","Network · in","Rede · entrada"),t("Red · salida","Network · out","Rede · saída"),
+            "GPU","GPU °C",t("Otros discos · máximo","Other disks · highest","Outros discos · máximo")};
     }
     private void addIndicator(FrameLayout cell,String key,View tile) {
         int chosen=studio.resolve(folder,key).optInt("metric",0);

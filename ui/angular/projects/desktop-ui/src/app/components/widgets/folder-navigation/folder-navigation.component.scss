@@ -1,5 +1,25 @@
 @use '../../../../styles/index' as ds;
 
+.starter-select, .starter-preview {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+  flex-wrap: wrap;
+
+  select, kbd {
+    flex: 1;
+    padding: var(--space-2);
+    background: var(--color-bg-tertiary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    color: var(--color-text-primary);
+    font: inherit;
+    text-align: center;
+    white-space: nowrap;
+  }
+}
+
 .folder-nav {
   --folder-nav-width: 13rem;
   --folder-nav-collapsed-width: 2.75rem;

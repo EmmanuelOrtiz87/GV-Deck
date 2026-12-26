@@ -115,7 +115,85 @@
       text-transform: uppercase;
     }
   </style>
-  <header>GentleVanguard &nbsp; / &nbsp; GV Deck 2.5.0</header>
+  <header>GentleVanguard &nbsp; / &nbsp; GV Deck 2.7.0</header>
+  <section>
+    <h2>Paneles de 2.7</h2>
+    <p>El paquete 2.7.0 incluye Android 2.7.1 y la corrección de audio para Windows.</p>
+    <p>
+      En Multimedia, <b>Reproductor activo</b> usa un servicio vinculado a GV Deck, como Spotify,
+      Jellyfin o YouTube Music Desktop. Si ves <b>Sin reproductor</b>, verificá la integración. El
+      espectro analiza la salida de Windows y se detiene al salir de Widgets o bloquear el teléfono.
+    </p>
+    <p>
+      <b>Audio de Windows 2.7.</b> En Vivo → Mezcla → Widgets, activá el espectro para ver las
+      bandas de la salida de Windows. Podés consultar el volumen y el silencio en paralelo. Tocá
+      Detener espectro al terminar.
+    </p>
+    <p>
+      <b>Android 2.7.1 con Windows 2.7.0.</b> Elegí Actualizar para conservar la vinculación. Al
+      volver de los ajustes rápidos, la app solicita la carpeta que estabas usando en ese tablero.
+      La reconexión no repite acciones. Si la carpeta ya no existe, el servidor elige una
+      disponible.
+    </p>
+    <p>
+      Podés actualizar Windows de 2.5 o 2.6 a 2.7. Para volver atrás, elegí Ayuda → Salir de GV Deck
+      y ejecutá el mismo instalador con <b>/RESTORE</b>. Esto solo restaura Windows. En Android
+      elegí Actualizar y conservá la instalación habitual.
+    </p>
+    <p>
+      En el Estudio podés probar siete nuevos perfiles visuales antes de aplicar. En
+      <b>Widgets → Multimedia</b> elegí YouTube Music Desktop si tenés vinculada esa integración.
+    </p>
+    <p>
+      En Android, elegí Atenuar panel y después Modo nocturno para ver el reloj o rotar los datos.
+      El primer toque despierta el tablero.
+    </p>
+    <p>
+      En <b>Mezcla → Widgets</b>, tocá <b>Ampliar</b> y ajustá la escala. Android conserva las
+      tareas y los tamaños desde RC2. En el navegador duran hasta cerrar el panel. Confirmá cada
+      control del reproductor. La carátula depende del servicio conectado. Consultá una ciudad o
+      activá el espectro de forma independiente.
+    </p>
+    <p>
+      El clima envía la ciudad a Open-Meteo al consultarlo. El espectro opcional usa la salida de
+      Windows. El teléfono recibe 16 niveles de frecuencia.
+    </p>
+    <p>
+      En <b>Mezcla → Historial y dial</b>, elegí una duración y tocá <b>Iniciar</b>. Podés ampliar
+      el temporizador o atenuar el panel. El aviso es visual y dura hasta cerrar la sesión. La
+      rotación opcional cambia el gráfico cada 15 segundos hasta que toques otro control.
+    </p>
+    <p>
+      En <b>Vivo</b>, tocá un gráfico para ampliarlo. En <b>Mezcla → Historial y dial</b> elegí
+      Sistema, Red, GPU y discos o Temperatura. En el Estudio podés mostrar la carga o temperatura
+      de GPU, el espacio ocupado del volumen de Windows, la ocupación máxima de los demás discos
+      fijos o el tráfico de red. Una raya indica que falta la medición.
+    </p>
+    <h2>Configuración en Windows</h2>
+    <p>Si el programa no tiene icono, revisá el nombre y la ruta antes de crear la tecla.</p>
+    <p>
+      En <b>Nueva carpeta</b>, elegí una plantilla y comprobá los tres atajos antes de crearla. Usá
+      una grilla con tres celdas libres. Los atajos de edición van a la ventana activa. En el
+      selector de acciones, marcá la estrella para volver a encontrar la acción en <b>Favoritos</b>.
+      Para consultar los requisitos del cliente web, abrí <b>Vincular teléfono → Usar navegador</b>.
+    </p>
+    <p>
+      Abrí <b>Vincular teléfono</b>. Para usar el cable, elegí <b>Conectar USB</b> y después USB en
+      Android. Si el teléfono solicita vincular, elegí <b>Ver QR USB</b>. Para la red privada, elegí
+      <b>Ver QR Wi-Fi</b> y comprobá que la dirección coincida. Si ya ves tus teclas, no hace falta
+      un código nuevo.
+    </p>
+    <p>
+      Arrastrá un archivo .exe de un disco local a una celda vacía de la grilla. Revisá el nombre,
+      el icono disponible, la ruta y la posición. Elegí Crear botón para guardar el acceso sin
+      ejecutar el programa o Cancelar para conservar la botonera sin cambios.
+    </p>
+    <p>
+      Buscá acciones por nombre y categoría en cualquier orden, incluso sin tildes. Si falla la
+      reconexión USB automática, dejá el puntero sobre el estado para consultar la sugerencia. Si
+      hay varios teléfonos, dejá conectado por USB solo el que querés usar.
+    </p>
+  </section>
   <section>
     <h2>Macros y diseño en 2.5</h2>
     <p>
@@ -255,11 +333,11 @@
   <h2>1 · Conectá los equipos</h2>
   <p>
     En la misma red Wi-Fi, abrí GV Deck en Windows. Elegí
-    <b>Vincular teléfono → Configurar Wi-Fi</b>. Si cambiás la red, usá
-    <b>Ayuda → Salir de GV Deck</b> y abrí la app otra vez. Volvé a <b>Vincular teléfono</b>. En
-    Android tocá <b>Escanear QR</b>. Comprobá que la dirección sea la de tu PC antes de confirmar.
-    Si figura 127.0.0.1, esa dirección apunta al teléfono. Generá un QR con la dirección de la PC en
-    tu red privada. Si el código venció, generá otro.
+    <b>Vincular teléfono</b>. Solo si Wi-Fi está desactivado, elegí <b>Configurar Wi-Fi</b>, usá
+    <b>Ayuda → Salir de GV Deck</b> y abrí la app otra vez. Elegí <b>Ver QR Wi-Fi</b>. En Android
+    tocá <b>Escanear QR</b>. Comprobá que la dirección sea la de tu PC antes de confirmar. Si figura
+    127.0.0.1, esa dirección apunta al teléfono. Generá un QR con la dirección de la PC en tu red
+    privada. Si el código venció, generá otro.
   </p>
   <p>
     Si ya vinculaste la PC, abrí <b>Diseño del panel · Wi-Fi</b> junto a <b>Abrir panel</b>. USB y

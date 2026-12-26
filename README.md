@@ -1,5 +1,23 @@
 # GV Deck
 
+**Paquete 2.7.0.** El archivo `GV-Deck-2.7.0-Android.apk` instala Android **2.7.1**. El instalador
+de Windows incluye la corrección de audio. Si ya usás Windows 2.7.0, evitá reinstalar la misma
+versión.
+
+**Multimedia.** En **Vivo → Mezcla → Widgets**, **Reproductor activo** selecciona una integración
+conectada a GV Deck, como Spotify, Jellyfin o YouTube Music Desktop. La carátula depende de esa
+integración. Si escuchás audio en Windows y ves **Sin reproductor**, verificá la conexión del
+servicio. Las teclas multimedia de Home y el espectro funcionan por separado.
+
+**Audio de Windows 2.7.** En Vivo → Mezcla → Widgets, activá el espectro para ver las bandas de la
+salida de Windows. Podés consultar el volumen y el silencio en paralelo. Tocá **Detener espectro**
+al terminar. También se detiene al salir de Widgets o bloquear el teléfono.
+
+**Android 2.7.1 con Windows 2.7.0.** Elegí **Actualizar** en Android para conservar la vinculación.
+Si abrís los ajustes rápidos y volvés al mismo tablero, la app solicita la carpeta que estabas
+usando. Esperá a que reaparezcan los botones antes de tocar uno. La reconexión no repite acciones.
+Si la carpeta ya no existe, el servidor elige una disponible.
+
 ![GentleVanguard · GV Deck · Atajos de Windows desde tu teléfono](cover.png)
 
 **Controlá tu PC desde Android.** Convertí el teléfono en una botonera para abrir aplicaciones,
@@ -22,10 +40,66 @@ Wi-Fi o USB. La conexión es local y funciona sin crear una cuenta.
 | Personalizar el panel                    | Elegí un tema, repartí una foto entre las teclas o combiná colores y logos en relieve.                |
 | Consultar el estado de la PC             | Abrí **Vivo** para ver CPU, memoria y conexión. En Android también podés agregar un widget de inicio. |
 
+**Arrastre en Windows.** Arrastrá un archivo `.exe` local desde el Explorador hasta una celda vacía
+del editor de Windows. Revisá la vista previa y elegí **Crear botón** o **Cancelar**. El selector
+permite buscar por nombre y categoría. Windows ofrece ayuda específica si falla la conexión USB.
+Consultá el [plan de versiones](personal/docs/roadmap.md) para distinguir las pruebas pendientes de
+las funciones publicadas.
+
+En **Nueva carpeta → Plantilla**, elegí Edición, Navegador, VS Code o Multimedia y revisá las tres
+teclas antes de crear la carpeta. Para guardar una acción frecuente, marcá la estrella junto a su
+nombre y buscala en **Favoritos**.
+
+La [guía de compilación](personal/HOST.md) incluye la prueba aislada de arrastre en WebView2.
+
+**Servicios opcionales de 2.7.** El host consulta Open-Meteo solo cuando pedís el clima. Envía la
+ciudad indicada y usa las coordenadas de la primera coincidencia. Conserva esa consulta en memoria
+diez minutos. El espectro usa WASAPI y NAudio para analizar la salida predeterminada de Windows.
+Solo transmite 16 niveles, sin guardar audio ni acceder al micrófono. Requiere el nuevo host.
+
+**Mezcla → Widgets (2.7).** Tocá **Ampliar** y mové el deslizador para ajustar la escala del 100 %
+al 180 %. **Reducir** devuelve el tamaño compacto. Los tamaños y hasta 50 tareas se conservan en la
+app Android. En el navegador duran hasta cerrar el panel. Tocá una tarea para marcarla o
+desmarcarla. La cruz elimina y permite deshacer el último borrado. El panel multimedia muestra la
+carátula si el reproductor la ofrece y pide confirmación antes de cambiar la reproducción. En
+**Clima**, verificá la ciudad y el país del resultado. En **Espectro de audio**, tocá **Activar
+espectro**. Cambiar de pestaña o esconder el panel detiene el muestreo.
+
+**Reposo en Android 2.7.** En **Atenuar panel**, elegí el intervalo y luego **Modo nocturno**. Podés
+dejar la atenuación habitual, mostrar un reloj o alternar fecha, batería y transporte cada 15
+segundos. El primer toque despierta el tablero. Se conservan el brillo del sistema y las
+preferencias de reposo.
+
+**Biblioteca y reproductor de 2.7.** En el Estudio, abrí **Biblioteca de diseños** y probá
+Productividad, Desarrollo, Streaming, Multimedia, Juegos, Hogar o GentleVanguard. Cada perfil cambia
+la apariencia y el indicador de la selección. Revisá la vista previa antes de aplicar. En **Mezcla →
+Widgets → Multimedia** elegí **YouTube Music Desktop** para controlar solo esa integración. Si falta
+la conexión, los controles quedan desactivados.
+
+**Actualización a 2.7.0.** Podés actualizar Windows desde 2.5 o 2.6. Para volver atrás, elegí
+**Ayuda → Salir de GV Deck** y ejecutá el mismo instalador con `/RESTORE`. Esto solo restaura
+Windows. La APK general actualiza la aplicación habitual de Android.
+
+**Reloj y temporizador de 2.7.** En **Mezcla → Historial y dial**, elegí de 1 a 50 minutos y tocá
+**Iniciar**. Podés pausar, continuar, reiniciar y ampliar la cuenta. Al volver al panel se recalcula
+el tiempo. El aviso es visual y se pierde si cerrás la sesión. El modo nocturno atenúa el panel sin
+cambiar el brillo del teléfono. La rotación cambia el gráfico cada 15 segundos y se detiene al tocar
+otro control.
+
+**Sensores de 2.7.** En el Estudio también podés elegir **GPU**, **Temperatura de GPU** y **Otros
+discos · máximo**. La carga corresponde al motor gráfico más ocupado. La temperatura es la mayor que
+informan los adaptadores compatibles. Otros discos muestra la ocupación más alta de los volúmenes
+fijos adicionales. Las lecturas pueden tardar dos actualizaciones. Si falta una medición, aparece
+una raya. Los gráficos no guardan datos en disco.
+
+**Gráficos de 2.7.** En **Vivo**, tocá CPU, RAM, GPU, disco o red para ampliar el gráfico. Desde
+**Mezcla → Historial y dial**, elegí **Sistema**, **Red**, **GPU y discos** o **Temperatura**. Las
+teclas pueden mostrar el espacio ocupado del disco del sistema y el tráfico de entrada o salida.
+
 ## Instalación
 
-Abrí la página de descargas con una cuenta que tenga acceso al repositorio. En **Assets** elegí el
-archivo de tu plataforma. Para usar la aplicación no necesitás clonar el código.
+Abrí la página de descargas. En **Assets** elegí el archivo de tu plataforma. Para usar la
+aplicación no necesitás clonar el código.
 
 | Equipo   | Archivo y requisitos                                                                                                         |
 | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
@@ -43,10 +117,11 @@ Dejá el editor abierto en la PC. Podés minimizarlo. Elegí una de las dos cone
 ### Vincular por Wi-Fi
 
 1. Conectá ambos equipos a la misma red Wi-Fi privada.
-2. En Windows, elegí **Vincular teléfono → Configurar Wi-Fi**. Si activás Wi-Fi por primera vez,
-   salí desde Ayuda y volvé a abrir GV Deck.
-3. En la PC, elegí **Vincular teléfono**. En Android, tocá **Escanear QR** y comprobá que la
-   dirección coincida antes de aceptar. El código vence y solo sirve una vez. No lo compartas.
+2. En Windows, elegí **Vincular teléfono**. Solo si Wi-Fi está desactivado, usá **Configurar
+   Wi-Fi**, salí desde Ayuda y volvé a abrir GV Deck.
+3. En la PC, abrí **Vincular teléfono**. Elegí **Ver QR Wi-Fi**. En Android, tocá **Escanear QR** y
+   comprobá que la dirección coincida antes de aceptar. El código vence y solo sirve una vez. No lo
+   compartas.
 
 ### Usar un cable USB
 
@@ -54,6 +129,9 @@ Usá un cable de datos y ADB. Activá la depuración USB únicamente para una PC
 esa PC en el teléfono. En Windows pulsá **Conectar USB**. Cuando aparezca **Túnel USB creado**, abrí
 **Ayuda → Vincular por QR USB** en Windows y escaneá el código desde Android. Elegí **USB** en el
 teléfono. **Reconectar USB** se habilita tras la conexión manual y dura hasta que cierres el editor.
+
+También podés usar **Vincular teléfono → Conectar USB** y, si Android pide vincular, **Ver QR USB**.
+Abrir el asistente no cambia tus ajustes ni genera códigos.
 
 ### Comprobar el primer botón
 

@@ -18,6 +18,8 @@ public class DeviceTest {
         require(DeckDisplay.dimSeconds(1) == 30 && DeckDisplay.dimSeconds(7) == 1800);
         require(DeckDisplay.dimAlpha(0) == 230 && DeckDisplay.dimAlpha(1) == 242);
         require(DeckDisplay.dimAlpha(9) == 128);
+        require(DeckDisplay.nightPage(0,0)==-1 && DeckDisplay.nightPage(3,1)==-1);
+        require(DeckDisplay.nightPage(1,2)==0 && DeckDisplay.nightPage(2,2)==2 && DeckDisplay.nightPage(2,3)==0);
         require(LocalAction.twoColumns(720, 1f));
         require(!LocalAction.twoColumns(720, 1.5f));
         require(!LocalAction.twoColumns(380, 1f));

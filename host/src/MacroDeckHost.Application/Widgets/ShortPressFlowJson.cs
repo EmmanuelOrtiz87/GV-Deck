@@ -77,9 +77,10 @@ public static class ShortPressFlowJson
 			}
 		}
 
-		node["value"] = values.TryGetValue(parameter.Name, out var value)
-			? JsonValue.Create(value)
-			: DefaultValue(def);
+		// The editor and GV board read the key and modifiers directly from the combo object.
+		node["value"] = !values.TryGetValue(parameter.Name, out var value)
+			? DefaultValue(def)
+			: def.Type == TransportParameterType.KeyboardCombo ? JsonNode.Parse(value) : JsonValue.Create(value);
 
 		return node;
 	}

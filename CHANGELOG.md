@@ -1,5 +1,18 @@
 # Historial de GV Deck
 
+## GV Deck 2.7.0 para Windows y 2.7.1 para Android
+
+- Windows incorpora el asistente USB y Wi-Fi, la búsqueda por categoría y el arrastre de
+  aplicaciones con vista previa y confirmación. Estas mejoras se prepararon durante el ciclo 2.6.
+- Vivo reúne gráficos, tareas, clima opcional, multimedia y espectro de la salida de Windows. La
+  revisión de audio aísla el acceso al volumen mientras está activa la captura.
+- Android conserva tareas y tamaños. Desde 2.7.1, al volver de los ajustes de red recupera la
+  carpeta de la sesión sin repetir pulsaciones. El espectro se detiene al salir de Widgets o
+  bloquear.
+- Consultá la [guía de actualización](personal/UPGRADE.md) y el
+  [estado de las pruebas](personal/docs/roadmap.md). Android requiere una actualización con la misma
+  firma para conservar la vinculación.
+
 ## GV Deck 2.5.0
 
 En Windows se admiten actualizaciones desde 1.6.0 hasta 2.4.0. Antes de instalar, cerrá GV Deck

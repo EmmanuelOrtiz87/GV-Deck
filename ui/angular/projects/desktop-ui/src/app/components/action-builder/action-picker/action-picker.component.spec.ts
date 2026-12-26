@@ -62,6 +62,49 @@ describe('ActionPickerComponent category glyphs', () => {
     component = TestBed.createComponent(ActionPickerComponent).componentInstance;
   });
 
+  it('persists only ids and filters favorites by search and loop availability', () => {
+    const item = builtIn('Audio', { description: 'Sesión de música' });
+    component.definitions = [item, builtIn('Logic', { loopOnly: true })];
+    component.toggleFavorite(item.blockType);
+    component.toggleFavorite('Logic.block');
+    const reopened = TestBed.createComponent(ActionPickerComponent).componentInstance;
+    reopened.definitions = [item, builtIn('Logic', { loopOnly: true })];
+    reopened.showFavorites();
+    expect(reopened.filtered()).toEqual([item]);
+    reopened.onSearchChange('musica audio');
+    expect(reopened.filtered()).toEqual([item]);
+    reopened.toggleFavorite(item.blockType);
+    expect(reopened.filtered()).toEqual([]);
+    reopened.toggleFavorite('Logic.block');
+    reopened.selectCategory(null);
+    expect(reopened.filtered()).toEqual([item]);
+  });
+
+  it('matches all words across label and category in any order', () => {
+    const launch = builtIn('Sistema', { label: 'Abrir aplicación' });
+    const audio = builtIn('Áudio', { label: 'Reprodução atual' });
+    component.definitions = [launch, audio, builtIn('System', { label: 'Open website' })];
+    component.search.set('  APLICACION  sistema abrir ');
+    expect(component.filtered()).toEqual([launch]);
+    component.search.set('audio reproducao');
+    expect(component.filtered()).toEqual([audio]);
+    component.search.set('website OPEN');
+    expect(component.filtered().map(item => item.label)).toEqual(['Open website']);
+    component.search.set('audio abrir');
+    expect(component.filtered()).toEqual([]);
+  });
+
+  it('keeps category and loop restrictions for blank and matching queries', () => {
+    const visible = builtIn('Logic', { label: 'Next' });
+    component.definitions = [visible, builtIn('Logic', { label: 'Next', loopOnly: true }),
+      builtIn('Deck', { label: 'Next' })];
+    component.category.set('Logic');
+    for (const query of ['   ', 'next']) {
+      component.search.set(query);
+      expect(component.filtered()).toEqual([visible]);
+    }
+  });
+
   function glyphFor(category: string, defs: ActionBlockDefinition[]): string {
     component.definitions = defs;
     const cat = component.categories().find(c => c.name === category);

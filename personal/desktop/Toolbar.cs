@@ -181,11 +181,11 @@ internal sealed partial class Desktop
         Controls.Add(editor);
         Controls.Add(bar);
         pair.Enabled = false;
-        pair.Click += async (_, _) => await ShowCode();
+        pair.Click += (_, _) => ShowConnectionWizard();
         // Windows may still access a dropdown handle after Closed. Keep it for the form lifetime.
         var helpMenu = new ContextMenuStrip();
         helpMenu.Items.Add("Vincular por QR USB", null, async (_,_) => {
-            if (pair.Enabled) await ShowCode(true);
+            if (pair.Enabled) await ShowCode(this, true);
         });
         helpMenu.Items.Add("Diseño clásico", null, (_,_) => ShowDesign());
         helpMenu.Items.Add("Actualizaciones de GV Deck", null, (_,_) => ShowUpdates());
@@ -238,7 +238,8 @@ internal sealed partial class Desktop
             var online = data.GetProperty("devices").EnumerateArray().Count(d => d.TryGetProperty("online", out var value) && value.ValueKind == JsonValueKind.True);
             var sockets = IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners();
             wifiAddress = WirelessAddress();
-            var wifi = wifiAddress != null && sockets.Any(p => p.Port == 8294 && p.Address.Equals(System.Net.IPAddress.Any));
+            wifiListening = wifiAtLaunch && sockets.Any(p => p.Port == 8294 && p.Address.Equals(System.Net.IPAddress.Any));
+            var wifi = wifiAddress != null && wifiListening;
             var local = sockets.Any(p => p.Port == 8294 && (System.Net.IPAddress.IsLoopback(p.Address) || p.Address.Equals(System.Net.IPAddress.Any)));
             presence.ForeColor = Cyan;
             presence.Text = online switch {
@@ -251,7 +252,8 @@ internal sealed partial class Desktop
             if (reconnect.Checked) cable = local ? usbState : "USB en espera";
             var network = wifi ? "Wi-Fi disponible" : "Wi-Fi inactivo";
             status.Text = $"{network}    ·    {cable}";
-            tips.SetToolTip(status, wifi ? $"{wifiAddress}:8294  ·  {cable}" : status.Text);
+            var detail = wifi ? $"{wifiAddress}:8294  ·  {cable}" : status.Text;
+            tips.SetToolTip(status, usbHint == null ? detail : $"{detail}\n{usbHint}");
             pair.Enabled = wifi || local;
             localReady = local;
             UpdateUsbControls();
@@ -277,11 +279,14 @@ internal sealed partial class Desktop
         MinimizeBox = false, MaximizeBox = false, FormBorderStyle = FormBorderStyle.FixedDialog
     };
 
-    async Task ShowCode(bool usbOnly = false)
+    async Task ShowCode(Form owner, bool usbOnly)
     {
-        var wifiAddress = WirelessAddress();
-        var wifi = !usbOnly && wifiAddress is not null && IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners()
-            .Any(p => p.Port == 8294 && p.Address.Equals(System.Net.IPAddress.Any));
+        var wifi = !usbOnly;
+        var address = usbOnly ? "127.0.0.1" : CurrentWifiAddress();
+        if (!localReady || address == null) {
+            MessageBox.Show(owner, "La conexión cambió. Revisá el estado antes de pedir otro QR.", "GV Deck");
+            return;
+        }
         using var dialog = Dialog("Vinculación", 475, 615);
         using var qr = new PictureBox { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom };
         var stack = new TableLayoutPanel { Dock = DockStyle.Fill, RowCount = 7, ColumnCount = 1 };
@@ -295,16 +300,14 @@ internal sealed partial class Desktop
         var close = ActionButton("Listo", true);
         close.DialogResult = DialogResult.OK;
         dialog.CancelButton = close;
-        stack.Controls.Add(Line("Vincular teléfono", 17, Ink));
+        stack.Controls.Add(Line(wifi ? "Vincular por Wi-Fi" : "Vincular por USB", 17, Ink));
         stack.Controls.Add(Line(wifi
             ? "En GV Deck para Android, tocá Escanear QR para vincular por Wi-Fi. Compará la dirección con la que muestra el teléfono."
-            : "Conectá el cable, elegí Conectar USB y escaneá el QR desde GV Deck para Android.", 10, Muted));
+            : "Con el túnel USB preparado, tocá Escanear QR en Android. Mantené el cable conectado y elegí USB.", 10, Muted));
         stack.Controls.Add(qr);
         stack.Controls.Add(code);
         stack.Controls.Add(remaining);
-        var setup = ActionButton("Configurar Wi-Fi");
-        setup.Click += (_,_) => ConfigureWifi(dialog);
-        stack.Controls.Add(setup);
+        stack.Controls.Add(Line("El código es privado. Usalo solo en tu teléfono.", 10, Muted));
         stack.Controls.Add(close);
         dialog.Controls.Add(stack);
         using var clock = new Timer { Interval = 500 };
@@ -320,20 +323,22 @@ internal sealed partial class Desktop
                     var pem = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                         "GVDeck","keys","public-tls.crt.pem");
                     using var cert = System.Security.Cryptography.X509Certificates.X509Certificate2.CreateFromPem(File.ReadAllText(pem));
-                    using var stream = new MemoryStream(PairQr.Render(wifi ? wifiAddress! : "127.0.0.1", digits, expires, cert.RawData));
+                    using var stream = new MemoryStream(PairQr.Render(address, digits, expires, cert.RawData));
                     using var bitmap = new Bitmap(stream);
                     qr.Image = new Bitmap(bitmap);
                 }
                 void UpdateClock()
                 {
                     var seconds = Math.Ceiling((expires - DateTimeOffset.UtcNow).TotalSeconds);
-                    if (seconds <= 0) {
+                    var changed = !localReady || (wifi && (address != wifiAddress || !wifiListening));
+                    if (seconds <= 0 || changed) {
                         clock.Stop();
                         qr.Image?.Dispose();
                         qr.Image = null;
                         code.Text = "···";
-                        remaining.Text = "Código vencido. Cerrá y volvé a vincular.";
-                    } else remaining.Text = (wifi ? wifiAddress + "  ·  " : "") + $"Vence en {seconds:0} s";
+                        remaining.Text = changed ? "Conexión interrumpida. Volvé a pedir el QR."
+                            : "Código vencido. Cerrá y volvé a vincular.";
+                    } else remaining.Text = (wifi ? address + "  ·  " : "") + $"Vence en {seconds:0} s";
                 }
                 clock.Tick += (_, _) => UpdateClock();
                 clock.Start();
@@ -343,7 +348,7 @@ internal sealed partial class Desktop
                 if (!dialog.IsDisposed) remaining.Text = "No hay código disponible. Revisá el servidor.";
             }
         };
-        dialog.ShowDialog(this);
+        dialog.ShowDialog(owner);
         clock.Stop();
         qr.Image?.Dispose();
         qr.Image = null;

@@ -2,6 +2,7 @@ using System.Security.Claims;
 using MacroDeckHost.Api.Controllers;
 using MacroDeckHost.Application.Auth;
 using MacroDeckHost.Application.HostLocking;
+using MacroDeckHost.Integrations.System.Volume;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -44,6 +45,8 @@ public class GvLiveTests
 		var context = new DefaultHttpContext();
 		var api = new GvLiveController(new Lock(false), null!, null!) { ControllerContext = new() { HttpContext = context } };
 		Assert.That(await api.Media(new("media", "info"), null!, null!, default), Is.TypeOf<ForbidResult>());
+		foreach (var action in new[] { "spectrum", "weather:Madrid" })
+			Assert.That(await api.Media(new("media", action), null!, null!, default), Is.TypeOf<ForbidResult>());
 		context.Request.Scheme = "https";
 		context.Request.Headers.Authorization = "Bearer synthetic";
 		Assert.That(await api.Read(default), Is.TypeOf<ForbidResult>());
@@ -51,6 +54,10 @@ public class GvLiveTests
 		foreach (var invalid in new[] { "mix", "mixer:1", "mix:bad:5", "mix:" + new string('A',64) + ":101", "start", "exec:bad", "device", "next:key:extra", "device:key", "volume:101", "volume:-1" })
 			Assert.That(await api.Media(new("media", invalid), null!, null!, default), Is.TypeOf<BadRequestResult>());
 		var locked = new GvLiveController(new Lock(true), null!, null!) { ControllerContext = api.ControllerContext };
+		foreach (var action in new[] { "spectrum", "weather:Madrid" })
+			Assert.That((await locked.Media(new("media", action), null!, null!, default) as StatusCodeResult)?.StatusCode, Is.EqualTo(423));
+		foreach (var action in new[] { "weather:", "weather:../", "weather:a&b", "spectrum:on" })
+			Assert.That(await api.Media(new("media", action), null!, null!, default), Is.TypeOf<BadRequestResult>());
 		Assert.That((await locked.Media(new("media", "play:key"), null!, null!, default) as StatusCodeResult)?.StatusCode, Is.EqualTo(423));
 		Assert.That((await locked.Media(new("media", "mixer"), null!, null!, default) as StatusCodeResult)?.StatusCode, Is.EqualTo(423));
 		Assert.That((await locked.Read(default) as StatusCodeResult)?.StatusCode, Is.EqualTo(423));
@@ -65,6 +72,21 @@ public class GvLiveTests
 			.SelectMany(m => m.GetCustomAttributes(typeof(HttpPostAttribute), false))
 			.Cast<HttpPostAttribute>().Select(a => a.Template ?? "");
 		Assert.That(routes, Is.EquivalentTo(new[] { "", "/api/gv-media" }));
+	}
+
+	[Test]
+	public async Task VolumeReadsCanShareAnAudioEndpointWithNAudio()
+	{
+		if (!OperatingSystem.IsWindows()) Assert.Ignore("Windows only");
+		// Keep the NAudio wrapper alive without recording or modifying any audio.
+		using var devices = new NAudio.CoreAudioApi.MMDeviceEnumerator();
+		var service = VolumeServiceFactory.Create();
+		var target = AudioTarget.DefaultOutput;
+		var before = await service.GetVolumeAsync(target);
+		await service.GetMuteAsync(target);
+		var after = await service.GetVolumeAsync(target);
+		Assert.That(after.HasValue, Is.EqualTo(before.HasValue));
+		GC.KeepAlive(devices);
 	}
 
 	[Test]

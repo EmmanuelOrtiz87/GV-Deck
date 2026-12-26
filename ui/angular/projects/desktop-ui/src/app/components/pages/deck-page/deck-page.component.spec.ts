@@ -148,7 +148,8 @@ describe('DeckPageComponent copy/cut/paste', () => {
 describe('DeckPageComponent application drop', () => {
   const created = widget({ id: 'app-widget' });
 
-  let folderStub: { selectedFolderId: jasmine.Spy; folders: jasmine.Spy; addWidgetFromApplication: jasmine.Spy };
+  let folderStub: { selectedFolderId: jasmine.Spy; folders: jasmine.Spy; addWidgetFromApplication: jasmine.Spy;
+    currentCols(): number; currentRows(): number };
   let router: { navigate: jasmine.Spy };
   let takenCells: string[];
 
@@ -186,10 +187,75 @@ describe('DeckPageComponent application drop', () => {
     router = { navigate: jasmine.createSpy('navigate').and.resolveTo(true) };
     folderStub = {
       selectedFolderId: jasmine.createSpy('selectedFolderId').and.returnValue('current-folder'),
+      currentCols: () => 5, currentRows: () => 3,
       folders: jasmine.createSpy('folders').and.returnValue([]),
       addWidgetFromApplication: jasmine.createSpy('addWidgetFromApplication')
         .and.resolveTo({ success: true, data: created }),
     };
+  });
+
+  describe('Windows Explorer', () => {
+    const chrome = (window as unknown as { chrome: { webview?: unknown } }).chrome;
+    const original = chrome.webview;
+    const bridge = Object.assign(new EventTarget(), { postMessageWithAdditionalObjects: jasmine.createSpy() });
+
+    beforeEach(() => {
+      bridge.postMessageWithAdditionalObjects.calls.reset();
+      chrome.webview = bridge;
+    });
+    afterEach(() => { chrome.webview = original; });
+
+    function drop(component: DeckPageComponent, ...names: string[]) {
+      const dataTransfer = new DataTransfer();
+      names.forEach(name => dataTransfer.items.add(new File(['test'], name)));
+      return component.onApplicationDrop(new DragEvent('drop', { clientX: 2, clientY: 1, dataTransfer }));
+    }
+
+    function reply(path: string | null) {
+      const [message, files] = bridge.postMessageWithAdditionalObjects.calls.mostRecent().args;
+      expect(message).toMatch(/^gv-drop:.+:3:2$/);
+      expect(files[0].name).toBe('OBS.EXE');
+      bridge.dispatchEvent(new MessageEvent('message', { data: { gvDrop: message.split(':')[1], path } }));
+    }
+
+    it('waits for native consent and saves exactly once at the original cell', async () => {
+      const page = createComponent();
+      const pending = drop(page, 'OBS.EXE');
+      await drop(page, 'Second.exe');
+      expect(bridge.postMessageWithAdditionalObjects).toHaveBeenCalledTimes(1);
+      expect(folderStub.addWidgetFromApplication).not.toHaveBeenCalled();
+      reply('C:\\Apps\\OBS.EXE');
+      reply('C:\\Apps\\OBS.EXE');
+      await pending;
+      expect(folderStub.addWidgetFromApplication).toHaveBeenCalledOnceWith(2, 1, 'C:\\Apps\\OBS.EXE');
+    });
+
+    it('rejects batches, scripts, occupied targets and non-editing mode before preview', async () => {
+      const page = createComponent();
+      await drop(page, 'a.exe', 'b.exe');
+      await drop(page, 'a.cmd');
+      takenCells = ['2,1'];
+      await drop(page, 'OBS.EXE');
+      takenCells = [];
+      page.editMode.set(false);
+      await drop(page, 'OBS.EXE');
+      expect(bridge.postMessageWithAdditionalObjects).not.toHaveBeenCalled();
+      expect(folderStub.addWidgetFromApplication).not.toHaveBeenCalled();
+    });
+
+    for (const change of ['cancel', 'occupied', 'folder', 'locked', 'resize']) {
+      it('leaves the profile untouched on ' + change, async () => {
+        const page = createComponent();
+        const pending = drop(page, 'OBS.EXE');
+        if (change === 'folder') folderStub.selectedFolderId.and.returnValue('other');
+        if (change === 'occupied') takenCells = ['2,1'];
+        if (change === 'locked') page.editMode.set(false);
+        if (change === 'resize') folderStub.currentCols = () => 2;
+        reply(change === 'cancel' ? null : 'C:\\Apps\\OBS.EXE');
+        await pending;
+        expect(folderStub.addWidgetFromApplication).not.toHaveBeenCalled();
+      });
+    }
   });
 
   it('creates the widget at the dropped cell without opening the editor', async () => {

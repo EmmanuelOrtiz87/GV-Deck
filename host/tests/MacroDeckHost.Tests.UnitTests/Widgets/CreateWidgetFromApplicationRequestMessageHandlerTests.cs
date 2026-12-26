@@ -78,6 +78,27 @@ public class CreateWidgetFromApplicationRequestMessageHandlerTests
 	}
 
 	[Test]
+	public async Task Handle_ExecutableCreatesFocusActionWithoutElevation()
+	{
+		const string path = @"C:\Apps\Mi Editor.EXE";
+		_resolver.Result = new ResolvedApplication(path, "Mi Editor");
+		var response = await _handler.Handle(Request(path: path), CancellationToken.None);
+		Assert.That(response.Success, Is.True);
+		using var data = JsonDocument.Parse(_widgets.Created.Single().Data!);
+		using var flows = JsonDocument.Parse(data.RootElement.GetProperty("flows").GetString()!);
+		var block = flows.RootElement[0].GetProperty("children")[0];
+		var parameters = block.GetProperty("parameters").EnumerateArray()
+			.ToDictionary(p => p.GetProperty("name").GetString()!, p => p.GetProperty("value"), StringComparer.Ordinal);
+		Assert.That(data.RootElement.GetProperty("label").GetString(), Is.EqualTo("Mi Editor"));
+		Assert.That(parameters["mode"].GetString(), Is.EqualTo(OperatingSystem.IsWindows() ? "start-focus" : "start"));
+		Assert.That(parameters["path"].GetString(), Is.EqualTo(path));
+		if (OperatingSystem.IsWindows())
+		{
+			Assert.That(parameters["runAsAdmin"].GetBoolean(), Is.False);
+		}
+	}
+
+	[Test]
 	public async Task Handle_BuildsAnActionButtonThatLaunchesTheApplication()
 	{
 		var response = await _handler.Handle(Request(), CancellationToken.None);

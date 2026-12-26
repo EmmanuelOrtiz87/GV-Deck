@@ -1,5 +1,149 @@
 # GV Deck · Guía de uso
 
+## Paneles de 2.7
+
+**Paquete 2.7.0.** El archivo `GV-Deck-2.7.0-Android.apk` instala Android **2.7.1**. El instalador
+de Windows incluye la corrección de audio. Si ya usás Windows 2.7.0, evitá reinstalar la misma
+versión.
+
+**Multimedia.** En **Vivo → Mezcla → Widgets**, **Reproductor activo** selecciona una integración
+conectada a GV Deck, como Spotify, Jellyfin o YouTube Music Desktop. La carátula depende de esa
+integración. Si escuchás audio en Windows y ves **Sin reproductor**, verificá la conexión del
+servicio. Las teclas multimedia de Home y el espectro funcionan por separado.
+
+**Audio de Windows 2.7.** En Vivo → Mezcla → Widgets, activá el espectro para ver las bandas de la
+salida de Windows. Podés consultar el volumen y el silencio en paralelo. Tocá **Detener espectro**
+al terminar. También se detiene al salir de Widgets o bloquear el teléfono.
+
+**Android 2.7.1 con Windows 2.7.0.** Elegí **Actualizar** en Android para conservar la vinculación.
+Si abrís los ajustes rápidos y volvés al mismo tablero, la app solicita la carpeta que estabas
+usando. Esperá a que reaparezcan los botones antes de tocar uno. La reconexión no repite acciones.
+Si la carpeta ya no existe, el servidor elige una disponible.
+
+**Servicios opcionales de 2.7.** El host consulta Open-Meteo solo cuando pedís el clima. Envía la
+ciudad indicada y usa las coordenadas de la primera coincidencia. Conserva esa consulta en memoria
+diez minutos. El espectro usa WASAPI y NAudio para analizar la salida predeterminada de Windows.
+Solo transmite 16 niveles, sin guardar audio ni acceder al micrófono. Requiere el nuevo host.
+
+**Mezcla → Widgets (2.7).** Tocá **Ampliar** y mové el deslizador para ajustar la escala del 100 %
+al 180 %. **Reducir** devuelve el tamaño compacto. Los tamaños y hasta 50 tareas se conservan en la
+app Android. En el navegador duran hasta cerrar el panel. Tocá una tarea para marcarla o
+desmarcarla. La cruz elimina y permite deshacer el último borrado. El panel multimedia muestra la
+carátula si el reproductor la ofrece y pide confirmación antes de cambiar la reproducción. En
+**Clima**, verificá la ciudad y el país del resultado. En **Espectro de audio**, tocá **Activar
+espectro**. Cambiar de pestaña o esconder el panel detiene el muestreo.
+
+**Reposo en Android 2.7.** En **Atenuar panel**, elegí el intervalo y luego **Modo nocturno**. Podés
+dejar la atenuación habitual, mostrar un reloj o alternar fecha, batería y transporte cada 15
+segundos. El primer toque despierta el tablero. Se conservan el brillo del sistema y las
+preferencias de reposo.
+
+**Biblioteca y reproductor de 2.7.** En el Estudio, abrí **Biblioteca de diseños** y probá
+Productividad, Desarrollo, Streaming, Multimedia, Juegos, Hogar o GentleVanguard. Cada perfil cambia
+la apariencia y el indicador de la selección. Revisá la vista previa antes de aplicar. En **Mezcla →
+Widgets → Multimedia** elegí **YouTube Music Desktop** para controlar solo esa integración. Si falta
+la conexión, los controles quedan desactivados.
+
+**Actualización a 2.7.0.** Podés actualizar Windows desde 2.5 o 2.6. Para volver atrás, elegí
+**Ayuda → Salir de GV Deck** y ejecutá el mismo instalador con `/RESTORE`. Esto solo restaura
+Windows. La APK general actualiza la aplicación habitual de Android.
+
+**Reloj y temporizador de 2.7.** En **Mezcla → Historial y dial**, elegí de 1 a 50 minutos y tocá
+**Iniciar**. Podés pausar, continuar, reiniciar y ampliar la cuenta. Al volver al panel se recalcula
+el tiempo. El aviso es visual y se pierde si cerrás la sesión. El modo nocturno atenúa el panel sin
+cambiar el brillo del teléfono. La rotación cambia el gráfico cada 15 segundos y se detiene al tocar
+otro control.
+
+**Sensores de 2.7.** En el Estudio también podés elegir **GPU**, **Temperatura de GPU** y **Otros
+discos · máximo**. La carga corresponde al motor gráfico más ocupado. La temperatura es la mayor que
+informan los adaptadores compatibles. Otros discos muestra la ocupación más alta de los volúmenes
+fijos adicionales. Las lecturas pueden tardar dos actualizaciones. Si falta una medición, aparece
+una raya. Los gráficos no guardan datos en disco.
+
+**Gráficos de 2.7.** En **Vivo**, tocá CPU, RAM, GPU, disco o red para ampliar el gráfico. Desde
+**Mezcla → Historial y dial**, elegí **Sistema**, **Red**, **GPU y discos** o **Temperatura**. Las
+teclas pueden mostrar el espacio ocupado del disco del sistema y el tráfico de entrada o salida.
+
+En el Estudio, seleccioná **Indicador de la tecla** y elegí **Disco del sistema**, **Red · entrada**
+o **Red · salida**. Para conservar el indicador definido en el teléfono, dejá **Usar ajuste local**.
+El valor **Ocultar** sigue ocultando el indicador.
+
+El disco muestra el porcentaje ocupado del volumen de Windows. La red suma el tráfico de las
+interfaces Ethernet y Wi-Fi activas en megabits por segundo, incluido el tráfico local. Después de
+un cambio de conexión hacen falta dos lecturas. Una raya indica que falta una medición.
+
+Los gráficos guardan hasta 30 lecturas en memoria. El panel Vivo descarta datos sin actualizar
+después de 12 segundos y el mezclador después de 16. La escala de red se adapta al tráfico visible.
+Para recibir las nuevas mediciones se necesita también el host de 2.7.
+
+## Configuración en Windows
+
+### Crear una carpeta con tres teclas
+
+En una grilla editable, elegí **Nueva carpeta → Plantilla**. Revisá los atajos y, si querés, escribí
+otro nombre. **Crear** usa tres celdas libres de la nueva carpeta y respeta las teclas fijadas. Si
+no hay espacio suficiente, no se guarda ninguna tecla. **Cancelar** descarta la vista previa. **Sin
+plantilla** conserva la creación habitual.
+
+- **Edición** copia, pega y deshace. Revisá qué ventana está activa antes de pulsar.
+- **Navegador** enfoca la dirección, abre una pestaña y recupera la última cerrada.
+- **VS Code** busca archivos, abre la paleta de comandos y busca texto en el proyecto.
+- **Multimedia** retrocede, alterna reproducción y pausa o avanza una pista.
+
+Los tres botones son independientes. Necesitan la integración de teclado disponible y usan los
+atajos predeterminados de Windows. La plantilla no concede permisos ni inicia aplicaciones.
+
+### Guardar acciones frecuentes
+
+Marcá la estrella de una acción y abrí **Favoritos**. Buscá por nombre, categoría, descripción o
+identificador de integración. Volvé a pulsar la estrella para quitarla. La lista se guarda en el
+editor local y es común a sus perfiles. Para ver las demás acciones, elegí todas las fuentes.
+
+En **Vincular teléfono → Usar navegador** podés consultar los requisitos del paquete web opcional.
+
+### Crear un botón desde el Explorador
+
+Si no aparece un icono, comprobá el nombre y la ruta. Podés crear la tecla solo con el nombre.
+
+1. Abrí una botonera editable en la grilla de Windows. Arrastrá un único archivo `.exe` de un disco
+   local a una celda libre. Si el escritorio contiene un acceso directo, usá **Abrir la ubicación
+   del archivo** para buscar el ejecutable original.
+2. Verificá la ruta, la fila y la columna. El nombre sale del archivo sin su extensión. Si el
+   programa tiene un icono compatible, GV Deck lo incorpora. Si falla la extracción, podés
+   personalizar el botón después.
+3. Elegí **Crear botón** para guardar una tecla de 1 × 1 o **Cancelar** para salir sin cambios. La
+   aplicación solo se abre al usar la tecla. **Iniciar o enfocar** recupera la ventana si ya está
+   abierta.
+
+Si la carpeta cambia o la celda se ocupa durante la revisión, repetí el arrastre en una celda libre.
+Los scripts, accesos directos, archivos de red y lotes quedan fuera de esta opción.
+
+### Vincular teléfono
+
+El asistente muestra el estado del servidor y las opciones para Android. Abrirlo no genera un
+código, no inicia una conexión USB y no modifica el firewall. Si ya ves el tablero, conservá el
+vínculo actual.
+
+- **Por cable.** Conectá un cable de datos, desbloqueá el teléfono y autorizá la depuración USB solo
+  en tu PC. Elegí **Conectar USB**. Podés cancelar el intento. Cuando se verifique el túnel, tocá
+  **USB** en Android. Si pide vinculación, elegí **Ver QR USB**. Para pausar la reconexión
+  automática, desmarcá **Reconectar USB** en la barra principal.
+- **Por Wi-Fi.** Conectá ambos equipos a la misma red privada. Si ya vinculaste la PC, tocá
+  **Buscar** en Android. Para la primera vinculación, elegí **Ver QR Wi-Fi** y comprobá la dirección
+  antes de aceptar. Usá **Configurar Wi-Fi** solo para cambiar el acceso inalámbrico. El cambio
+  requiere volver a abrir GV Deck.
+
+Si la dirección cambia o vence el código, cerrá el QR y pedí otro del mismo tipo. Un túnel preparado
+todavía requiere abrir el panel en el teléfono.
+
+### Buscar y conectar
+
+- **Buscar una acción.** En el selector, escribí palabras del nombre y la categoría en cualquier
+  orden. Podés omitir las tildes. Si faltan resultados, revisá la categoría seleccionada.
+- **Conectar USB.** Si falla el intento manual, seguí la indicación de Windows. Durante la
+  reconexión automática, dejá el puntero sobre el estado de conexión para ver la sugerencia. Si hay
+  varios teléfonos, dejá conectado por USB solo el que querés usar.
+
 ## Novedades de GV Deck 2.5
 
 - **Macros en Android.** En el tablero, abrí **Macros → + Paso**. Elegí hasta seis teclas de la
@@ -263,10 +407,11 @@ Si cambió la red, conectá ambos dispositivos a la misma red de confianza y toc
 ## Vinculación por Wi-Fi
 
 1. Conectá la PC y el teléfono a la misma red Wi-Fi privada.
-2. En Windows, abrí **Vincular teléfono → Configurar Wi-Fi**. Activá la conexión inalámbrica, elegí
-   Ayuda → Salir de GV Deck y volvé a abrirlo.
-3. Abrí **Vincular teléfono**. En el APK general tocá **Escanear QR** y confirmá la dirección que
-   muestra tu PC. Se abre el panel nativo. Si el código venció, generá otro.
+2. En Windows, abrí **Vincular teléfono**. Si Wi-Fi está desactivado, usá **Configurar Wi-Fi**,
+   elegí Ayuda → Salir de GV Deck y volvé a abrirlo.
+3. Volvé a **Vincular teléfono**. Elegí **Ver QR Wi-Fi**. En el APK general tocá **Escanear QR** y
+   confirmá la dirección que muestra tu PC. Se abre el panel nativo. Si el código venció, generá
+   otro.
 4. Si cambia una IP, esperá la reconexión o tocá Buscar. Revisá que la red permita la comunicación
    entre dispositivos y que Windows permita GV Deck en la red privada por TCP 8294.
 
@@ -425,10 +570,10 @@ Deck.
 
 ## Primera conexión por Wi-Fi
 
-Para usar la cámara, pulsá **Vincular teléfono** en Windows. En la pantalla inicial de GV Deck en
-Android tocá **Escanear QR**, autorizá la cámara, apuntá al código temporal y confirmá la dirección.
-Usá únicamente el QR de tu propia pantalla. Si ya ves tus botones, conservá la sesión. El QR de
-diagnóstico solo verifica la cámara.
+Para usar la cámara, pulsá **Vincular teléfono** en Windows y **Ver QR Wi-Fi**. En la pantalla
+inicial de GV Deck en Android tocá **Escanear QR**, autorizá la cámara, apuntá al código temporal y
+confirmá la dirección. Usá únicamente el QR de tu propia pantalla. Si ya ves tus botones, conservá
+la sesión. El QR de diagnóstico solo verifica la cámara.
 
 ### Alternativa manual
 
@@ -436,8 +581,8 @@ diagnóstico solo verifica la cámara.
    la dirección de Wi-Fi con el puerto 8294.
 2. En Android, tocá **Wi-Fi**. Si el botón no aparece, escribí la dirección de la barra con el
    prefijo **https://** y tocá **Abrir panel**.
-3. Si aparece la pantalla de ingreso, pulsá **Vincular teléfono** en Windows. Escribí los seis
-   dígitos en **Pairing code** y tocá **Sign in** en el teléfono.
+3. Si aparece la pantalla de ingreso, pulsá **Vincular teléfono** en Windows y **Ver QR Wi-Fi**.
+   Escribí los seis dígitos en **Pairing code** y tocá **Sign in** en el teléfono.
 4. Esperá a que aparezcan tus botones. En Windows, verificá que la barra indique un dispositivo
    conectado. El estado puede tardar unos segundos en actualizarse.
 
@@ -450,8 +595,8 @@ volvé a pulsar **Vincular teléfono**. No compartas el código ni capturas dond
    desarrollador. Autorizá únicamente tu PC.
 2. En Windows, pulsá **Conectar USB**. Esperá el aviso **Túnel USB creado**.
 3. En Android, tocá **USB**. El destino del túnel es **https://127.0.0.1:8294**.
-4. Si te pide un código, generá uno nuevo con **Vincular teléfono**. USB y Wi-Fi comparten el
-   vínculo con la misma PC.
+4. Si te pide un código, elegí **Ayuda → Vincular por QR USB** o **Ver QR USB** en el asistente. USB
+   y Wi-Fi comparten el vínculo con la misma PC.
 
 Una vez conectado, marcá **Reconectar** debajo de **Conectar USB** para recuperar el túnel si se
 corta. Solo funciona con ese teléfono durante esta sesión de Windows. Desmarcar la casilla pausa los

@@ -8,7 +8,8 @@
       variant="ghost"
       [title]="collapseToggleLabel() | translate"
       [ariaLabel]="collapseToggleLabel() | translate"
-      (click)="toggleCollapsed()">
+      (click)="toggleCollapsed()"
+    >
       <span class="icon icon-chevron-right icon-sm rtl-mirror"></span>
     </shared-button>
   </div>
@@ -18,10 +19,13 @@
     #folderList
     sharedShellDropTarget
     [dropKinds]="folderDropKinds"
-    (shellDropped)="onArchiveDropped($event)">
+    (shellDropped)="onArchiveDropped($event)"
+  >
     <div class="folder-list-inner" role="tree">
       @for (folder of folderService.rootFolders(); track folder.id) {
-        <ng-container *ngTemplateOutlet="folderTemplate; context: { folder: folder, depth: 0 }"></ng-container>
+        <ng-container
+          *ngTemplateOutlet="folderTemplate; context: { folder: folder, depth: 0 }"
+        ></ng-container>
       }
       @if (folderDrag.dropAtRootEnd()) {
         <div class="root-end-line"></div>
@@ -35,7 +39,10 @@
 
   @if (portableError()) {
     <div class="folder-portable-error">
-      <shared-error-banner [message]="portableError()!" (dismiss)="dismissPortableError()"></shared-error-banner>
+      <shared-error-banner
+        [message]="portableError()!"
+        (dismiss)="dismissPortableError()"
+      ></shared-error-banner>
     </div>
   }
 
@@ -50,7 +57,8 @@
         variant="secondary"
         [title]="'macrodeck.app:Widgets.Folder.ImportFileTitle' | translate"
         [ariaLabel]="'macrodeck.app:Widgets.Folder.ImportFileTitle' | translate"
-        (click)="startImport(null)">
+        (click)="startImport(null)"
+      >
         <span class="icon icon-download icon-sm"></span>
       </shared-button>
     </shared-button-group>
@@ -69,39 +77,81 @@
     [focusRuleCount]="focusRuleCount()"
     [canChangeView]="canChangeView()"
     (action)="onContextMenuAction($event)"
-    (close)="folderService.closeContextMenu()">
+    (close)="folderService.closeContextMenu()"
+  >
   </app-folder-context-menu>
 
   @if (isCreating) {
-    <shared-modal [heading]="'macrodeck.app:Widgets.Folder.NewFolder' | translate" size="small" (close)="cancelCreate()">
+    <shared-modal
+      [heading]="'macrodeck.app:Widgets.Folder.NewFolder' | translate"
+      size="small"
+      (close)="cancelCreate()"
+    >
       <shared-input
         class="folder-name-input"
         [(ngModel)]="renameValue"
         (keydown.enter)="confirmCreate()"
         [placeholder]="'macrodeck.app:Widgets.Folder.FolderNamePlaceholder' | translate"
-        [autofocus]="true" />
+        [autofocus]="true"
+      />
       @if (canChangeView()) {
         <app-folder-view-picker
           [(viewId)]="createViewId"
-          [(configuration)]="createViewConfiguration" />
+          [(configuration)]="createViewConfiguration"
+        />
+      }
+      @if (createViewId() === gridView) {
+        <label class="starter-select"
+          >{{ starterOptions().title }}
+          <select
+            [ngModel]="starter()"
+            (ngModelChange)="starter.set($event)"
+            [disabled]="savingFolder()"
+          >
+            @for (option of starterOptions().options; track option.id) {
+              <option [value]="option.id">{{ option.name }}</option>
+            }
+          </select>
+        </label>
+        @if (preview(); as selected) {
+          <div class="starter-preview" aria-live="polite">
+            @for (key of selected.keys; track key) {
+              <kbd>{{ key }}</kbd>
+            }
+          </div>
+          <p>{{ starterOptions().warning }}</p>
+        }
       }
       <div modal-footer>
-        <shared-button variant="secondary" (click)="cancelCreate()">{{ 'macrodeck:Common.Cancel' | translate }}</shared-button>
-        <shared-button variant="primary" (click)="confirmCreate()">{{ 'macrodeck:Common.Create' | translate }}</shared-button>
+        <shared-button variant="secondary" (click)="cancelCreate()">{{
+          'macrodeck:Common.Cancel' | translate
+        }}</shared-button>
+        <shared-button variant="primary" [disabled]="savingFolder()" (click)="confirmCreate()">{{
+          'macrodeck:Common.Create' | translate
+        }}</shared-button>
       </div>
     </shared-modal>
   }
 
   @if (isRenaming) {
-    <shared-modal [heading]="'macrodeck.app:Widgets.Folder.RenameFolderHeading' | translate" size="small" (close)="cancelRename()">
+    <shared-modal
+      [heading]="'macrodeck.app:Widgets.Folder.RenameFolderHeading' | translate"
+      size="small"
+      (close)="cancelRename()"
+    >
       <shared-input
         class="folder-name-input"
         [(ngModel)]="renameValue"
         (keydown.enter)="confirmRename()"
-        [autofocus]="true" />
+        [autofocus]="true"
+      />
       <div modal-footer>
-        <shared-button variant="secondary" (click)="cancelRename()">{{ 'macrodeck:Common.Cancel' | translate }}</shared-button>
-        <shared-button variant="primary" (click)="confirmRename()">{{ 'macrodeck:Common.Rename' | translate }}</shared-button>
+        <shared-button variant="secondary" (click)="cancelRename()">{{
+          'macrodeck:Common.Cancel' | translate
+        }}</shared-button>
+        <shared-button variant="primary" (click)="confirmRename()">{{
+          'macrodeck:Common.Rename' | translate
+        }}</shared-button>
       </div>
     </shared-modal>
   }
@@ -111,7 +161,8 @@
     type="file"
     accept=".macroDeckFolder"
     hidden
-    (change)="onImportFileSelected($event)" />
+    (change)="onImportFileSelected($event)"
+  />
 
   @if (exportFolderId()) {
     <shared-export-options-modal
@@ -119,7 +170,8 @@
       [description]="'macrodeck.app:Widgets.Folder.ExportDescription' | translate"
       [options]="exportToggles()"
       (confirmed)="onExportConfirmed($event)"
-      (cancelled)="cancelExport()">
+      (cancelled)="cancelExport()"
+    >
     </shared-export-options-modal>
   }
 
@@ -127,7 +179,8 @@
     <shared-archive-preview-modal
       [summary]="archive"
       (confirmed)="archiveImport.confirm()"
-      (cancelled)="archiveImport.cancel()">
+      (cancelled)="archiveImport.cancel()"
+    >
     </shared-archive-preview-modal>
   }
 
@@ -136,14 +189,16 @@
       [heading]="'macrodeck.app:Widgets.Folder.ImportHeading' | translate"
       [invalid]="archiveImport.passwordInvalid()"
       (submitted)="archiveImport.submitPassword($event)"
-      (cancelled)="archiveImport.cancel()">
+      (cancelled)="archiveImport.cancel()"
+    >
     </shared-import-password-modal>
   }
 
   @if (focusRuleFolderId(); as focusRuleFolderIdValue) {
     <app-folder-focus-rule-modal
       [folderId]="focusRuleFolderIdValue"
-      (closed)="focusRuleFolderId.set(null)">
+      (closed)="focusRuleFolderId.set(null)"
+    >
     </app-folder-focus-rule-modal>
   }
 
@@ -155,7 +210,8 @@
       [cancelText]="'macrodeck:Common.Cancel' | translate"
       [danger]="true"
       (confirm)="confirmFolderDelete()"
-      (cancel)="cancelFolderDelete()">
+      (cancel)="cancelFolderDelete()"
+    >
     </shared-confirmation-modal>
   }
 
@@ -163,7 +219,8 @@
     <div
       class="drag-ghost"
       [style.left.px]="folderDrag.ghostX() + 14"
-      [style.top.px]="folderDrag.ghostY() + 10">
+      [style.top.px]="folderDrag.ghostY() + 10"
+    >
       <span class="icon icon-folder icon-sm"></span>
       {{ folderDrag.ghostLabel() }}
     </div>
@@ -182,9 +239,12 @@
     (toggleExpand)="folderService.toggleFolderExpanded($event)"
     (contextMenu)="onContextMenu($event)"
     (move)="onMove($event)"
-    (navigate)="onNavigate($event)">
+    (navigate)="onNavigate($event)"
+  >
     @for (child of folderService.getChildFolders(folder.id); track child.id) {
-      <ng-container *ngTemplateOutlet="folderTemplate; context: { folder: child, depth: depth + 1 }"></ng-container>
+      <ng-container
+        *ngTemplateOutlet="folderTemplate; context: { folder: child, depth: depth + 1 }"
+      ></ng-container>
     }
   </app-folder-item>
 </ng-template>

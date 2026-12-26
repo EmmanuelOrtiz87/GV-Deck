@@ -112,6 +112,9 @@
       } @else {
         <div
           class="deck-grid-container"
+          (dragover)="onApplicationDrag($event)"
+          (dragleave)="onApplicationLeave($event)"
+          (drop)="onApplicationDrop($event)"
           [class.phone-preview]="phonePreview()"
           [attr.inert]="phonePreview() ? '' : null"
           sharedShellDropTarget

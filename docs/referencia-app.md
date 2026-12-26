@@ -8,10 +8,11 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Configuración y dependencias · 2 (`package-lock.json`, `package.json`)
-- Documentación · 2 (`package-lock.json`, `package.json`)
+- Documentación · 6 (`CHANGELOG.md`, `README.md`, …)
+- Interfaz y recursos · 1 (`guia.html`)
+- Pruebas · 1 (`control.test.ts`)
 
-Árbol de referencia · 8af61471d739e61e
+Árbol de referencia · 910a910207673eca
 
 ## Temas del manual
 
@@ -71,6 +72,8 @@ Son escenarios declarados. El resultado se comprueba al ejecutar las pruebas.
 - `--quit with no running app exits without starting one`
 - `A3: authenticated + reconnecting + installing shows the preparing-update message`
 - `A8: the message updates reactively as the phase moves from installing to failed`
+- `Android permite el teclado en Widgets después de abrir el diálogo`
+- `Android retoma la carpeta de la sesión sin repetir la selección manual`
 - `Back after the profile it came from was deleted stays on the current profile`
 - `Change Profile switches to the grid and start folder of the target profile`
 - `Ctrl+Shift+C with several widgets selected copies neither a style nor the widgets`
@@ -79,10 +82,8 @@ Son escenarios declarados. El resultado se comprueba al ejecutar las pruebas.
 - `D2 companion: the identical comparison with == still requires the right operand`
 - `D3: a state operator with an empty left operand is still meaningless`
 - `D5: a variable left operand with isNotEmpty and a blank right is complete and valid`
-- `Delete opens a confirmation naming the number of selected widgets`
-- `Delete then confirm issues ONE batch delete request listing all ids, not N requests`
 
-Se muestran 15 de 6668 entradas.
+Se muestran 15 de 6684 entradas.
 
 ## Documentos relacionados
 

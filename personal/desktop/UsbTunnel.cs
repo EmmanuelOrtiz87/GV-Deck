@@ -2,6 +2,25 @@ using System.Diagnostics;
 
 internal static class UsbTunnel
 {
+    // ADB diagnostics can include serial numbers and local paths. Show only known guidance.
+    internal static string Guidance(string error)
+    {
+        if (error.Contains("unauthorized", StringComparison.OrdinalIgnoreCase))
+            return "Desbloqueá el teléfono y aceptá la depuración USB solo si reconocés esta PC.";
+        if (error.Contains("offline", StringComparison.OrdinalIgnoreCase))
+            return "El teléfono está sin conexión. Desbloquealo y volvé a conectar el cable de datos.";
+        if (error.Contains("more than one", StringComparison.OrdinalIgnoreCase))
+            return "Hay varios dispositivos. Dejá conectado por USB solo el teléfono que querés usar.";
+        if (error.Contains("no device", StringComparison.OrdinalIgnoreCase)
+            || error.Contains("device not found", StringComparison.OrdinalIgnoreCase))
+            return "ADB no detecta el teléfono. Revisá el cable de datos y la depuración USB.";
+        if (error.Contains("cannot connect to daemon", StringComparison.OrdinalIgnoreCase)
+            || error.Contains("failed to start daemon", StringComparison.OrdinalIgnoreCase)
+            || error.Contains("server version", StringComparison.OrdinalIgnoreCase))
+            return "ADB no responde. Revisá si otra aplicación usa una versión distinta de Platform Tools.";
+        return "No se pudo completar la conexión USB. Revisá el teléfono y volvé a intentar.";
+    }
+
     // -d selects a single physical USB transport. Pin subsequent operations to its
     // transport ID so a different phone attached during a reconnect cannot inherit it.
     internal static async Task<string> EnsureAsync(string? expectedSerial,
@@ -15,6 +34,8 @@ internal static class UsbTunnel
         var list = await run(["devices", "-l"], token);
         var rows = list.Split('\n').Select(row => row.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
             .Where(fields => fields.Length >= 2 && fields[0] == serial).ToArray();
+        if (rows.Length == 1 && rows[0][1] is "unauthorized" or "offline")
+            throw new IOException(Guidance(rows[0][1]));
         const string prefix = "transport_id:";
         var id = rows.Length == 1 && rows[0][1] == "device"
             ? rows[0].FirstOrDefault(field => field.StartsWith(prefix, StringComparison.Ordinal))?[prefix.Length..]
@@ -61,7 +82,7 @@ internal static class UsbTunnel
             throw;
         }
         if (child.ExitCode != 0)
-            throw new IOException("Conectá un solo teléfono USB, desbloquealo y autorizá la depuración.");
+            throw new IOException(Guidance(await error));
         return await output;
     }
 }

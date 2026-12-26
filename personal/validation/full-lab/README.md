@@ -116,3 +116,40 @@ reproductor propio ofrece 220, 880 y 3520 Hz durante 12 segundos por pista. No c
 aplicaciones, YouTube Music ni el volumen de Windows. Solo se envían niveles del espectro. Las
 tareas y la escala duran mientras el panel siga abierto. Consultar clima es opcional y envía la
 ciudad a Open-Meteo. Cerrar como en la prueba normal.
+
+## RC2 con reproductor de Windows
+
+Usar las variables de preparación indicadas al inicio. En Windows 10 (19041 o superior) o Windows
+11, iniciar el host de prueba desde una carpeta nueva. La primera compilación requiere los paquetes
+de referencia de Windows para .NET 10.
+
+```powershell
+$work = node "$lab/prepare.ts" --rc2
+Set-Location $work
+dotnet build -c Release
+$dll = 'bin/Release/net10.0-windows10.0.19041.0/Full.dll'
+dotnet $dll --check-replica
+dotnet $dll $ipPC $ipTelefono --rc2
+```
+
+Desde la segunda terminal, con las mismas variables, compilar y ofrecer la descarga al teléfono.
+
+```powershell
+Set-Location $work
+node "$lab/build.ts" $cache $work --rc2
+$hash = (Get-FileHash ./GV-Deck-2.7-RC2.apk).Hash
+node "$lab/download.ts" $ipPC $ipTelefono $hash --rc2
+```
+
+Comprobar el paquete `app.gentlevanguard.deck.rc2702`. El teléfono devuelve al host los
+identificadores y las huellas temporales de las 25 entradas. El host descarta duplicados y aplica el
+mismo cotejo que a las pulsaciones. Buscar `validated=25/25` en el registro. Esta comprobación no
+invoca macros, programas ni operaciones de ventana.
+
+En Widgets, ampliar una tarjeta, ajustar su escala y marcar una tarea. Cerrar el panel y volver a
+entrar. Las tareas y tamaños se guardan en el almacenamiento web privado de la app. La escucha de
+audio no se reanuda. Clima reintenta una vez si Open-Meteo no devuelve datos. En Multimedia, usar
+**Reproductor activo**. Windows proporciona título, artista y carátula cuando están disponibles.
+Cada control confirmado actúa en el reproductor real. Si cambia la sesión o el tema, actualizar la
+vista antes de confirmar otra acción. No hay acceso al volumen ni a las integraciones de producción.
+Cerrar ambos servidores al terminar según las instrucciones anteriores.

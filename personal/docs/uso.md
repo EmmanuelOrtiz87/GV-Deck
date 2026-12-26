@@ -2,6 +2,11 @@
 
 ## Paneles en desarrollo para 2.7
 
+**GV Deck 2.7 RC2.** Instalá la app independiente desde el QR temporal. Al abrir el tablero, RC2
+verifica las 25 rutas sin ejecutar atajos. En Vivo → Mezcla → Widgets, elegí Reproductor activo.
+Confirmar un control afecta a la sesión multimedia real de Windows. La consulta de clima envía la
+ciudad a Open-Meteo.
+
 **GV Deck 2.7 RC1.** Instalá la app independiente desde el QR temporal. Si Android propone
 reemplazar otra edición, cancelá. En Vivo → Mezcla → Widgets, activá el espectro y tocá Reproducir
 en Multimedia. Vas a escuchar un tono suave de hasta 12 segundos en la PC. Probá Siguiente y Pausa.
@@ -20,12 +25,12 @@ diez minutos. El espectro usa WASAPI y NAudio para analizar la salida predetermi
 Solo transmite 16 niveles, sin guardar audio ni acceder al micrófono. Requiere el nuevo host.
 
 **Mezcla → Widgets (2.7 en desarrollo).** Tocá **Ampliar** y mové el deslizador para ajustar la
-escala del 100 % al 180 %. **Reducir** devuelve el tamaño compacto. Los tamaños y hasta 50 tareas
-duran mientras el panel siga abierto. Tocá una tarea para marcarla o desmarcarla. La cruz elimina y
-permite deshacer el último borrado. El panel multimedia muestra la carátula si el reproductor la
-ofrece y pide confirmación antes de cambiar la reproducción. En **Clima**, verificá la ciudad y el
-país del resultado. En **Espectro de audio**, tocá **Activar espectro**. Cambiar de pestaña o
-esconder el panel detiene el muestreo.
+escala del 100 % al 180 %. **Reducir** devuelve el tamaño compacto. Los tamaños y hasta 50 tareas se
+conservan en la app Android desde RC2. En el navegador duran hasta cerrar el panel. Tocá una tarea
+para marcarla o desmarcarla. La cruz elimina y permite deshacer el último borrado. El panel
+multimedia muestra la carátula si el reproductor la ofrece y pide confirmación antes de cambiar la
+reproducción. En **Clima**, verificá la ciudad y el país del resultado. En **Espectro de audio**,
+tocá **Activar espectro**. Cambiar de pestaña o esconder el panel detiene el muestreo.
 
 **Reposo en Android 2.7.** En **Atenuar panel**, elegí el intervalo y luego **Modo nocturno**. Podés
 dejar la atenuación habitual, mostrar un reloj o alternar fecha, batería y transporte cada 15

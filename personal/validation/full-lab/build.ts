@@ -17,11 +17,20 @@ if (!readFileSync(join(work, 'lab-only.flag'), 'utf8').includes('full-lab'))
 const read = (file: string) => readFileSync(file, 'utf8');
 const [url, token, pin] = read(join(work, 'session.txt')).trim().split(/\r?\n/);
 const keys = read(join(work, 'buttons.txt')).trim().split(/\r?\n/);
+const rc2 = process.argv[4] === '--rc2';
 const rc = process.argv[4] === '--rc';
-const replica = rc || process.argv[4] === '--replica';
+const replica = rc2 || rc || process.argv[4] === '--replica';
+if (rc2 && read(join(work, 'rc2.flag')) !== 'rc2') throw Error('Falta host RC2');
 const packageId =
-  'app.gentlevanguard.deck.' + (rc ? 'rc2701' : replica ? 'replica27' : 'fulltest27');
-const name = rc ? 'GV Deck 2.7 RC1' : replica ? 'GV Deck 2.7 Réplica' : 'GV Deck 2.7 Prueba';
+  'app.gentlevanguard.deck.' +
+  (rc2 ? 'rc2702' : rc ? 'rc2701' : replica ? 'replica27' : 'fulltest27');
+const name = rc2
+  ? 'GV Deck 2.7 RC2'
+  : rc
+    ? 'GV Deck 2.7 RC1'
+    : replica
+      ? 'GV Deck 2.7 Réplica'
+      : 'GV Deck 2.7 Prueba';
 if (rc) readFileSync(join(work, 'cover.png'));
 if (
   !/^https:\/\/(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)[\d.]+:\d+$/.test(url) ||
@@ -128,6 +137,33 @@ edit(
 edit('NativeBoard.java', '¿Ejecutar en la PC?', '¿Registrar toque de prueba?');
 edit('NativeBoard.java', 'Run on PC?', 'Count test tap?');
 edit('NativeBoard.java', 'Executar no PC?', 'Registrar toque de teste?');
+if (rc2) {
+  edit(
+    'BoardTransport.java',
+    'listener.catalog(next,keys);',
+    `listener.catalog(next,keys);
+    if (keys.length()==25 && app instanceof DeckActivity) {
+        writer.execute(()->{
+            HttpsURLConnection check=null;
+            int verified=0;
+            try {
+                JSONArray rows=new JSONArray();
+                for(int i=0;i<keys.length();i++){
+                    JSONObject item=keys.getJSONObject(i);
+                    rows.put(item.getString("key")+"/"+item.getString("digest"));
+                }
+                check=open("/lab/check",new JSONObject().put("clientId",owner).put("buttons",rows),n,false);
+                try(java.util.Scanner response=new java.util.Scanner(check.getInputStream(),"UTF-8")){
+                    verified=new JSONObject(response.useDelimiter("\\\\A").next()).getInt("verified");
+                }
+            }catch(IOException|JSONException|RuntimeException failed){verified=0;}
+            finally { if(check!=null)check.disconnect(); }
+            String message=verified+"/25 rutas verificadas sin ejecutar acciones";
+            main.post(()->{if(active(n))android.widget.Toast.makeText(app,message,android.widget.Toast.LENGTH_SHORT).show();});
+        });
+    }`,
+  );
+}
 const result = execFileSync(process.execPath, [join(target, 'build.ts'), '--lab'], {
   encoding: 'utf8',
   windowsHide: true,
@@ -156,7 +192,13 @@ copyFileSync(
   out,
   join(
     work,
-    rc ? 'GV-Deck-2.7-RC1.apk' : replica ? 'GV-Deck-2.7-Replica.apk' : 'GV-Deck-2.7-Prueba.apk',
+    rc2
+      ? 'GV-Deck-2.7-RC2.apk'
+      : rc
+        ? 'GV-Deck-2.7-RC1.apk'
+        : replica
+          ? 'GV-Deck-2.7-Replica.apk'
+          : 'GV-Deck-2.7-Prueba.apk',
   ),
   1,
 );

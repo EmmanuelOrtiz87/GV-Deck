@@ -9,12 +9,14 @@ Edición independiente.
 ## Último ajuste registrado
 
 - Android · 1 (`LivePanel.java`)
-- Documentación · 3 (`README.md`, `uso.md`, …)
-- Interfaz y recursos · 1 (`guia.html`)
+- Aplicación de escritorio · 2 (`Program.cs`, `WindowsPlayer.cs`)
+- Documentación · 4 (`README.md`, `uso.md`, …)
+- Interfaz y recursos · 2 (`guia.html`, `mixer.html`)
+- Otros componentes · 3 (`build.ts`, `download.ts`, …)
 - Pruebas · 1 (`control.test.ts`)
-- Escenario de prueba · `Android permite el teclado en Widgets después de abrir el diálogo`
+- Escenario de prueba · `Widgets Android conservan tareas y escalas sin reactivar el espectro`
 
-Árbol de referencia · 5f22767f9efb673e
+Árbol de referencia · 216ae6b91bda0004
 
 ## Temas del manual
 
@@ -85,7 +87,7 @@ Son escenarios declarados. El resultado se comprueba al ejecutar las pruebas.
 - `D5: a variable left operand with isNotEmpty and a blank right is complete and valid`
 - `Delete opens a confirmation naming the number of selected widgets`
 
-Se muestran 15 de 6680 entradas.
+Se muestran 15 de 6681 entradas.
 
 ## Documentos relacionados
 

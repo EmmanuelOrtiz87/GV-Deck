@@ -193,6 +193,40 @@ test('Reloj, pausa, vuelta al panel y rotación sin enviar acciones', async () =
   }
 });
 
+test('Widgets Android conservan tareas y escalas sin reactivar el espectro', async () => {
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage();
+    page.setDefaultTimeout(3500);
+    await page.route('https://mixer.invalid/**', (route) =>
+      route.fulfill({
+        contentType: 'text/html',
+        body: readFileSync(new URL('../design/mixer.html', import.meta.url), 'utf8'),
+      }),
+    );
+    await page.addInitScript('window.GVMix={post(){}}');
+    await page.goto('https://mixer.invalid/');
+    await page.click('#widgets');
+    assert.match(await page.innerText('#taskScope'), /guardados en esta app/);
+    await page.click('article:first-child h2 button');
+    await page.locator('article.large .scale').press('End');
+    await page.fill('#task', '<img> prueba');
+    await page.click('#addTask');
+    await page.click('#tasks li button:first-child');
+    await page.reload();
+    await page.click('#widgets');
+    assert.equal(await page.locator('article.large .scale').inputValue(), '180');
+    assert.equal(await page.innerText('#tasks button:first-child'), '<img> prueba');
+    assert.equal(await page.innerText('#taskCount'), 'Sin pendientes');
+    assert.equal(await page.getAttribute('#listen', 'aria-pressed'), 'false');
+    await page.click('#tasks li button:last-child');
+    await page.reload();
+    assert.equal(await page.locator('#tasks li').count(), 0);
+  } finally {
+    await browser.close();
+  }
+});
+
 for (const engine of [chromium, webkit])
   test('Widgets de sesión · ' + engine.name(), async () => {
     const calls: string[] = [];

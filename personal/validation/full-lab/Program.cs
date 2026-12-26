@@ -32,7 +32,13 @@ using var crt = X509CertificateLoader.LoadPkcs12(tmp.Export(X509ContentType.Pfx)
 var b = WebApplication.CreateBuilder(); b.Logging.ClearProviders(); b.Logging.AddSimpleConsole(); b.Logging.SetMinimumLevel(LogLevel.Warning);
 b.WebHost.ConfigureKestrel(k => { k.AddServerHeader = false; k.Listen(ip, 0, o => o.UseHttps(crt)); });
 var app = b.Build();
-if (args.Length > 2 && (args.Length != 3 || args[2] is not ("--replica" or "--rc"))) throw new ArgumentException("Modo desconocido");
+if (args.Length > 2 && (args.Length != 3 || args[2] is not ("--replica" or "--rc" or "--rc2"))) throw new ArgumentException("Modo desconocido");
+bool rc2 = args is [_, _, "--rc2"];
+#if WINDOWS
+var windows = new WindowsPlayer();
+#else
+if (rc2) throw new InvalidOperationException("Preparar con --rc2");
+#endif
 using var player = args is [_, _, "--rc"] ? new CandidatePlayer() : null;
 var replica = args.Length == 3 ? ReadVisuals() : null;
 replica?.Verify();
@@ -43,6 +49,8 @@ var entries = replica?.Entries ?? names.Select((name, i) =>
     new Tile($"b/{initial}/{Guid.NewGuid()}", "Lab 2.7 · " + name, i % 3, i / 3, 3, 2,
         new { Title = name, ActionTitle = name })).ToArray();
 int presses = 0, seq = 0, subscriptions = 0, samples = 0, peak = 0;
+int Match(string? folder, string? widget, string? digest) =>
+    Array.FindIndex(entries, e => e.key == "b/" + folder + "/" + widget && e.digest == digest);
 long cut = 0;
 object gate = new();
 void Log(string text) { lock (gate) File.AppendAllText("trace.txt", DateTime.UtcNow.ToString("T") + " " + text + "\n"); }
@@ -60,7 +68,7 @@ app.Run(async ctx =>
     var path = ctx.Request.Path.Value;
     var ct = ctx.RequestAborted;
     if (!phone.Equals(ctx.Connection.RemoteIpAddress) || ctx.Request.Method != "POST" || ctx.Request.Headers.Authorization.ToString() != "Bearer " + token || ctx.Request.ContentLength is null or > 8192 ||
-    path is not ("/api/gv-board" or "/api/gv-live" or "/api/gv-media" or "/api/actions/widget" or "/api/gv-studio"))
+    path is not ("/api/gv-board" or "/api/gv-live" or "/api/gv-media" or "/api/actions/widget" or "/api/gv-studio" or "/lab/check"))
     {
         ctx.Response.StatusCode = 404; return;
     }
@@ -110,10 +118,28 @@ app.Run(async ctx =>
             }
             return;
         }
+        if (path == "/lab/check")
+        {
+            if (!rc2 || Field("clientId") != client || !j.TryGetProperty("buttons", out var rows)
+                || rows.ValueKind != System.Text.Json.JsonValueKind.Array || rows.GetArrayLength()!=25)
+            { ctx.Response.StatusCode=400; return; }
+            var seen = new HashSet<int>();
+            foreach (var row in rows.EnumerateArray())
+            {
+                if (row.ValueKind != System.Text.Json.JsonValueKind.String) continue;
+                if (row.GetString()!.Split('/') is ["b", var group, var id, var digest])
+                {
+                    var index = Match(group, id, digest);
+                    if (index >= 0) seen.Add(index);
+                }
+            }
+            Log($"validated={seen.Count}/25");
+            await ctx.Response.WriteAsJsonAsync(new { verified = seen.Count }, ct); return;
+        }
         if (path == "/api/actions/widget")
         {
             var folder = Field("folderId");
-            int index = Array.FindIndex(entries, e => e.key == "b/" + folder + "/" + Field("widgetId") && e.digest == Field("widgetDigest"));
+            int index = Match(folder, Field("widgetId"), Field("widgetDigest"));
             bool success = index >= 0 && Field("clientId") == client && Field("triggerType") == "onShortPress";
             if (success) Log($"tap {index} count={Interlocked.Increment(ref presses)}");
             await ctx.Response.WriteAsJsonAsync(new { success }, ct); return;
@@ -134,15 +160,23 @@ app.Run(async ctx =>
             if (bands != null && bands.Max() > peak) { peak = bands.Max(); Log($"peak={peak} band={Array.IndexOf(bands, peak)}"); }
             await ctx.Response.WriteAsJsonAsync(new { bands }, ct); return;
         }
-        if (player != null && Field("action") is { Length: > 0 and <= 160 } action)
+        if ((player != null || rc2) && Field("action") is { Length: > 0 and <= 160 } action)
         {
             if (action.Split(':') is ["weather", var city] && GvPanels.ValidCity(city))
             {
                 var forecast = await GvPanels.Conditions(city, ct);
+                if (forecast == null && rc2 && !ct.IsCancellationRequested)
+                {
+                    await Task.Delay(250, ct);
+                    forecast = await GvPanels.Conditions(city, ct);
+                }
                 Log($"weather available={forecast != null}");
                 await ctx.Response.WriteAsJsonAsync(new { forecast }, ct); return;
             }
-            await ctx.Response.WriteAsJsonAsync(player.Request(action, Log), ct); return;
+#if WINDOWS
+            if (rc2) { await ctx.Response.WriteAsJsonAsync(await windows.Request(action, Log, ct), ct); return; }
+#endif
+            await ctx.Response.WriteAsJsonAsync(player!.Request(action, Log), ct); return;
         }
         await ctx.Response.WriteAsJsonAsync(new { success = false }, ct);
     }
@@ -152,6 +186,7 @@ app.Run(async ctx =>
 await app.StartAsync();
 File.WriteAllLines("session.txt", new[] { app.Urls.Single(), token, Convert.ToBase64String(SHA256.HashData(crt.RawData)) });
 File.WriteAllLines("buttons.txt", entries.Select(e => e.key));
+if (rc2) File.WriteAllText("rc2.flag","rc2");
 File.WriteAllBytes("live.cer", crt.RawData); Log("ready");
 for (int i = 0; i < 1800 && !File.Exists("finish"); i++) await Task.Delay(1000);
 await app.StopAsync(TimeSpan.FromSeconds(5)); Log($"closed taps={presses} live={seq} spectrum={samples}");

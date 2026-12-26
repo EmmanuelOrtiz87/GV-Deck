@@ -451,6 +451,9 @@
     <article>
       <h2>Tareas</h2>
       <strong id="taskCount" class="hero">Sin pendientes</strong>
+      <small hidden id="storageNotice" role="status"
+        >No se pudo guardar el panel. Los cambios duran hasta cerrarlo.</small
+      >
       <section>
         <input
           id="task"
@@ -463,7 +466,7 @@
       </section>
       <ul id="tasks"></ul>
       <button hidden id="undoTask">Deshacer eliminación</button>
-      <small>Solo en esta sesión. Al cerrar el panel se borra la lista.</small>
+      <small id="taskScope">Solo en esta sesión. Al cerrar el panel se borra la lista.</small>
     </article>
   </div>
   <div id="sequence" hidden>
@@ -487,6 +490,43 @@
     const $ = (id) => document.getElementById(id),
       root = document.querySelector('main');
     const bridge = window.GVMix;
+    // Only the packaged Android panel has a private, stable origin.
+    const remember = !!bridge && location.origin === 'https://mixer.invalid';
+    if (remember)
+      $('taskScope').textContent = 'Tareas y tamaños guardados en esta app del teléfono.';
+    const storageKey = 'gv.widgets.v1';
+    const cards = [...document.querySelectorAll('#widgetsPage article')];
+    let restoring = true;
+    let saved = {};
+    function storageError() {
+      $('taskScope').hidden = true;
+      $('storageNotice').hidden = false;
+    }
+    if (remember) {
+      try {
+        saved = JSON.parse(localStorage.getItem(storageKey) || '{}') || {};
+      } catch {
+        storageError();
+      }
+    }
+    function persist() {
+      if (!remember || restoring) return;
+      try {
+        const sizes = cards.map((card) => [
+          card.classList.contains('large'),
+          Number(card.querySelector('.scale').value),
+        ]);
+        const tasks = [...$('tasks').children].map((row) => [
+          row.firstChild.textContent,
+          row.firstChild.getAttribute('aria-pressed') === 'true',
+        ]);
+        localStorage.setItem(storageKey, JSON.stringify({ sizes, tasks }));
+        $('storageNotice').hidden = true;
+        $('taskScope').hidden = false;
+      } catch {
+        storageError();
+      }
+    }
     for (const heading of document.querySelectorAll('#widgetsPage h2')) {
       const button = document.createElement('button');
       const name = heading.textContent;
@@ -498,8 +538,10 @@
       scale.step = '5';
       scale.value = '130';
       scale.setAttribute('aria-label', 'Tamaño de ' + name);
-      scale.oninput = () =>
+      scale.oninput = () => {
         heading.parentElement.style.setProperty('--zoom', String(Number(scale.value) / 100));
+        persist();
+      };
       heading.after(scale);
       function resize(large) {
         scale.hidden = !large;
@@ -507,8 +549,14 @@
         button.textContent = large ? 'Reducir' : 'Ampliar';
         button.setAttribute('aria-label', button.textContent + ' ' + name);
         button.setAttribute('aria-pressed', String(large));
+        persist();
       }
-      resize(false);
+      const size = saved.sizes?.[cards.indexOf(heading.parentElement)];
+      if (Array.isArray(size) && Number.isInteger(size[1]) && size[1] >= 100 && size[1] <= 180) {
+        scale.value = String(size[1]);
+        scale.oninput();
+      }
+      resize(size?.[0] === true);
       button.onclick = () => resize(!heading.parentElement.classList.contains('large'));
       heading.append(button);
     }
@@ -518,15 +566,15 @@
         count === 0 ? 'Sin pendientes' : count === 1 ? '1 pendiente' : count + ' pendientes';
       $('addTask').disabled = $('tasks').childElementCount >= 50;
       $('undoTask').disabled = $('addTask').disabled;
+      persist();
     }
-    $('addTask').onclick = () => {
-      const text = $('task').value.trim();
+    function addTask(text, done) {
       if (!text || $('tasks').childElementCount >= 50) return;
       const row = document.createElement('li'),
         task = document.createElement('button'),
         remove = document.createElement('button');
       task.textContent = text;
-      task.setAttribute('aria-pressed', 'false');
+      task.setAttribute('aria-pressed', String(done));
       task.onclick = () => {
         task.setAttribute('aria-pressed', String(task.getAttribute('aria-pressed') !== 'true'));
         countTasks();
@@ -548,7 +596,15 @@
       $('tasks').append(row);
       $('task').value = '';
       countTasks();
-    };
+    }
+    $('addTask').onclick = () => addTask($('task').value.trim(), false);
+    if (Array.isArray(saved.tasks)) {
+      for (const item of saved.tasks.slice(0, 50)) {
+        if (Array.isArray(item) && typeof item[0] === 'string' && item[0].length <= 120)
+          addTask(item[0].trim(), item[1] === true);
+      }
+    }
+    restoring = false;
     $('task').onkeydown = (e) => {
       if (e.key === 'Enter' && !e.isComposing) $('addTask').click();
     };

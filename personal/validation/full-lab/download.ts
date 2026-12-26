@@ -17,11 +17,13 @@ function report(event: string) {
 }
 import { createHash } from 'node:crypto';
 const file =
-  process.argv[5] === '--rc'
-    ? 'GV-Deck-2.7-RC1.apk'
-    : process.argv[5] === '--replica'
-      ? 'GV-Deck-2.7-Replica.apk'
-      : 'GV-Deck-2.7-Prueba.apk';
+  process.argv[5] === '--rc2'
+    ? 'GV-Deck-2.7-RC2.apk'
+    : process.argv[5] === '--rc'
+      ? 'GV-Deck-2.7-RC1.apk'
+      : process.argv[5] === '--replica'
+        ? 'GV-Deck-2.7-Replica.apk'
+        : 'GV-Deck-2.7-Prueba.apk';
 if (!readFileSync(join(root, 'lab-only.flag'), 'utf8').includes('full-lab'))
   throw Error('Solo laboratorio');
 const bytes = readFileSync(join(root, file));

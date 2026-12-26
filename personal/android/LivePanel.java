@@ -372,6 +372,7 @@ final class LivePanel {
         view.setFocusableInTouchMode(true);
         view.setFilterTouchesWhenObscured(true);
         android.webkit.WebSettings settings=view.getSettings();
+        settings.setDomStorageEnabled(true);
         settings.setBlockNetworkLoads(true);
         settings.setAllowContentAccess(false);
         settings.setAllowFileAccess(false);

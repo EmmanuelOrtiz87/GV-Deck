@@ -123,6 +123,9 @@ Dejá el editor abierto en la PC. Podés minimizarlo. Elegí una de las dos cone
    comprobá que la dirección coincida antes de aceptar. El código vence y solo sirve una vez. No lo
    compartas.
 
+En la próxima revisión de Windows, **Vincular teléfono → Firewall** permite comprobar el permiso
+sin desactivar Wi-Fi. Consultá [alcance, requisitos y reversión](personal/distribution/uso.md#firewall-y-dhcp).
+
 ### Usar un cable USB
 
 Usá un cable de datos y ADB. Activá la depuración USB únicamente para una PC de confianza. Autorizá

@@ -136,6 +136,29 @@ vínculo actual.
 Si la dirección cambia o vence el código, cerrá el QR y pedí otro del mismo tipo. Un túnel preparado
 todavía requiere abrir el panel en el teléfono.
 
+### Firewall y DHCP
+
+En la próxima revisión de Windows, con Wi-Fi activado, abrí **Vincular teléfono → Firewall**.
+La comprobación lee el perfil del adaptador inalámbrico y busca una regla de entrada para
+GVDeckHost.exe en la ruta actual, TCP 8294. Si hace falta una regla, revisá el alcance y aceptá
+solo en una red de confianza. Windows pedirá autorización de administrador. El asistente conserva
+las reglas anteriores, incluidas las que pudieran ser más amplias.
+
+- **Privada.** Windows actualiza LocalSubnet cuando cambia la red. La regla se aplica a las redes
+  Wi-Fi privadas. Conservá DHCP en ambos equipos.
+- **Pública.** Solo para una red doméstica de confianza clasificada como pública. El permiso se
+  limita a la subred IPv4 actual para origen y destino, con prefijos /24 a /30. Alcanza también
+  otras redes públicas inalámbricas con la misma numeración. Si cambia la subred, volvé a revisar
+  el permiso. En redes compartidas usá USB.
+- **Dominio, varias direcciones Wi-Fi o red sin identificar.** El asistente evita crear reglas.
+  Consultá al administrador o usá USB. Los equipos deben poder comunicarse entre sí.
+
+Si cambia la dirección de la PC, tocá **Buscar** en Android. La vinculación sigue siendo obligatoria.
+Una regla existente no garantiza que el router permita el descubrimiento o que no haya bloqueos.
+Para revertir el permiso, abrí el firewall avanzado de Windows y deshabilitá solo la regla nueva
+**GV Deck Wi-Fi DHCP 8294** tras verificar ruta, perfil y alcance. Desactivar Wi-Fi en el editor
+detiene el acceso inalámbrico al reiniciar y conserva los permisos de Windows.
+
 ### Buscar y conectar
 
 - **Buscar una acción.** En el selector, escribí palabras del nombre y la categoría en cualquier

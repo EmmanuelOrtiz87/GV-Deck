@@ -14,6 +14,7 @@
     <Compile Include="../UsbTunnel.cs" Link="UsbTunnel.cs" />
     <Compile Include="../ApplicationDrop.cs" Link="ApplicationDrop.cs" />
     <Compile Include="../../../host/src/MacroDeckHost/Api/Controllers/GvTelemetry.cs" Link="GvTelemetry.cs" />
+    <Compile Include="../WifiFirewall.cs" Link="WifiFirewall.cs" />
     <Compile Include="../ConnectionGuide.cs" Link="ConnectionGuide.cs" />
   </ItemGroup>
 </Project>

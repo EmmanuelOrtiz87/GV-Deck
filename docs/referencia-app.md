@@ -8,11 +8,13 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Documentación · 6 (`CHANGELOG.md`, `README.md`, …)
+- Aplicación de escritorio · 3 (`ConnectionWizard.cs`, `WifiFirewall.cs`, …)
+- Documentación · 4 (`CHANGELOG.md`, `README.md`, …)
 - Interfaz y recursos · 1 (`guia.html`)
-- Pruebas · 1 (`control.test.ts`)
+- Pruebas · 3 (`FirewallChecks.cs`, `Program.cs`, …)
+- Declaración afectada · `FirewallChecks`
 
-Árbol de referencia · 910a910207673eca
+Árbol de referencia · 6877d11244a20b18
 
 ## Temas del manual
 

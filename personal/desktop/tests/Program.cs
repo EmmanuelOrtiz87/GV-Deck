@@ -8,6 +8,12 @@ if (args is ["--test-qr", var output]) {
     file.Write(PairQr.Render("192.168.0.2", "001234", DateTimeOffset.FromUnixTimeSeconds(1900000000)));
     return;
 }
+if (args is ["--inspect-firewall", var hostPath] && OperatingSystem.IsWindows()) {
+    var policy = WifiFirewall.Current(hostPath);
+    Console.WriteLine($"Windows profile {policy.Profile}, matching rule {policy.Exists()}");
+    return;
+}
+FirewallChecks.Run();
 await ReleaseChecks.Run(args.Contains("--check-release"));
 var tone = Enumerable.Range(0, GvPanels.Size).Select(i => (float)Math.Sin(2*Math.PI*1000*i/48000)).ToArray();
 var bands = GvPanels.Bands(tone, 48000);

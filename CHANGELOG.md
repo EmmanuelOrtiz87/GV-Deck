@@ -1,5 +1,11 @@
 # Historial de GV Deck
 
+## En preparación · Windows 2.7
+
+- El asistente permite revisar el firewall con Wi-Fi activo. Reconoce reglas compatibles con DHCP
+  de la instalación actual y pide confirmación antes de agregar una. La versión publicada 2.7.0
+  todavía usa el diálogo anterior.
+
 ## GV Deck 2.7.0 para Windows y 2.7.1 para Android
 
 - Windows incorpora el asistente USB y Wi-Fi, la búsqueda por categoría y el arrastre de

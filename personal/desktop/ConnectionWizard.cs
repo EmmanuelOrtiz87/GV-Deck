@@ -49,7 +49,9 @@ internal sealed partial class Desktop
         layout.Controls.Add(Actions(connect, usbQr));
         layout.Controls.Add(Line("Por Wi-Fi", 12, Cyan));
         layout.Controls.Add(wifiHelp);
-        layout.Controls.Add(Actions(wifiQr, configure));
+        var firewall = ActionButton("Firewall");
+        firewall.Click += (_, _) => ReviewFirewall(dialog);
+        layout.Controls.Add(Actions(wifiQr, configure, firewall));
         layout.Controls.Add(Line("Si ya vinculaste esta PC, podés cambiar de conexión sin pedir otro código. Para recuperar el túnel, usá Reconectar USB en la barra principal.", 9, Muted));
         var browser = ActionButton("Usar navegador");
         browser.Click += (_, _) => MessageBox.Show(dialog,
@@ -84,6 +86,7 @@ internal sealed partial class Desktop
             usbQr.Enabled = !connecting && usbGuide.CanPair;
             wifiQr.Enabled = !connecting && wifiGuide.CanPair;
             configure.Enabled = !connecting;
+            firewall.Enabled = !connecting && File.Exists(WifiMode);
         }
 
         using var refresh = new Timer { Interval = 500 };

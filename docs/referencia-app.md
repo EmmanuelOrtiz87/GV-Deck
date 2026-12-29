@@ -8,14 +8,19 @@ Edición independiente.
 
 ## Último ajuste registrado
 
-- Documentación · 4 (`CHANGELOG.md`, `README.md`, …)
+- Aplicación de escritorio · 3 (`GVDeck.csproj`, `WifiFirewall.cs`, …)
+- Documentación · 12 (`CHANGELOG.md`, `FIRMA.md`, …)
 - Interfaz y recursos · 1 (`guia.html`)
+- Otros componentes · 4 (`Installer.nsi`, `installer.ts`, …)
+- Pruebas · 2 (`FirewallChecks.cs`, `Program.cs`)
+- Declaración afectada · `FirewallChecks`
 
-Árbol de referencia · d67a2a520e69bcff
+Árbol de referencia · 7f159730fdb6125b
 
 ## Temas del manual
 
 - `Ayuda`
+- `Diagnóstico de Wi-Fi en Windows 2.7.1`
 - `Documentación y código`
 - `Ejecución con un toque`
 - `Instalación`

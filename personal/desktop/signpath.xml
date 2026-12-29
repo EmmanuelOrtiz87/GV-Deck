@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <pe-file path="GV-Deck-2.7.1-Windows-x64.exe"
+           product-name="GV Deck" product-version="2.7.1.0" file-version="2.7.1.0"
+           company-name="GentleVanguard" original-filename="GV-Deck-2.7.1-Windows-x64.exe">
+    <authenticode-sign/>
+  </pe-file>
+</artifact-configuration>

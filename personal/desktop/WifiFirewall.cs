@@ -67,13 +67,77 @@ internal sealed record WifiFirewall(string Program, int Profile, string Local, s
     internal bool Exists()
     {
         dynamic policy = Activator.CreateInstance(Type.GetTypeFromProgID("HNetCfg.FwPolicy2", true)!)!;
-        foreach (dynamic rule in policy.Rules)
+        if (policy.BlockAllInboundTraffic[Profile])
+            throw new InvalidOperationException("Windows bloquea las conexiones entrantes en este perfil. Revisá el firewall o usá USB.");
+        return CheckRules((System.Collections.IEnumerable)policy.Rules);
+    }
+
+    internal bool CheckRules(System.Collections.IEnumerable rules)
+    {
+        bool found = false;
+        foreach (dynamic rule in rules)
         {
-            if (rule.Protocol != 6 || rule.Direction != 1 || rule.Action != 1 || !rule.Enabled ||
-                !string.Equals((string?)rule.ApplicationName, Program, StringComparison.OrdinalIgnoreCase)) continue;
+            if (!rule.Enabled || rule.Direction != 1 || ((int)rule.Profiles & Profile) == 0) continue;
+            int protocol = rule.Protocol;
+            if (protocol is not (6 or 256)) continue;
+            string? app = rule.ApplicationName;
+            if (!string.IsNullOrEmpty(app) && app != "*" &&
+                !string.Equals(Environment.ExpandEnvironmentVariables(app), Program, StringComparison.OrdinalIgnoreCase)) continue;
+            if (rule.Action == 0) {
+                if (!string.IsNullOrEmpty((string?)rule.ServiceName) && rule.ServiceName != "*") continue;
+                if (protocol == 6 && !IncludesPort(rule.LocalPorts)) continue;
+                string? types = rule.InterfaceTypes;
+                if (!string.IsNullOrEmpty(types) && types != "*" && !types.Split(',').Any(t =>
+                    t.Trim().Equals("All", StringComparison.OrdinalIgnoreCase) ||
+                    t.Trim().Equals("Wireless", StringComparison.OrdinalIgnoreCase))) continue;
+                if (!Overlaps(rule.LocalAddresses) || !Overlaps(rule.RemoteAddresses)) continue;
+                throw new InvalidOperationException("Una regla de bloqueo de Windows puede impedir la conexión Wi-Fi por TCP 8294. Revisá las reglas de entrada con el administrador o usá USB. GV Deck no eliminó ninguna regla.");
+            }
+            if (protocol != 6 || rule.Action != 1) continue;
             if (!rule.EdgeTraversal && rule.Interfaces == null && string.IsNullOrEmpty((string?)rule.ServiceName) &&
                 rule.RemotePorts == "*" && Matches(rule.ApplicationName, rule.Profiles, rule.LocalAddresses,
-                    rule.RemoteAddresses, rule.InterfaceTypes, rule.LocalPorts)) return true;
+                    rule.RemoteAddresses, rule.InterfaceTypes, rule.LocalPorts)) found = true;
+        }
+        return found;
+    }
+
+    // Unknown selectors are possible conflicts, never proof of access.
+    static bool IncludesPort(string? ports) => string.IsNullOrWhiteSpace(ports) ||
+        ports.Split(',').Any(item => {
+            var bounds = item.Split('-', 2);
+            return !int.TryParse(bounds[0], out int first) || !int.TryParse(bounds[^1], out int last) ||
+                (first <= 8294 && last >= 8294);
+        });
+
+    static uint? IPv4(string text) =>
+        IPAddress.TryParse(text.Trim(), out var ip) && ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork
+            ? System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(ip.GetAddressBytes()) : null;
+
+    bool Overlaps(string? addresses)
+    {
+        if (string.IsNullOrWhiteSpace(addresses)) return true;
+        foreach (string raw in addresses.Split(',')) {
+            string item = raw.Trim();
+            if (item.Contains(':') || item.Equals("LocalSubnet6", StringComparison.OrdinalIgnoreCase)) continue;
+            if (Profile == 2) return true; // LocalSubnet follows Windows routing.
+            var subnet = Local.Split('/');
+            uint start = IPv4(subnet[0])!.Value, end = start | ~IPv4(subnet[1])!.Value;
+            var parts = item.Split(['-', '/'], 2);
+            if (IPv4(parts[0]) is not uint low) return true;
+            uint high = low;
+            if (item.Contains('/')) {
+                uint mask;
+                if (int.TryParse(parts[1], out int bits) && bits is >= 0 and <= 32)
+                    mask = bits == 0 ? 0 : uint.MaxValue << (32 - bits);
+                else if (IPv4(parts[1]) is uint parsed) mask = parsed;
+                else return true;
+                low &= mask;
+                high = low | ~mask;
+            } else if (parts.Length == 2) {
+                if (IPv4(parts[1]) is not uint last) return true;
+                high = last;
+            }
+            if (low <= end && high >= start) return true;
         }
         return false;
     }

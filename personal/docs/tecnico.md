@@ -1,4 +1,4 @@
-# GV Deck 2.1 · Referencia técnica
+# GV Deck 2.7.1 · Referencia técnica
 
 El Estudio intercambia diseños en la sesión vinculada mediante `/api/gv-studio`. La recepción
 automática es opcional. La captura se comparte manualmente. Las autorizaciones de **Un toque**
@@ -64,7 +64,7 @@ Vivo consulta POST /api/gv-live mientras está visible. El widget puede consulta
 se habilita. El servidor exige HTTPS, un token de dispositivo y el host desbloqueado. Cada lectura
 devuelve indicadores de la PC y el diseño opcional.
 
-En Windows, el actualizador consulta la última versión estable privada por GitHub CLI y comprueba el
+En Windows, el actualizador consulta la última versión estable pública por GitHub CLI y comprueba el
 tamaño y SHA-256 del instalador. La consulta al inicio requiere activación. No se guardan
 credenciales de GitHub en GV Deck. En Android, los estilos y el orden quedan en el teléfono. NFC
 experimental guarda solo el momento del último evento compatible con etiqueta.
@@ -145,18 +145,20 @@ ambigüedad queda la asignación manual. Las asignaciones guardadas prevalecen a
 
 El editor de Windows usa WinForms, WebView2 y la interfaz Angular compilada desde este repositorio.
 El ejecutable GVDeck.exe administra el ciclo de vida de GVDeckHost.exe. La interfaz de Android
-combina una actividad Java con un WebView para el panel. El cliente y el servidor deben compilarse
-desde el mismo commit. La versión 3.1.2 que aparece en el editor identifica el motor.
+combina una actividad Java con un WebView para el panel. La actualización de Windows 2.7.0 a 2.7.1
+conserva el cliente Android 2.7.1. La versión 3.1.2 que aparece en el editor identifica el motor.
 
-| Canal                   | Uso                     | Límite                                                                                                                                                                       |
-| ----------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Loopback aleatorio      | Editor y administración | Puerto privado, secreto nuevo por arranque y verificación HMAC antes de abrir sesión. Nunca redirigirlo.                                                                     |
-| HTTP 127.0.0.1 TCP 8293 | Panel por USB           | Redirección ADB de un solo puerto, autorización de la PC y sesión propia.                                                                                                    |
-| HTTPS TCP 8294          | Panel por Wi-Fi         | IP fija de la interfaz inalámbrica y del teléfono. Regla de Windows limitada al ejecutable y al par de IP. CA pública de la instalación incorporada al APK para ese destino. |
+| Canal                   | Uso                     | Límite                                                                                                                             |
+| ----------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Loopback aleatorio      | Editor y administración | Puerto privado, secreto nuevo por arranque y verificación HMAC antes de abrir sesión. Nunca redirigirlo.                           |
+| HTTP 127.0.0.1 TCP 8293 | Servicio web local      | Solo loopback. Para el panel USB se usa HTTPS en 8294 mediante ADB.                                                                |
+| HTTPS TCP 8294          | Panel por Wi-Fi         | DHCP y vinculación con verificación de identidad. Permiso de entrada limitado al programa, interfaz inalámbrica, perfil y alcance. |
 
-No publicar el APK personal, la configuración de red ni las carpetas de datos. El cambio de IP
-requiere revisar la regla y el archivo local. Si cambia la PC, revisar también el certificado y
-reconstruir el APK. La reserva DHCP de ambas IP en el router evita cambios imprevistos.
+En **Vincular teléfono → Firewall**, el permiso privado usa LocalSubnet. En un perfil público de
+confianza se limita a la subred IPv4 actual de origen y destino, con prefijos /24 a /30. Si cambia
+esa subred, revisá otra vez la regla. Un bloqueo de entrada puede coexistir con el permiso. Consultá
+[Firewall y DHCP](uso.md#firewall-y-dhcp). No publiques la configuración de red, el APK personal ni
+las carpetas de datos.
 
 ## Control del teléfono
 

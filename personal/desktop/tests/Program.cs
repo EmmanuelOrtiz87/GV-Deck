@@ -9,8 +9,13 @@ if (args is ["--test-qr", var output]) {
     return;
 }
 if (args is ["--inspect-firewall", var hostPath] && OperatingSystem.IsWindows()) {
-    var policy = WifiFirewall.Current(hostPath);
-    Console.WriteLine($"Windows profile {policy.Profile}, matching rule {policy.Exists()}");
+    try {
+        var policy = WifiFirewall.Current(hostPath);
+        Console.WriteLine($"Windows profile {policy.Profile}, matching rule {policy.Exists()}");
+    } catch (InvalidOperationException error) {
+        Console.Error.WriteLine(error.Message);
+        Environment.ExitCode = 1;
+    }
     return;
 }
 FirewallChecks.Run();

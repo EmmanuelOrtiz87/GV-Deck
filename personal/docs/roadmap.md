@@ -1,11 +1,22 @@
 # GV Deck · Plan de versiones 2.5 a 3.0
 
-Actualizado el 26 de diciembre de 2026. Windows y Android siguen siendo las plataformas principales.
-La migración comprobada usa Windows 2.7.0 con la revisión de audio y Android 2.7.1. Las casillas
-separan la evidencia disponible de las validaciones pendientes. Las versiones posteriores todavía no
-tienen fecha de publicación.
+Actualizado el 28 de diciembre de 2026. Windows 2.7.1 se verificó localmente con Android 2.7.1.
 
-### Verificación en producción
+## Windows 2.7.1
+
+- [x] Probar instalación interactiva, actualización desde 2.7.0, reversión y reinstalación en VM.
+- [x] Comprobar la cancelación y la aceptación de UAC al solicitar la regla de firewall.
+- [x] Renovar DHCP dentro y fuera de la subred con WiFiCx en la VM. Verificar el bloqueo en perfil
+      público y la reutilización del permiso privado sin duplicarlo.
+- [x] Verificar la reconexión por Wi-Fi real con Android, las carpetas, Vivo y el regreso a Home.
+- [ ] Si reaparece el tiempo de espera al ejecutar con otra cuenta, identificar la causa. Los cuatro
+      intentos posteriores funcionaron.
+
+La prueba de autonomía previa a la actualización registró tres puntos porcentuales de batería por
+hora en Home y tres en Vivo. Falta repetir la medición con Windows 2.7.1. El cambio de IP se ensayó
+en la VM. La prueba física conservó la red habitual.
+
+### Migración anterior de Windows 2.5 a 2.7.0
 
 - [x] Actualizar desde 2.5 conservando la vinculación, las dos carpetas y los 25 botones. Probar los
       15 controles de Home y los 10 de Escritorios con destinos reales.

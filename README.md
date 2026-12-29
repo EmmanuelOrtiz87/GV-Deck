@@ -1,8 +1,14 @@
 # GV Deck
 
-**Paquete 2.7.0.** El archivo `GV-Deck-2.7.0-Android.apk` instala Android **2.7.1**. El instalador
-de Windows incluye la corrección de audio. Si ya usás Windows 2.7.0, evitá reinstalar la misma
-versión.
+[Code signing policy](personal/FIRMA.md) · [Privacidad](personal/PRIVACIDAD.md)
+
+**Windows y Android 2.7.1.** Si ya tenés Android 2.7.1, actualizá solo Windows desde 2.7.0. Esta
+revisión incluye las correcciones de audio y firewall. El instalador de Windows se ofrece sin firma
+Authenticode. Consultá la [guía de actualización y recuperación](personal/UPGRADE.md).
+
+GV Deck deriva de
+[Macro Deck 3.1.2](https://github.com/Macro-Deck-App/Macro-Deck/tree/f2b90f7c26c62bf5c339161f16a4e097f13683fe).
+Es un proyecto independiente. Conserva el historial del original y sus [avisos de licencia](NOTICE).
 
 **Multimedia.** En **Vivo → Mezcla → Widgets**, **Reproductor activo** selecciona una integración
 conectada a GV Deck, como Spotify, Jellyfin o YouTube Music Desktop. La carátula depende de esa
@@ -13,10 +19,10 @@ servicio. Las teclas multimedia de Home y el espectro funcionan por separado.
 salida de Windows. Podés consultar el volumen y el silencio en paralelo. Tocá **Detener espectro**
 al terminar. También se detiene al salir de Widgets o bloquear el teléfono.
 
-**Android 2.7.1 con Windows 2.7.0.** Elegí **Actualizar** en Android para conservar la vinculación.
-Si abrís los ajustes rápidos y volvés al mismo tablero, la app solicita la carpeta que estabas
-usando. Esperá a que reaparezcan los botones antes de tocar uno. La reconexión no repite acciones.
-Si la carpeta ya no existe, el servidor elige una disponible.
+**Android 2.7.1 con Windows 2.7.1 o 2.7.0.** Elegí **Actualizar** en Android para conservar la
+vinculación. Si abrís los ajustes rápidos y volvés al mismo tablero, la app solicita la carpeta que
+estabas usando. Esperá a que reaparezcan los botones antes de tocar uno. La reconexión no repite
+acciones. Si la carpeta ya no existe, el servidor elige una disponible.
 
 ![GentleVanguard · GV Deck · Atajos de Windows desde tu teléfono](cover.png)
 
@@ -76,7 +82,7 @@ la apariencia y el indicador de la selección. Revisá la vista previa antes de 
 Widgets → Multimedia** elegí **YouTube Music Desktop** para controlar solo esa integración. Si falta
 la conexión, los controles quedan desactivados.
 
-**Actualización a 2.7.0.** Podés actualizar Windows desde 2.5 o 2.6. Para volver atrás, elegí
+**Actualización a 2.7.1.** Podés actualizar Windows desde 2.5, 2.6 o 2.7.0. Para volver atrás, elegí
 **Ayuda → Salir de GV Deck** y ejecutá el mismo instalador con `/RESTORE`. Esto solo restaura
 Windows. La APK general actualiza la aplicación habitual de Android.
 
@@ -123,9 +129,8 @@ Dejá el editor abierto en la PC. Podés minimizarlo. Elegí una de las dos cone
    comprobá que la dirección coincida antes de aceptar. El código vence y solo sirve una vez. No lo
    compartas.
 
-En la próxima revisión de Windows, **Vincular teléfono → Firewall** permite comprobar el permiso sin
-desactivar Wi-Fi. Consultá
-[alcance, requisitos y reversión](personal/distribution/uso.md#firewall-y-dhcp).
+En Windows 2.7.1, **Vincular teléfono → Firewall** permite comprobar el permiso sin desactivar
+Wi-Fi. Consultá [alcance, requisitos y reversión](personal/distribution/uso.md#firewall-y-dhcp).
 
 ### Usar un cable USB
 
@@ -284,3 +289,10 @@ siguen pendientes.
 
 Conservá la [licencia Apache 2.0](LICENSE) y los [avisos de terceros](NOTICE) al redistribuir el
 código. La licencia no otorga derechos sobre marcas ni recursos de identidad de terceros.
+
+## Diagnóstico de Wi-Fi en Windows 2.7.1
+
+- En **Vincular teléfono → Firewall**, GV Deck avisa si un bloqueo puede impedir la conexión.
+- Si hay un permiso compatible, tocá **Buscar** en Android para probar la conexión.
+
+[Ver la guía de uso](personal/docs/uso.md)

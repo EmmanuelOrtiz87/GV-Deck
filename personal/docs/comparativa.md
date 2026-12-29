@@ -1,4 +1,6 @@
-# GV Deck 2.0.0
+# GV Deck · Comparativa histórica hasta 2.0.0
+
+Para la versión 2.7.1, consultá la [guía de uso](uso.md) y el [plan de versiones](roadmap.md).
 
 ## Diseño clásico
 

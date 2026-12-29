@@ -83,6 +83,28 @@ const scenario = (name: string, fail = false) => {
     ...(fail ? ['/DFIXTURE_FAIL'] : []),
     source,
   );
+  if (name === 'upgrade-2.7.0.0') {
+    const metadata = JSON.parse(
+      execFileSync(
+        'powershell.exe',
+        [
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          '(Get-Item -LiteralPath $env:GV_TEST_SETUP).VersionInfo | Select-Object ProductName,ProductVersion,FileVersion,CompanyName,OriginalFilename | ConvertTo-Json -Compress',
+        ],
+        { windowsHide: true, encoding: 'utf8', env: { ...process.env, GV_TEST_SETUP: exe } },
+      ),
+    );
+    assert.deepEqual(metadata, {
+      ProductName: 'GV Deck',
+      ProductVersion: targetVersion,
+      FileVersion: targetVersion,
+      CompanyName: 'GentleVanguard',
+      OriginalFilename: 'GV-Deck-' + release + '-Windows-x64.exe',
+    });
+    console.log('PE metadata OK', targetVersion);
+  }
   const run = (success: boolean, ...args: string[]) => {
     const r = spawnSync(exe, ['/S', ...args], { windowsHide: true, timeout: 30000 });
     assert.ifError(r.error);
@@ -96,7 +118,7 @@ const scenario = (name: string, fail = false) => {
   return { dir, active, previous, saved, run };
 };
 const version = (dir: string) => readFileSync(join(dir, 'GVDeck.dll'), 'utf8');
-for (const from of ['2.1.0.0', '2.6.0.0']) {
+for (const from of ['2.1.0.0', '2.6.0.0', '2.7.0.0']) {
   const upgrade = scenario('upgrade-' + from);
   fixture(upgrade.active, from);
   upgrade.run(true);
@@ -106,6 +128,10 @@ for (const from of ['2.1.0.0', '2.6.0.0']) {
   assert.equal(version(upgrade.active), from);
   assert.equal(version(upgrade.saved), targetVersion);
 }
+const newer = scenario('newer');
+fixture(newer.active, '2.7.2.0');
+newer.run(false);
+assert.equal(version(newer.active), '2.7.2.0');
 const v25 = scenario('upgrade250');
 fixture(v25.active, '2.5.0.0');
 data(join(v25.dir, 'test/previous-before-250/marker'), '2.4');

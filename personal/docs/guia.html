@@ -115,10 +115,10 @@
       text-transform: uppercase;
     }
   </style>
-  <header>GentleVanguard &nbsp; / &nbsp; GV Deck 2.7.0</header>
+  <header>GentleVanguard &nbsp; / &nbsp; GV Deck 2.7.1</header>
   <section>
     <h2>Paneles de 2.7</h2>
-    <p>El paquete 2.7.0 incluye Android 2.7.1 y la corrección de audio para Windows.</p>
+    <p>Windows 2.7.1 incluye las correcciones de audio y firewall.</p>
     <p>
       En Multimedia, <b>Reproductor activo</b> usa un servicio vinculado a GV Deck, como Spotify,
       Jellyfin o YouTube Music Desktop. Si ves <b>Sin reproductor</b>, verificá la integración. El
@@ -130,15 +130,15 @@
       Detener espectro al terminar.
     </p>
     <p>
-      <b>Android 2.7.1 con Windows 2.7.0.</b> Elegí Actualizar para conservar la vinculación. Al
-      volver de los ajustes rápidos, la app solicita la carpeta que estabas usando en ese tablero.
-      La reconexión no repite acciones. Si la carpeta ya no existe, el servidor elige una
-      disponible.
+      <b>Android 2.7.1 con Windows 2.7.1 o 2.7.0.</b> Elegí Actualizar para conservar la
+      vinculación. Al volver de los ajustes rápidos, la app solicita la carpeta que estabas usando
+      en ese tablero. La reconexión no repite acciones. Si la carpeta ya no existe, el servidor
+      elige una disponible.
     </p>
     <p>
-      Podés actualizar Windows de 2.5 o 2.6 a 2.7. Para volver atrás, elegí Ayuda → Salir de GV Deck
-      y ejecutá el mismo instalador con <b>/RESTORE</b>. Esto solo restaura Windows. En Android
-      elegí Actualizar y conservá la instalación habitual.
+      Podés actualizar Windows de 2.5, 2.6 o 2.7.0 a 2.7.1. Para volver atrás, elegí Ayuda → Salir
+      de GV Deck y ejecutá el mismo instalador con <b>/RESTORE</b>. Esto solo restaura Windows. En
+      Android elegí Actualizar y conservá la instalación habitual.
     </p>
     <p>
       En el Estudio podés probar siete nuevos perfiles visuales antes de aplicar. En
@@ -184,10 +184,16 @@
       un código nuevo.
     </p>
     <p>
-      En la próxima revisión de Windows, <b>Vincular teléfono → Firewall</b> permite revisar el
-      acceso con DHCP sin apagar Wi-Fi. En redes privadas se usa la subred local. En una red pública
-      doméstica de confianza, el permiso también alcanza otras redes públicas con la misma
-      numeración. Verificá el alcance antes de aceptar. En redes compartidas usá USB.
+      En Windows 2.7.1, <b>Vincular teléfono → Firewall</b> permite revisar el acceso con DHCP sin
+      apagar Wi-Fi. En redes privadas se usa la subred local. En una red pública doméstica de
+      confianza, el permiso también alcanza otras redes públicas con la misma numeración. Verificá
+      el alcance antes de aceptar. Si rechazás la autorización de Windows, no se agrega la regla. Si
+      hay un bloqueo, consultá al administrador. En redes compartidas usá USB.
+    </p>
+    <p>
+      Tras actualizar, comprobá que tu teléfono figure conectado. Abrí una carpeta y verificá en
+      <b>Vivo</b> que cambien CPU y memoria. Si no reaparece el tablero, tocá <b>Buscar</b> en
+      Android.
     </p>
     <p>
       Arrastrá un archivo .exe de un disco local a una celda vacía de la grilla. Revisá el nombre,
@@ -316,8 +322,8 @@
     Cerrar respeta el aviso de guardado del programa.
   </p>
   <p>
-    El QR USB requiere un cable autorizado. Para Wi-Fi, Configurar Wi-Fi permite crear una regla
-    limitada a la red privada local.
+    El QR USB requiere un cable autorizado. Usá <b>Configurar Wi-Fi</b> para cambiar el acceso
+    inalámbrico y <b>Firewall</b> para revisar la regla de Windows.
   </p>
   <p>
     En Store podés instalar los paquetes locales de Lucide y Tabler o importar iconos compatibles de
@@ -435,6 +441,14 @@
       Aparece después de recibir un diseño válido. Comprobá que compartiste el diseño en Windows,
       que la PC esté activa y que uses el panel nativo de Android. Volvé a la pantalla inicial y
       elegí <b>Diseño del panel · Wi-Fi</b>.
+    </p>
+  </details>
+  <details open>
+    <summary>¿Windows bloquea la conexión?</summary>
+    <p>
+      Abrí <b>Vincular teléfono → Firewall</b>. Una regla de bloqueo puede tener prioridad sobre un
+      permiso. Consultá al administrador o usá USB. Para probar la conexión por Wi-Fi, tocá
+      <b>Buscar</b> en Android.
     </p>
   </details>
 </html>

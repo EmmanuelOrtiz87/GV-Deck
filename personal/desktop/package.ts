@@ -81,7 +81,7 @@ const make = (name: string, ...opts: string[]) =>
     ...opts,
     'personal/desktop/Installer.nsi',
   );
-make('GV-Deck-2.7.0-Windows-x64');
+make('GV-Deck-2.7.1-Windows-x64');
 if (process.argv.includes('--verify')) {
   const lab = join(out, 'isolated');
   for (const dir of ['menu', 'desktop']) mkdirSync(join(lab, dir), { recursive: true });
@@ -127,7 +127,7 @@ if (process.argv.includes('--verify')) {
     const fixture = join(out, 'test-upgrade.exe');
     run(fixture, '/S');
     assert.equal(fingerprint(active), fingerprint(join(out, 'isolated/test/v0.2')));
-    assert.equal(fingerprint(join(lab, 'test/previous-before-270')), before);
+    assert.equal(fingerprint(join(lab, 'test/previous-before-271')), before);
     assert.equal(readFileSync(marker, 'utf8'), '{"fixture":true}');
     run(fixture, '/S', '/RESTORE');
     assert.equal(fingerprint(active), before);

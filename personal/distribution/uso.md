@@ -2,9 +2,8 @@
 
 ## Paneles de 2.7
 
-**Paquete 2.7.0.** El archivo `GV-Deck-2.7.0-Android.apk` instala Android **2.7.1**. El instalador
-de Windows incluye la corrección de audio. Si ya usás Windows 2.7.0, evitá reinstalar la misma
-versión.
+**Windows 2.7.1.** Esta actualización incluye las correcciones de audio y firewall. Conservá la
+aplicación de Android y la vinculación existentes.
 
 **Multimedia.** En **Vivo → Mezcla → Widgets**, **Reproductor activo** selecciona una integración
 conectada a GV Deck, como Spotify, Jellyfin o YouTube Music Desktop. La carátula depende de esa
@@ -15,10 +14,10 @@ servicio. Las teclas multimedia de Home y el espectro funcionan por separado.
 salida de Windows. Podés consultar el volumen y el silencio en paralelo. Tocá **Detener espectro**
 al terminar. También se detiene al salir de Widgets o bloquear el teléfono.
 
-**Android 2.7.1 con Windows 2.7.0.** Elegí **Actualizar** en Android para conservar la vinculación.
-Si abrís los ajustes rápidos y volvés al mismo tablero, la app solicita la carpeta que estabas
-usando. Esperá a que reaparezcan los botones antes de tocar uno. La reconexión no repite acciones.
-Si la carpeta ya no existe, el servidor elige una disponible.
+**Android 2.7.1 con Windows 2.7.1 o 2.7.0.** Elegí **Actualizar** en Android para conservar la
+vinculación. Si abrís los ajustes rápidos y volvés al mismo tablero, la app solicita la carpeta que
+estabas usando. Esperá a que reaparezcan los botones antes de tocar uno. La reconexión no repite
+acciones. Si la carpeta ya no existe, el servidor elige una disponible.
 
 **Servicios opcionales de 2.7.** El host consulta Open-Meteo solo cuando pedís el clima. Envía la
 ciudad indicada y usa las coordenadas de la primera coincidencia. Conserva esa consulta en memoria
@@ -44,7 +43,7 @@ la apariencia y el indicador de la selección. Revisá la vista previa antes de 
 Widgets → Multimedia** elegí **YouTube Music Desktop** para controlar solo esa integración. Si falta
 la conexión, los controles quedan desactivados.
 
-**Actualización a 2.7.0.** Podés actualizar Windows desde 2.5 o 2.6. Para volver atrás, elegí
+**Actualización a 2.7.1.** Podés actualizar Windows desde 2.5, 2.6 o 2.7.0. Para volver atrás, elegí
 **Ayuda → Salir de GV Deck** y ejecutá el mismo instalador con `/RESTORE`. Esto solo restaura
 Windows. La APK general actualiza la aplicación habitual de Android.
 
@@ -138,11 +137,17 @@ todavía requiere abrir el panel en el teléfono.
 
 ### Firewall y DHCP
 
-En la próxima revisión de Windows, con Wi-Fi activado, abrí **Vincular teléfono → Firewall**. La
-comprobación lee el perfil del adaptador inalámbrico y busca una regla de entrada para
-GVDeckHost.exe en la ruta actual, TCP 8294. Si hace falta una regla, revisá el alcance y aceptá solo
-en una red de confianza. Windows pedirá autorización de administrador. El asistente conserva las
-reglas anteriores, incluidas las que pudieran ser más amplias.
+En Windows 2.7.1, con Wi-Fi activado, abrí **Vincular teléfono → Firewall**. La comprobación lee el
+perfil del adaptador inalámbrico y busca una regla de entrada para GVDeckHost.exe en la ruta actual,
+TCP 8294. Si hace falta una regla, revisá el alcance y aceptá solo en una red de confianza. Windows
+pedirá autorización de administrador. El asistente conserva las reglas anteriores, incluidas las que
+pudieran ser más amplias.
+
+Si aparece un aviso de bloqueo, Windows puede impedir la conexión aunque haya un permiso. Cancelar
+el aviso de acceso a la red de Windows puede dejar un bloqueo activo. Consultá con el administrador
+las reglas de entrada para GVDeckHost.exe y el perfil actual. El asistente avisa también cuando el
+alcance del bloqueo es incierto. No elimina reglas ni desactiva el firewall. Mientras tanto podés
+usar USB.
 
 - **Privada.** Windows actualiza LocalSubnet cuando cambia la red. La regla se aplica a las redes
   Wi-Fi privadas. Conservá DHCP en ambos equipos.
@@ -158,6 +163,14 @@ obligatoria. Una regla existente no garantiza que el router permita el descubrim
 bloqueos. Para revertir el permiso, abrí el firewall avanzado de Windows y deshabilitá solo la regla
 nueva **GV Deck Wi-Fi DHCP 8294** tras verificar ruta, perfil y alcance. Desactivar Wi-Fi en el
 editor detiene el acceso inalámbrico al reiniciar y conserva los permisos de Windows.
+
+Si rechazás el aviso de administrador, el asistente no agrega el permiso. Si aparece una advertencia
+de bloqueo, consultá al administrador antes de cambiar reglas o usá USB.
+
+Después de actualizar, comprobá que Windows muestre **1 dispositivo conectado** si usás un solo
+teléfono. Abrí una carpeta en Android y verificá que los valores de CPU y memoria cambien en
+**Vivo**. Minimizá la app y volvé a Home. Si falta el tablero, probá **Buscar** antes de volver a
+vincular el teléfono.
 
 ### Buscar y conectar
 
@@ -375,11 +388,10 @@ En Windows, en el grupo Sistema, agregá **Minimizar ventana activa**, **Maximiz
 teléfono mientras la ventana deseada tiene el foco. Cerrar solicita el cierre normal y respeta el
 aviso de guardado de cada programa. El escritorio y la barra de tareas están excluidos.
 
-En **Vincular teléfono → Configurar Wi-Fi** podés autorizar una regla de firewall para redes
-privadas, solo en la subred local y en Wi-Fi por TCP 8294. Si ya tenés una regla, conservála. El
-modo solo USB emite un QR exclusivo para el túnel local. Actualizá ambos equipos antes de usarlo.
-Android Platform Tools se detecta en la ubicación habitual del SDK de Windows o mediante
-ANDROID_HOME. La depuración USB requiere autorización en el teléfono.
+En **Vincular teléfono**, usá **Configurar Wi-Fi** para activar o desactivar el acceso inalámbrico y
+**Firewall** para revisar el permiso de entrada TCP 8294. En modo solo USB, el QR sirve
+exclusivamente para el túnel local. Android Platform Tools se detecta en la ubicación habitual del
+SDK de Windows o mediante ANDROID_HOME. La depuración USB requiere autorización en el teléfono.
 
 En **Store** elegí Lucide (32 iconos) o Tabler (57 iconos). Ambos paquetes están incluidos y se
 importan sin Internet. Consultá las licencias disponibles en la misma sección. El catálogo remoto es

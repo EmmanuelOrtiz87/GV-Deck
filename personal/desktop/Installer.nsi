@@ -4,7 +4,16 @@ CRCCheck force
 !include "MUI2.nsh"
 !include "x64.nsh"
 !include "FileFunc.nsh"
-Name "GV Deck 2.7.0"
+Name "GV Deck 2.7.1"
+VIProductVersion "2.7.1.0"
+VIFileVersion "2.7.1.0"
+VIAddVersionKey /LANG=1034 "ProductName" "GV Deck"
+VIAddVersionKey /LANG=1034 "ProductVersion" "2.7.1.0"
+VIAddVersionKey /LANG=1034 "FileVersion" "2.7.1.0"
+VIAddVersionKey /LANG=1034 "CompanyName" "GentleVanguard"
+VIAddVersionKey /LANG=1034 "FileDescription" "Instalador de GV Deck para Windows x64"
+VIAddVersionKey /LANG=1034 "OriginalFilename" "GV-Deck-2.7.1-Windows-x64.exe"
+VIAddVersionKey /LANG=1034 "LegalCopyright" "Copyright (c) 2026 GV Deck contributors"
 OutFile "${OUTPUT}"
 !ifndef FIXTURE
     !define ROOT "$LOCALAPPDATA\GV Deck"
@@ -17,9 +26,9 @@ OutFile "${OUTPUT}"
     !define MENU "${FIXTURE}\menu"
     !define DESK "${FIXTURE}\desktop"
 !endif
-!define PREVIOUS "${ROOT}\previous-before-270"
-!define STAGE "${ROOT}\staging-270"
-!define SAVED "${ROOT}\reverted-270"
+!define PREVIOUS "${ROOT}\previous-before-271"
+!define STAGE "${ROOT}\staging-271"
+!define SAVED "${ROOT}\reverted-271"
 !define V16 0x00010006
 !define V27 0x00020007
 SetCompressor zlib
@@ -29,7 +38,7 @@ SetCompressor zlib
 SetOverwrite off
 Icon "gv.ico"
 !define MUI_ICON "gv.ico"
-!define MUI_WELCOMEPAGE_TEXT "Elegí Ayuda → Salir de GV Deck antes de continuar. Windows x64 requiere Microsoft Edge WebView2. Al actualizar desde 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.9.1, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0 o 2.6.0 se conserva la carpeta anterior para volver atrás. Los perfiles, las claves y la vinculación se guardan aparte. Para recuperar la versión anterior ejecutá este instalador con /RESTORE."
+!define MUI_WELCOMEPAGE_TEXT "Elegí Ayuda → Salir de GV Deck antes de continuar. Windows x64 requiere Microsoft Edge WebView2. Al actualizar desde 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.9.1, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0, 2.6.0 o 2.7.0 se conserva la carpeta anterior para volver atrás. Los perfiles, las claves y la vinculación se guardan aparte. Para recuperar la versión anterior ejecutá este instalador con /RESTORE."
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "${PAYLOAD}\host\LICENSE"
 !insertmacro MUI_PAGE_INSTFILES
@@ -72,6 +81,7 @@ Var Archive
     GetDLLVersion "${path}\GVDeck.exe" $0 $1
     IfErrors invalid
     !if ${version} == ${V16}
+        IntCmp $0 ${V27} +13
         IntCmp $0 0x00020006 +12
         IntCmp $0 0x00020005 +11
         IntCmp $0 0x00020004 +10
@@ -88,8 +98,10 @@ Var Archive
     !if ${version} == ${V16}
         IntCmp $0 0x00010009 0 +2 +2
         IntCmp $1 0x00010000 +3
+        IntCmp $1 0 +2
+    !else
+        IntCmp $1 0x00010000 +2
     !endif
-    IntCmp $1 0 +2
     Goto invalid
     !insertmacro Available "${path}\GVDeck.exe"
     !insertmacro Available "${path}\host\GVDeckHost.exe"
@@ -143,7 +155,7 @@ locked:
     Sleep 1600
     Return
 unsupported:
-    MessageBox MB_ICONSTOP "Parámetro desconocido. Usá /RESTORE para recuperar 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.9.1, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0 o 2.6.0." /SD IDOK
+    MessageBox MB_ICONSTOP "Parámetro desconocido. Usá /RESTORE para recuperar 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.9.1, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0, 2.6.0 o 2.7.0." /SD IDOK
     Abort
 occupied:
     MessageBox MB_ICONSTOP "Cerrá GV Deck y cualquier otro instalador antes de continuar." /SD IDOK
@@ -165,7 +177,7 @@ Section "GV Deck"
 upgrade:
     !insertmacro Check "$INSTDIR" ${V16}
     StrCpy $Moving 1
-    MessageBox MB_YESNO|MB_DEFBUTTON2 "¿Actualizar GV Deck 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.9.1, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0 o 2.6.0 a 2.7.0? La versión anterior quedará en $Archive." /SD IDYES IDNO cancel
+    MessageBox MB_YESNO|MB_DEFBUTTON2 "¿Actualizar GV Deck 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.9.1, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0, 2.6.0 o 2.7.0 a 2.7.1? La versión anterior quedará en $Archive." /SD IDYES IDNO cancel
 extract:
     System::Call 'kernel32::CreateDirectoryW(w "$Source", p 0) i.r0'
     StrCmp $0 0 invalid
@@ -189,7 +201,7 @@ recovery:
     !insertmacro Check "$INSTDIR" ${V27}
     StrCpy $Moving 1
 confirm:
-    MessageBox MB_YESNO|MB_DEFBUTTON2 "¿Volver a GV Deck 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.9.1, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0 o 2.6.0? Se conservarán los perfiles y la carpeta de la versión 2.7." /SD IDYES IDNO cancel
+    MessageBox MB_YESNO|MB_DEFBUTTON2 "¿Volver a GV Deck 1.6.0, 1.7.0, 1.8.0, 1.9.0, 1.9.1, 2.0.0, 2.1.0, 2.2.0, 2.3.0, 2.4.0, 2.5.0, 2.6.0 o 2.7.0? Se conservarán los perfiles y la carpeta de la versión 2.7.1." /SD IDYES IDNO cancel
 swap:
     ClearErrors
     StrCmp $Moving 1 0 commit

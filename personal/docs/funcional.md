@@ -1,4 +1,4 @@
-# GV Deck 2.1 · Alcance funcional
+# GV Deck 2.7.1 · Alcance funcional
 
 La [guía actual](uso.md) explica Personalizar, la biblioteca de diseños, los efectos de iconos, los
 perfiles por aplicación y la sincronización opcional. Consultá
@@ -16,11 +16,10 @@ En Windows, en el grupo Sistema, agregá **Minimizar ventana activa**, **Maximiz
 teléfono mientras la ventana deseada tiene el foco. Cerrar solicita el cierre normal y respeta el
 aviso de guardado de cada programa. El escritorio y la barra de tareas están excluidos.
 
-En **Vincular teléfono → Configurar Wi-Fi** podés autorizar una regla de firewall para redes
-privadas, solo en la subred local y en Wi-Fi por TCP 8294. Si ya tenés una regla, conservála. El
-modo solo USB emite un QR exclusivo para el túnel local. Actualizá ambos equipos antes de usarlo.
-Android Platform Tools se detecta en la ubicación habitual del SDK de Windows o mediante
-ANDROID_HOME. La depuración USB requiere autorización en el teléfono.
+En **Vincular teléfono**, usá **Configurar Wi-Fi** para activar o desactivar el acceso inalámbrico y
+**Firewall** para revisar el permiso de entrada TCP 8294. En modo solo USB, el QR sirve
+exclusivamente para el túnel local. Android Platform Tools se detecta en la ubicación habitual del
+SDK de Windows o mediante ANDROID_HOME. La depuración USB requiere autorización en el teléfono.
 
 En **Store** elegí Lucide (32 iconos) o Tabler (57 iconos). Ambos paquetes están incluidos y se
 importan sin Internet. Consultá las licencias disponibles en la misma sección. El catálogo remoto es

@@ -1,4 +1,19 @@
-# Validación de los botones locales
+# Validación de GV Deck
+
+## Windows 2.7.1
+
+Usá una cuenta de laboratorio y perfiles de prueba. Compará los archivos de perfiles antes y después
+de actualizar. Probá la instalación inicial, la actualización desde 2.7.0 y la reversión con
+`/RESTORE`. Verificá el arranque desde la cuenta de destino con su perfil cargado y sin otra
+instancia abierta.
+
+En una VM aislada con Wi-Fi virtual, cancelá UAC y comprobá que no haya una regla nueva. Aceptá la
+segunda solicitud en el perfil privado y verificá el alcance inalámbrico TCP 8294. Renová la
+concesión dentro de la subred y luego en otra subred. Comprobá que se reutilice el permiso privado.
+Verificá también la advertencia ante un bloqueo público. La
+[guía de uso](../docs/uso.md#firewall-y-dhcp) describe la comprobación adicional en el teléfono.
+
+## Prueba histórica de los botones locales
 
 Consultá los [comandos de verificación](../docs/tecnico.md#verificación-reproducible) y ejecutá la
 prueba del perfil desde la raíz de GV Deck. El perfil se lee en memoria. No guardes una copia en el

@@ -54,10 +54,12 @@ internal sealed partial class Desktop
                 };
                 foreach (var arg in plan.Arguments()) setup.ArgumentList.Add(arg);
                 using var child = System.Diagnostics.Process.Start(setup);
-                if (child == null || !child.WaitForExit(15000) || child.ExitCode != 0 || !plan.Exists())
+                if (child == null || !child.WaitForExit(15000) || child.ExitCode != 0)
                     throw new IOException("No se pudo verificar la regla. Revisá el firewall antes de repetir.");
             }
-            MessageBox.Show(owner, "Regla verificada. Si la PC cambió de dirección, tocá Buscar en Android.", "GV Deck");
+            if (WifiFirewall.Current(program) != plan || !plan.Exists())
+                throw new IOException("No se pudo confirmar la regla para la red actual. Volvé a revisar el firewall.");
+            MessageBox.Show(owner, "Windows tiene una regla compatible. Para comprobar la conexión, tocá Buscar en Android.", "GV Deck");
             return true;
         } catch (Exception e) when (e is InvalidOperationException or IOException or UnauthorizedAccessException
             or System.Runtime.InteropServices.COMException or Microsoft.CSharp.RuntimeBinder.RuntimeBinderException

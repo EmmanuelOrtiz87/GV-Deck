@@ -1,10 +1,17 @@
 # Historial de GV Deck
 
-## En preparación · Windows 2.7
+## Windows 2.7.1 · Validación local del 28 de diciembre de 2026
+
+- Se comprobó la actualización desde 2.7.0 y la recuperación de la versión anterior. La
+  actualización conserva los perfiles y la vinculación con Android.
+- El instalador muestra GV Deck y la versión 2.7.1.0 en las propiedades de Windows. Estos datos no
+  acreditan la identidad del editor. El instalador sigue sin firma Authenticode.
 
 - El asistente permite revisar el firewall con Wi-Fi activo. Reconoce reglas compatibles con DHCP de
   la instalación actual y pide confirmación antes de agregar una. La versión publicada 2.7.0 todavía
   usa el diálogo anterior.
+- El asistente advierte si un bloqueo puede impedir el acceso por Wi-Fi, incluso cuando ya hay un
+  permiso compatible. Conserva las reglas de Windows.
 
 ## GV Deck 2.7.0 para Windows y 2.7.1 para Android
 
